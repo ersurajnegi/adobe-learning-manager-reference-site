@@ -1,6 +1,17 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for usePrimeStrip Hook
- *
+ * 
  * This is a complex hook handling:
  * - Multiple widget types (BOOKMARKS, MYLEARNING, ADMIN_RECO, TRENDING_RECO, etc.)
  * - Pagination (cursor and offset-based)
@@ -9,7 +20,7 @@
  * - Enrollment handling
  * - Recommendation blocking/unblocking
  * - Item removal from list
- *
+ * 
  * Due to the hook's extreme complexity (521 lines, 9 widget types, async state management),
  * these tests focus on:
  * 1. Hook initialization with different widget types
@@ -18,7 +29,7 @@
  * 4. State management
  * 5. Handler functions
  * 6. Error scenarios
- *
+ * 
  * TESTING CHALLENGES:
  * 1. Complex async state updates across multiple renders
  * 2. Deep integration with RestAdapter, JsonApiParse
@@ -28,7 +39,7 @@
  * 6. Deep dependencies on global config and account
  * 7. State updates trigger cascading effects
  * 8. Account-specific shuffling and filtering logic
- *
+ * 
  * RECOMMENDATION: For comprehensive testing of complex pagination flows and
  * widget-specific behavior, integration tests would be more effective and maintainable.
  */
@@ -60,11 +71,11 @@ jest.mock('../../../almLib/utils/lo-utils', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
 }));
 
 jest.mock('../../../almLib/utils/widgets/utils', () => ({
-  GetTrimmedValues: jest.fn(val => val),
+  GetTrimmedValues: jest.fn((val) => val),
 }));
 
 jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
@@ -73,7 +84,7 @@ jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper
   getPageLimitForWidget: jest.fn(() => 10),
   shouldShuffleResults: jest.fn(() => false),
   showActionElement: jest.fn(() => false),
-  shuffleResults: jest.fn(items => items),
+  shuffleResults: jest.fn((items) => items),
   updateLOBookmark: jest.fn(),
 }));
 
@@ -130,9 +141,7 @@ describe('usePrimeStrip', () => {
   const mockGetWidgetConfig = getWidgetConfig as jest.MockedFunction<typeof getWidgetConfig>;
   const mockRestAdapterGet = RestAdapter.get as jest.MockedFunction<typeof RestAdapter.get>;
   const mockRestAdapterPost = RestAdapter.post as jest.MockedFunction<typeof RestAdapter.post>;
-  const mockRestAdapterDelete = RestAdapter.delete as jest.MockedFunction<
-    typeof RestAdapter.delete
-  >;
+  const mockRestAdapterDelete = RestAdapter.delete as jest.MockedFunction<typeof RestAdapter.delete>;
   const mockRestAdapterAjax = RestAdapter.ajax as jest.MockedFunction<typeof RestAdapter.ajax>;
   const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
   const mockEnrollTraining = enrollTraining as jest.MockedFunction<typeof enrollTraining>;
@@ -182,7 +191,7 @@ describe('usePrimeStrip', () => {
     mockGetALMConfig.mockReturnValue(mockConfig as any);
     mockGetALMAccount.mockResolvedValue(mockAccount as any);
     mockGetWidgetConfig.mockReturnValue({} as any);
-    mockGetTranslation.mockImplementation(key => key);
+    mockGetTranslation.mockImplementation((key) => key);
     mockShouldShuffleResults.mockReturnValue(false);
     mockShowActionElement.mockReturnValue(false);
   });
@@ -252,7 +261,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalled();
@@ -277,7 +285,6 @@ describe('usePrimeStrip', () => {
       // First fetch sets fetchedAll = true
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchedAll).toBe(true);
@@ -286,7 +293,6 @@ describe('usePrimeStrip', () => {
       // Try second fetch after fetchedAll is true
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should not call API again
@@ -319,7 +325,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -354,11 +359,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.catalogIds']).toBeDefined();
+      expect(callArgs.params['filter.catalogIds']).toBe('1,2');
       expect(callArgs.params['sort']).toBe('name');
     });
   });
@@ -390,7 +394,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -423,14 +426,13 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
       expect((callArgs.params!['filter.loTypes'] as string[]).length).toBe(1);
       expect((callArgs.params!['filter.loTypes'] as string[])[0]).toBe('jobAid');
-      expect(callArgs.params!['filter.jobAidType']).toBe('AI_COACH');
-      expect(callArgs.params!['sort']).toBe('-date');
+      expect((callArgs.params!['filter.jobAidType'])).toBe('AI_COACH');
+      expect((callArgs.params!['sort'])).toBe('-date');
     });
   });
 
@@ -447,7 +449,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.callFailed).toBe(true);
@@ -476,14 +477,15 @@ describe('usePrimeStrip', () => {
           links: {},
         } as any);
 
-      mockRestAdapterGet.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2);
+      mockRestAdapterGet
+        .mockResolvedValueOnce(mockResponse1)
+        .mockResolvedValueOnce(mockResponse2);
 
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
       // First fetch
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(1);
@@ -492,7 +494,6 @@ describe('usePrimeStrip', () => {
       // Second fetch
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2);
@@ -515,7 +516,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentOffset).toBe('10');
@@ -538,7 +538,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchedAll).toBe(true);
@@ -549,7 +548,9 @@ describe('usePrimeStrip', () => {
   describe('addBookmarkHandler', () => {
     it('should add bookmark successfully', async () => {
       mockRestAdapterPost.mockResolvedValue({});
-      mockUpdateLOBookmark.mockReturnValue([{ ...mockLearningObject, bookmarked: true }] as any);
+      mockUpdateLOBookmark.mockReturnValue([
+        { ...mockLearningObject, bookmarked: true },
+      ] as any);
 
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
@@ -583,7 +584,9 @@ describe('usePrimeStrip', () => {
   describe('removeBookmarkHandler', () => {
     it('should remove bookmark successfully', async () => {
       mockRestAdapterDelete.mockResolvedValue({});
-      mockUpdateLOBookmark.mockReturnValue([{ ...mockLearningObject, bookmarked: false }] as any);
+      mockUpdateLOBookmark.mockReturnValue([
+        { ...mockLearningObject, bookmarked: false },
+      ] as any);
 
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
@@ -625,7 +628,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2);
@@ -705,7 +707,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Update
@@ -754,7 +755,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Enroll
@@ -775,9 +775,9 @@ describe('usePrimeStrip', () => {
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
       await act(async () => {
-        await expect(result.current.enrollmentHandler('lo-1', 'instance-1', {})).rejects.toThrow(
-          'Enrollment error message'
-        );
+        await expect(
+          result.current.enrollmentHandler('lo-1', 'instance-1', {})
+        ).rejects.toThrow('Enrollment error message');
       });
 
       expect(mockGetTranslation).toHaveBeenCalledWith('alm.enrollment.error');
@@ -804,7 +804,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -828,7 +827,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -854,7 +852,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -878,7 +875,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -890,9 +886,8 @@ describe('usePrimeStrip', () => {
     it('should handle shuffle results when configured', async () => {
       mockShouldShuffleResults.mockReturnValue(true);
       const shuffledItems = [{ ...mockLearningObject, id: 'shuffled-1' }];
-      const mockShuffleResults =
-        require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
-          .shuffleResults as jest.Mock;
+      const mockShuffleResults = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
+        .shuffleResults as jest.Mock;
       mockShuffleResults.mockReturnValue(shuffledItems);
 
       mockJsonApiParse.mockReturnValue({
@@ -906,7 +901,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockShuffleResults).toHaveBeenCalled();
@@ -926,7 +920,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2); // 1 LO + 1 action element
@@ -956,7 +949,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2); // Only non-default catalogs
@@ -983,11 +975,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.skillName']).toBeDefined();
+      expect(callArgs.params['filter.skillName']).toBe('JavaScript,React');
     });
 
     it('should handle CATALOG widget with tagName filter', async () => {
@@ -1009,11 +1000,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.tagName']).toBeDefined();
+      expect(callArgs.params['filter.tagName']).toBe('beginner,advanced');
     });
 
     it('should handle CATALOG widget with loTypes filter', async () => {
@@ -1035,11 +1025,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.loTypes']).toBeDefined();
+      expect(callArgs.params['filter.loTypes']).toBe('course,certification');
     });
 
     it('should handle CATALOG widget with progress sort and partition order', async () => {
@@ -1062,11 +1051,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['preferredSortPartitionOrder']).toBeDefined();
+      expect(callArgs.params['preferredSortPartitionOrder']).toBe('enrolled,started');
     });
 
     it('should handle AOI_RECO widget with multi_skill_interest view', async () => {
@@ -1089,7 +1077,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1114,7 +1101,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1142,7 +1128,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -1169,7 +1154,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -1200,7 +1184,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
@@ -1232,7 +1215,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1242,12 +1224,10 @@ describe('usePrimeStrip', () => {
 
   describe('Pagination with maxItemToFetch', () => {
     it('should stop fetching when maxItemToFetch is reached', async () => {
-      const mockGetMaxItemsToFetchForWidget =
-        require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
-          .getMaxItemsToFetchForWidget as jest.Mock;
-      const mockGetPageLimitForWidget =
-        require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
-          .getPageLimitForWidget as jest.Mock;
+      const mockGetMaxItemsToFetchForWidget = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
+        .getMaxItemsToFetchForWidget as jest.Mock;
+      const mockGetPageLimitForWidget = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper')
+        .getPageLimitForWidget as jest.Mock;
 
       mockGetMaxItemsToFetchForWidget.mockReturnValue(15);
       mockGetPageLimitForWidget.mockReturnValue(10);
@@ -1293,7 +1273,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.totalFetched).toBe(10);
@@ -1310,7 +1289,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should set fetchedAll to true because totalFetched (20) >= maxItemToFetch (15)
@@ -1360,7 +1338,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isPrimeLearningObjectList).toBe(false);
@@ -1398,3 +1375,4 @@ describe('usePrimeStrip', () => {
     });
   });
 });
+

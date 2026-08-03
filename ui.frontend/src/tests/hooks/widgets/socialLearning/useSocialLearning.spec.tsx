@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useSocialLearning Hook
  *
@@ -162,7 +173,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetUserId).toHaveBeenCalled();
@@ -176,7 +186,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchingData).toBe(false);
@@ -189,7 +198,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchingData).toBe(false);
@@ -202,7 +210,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toEqual(mockParsedResponse.postList);
@@ -216,7 +223,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetUserId).toHaveBeenCalled();
@@ -228,7 +234,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).not.toHaveBeenCalled();
@@ -241,7 +246,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).not.toHaveBeenCalled();
@@ -253,7 +257,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).not.toHaveBeenCalled();
@@ -266,7 +269,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -286,7 +288,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -302,7 +303,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -315,7 +315,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -328,7 +327,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -341,7 +339,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -354,7 +351,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -378,7 +374,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.emptyView).toBe(true);
@@ -392,7 +387,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.emptyView).toBe(true);
@@ -409,7 +403,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.showExploreBox).toBe(true);
@@ -430,7 +423,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.showExploreBox).toBe(true);
@@ -445,7 +437,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.showExploreBox).toBe(false);
@@ -466,7 +457,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.showExploreBox).toBe(true);
@@ -481,7 +471,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchingData).toBe(false);
@@ -494,7 +483,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalled();
@@ -507,7 +495,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalledWith(mockError);
@@ -516,10 +503,14 @@ describe('useSocialLearning', () => {
     it('should not throw error on API failure', async () => {
       mockRestAdapterGet.mockRejectedValue(new Error('API Error'));
 
+      let result: any;
       await act(async () => {
-        expect(() => renderHook(() => useSocialLearning())).not.toThrow();
-        await new Promise(resolve => setTimeout(resolve, 0));
+        result = renderHook(() => useSocialLearning()).result;
       });
+
+      // Hook should still expose its return value after API failure
+      expect(result.current.posts).toEqual([]);
+      expect(result.current.fetchingData).toBe(false);
     });
 
     it('should handle JsonApiParse error', async () => {
@@ -531,7 +522,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalled();
@@ -544,7 +534,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchingData).toBe(false);
@@ -558,7 +547,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalledWith(mockApiResponse);
@@ -575,7 +563,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toEqual(customResponse.postList);
@@ -588,7 +575,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toEqual([]);
@@ -604,7 +590,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toEqual([]);
@@ -618,7 +603,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toEqual([]);
@@ -637,7 +621,6 @@ describe('useSocialLearning', () => {
       const { result } = renderHook(() => useSocialLearning());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.posts).toHaveLength(100);
@@ -654,7 +637,6 @@ describe('useSocialLearning', () => {
 
       await act(async () => {
         renderHook(() => useSocialLearning());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(

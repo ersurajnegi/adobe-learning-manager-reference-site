@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for restAdapter.ts
  * Tests HTTP request handling, authentication, error handling, and request cancellation
@@ -412,6 +423,55 @@ describe('RestAdapter', () => {
 
       expect(xhrInstances[0]?.withCredentials).toBe(false);
     });
+
+    it('should open the request for a non-logged-in commerce (aem-commerce) user', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
+      } as any);
+      mockGetALMConfig.mockReturnValue({
+        usageType: 'aem-commerce',
+      } as any);
+
+      RestAdapter.get({ url: 'https://api.example.com/trainings' });
+
+      // Regression: aem-commerce guests must open() the XHR before send(). Previously this
+      // branch was skipped (only aem-es / mobile were handled), so send() threw InvalidStateError.
+      expect(xhrInstances[0]?.open).toHaveBeenCalledWith(
+        'GET',
+        'https://api.example.com/trainings'
+      );
+      expect(xhrInstances[0]?.withCredentials).toBe(false);
+    });
+
+    it('should open the request for a non-logged-in ES (aem-es) user', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
+      } as any);
+      mockGetALMConfig.mockReturnValue({
+        usageType: 'aem-es',
+      } as any);
+
+      RestAdapter.get({ url: 'https://api.example.com/trainings' });
+
+      expect(xhrInstances[0]?.open).toHaveBeenCalledWith(
+        'GET',
+        'https://api.example.com/trainings'
+      );
+      expect(xhrInstances[0]?.withCredentials).toBe(false);
+    });
+
+    it('should not open the request for a non-logged-in aem-sites user (login required)', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
+      } as any);
+      mockGetALMConfig.mockReturnValue({
+        usageType: 'aem-sites',
+      } as any);
+
+      RestAdapter.get({ url: 'https://api.example.com/trainings' });
+
+      expect(xhrInstances[0]?.open).not.toHaveBeenCalled();
+    });
   });
 
   // ==========================================
@@ -458,7 +518,7 @@ describe('RestAdapter', () => {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
       }
 
-      await expect(promise).resolves.toBeDefined();
+      await expect(promise).resolves.toBe(JSON.stringify({ created: true }));
     });
 
     it('should resolve on 304 Not Modified', async () => {
@@ -474,7 +534,7 @@ describe('RestAdapter', () => {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
       }
 
-      await expect(promise).resolves.toBeDefined();
+      await expect(promise).resolves.toBe(JSON.stringify({ success: true }));
     });
 
     it('should reject on 4xx client errors', async () => {
@@ -640,7 +700,7 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      expect(RestAdapter.currentRequest['search-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['search-token']).toBe(xhrInstances[0]);
     });
 
     it('should not cancel requests without cancel token', () => {
@@ -668,7 +728,7 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      expect(RestAdapter.currentRequest['search-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['search-token']).toBe(xhrInstances[0]);
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -741,9 +801,8 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      // Promise should not resolve/reject (new Promise with no resolve/reject call)
       // Just verify navigation was called
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await Promise.resolve();
 
       expect(navigateToOfflinePage).toHaveBeenCalled();
     });
@@ -951,17 +1010,18 @@ describe('RestAdapter', () => {
         method: 'GET',
       });
 
-      expect(RestAdapter.currentRequest['test-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['test-token']).toBe(mockXHR);
     });
 
     it('should handle non-existent cancel token', () => {
-      expect(() => {
-        RestAdapter.resetPreviousRequest({
-          url: 'https://api.example.com/test',
-          method: 'GET',
-          cancelToken: 'non-existent',
-        });
-      }).not.toThrow();
+      RestAdapter.resetPreviousRequest({
+        url: 'https://api.example.com/test',
+        method: 'GET',
+        cancelToken: 'non-existent',
+      });
+
+      // A non-existent token should not create an entry in currentRequest
+      expect(RestAdapter.currentRequest['non-existent']).toBeUndefined();
     });
   });
 });

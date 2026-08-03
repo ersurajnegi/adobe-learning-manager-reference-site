@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for useInstancePage.tsx hook
  * Tests instance page data loading, filtering, and UI helper functions
@@ -479,8 +490,8 @@ describe('useInstancePage', () => {
       expect(result.current.cardIconUrl).toBe('https://example.com/icon.png');
       expect(result.current.color).toBe('#FF0000');
       expect(result.current.bannerUrl).toBe('https://example.com/banner.jpg');
-      expect(result.current.cardBgStyle).toBeDefined();
-      expect(result.current.listThumbnailBgStyle).toBeDefined();
+      expect(result.current.cardBgStyle).toEqual({});
+      expect(result.current.listThumbnailBgStyle).toEqual({});
     });
 
     it('should call useCardIcon with correct size parameter', async () => {
@@ -698,7 +709,6 @@ describe('useInstancePage', () => {
 
       const element = result.current.instanceName('Instance 1', selectHandler, styles);
 
-      expect(element).toBeDefined();
       expect(element.props.children).toBe('Instance 1');
       expect(element.props.className).toBe('instance-name-class');
     });

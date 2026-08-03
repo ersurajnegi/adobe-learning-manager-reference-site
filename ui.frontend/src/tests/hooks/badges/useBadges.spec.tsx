@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for useBadges hook
  * Tests badge fetching, pagination, and download functionality
@@ -390,13 +401,24 @@ describe('useBadges', () => {
 
   describe('PDF Download', () => {
     it('should initiate PDF download and poll for completion', async () => {
+      jest.useFakeTimers();
+
       (APIServiceInstance.getUsersBadges as jest.Mock).mockResolvedValue({
         badgeList: [],
         links: {},
       });
 
       mockRestAdapter.post = jest.fn().mockResolvedValue({});
-      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } } as any);
+      mockRestAdapter.get = jest.fn().mockResolvedValue({});
+      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } } as any).mockReturnValueOnce({
+        job: {
+          id: 'job-123',
+          status: {
+            code: COMPLETED_IC,
+            data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
+          },
+        },
+      } as any);
 
       const mockLink = {
         href: '',
@@ -457,6 +479,21 @@ describe('useBadges', () => {
           'content-type': 'application/json',
         },
       });
+
+      // Advance the poll interval so the job resolves as COMPLETED and the hook
+      // clears its own interval. Without this the interval leaks and can fire
+      // during a later test, causing flaky failures under CI load.
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+
+      await waitFor(() => {
+        expect(mockRestAdapter.get).toHaveBeenCalledWith({
+          url: 'https://test.api.com/jobs/job-123',
+        });
+      });
+
+      jest.useRealTimers();
     });
 
     it('should poll and download when job completes', async () => {

@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useFeedback Hook
  *
@@ -117,7 +128,8 @@ describe('useFeedback', () => {
   describe('Hook Initialization', () => {
     it('should initialize with widget parameter', () => {
       const { result } = renderHook(() => useFeedback(mockWidget as any));
-      expect(result.current).toBeDefined();
+      expect(result.current.feedbackTrainingId).toBe('');
+      expect(result.current.shouldLaunchFeedback).toBe(false);
     });
 
     it('should initialize with empty feedbackTrainingId', () => {
@@ -619,11 +631,22 @@ describe('useFeedback', () => {
   });
 
   describe('Constants', () => {
-    it('should use correct L1 feedback channel constant', () => {
-      // The constant is internal to the hook, but we can verify it's used correctly
-      // by checking the notification params
+    it('should use correct L1 feedback channel constant', async () => {
+      // Verify the L1 feedback channel is used correctly in notification calls
+      mockRestAdapterGet.mockResolvedValue({ data: [] });
+      mockJsonApiParse.mockReturnValue({ userNotificationList: [] });
+
       const { result } = renderHook(() => useFeedback());
-      expect(result.current).toBeDefined();
+
+      await act(async () => {
+        await result.current.getFilteredNotificationForFeedback({ userSelectedChannels: 'course::l1FeedbackPrompt' });
+      });
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          params: expect.objectContaining({ userSelectedChannels: 'course::l1FeedbackPrompt' }),
+        })
+      );
     });
 
     it('should use baseApiUrl from config', async () => {

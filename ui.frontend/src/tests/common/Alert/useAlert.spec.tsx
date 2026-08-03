@@ -1,242 +1,117 @@
 /**
- * Unit Tests for useAlert Hook
- * Lean test suite focused on critical functionality
- */
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-import { useAlert } from '../../../almLib/common/Alert/useAlert';
-import { AlertType } from '../../../almLib/common/Alert/AlertDialog';
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 
-// Mock react-dom render - only the one used by the hook
+import React from 'react';
+import { act } from '@testing-library/react';
+import ReactDOM from 'react-dom';
+import { useAlert } from '@common/Alert/useAlert';
+import { AlertType } from '@common/Alert/AlertDialog';
+
 let mockRenderCalls: any[] = [];
+
 jest.mock('react-dom', () => {
-  const actualReactDOM = jest.requireActual('react-dom');
+  const actual = jest.requireActual('react-dom');
   return {
-    ...actualReactDOM,
+    ...actual,
     render: (...args: any[]) => {
       mockRenderCalls.push(args);
-      return actualReactDOM.render(...args);
+      return actual.render(...args);
     },
   };
 });
 
-// Mock AlertDialog component
-jest.mock('../../../almLib/common/Alert/AlertDialog', () => ({
-  AlertDialog: () => {
-    const React = require('react');
-    return React.createElement('div', { 'data-testid': 'alert-dialog' });
-  },
-  AlertType: {
-    success: 'success',
-    error: 'error',
-  },
+jest.mock('@common/Alert/AlertDialog', () => ({
+  AlertDialog: ({ type, show, message }: any) => (
+    <div data-testid="alert-dialog" data-type={type} data-show={String(show)} data-message={message} />
+  ),
+  AlertType: { success: 'success', error: 'error' },
 }));
 
-describe('useAlert', () => {
-  let alertContainer: HTMLElement;
-  let hookResult: any;
-
-  // Helper to execute hook in a test component
-  const TestComponent = () => {
-    hookResult = useAlert();
+// Custom renderHook for @testing-library/react v9 (no built-in renderHook)
+function renderHook<T>(hookCallback: () => T) {
+  const result: any = { current: null };
+  function TestComponent() {
+    result.current = hookCallback();
     return null;
-  };
+  }
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  act(() => { ReactDOM.render(React.createElement(TestComponent), container); });
+  return { result, unmount: () => ReactDOM.unmountComponentAtNode(container) };
+}
 
+// Returns the props from the most recent react-dom.render call targeting #alertDialog
+function latestAlertProps() {
+  const calls = mockRenderCalls.filter(call => call[1]?.id === 'alertDialog');
+  return calls[calls.length - 1]?.[0]?.props as { show: boolean; message: string; type: string } | undefined;
+}
+
+describe('useAlert', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.useFakeTimers();
     mockRenderCalls = [];
-
-    // Create alert container
-    alertContainer = document.createElement('div');
+    const alertContainer = document.createElement('div');
     alertContainer.id = 'alertDialog';
     document.body.appendChild(alertContainer);
-
-    // Render test component
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    const ReactDOM = require('react-dom');
-    const React = require('react');
-    ReactDOM.render(React.createElement(TestComponent), container);
   });
 
   afterEach(() => {
-    // Cleanup
     document.body.innerHTML = '';
+    jest.useRealTimers();
   });
 
-  describe('Hook Return Value', () => {
-    it('should return an array', () => {
-      expect(Array.isArray(hookResult)).toBe(true);
-    });
+  it('almAlert_showTrue_rendersAlertDialogWithCorrectPropsToAlertContainer', () => {
+    const { result } = renderHook(() => useAlert());
+    const [almAlert] = result.current;
 
-    it('should return array with one function', () => {
-      expect(hookResult).toHaveLength(1);
-      expect(typeof hookResult[0]).toBe('function');
-    });
+    act(() => { almAlert(true, 'Upload complete', AlertType.success); });
+
+    const props = latestAlertProps()!;
+    expect(props.show).toBe(true);
+    expect(props.message).toBe('Upload complete');
+    expect(props.type).toBe(AlertType.success);
   });
 
-  describe('almAlert Function', () => {
-    it('should be callable', () => {
-      const [almAlert] = hookResult;
-      expect(() => almAlert(true, 'Test', AlertType.success)).not.toThrow();
-    });
+  it('almAlert_errorType_rendersWithErrorType', () => {
+    const { result } = renderHook(() => useAlert());
+    const [almAlert] = result.current;
 
-    it('should trigger render with success type', () => {
-      const [almAlert] = hookResult;
-      const initialCalls = mockRenderCalls.length;
+    act(() => { almAlert(true, 'Save failed', AlertType.error); });
 
-      almAlert(true, 'Success message', AlertType.success);
-
-      // setState is synchronous in this test environment
-      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
-    });
-
-    it('should trigger render with error type', () => {
-      const [almAlert] = hookResult;
-      const initialCalls = mockRenderCalls.length;
-
-      almAlert(true, 'Error message', AlertType.error);
-
-      // setState is synchronous in this test environment
-      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
-    });
-
-    it('should accept message parameter', () => {
-      const [almAlert] = hookResult;
-
-      expect(() => almAlert(true, 'Custom message', AlertType.success)).not.toThrow();
-    });
-
-    it('should accept default timeout parameter', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when called without timeout (uses default)
-      expect(() => almAlert(true, 'Test', AlertType.success)).not.toThrow();
-    });
-
-    it('should accept custom timeout parameter', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when called with custom timeout
-      expect(() => almAlert(true, 'Test', AlertType.success, 5000)).not.toThrow();
-    });
-
-    it('should accept zero timeout parameter', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when called with zero timeout
-      expect(() => almAlert(true, 'Test', AlertType.success, 0)).not.toThrow();
-    });
-
-    it('should handle show=false', () => {
-      const [almAlert] = hookResult;
-
-      expect(() => almAlert(false, 'Test', AlertType.success)).not.toThrow();
-    });
-
-    it('should handle empty message', () => {
-      const [almAlert] = hookResult;
-
-      expect(() => almAlert(true, '', AlertType.success)).not.toThrow();
-    });
-
-    it('should handle long messages', () => {
-      const [almAlert] = hookResult;
-      const longMessage = 'A'.repeat(1000);
-
-      expect(() => almAlert(true, longMessage, AlertType.success)).not.toThrow();
-    });
+    expect(latestAlertProps()!.type).toBe(AlertType.error);
   });
 
-  describe('Timer Behavior', () => {
-    it('should call almAlert without errors', () => {
-      const [almAlert] = hookResult;
+  it('almAlert_afterDefaultTimeout_reRendersWithShowFalse', () => {
+    const { result } = renderHook(() => useAlert());
+    const [almAlert] = result.current;
 
-      // Timer is set internally, we just verify the call doesn't throw
-      expect(() => almAlert(true, 'Test', AlertType.success, 1000)).not.toThrow();
-    });
+    act(() => { almAlert(true, 'Test', AlertType.success); });
+    expect(latestAlertProps()!.show).toBe(true);
 
-    it('should handle multiple alert calls', () => {
-      const [almAlert] = hookResult;
+    act(() => { jest.advanceTimersByTime(3000); });
 
-      // Each call sets its own timeout
-      expect(() => {
-        almAlert(true, 'First', AlertType.success);
-        almAlert(true, 'Second', AlertType.error);
-      }).not.toThrow();
-    });
+    expect(latestAlertProps()!.show).toBe(false);
   });
 
-  describe('DOM Integration', () => {
-    it('should render to element with id alertDialog', () => {
-      const [almAlert] = hookResult;
+  it('almAlert_customTimeout_doesNotDismissBeforeTimeoutExpires_thenDismisses', () => {
+    const { result } = renderHook(() => useAlert());
+    const [almAlert] = result.current;
 
-      almAlert(true, 'Test', AlertType.success);
-      jest.advanceTimersByTime(0);
+    act(() => { almAlert(true, 'Test', AlertType.success, 1000); });
 
-      // Check that render was called with the alertDialog element
-      const renderCallsWithContainer = mockRenderCalls.filter(
-        call => call[1] && call[1].id === 'alertDialog'
-      );
-      expect(renderCallsWithContainer.length).toBeGreaterThan(0);
-    });
+    act(() => { jest.advanceTimersByTime(999); });
+    expect(latestAlertProps()!.show).toBe(true);
 
-    it('should require alertDialog element', () => {
-      // Remove the alert container
-      const el = document.getElementById('alertDialog');
-      if (el) el.remove();
-
-      const [almAlert] = hookResult;
-
-      // React will throw when trying to render to null element
-      expect(() => almAlert(true, 'Test', AlertType.success)).toThrow();
-    });
-  });
-
-  describe('Multiple Alerts', () => {
-    it('should handle consecutive alerts', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when called multiple times
-      expect(() => {
-        almAlert(true, 'First', AlertType.success);
-        almAlert(true, 'Second', AlertType.error);
-        almAlert(true, 'Third', AlertType.success);
-      }).not.toThrow();
-    });
-
-    it('should update message on each call', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when updating messages
-      expect(() => {
-        almAlert(true, 'Message 1', AlertType.success);
-        almAlert(true, 'Message 2', AlertType.error);
-      }).not.toThrow();
-    });
-  });
-
-  describe('Alert Types', () => {
-    it('should work with success type', () => {
-      const [almAlert] = hookResult;
-
-      expect(() => almAlert(true, 'Success', AlertType.success)).not.toThrow();
-    });
-
-    it('should work with error type', () => {
-      const [almAlert] = hookResult;
-
-      expect(() => almAlert(true, 'Error', AlertType.error)).not.toThrow();
-    });
-
-    it('should switch between types', () => {
-      const [almAlert] = hookResult;
-
-      // Should not throw when switching between types
-      expect(() => {
-        almAlert(true, 'Success', AlertType.success);
-        almAlert(true, 'Error', AlertType.error);
-        almAlert(true, 'Success again', AlertType.success);
-      }).not.toThrow();
-    });
+    act(() => { jest.advanceTimersByTime(1); });
+    expect(latestAlertProps()!.show).toBe(false);
   });
 });

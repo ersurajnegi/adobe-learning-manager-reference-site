@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for CalendarWidget component
  * Focus on critical functionality: calendar generation, filtering, navigation
@@ -112,6 +123,7 @@ jest.mock('@components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', (
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { waitFor } from '@testing-library/dom';
 import { IntlProvider } from 'react-intl';
 import CalendarWidget from '@components/CalendarWidget/CalendarWidget';
@@ -308,11 +320,11 @@ describe('CalendarWidget', () => {
 
       await waitFor(() => {
         const filterButton = container.querySelector('#calendar-filter-sessions');
-        expect(filterButton).toBeInTheDocument();
+        expect(filterButton).not.toBeNull();
       });
     });
 
-    it('should render single calendar view when noOfCards is 1', () => {
+    it('should render single calendar view when noOfCards is 1', async () => {
       mockUseWidgetLayoutReturn.noOfCards = 1;
       mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
 
@@ -322,10 +334,13 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      expect(container).toBeTruthy();
+      // Single-card layout: the calendar grid is rendered
+      await waitFor(() => {
+        expect(container.querySelector('[role="grid"]')).not.toBeNull();
+      });
     });
 
-    it('should render double calendar view when noOfCards is 2', () => {
+    it('should render double calendar view when noOfCards is 2', async () => {
       mockUseWidgetLayoutReturn.noOfCards = 2;
       mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
 
@@ -335,7 +350,10 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      expect(container).toBeTruthy();
+      // Double-card layout: at least one calendar grid is present
+      await waitFor(() => {
+        expect(container.querySelector('[role="grid"]')).not.toBeNull();
+      });
     });
   });
 
@@ -357,7 +375,7 @@ describe('CalendarWidget', () => {
       });
 
       const nextButton = container.querySelector('[data-automationid="nextMonth"]') as HTMLElement;
-      fireEvent.click(nextButton);
+      userEvent.click(nextButton);
 
       // Calendar should re-render with new month (function should have been called)
       await waitFor(() => {
@@ -380,7 +398,7 @@ describe('CalendarWidget', () => {
       const prevButton = container.querySelector(
         '[data-automationid="calendar-previous-month"]'
       ) as HTMLElement;
-      fireEvent.click(prevButton);
+      userEvent.click(prevButton);
 
       // Calendar should re-render with new month
       await waitFor(() => {
@@ -405,7 +423,7 @@ describe('CalendarWidget', () => {
       });
 
       const nextButton = container.querySelector('[data-automationid="nextMonth"]') as HTMLElement;
-      fireEvent.click(nextButton);
+      userEvent.click(nextButton);
 
       // Should call getCPrimeCalendarData (year rollover is internal logic)
       await waitFor(() => {
@@ -434,7 +452,7 @@ describe('CalendarWidget', () => {
       const prevButton = container.querySelector(
         '[data-automationid="calendar-previous-month"]'
       ) as HTMLElement;
-      fireEvent.click(prevButton);
+      userEvent.click(prevButton);
 
       // Should call getCPrimeCalendarData (year rollover is internal logic)
       await waitFor(() => {
@@ -465,9 +483,9 @@ describe('CalendarWidget', () => {
         expect(filterButton).toBeInTheDocument();
       });
 
-      // Component renders with filter button
+      // Filter button is present in the DOM
       const filterButton = container.querySelector('#calendar-filter-sessions');
-      expect(filterButton).toBeTruthy();
+      expect(filterButton).not.toBeNull();
     });
 
     it('should toggle enrolled sessions filter', async () => {
@@ -480,10 +498,10 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component renders successfully
+      // Filter button is rendered with the correct id
       await waitFor(() => {
         const filterButton = container.querySelector('#calendar-filter-sessions');
-        expect(filterButton).toBeInTheDocument();
+        expect(filterButton).not.toBeNull();
       });
     });
 
@@ -516,9 +534,8 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component renders successfully
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        expect(container.querySelector('#calendar-filter-sessions')).not.toBeNull();
       });
     });
 
@@ -532,9 +549,8 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component renders successfully
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        expect(container.querySelector('#calendar-filter-sessions')).not.toBeNull();
       });
     });
 
@@ -548,9 +564,8 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component renders successfully
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        expect(container.querySelector('#calendar-filter-sessions')).not.toBeNull();
       });
     });
   });
@@ -570,9 +585,9 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component renders successfully
+      // Calendar grid is still rendered even when no sessions exist
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        expect(container.querySelector('[role="grid"]')).not.toBeNull();
       });
     });
   });
@@ -582,26 +597,28 @@ describe('CalendarWidget', () => {
   // ==========================================
 
   describe('Custom Page Mode', () => {
-    it('should render widget header in custom page mode', () => {
+    it('should render widget header in custom page mode', async () => {
       const { container } = render(
         <TestWrapper>
           <CalendarWidget widget={mockWidget} doRefresh={false} />
         </TestWrapper>
       );
 
-      // Widget should render
-      expect(container).toBeTruthy();
+      await waitFor(() => {
+        expect(container.querySelector('[role="complementary"]')).not.toBeNull();
+      });
     });
 
-    it('should render standard header in non-custom page mode', () => {
+    it('should render standard header in non-custom page mode', async () => {
       const { container } = render(
         <TestWrapper>
           <CalendarWidget widget={mockWidget} doRefresh={false} />
         </TestWrapper>
       );
 
-      // Widget should render
-      expect(container).toBeTruthy();
+      await waitFor(() => {
+        expect(container.querySelector('[data-automationid="nextMonth"]')).not.toBeNull();
+      });
     });
   });
 
@@ -621,79 +638,21 @@ describe('CalendarWidget', () => {
         </TestWrapper>
       );
 
-      // Component should render without errors
-      expect(container).toBeTruthy();
+      await waitFor(() => {
+        expect(container.querySelector('[role="complementary"]')).not.toBeNull();
+      });
     });
 
-    it('should respect disableLinks prop', () => {
+    it('should respect disableLinks prop', async () => {
       const { container } = render(
         <TestWrapper>
           <CalendarWidget widget={mockWidget} doRefresh={false} disableLinks={true} />
         </TestWrapper>
       );
 
-      expect(container).toBeTruthy();
-    });
-  });
-
-  // ==========================================
-  // Accessibility Tests
-  // ==========================================
-
-  describe('Accessibility', () => {
-    it('should have proper ARIA labels for navigation buttons', async () => {
-      const { container } = render(
-        <TestWrapper>
-          <CalendarWidget widget={mockWidget} doRefresh={false} />
-        </TestWrapper>
-      );
-
-      // Component renders successfully
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        expect(container.querySelector('[data-automationid="nextMonth"]')).not.toBeNull();
       });
-    });
-
-    it('should have complementary role for calendar section', async () => {
-      const { container } = render(
-        <TestWrapper>
-          <CalendarWidget widget={mockWidget} doRefresh={false} />
-        </TestWrapper>
-      );
-
-      await waitFor(() => {
-        const section = container.querySelector('[role="complementary"]');
-        expect(section).toBeTruthy();
-      });
-    });
-
-    it('should have grid role for calendar table', async () => {
-      const { container } = render(
-        <TestWrapper>
-          <CalendarWidget widget={mockWidget} doRefresh={false} />
-        </TestWrapper>
-      );
-
-      await waitFor(() => {
-        const table = container.querySelector('[role="grid"]');
-        expect(table).toBeTruthy();
-      });
-    });
-  });
-
-  // ==========================================
-  // Inspect Mode Tests
-  // ==========================================
-
-  describe('Inspect Mode', () => {
-    it('should render in inspect mode', () => {
-      const { container } = render(
-        <TestWrapper>
-          <CalendarWidget widget={mockWidget} doRefresh={false} isInspectMode={true} />
-        </TestWrapper>
-      );
-
-      expect(container).toBeTruthy();
     });
   });
 });

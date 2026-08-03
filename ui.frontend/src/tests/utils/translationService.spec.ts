@@ -1027,7 +1027,7 @@ describe('translationService', () => {
   describe('langMap and availableLanguages', () => {
     it('should have matching keys in langMap and availableLanguages', () => {
       availableLanguages.forEach(lang => {
-        expect(langMap[lang]).toBeDefined();
+        expect(typeof langMap[lang]).toBe('string');
       });
     });
 

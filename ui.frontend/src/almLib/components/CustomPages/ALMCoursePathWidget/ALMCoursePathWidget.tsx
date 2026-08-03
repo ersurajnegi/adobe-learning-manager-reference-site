@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from '../../../utils/widgets/common';
@@ -11,6 +22,7 @@ import {
   showProgressBar,
   showRating,
   showSkills,
+  showRecommendedReason,
 } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { JOBAID } from '../../../utils/constants';
 import {
@@ -30,12 +42,14 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
+import { isPrimeLearningObject } from '../../../utils/widgets/utils';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
   isInspectMode?: boolean;
-}> = ({ widget, disableLinks = false, isInspectMode = false }) => {
+  onMetaReceived?: (meta: any) => void;
+}> = ({ widget, disableLinks = false, isInspectMode = false, onMetaReceived }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const widgetsectionRef = useRef<HTMLElement>(null);
@@ -49,10 +63,12 @@ const ALMCoursePathWidget: React.FC<{
     items,
     fetchMore,
     searchString,
+    meta,
     addBookmarkHandler,
     removeBookmarkHandler,
     enrollmentHandler,
     updateLearningObject,
+    hideList,
   } = useCoursePathWidget(widget);
 
   const {
@@ -67,8 +83,15 @@ const ALMCoursePathWidget: React.FC<{
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const heading = GetTranslation(`${widget.id}.title`);
-  const widgetDescription = GetTranslation(`${widget.id}.description`);
+  useEffect(() => {
+    if (onMetaReceived && meta) {
+      onMetaReceived(meta);
+    }
+  }, [meta, onMetaReceived]);
+
+  const heading = GetTranslation(`${widget.id}.title`) || widget.attributes?.title;
+  const widgetDescription =
+    GetTranslation(`${widget.id}.description`) || widget.attributes?.description;
   const cardContainerId = `cb-cardHolder-${heading}`;
   const hasWidgetItems = items?.length > 0;
 
@@ -124,11 +147,14 @@ const ALMCoursePathWidget: React.FC<{
     return (
       <div className={styles.stripCardContainerRow}>
         <ul className={styles.cardRow}>
-          {items.map((item: any, idx: number) => {
+          {items.map((element: any, idx: number) => {
+            const item = isPrimeLearningObject(element.learningObject)
+              ? (element.learningObject as PrimeLearningObject)
+              : element;
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item)}
+                  {getItemTemplate(item, element)}
                 </div>
               </li>
             );
@@ -138,7 +164,7 @@ const ALMCoursePathWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any) => {
+  const getItemTemplate = (item: any, element: any) => {
     return (
       <PrimeTrainingCardV2
         widget={widget}
@@ -162,6 +188,9 @@ const ALMCoursePathWidget: React.FC<{
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
         disableLinks={disableLinks}
+        showRecommendedReason={showRecommendedReason(widget, item)}
+        recoReason={element?.reason}
+        recoReasonModel={element?.reasonModel}
       ></PrimeTrainingCardV2>
     );
   };
@@ -210,6 +239,9 @@ const ALMCoursePathWidget: React.FC<{
         className={styles.container}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
+        style={{
+          display: hideList ? 'none' : '',
+        }}
       >
         {isInspectMode && isHovered && (
           <ALMWidgetInspectMode

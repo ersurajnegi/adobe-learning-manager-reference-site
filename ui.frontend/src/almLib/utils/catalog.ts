@@ -42,8 +42,10 @@ import {
   getQueryParamsFromUrl,
   isAccAltCompletionEnabled,
   isBookmarksEnabled,
+  isStructuredLocationEnabled,
   setItemToStorage,
 } from './global';
+import { formatLocationCompound, StructuredLocationRow } from './locationCompound';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { RestAdapter } from './restAdapter';
@@ -53,6 +55,10 @@ const PRIME_CATALOG_FILTER = 'PRIME_CATALOG_FILTER';
 
 export function isJobaid(training: PrimeLearningObject): boolean {
   return training.loType.toLowerCase() === 'jobaid' ? true : false;
+}
+
+export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
+  return input.split(delimiter);
 }
 
 export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
@@ -171,6 +177,12 @@ export const getAlternateCompletionLOParams = (
     alternateCompleteLoExclude: getExcludeValue(),
   };
 };
+// Helper to parse Learner Desktop format: ["value1","value2"] -> "value1,value2"
+const parseLearnerDesktopParam = (param: string | undefined): string => {
+  if (!param) return '';
+  // Remove brackets and quotes, then join with commas
+  return param.replace(/^\[|\]$/g, '').replace(/"/g, '');
+};
 
 export async function getParamsForCatalogApi(
   filterState: CatalogFilterState,
@@ -181,10 +193,25 @@ export async function getParamsForCatalogApi(
   const catalogAttributes = getALMAttribute('catalogAttributes');
   const { prlCriteria } = user.account;
   const queryParams = getQueryParamsFromUrl();
+
+  // Check for Learner Desktop URL params and use them if filter state is empty
+  const catalogsFromUrl = queryParams.selectedListableCatalogIds
+    ? parseLearnerDesktopParam(queryParams.selectedListableCatalogIds)
+    : '';
+  const productsFromUrl = queryParams.selectedRecommendationProducts
+    ? parseLearnerDesktopParam(queryParams.selectedRecommendationProducts)
+    : queryParams.products || '';
+  const rolesFromUrl = queryParams.selectedRecommendationRoles
+    ? parseLearnerDesktopParam(queryParams.selectedRecommendationRoles)
+    : queryParams.roles || '';
+  const levelsFromUrl = queryParams.selectedPrlLevels
+    ? parseLearnerDesktopParam(queryParams.selectedPrlLevels)
+    : queryParams.levels || '';
+
   const {
-    products,
-    roles,
-    levels,
+    products: productsFromState,
+    roles: rolesFromState,
+    levels: levelsFromState,
     loTypes,
     skillName,
     tagName,
@@ -192,12 +219,19 @@ export async function getParamsForCatalogApi(
     loFormat,
     duration,
     skillLevel,
-    catalogs,
+    catalogs: catalogsFromState,
     price,
     priceRange,
     cities,
     announcedGroups,
   } = filterState;
+
+  // Use URL params if filter state is empty
+  const products = productsFromState || productsFromUrl;
+  const roles = rolesFromState || rolesFromUrl;
+  const levels = levelsFromState || levelsFromUrl;
+  const catalogs = catalogsFromState || catalogsFromUrl;
+
   const bookmarksEnabled = isBookmarksEnabled();
   const isMyLearning = isMyLearningPage();
   if (isMyLearning) {
@@ -250,6 +284,7 @@ export async function getParamsForCatalogApi(
     if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
       params['filter.skill.level'] = splitStringIntoArray(skillLevel);
     }
+    // Apply catalogs filter - works with both component attribute and URL params
     if (catalogs) {
       params['filter.catalogIds'] = splitStringIntoArray(catalogs);
     }
@@ -263,15 +298,22 @@ export async function getParamsForCatalogApi(
       params['filter.priceRange'] = splitStringIntoArray(priceRange);
     }
     if (cities && isAttributeEnabled(catalogAttributes?.cities)) {
-      params['filter.cityName'] = splitStringIntoArray(cities);
+      // filter.lo.locationId is the public-API key; filter.lo.countryStateCity is BL-internal and rejected.
+      if (isStructuredLocationEnabled(user.account)) {
+        params['filter.lo.locationId'] = splitStringIntoArray(cities);
+      } else {
+        params['filter.cityName'] = splitStringIntoArray(cities);
+      }
     }
 
     if (prlCriteria?.enabled) {
       const { products: prlCriteriaProducts, roles: prlCriteriaRoles } = prlCriteria;
+      // Apply products filter if prlCriteria products is enabled AND products value exists
+      // Works with both catalogAttributes.products or URL params (selectedRecommendationProducts/products)
       if (
         prlCriteriaProducts?.enabled &&
         products &&
-        isAttributeEnabled(catalogAttributes?.products)
+        (isAttributeEnabled(catalogAttributes?.products) || productsFromUrl)
       ) {
         params['filter.recommendationProducts'] = getPRLFilters(
           products,
@@ -279,7 +321,12 @@ export async function getParamsForCatalogApi(
           levels
         );
       }
-      if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
+      // Apply roles filter similarly
+      if (
+        prlCriteriaRoles?.enabled &&
+        roles &&
+        (isAttributeEnabled(catalogAttributes?.roles) || rolesFromUrl)
+      ) {
         params['filter.recommendationRoles'] = getPRLFilters(
           roles,
           prlCriteriaRoles.levelsEnabled,
@@ -447,8 +494,13 @@ export function getIndividualFiltersForCommerce(
       optionsMap[element.label] = element.value;
     }
   });
-  //  add if condition for skill and tags
-  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState] as string);
+  // skillName/tagName are boolean maps, not comma-strings — flatten to a string before splitting.
+  const rawValue = filterState[type as keyof CatalogFilterState];
+  const selectedValues =
+    typeof rawValue === 'string'
+      ? rawValue
+      : getTruePropertiesAsString((rawValue as { [key: string]: boolean }) || {}) || '';
+  const loTypes = splitStringIntoArray(selectedValues);
   let value: any[] = [];
   loTypes.forEach(element => {
     if (optionsMap[element]) {
@@ -461,10 +513,6 @@ export function getIndividualFiltersForCommerce(
 
 export function sortList(list: Array<any>, paramName: string) {
   return [...list].sort((a, b) => a[paramName]?.trim().localeCompare(b[paramName]?.trim()));
-}
-
-export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
-  return input.split(delimiter);
 }
 
 export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, levels: string) {
@@ -547,6 +595,30 @@ export const fetchRecommendationData = async (recommendationCriteria: string, ur
 
 export const getFilterNames = (promise: any) => {
   return promise ? JsonApiParse(promise)?.data?.names : null;
+};
+type StructuredLocationFilterPayload = {
+  data?: { attributes?: { filters?: Array<{ id?: string; value?: unknown }> } };
+};
+
+// Raw-parsed (not JsonApiParse): this endpoint's JSON:API type isn't "data", so the flattening proxy doesn't apply.
+export const getStructuredLocationList = (
+  raw: string | StructuredLocationFilterPayload | null | undefined
+): Array<{ id: string; name: string }> | null => {
+  if (!raw) return null;
+
+  let payload: StructuredLocationFilterPayload;
+  try {
+    payload = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    return null;
+  }
+
+  const row = payload?.data?.attributes?.filters?.find(r => r?.id === 'locationId');
+  if (!row || !Array.isArray(row.value)) return null;
+
+  return (row.value as StructuredLocationRow[])
+    .filter(item => typeof item?.id === 'string' && item.id.trim() !== '')
+    .map(item => ({ id: item.id as string, name: formatLocationCompound(item) }));
 };
 export const getCatalogList = (catalogs: any) => {
   if (!catalogs) {

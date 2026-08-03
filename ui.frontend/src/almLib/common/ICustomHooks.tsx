@@ -15,7 +15,9 @@ import {
   PrimeLearningObject,
   PrimeUserBadge,
   WidgetTrainingFilters,
+  WidgetRecommendationFilters,
   PaginationParams,
+  PrimeRecommendation,
 } from '../models';
 import { FilterListObject } from '../utils/filters';
 import { CatalogFilterState } from '../store/reducers/catalog';
@@ -90,6 +92,10 @@ export default interface ICustomHooks {
     filters: WidgetTrainingFilters,
     pagination: PaginationParams
   ): Promise<{ trainings: PrimeLearningObject[]; next: string; meta?: any } | null>;
+  getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ): Promise<{ trainings: PrimeRecommendation[]; next: string; meta?: any } | null>;
   getCategoryWidgetData(
     filters: any,
     pagination: PaginationParams
@@ -99,4 +105,11 @@ export default interface ICustomHooks {
     type: string,
     selectedItemsFromStore: { [key: string]: boolean }
   ): Promise<FilterListObject[]>;
+  getExternalLearningSettings(): Promise<any>;
+  getExternalLearnings(params: QueryParams): Promise<JsonApiResponse>;
+  getExternalLearningsByUrl(url: string): Promise<JsonApiResponse>;
+  getExternalLearningById(id: string): Promise<JsonApiResponse>;
+  submitExternalLearning(payload: object): Promise<void>;
+  updateExternalLearning(id: string, payload: object): Promise<void>;
+  getUserById(userId: string): Promise<JsonApiResponse>;
 }

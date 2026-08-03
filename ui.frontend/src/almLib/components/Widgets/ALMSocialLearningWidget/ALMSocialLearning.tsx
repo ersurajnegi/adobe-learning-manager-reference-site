@@ -11,8 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import styles from './ALMSocialLearning.module.css';
-import { DEFAULT_USER_AVATAR_SVG } from '../../../utils/inline_svg';
-import SOCIAL_EMPTY_STATE from '../../../assets/images/social_empty_state.svg';
+import { DEFAULT_USER_AVATAR_SVG, SOCIAL_EMPTY_STATE_SVG } from '../../../utils/inline_svg';
 import { CARD_HEIGHT } from '../../../utils/widgets/common';
 import {
   GetTranslation,
@@ -85,6 +84,9 @@ const ALMSocialLearning = (props: any) => {
   };
 
   function isSocialLinkDisabled() {
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
     const isMobileWeb = getALMConfig().learnerMobileApp;
     return config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb;
@@ -108,11 +110,7 @@ const ALMSocialLearning = (props: any) => {
   function renderEmptyCard() {
     return (
       <figure className={styles.emptyBody}>
-        <img
-          src={SOCIAL_EMPTY_STATE}
-          alt={GetTranslation('social.empty', true)}
-          data-automationid="social-empty-state-image"
-        />
+        <div>{SOCIAL_EMPTY_STATE_SVG(GetTranslation('social.empty', true))}</div>
         <div className={styles.emptyContent}>
           <p className={styles.emptyCardConnectPeers}>
             {GetTranslation(`social.explore.message1`)}
@@ -308,8 +306,9 @@ const ALMSocialLearning = (props: any) => {
     );
   };
 
-  const heading = GetTranslation(`${widgetId}.title`);
-  const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const heading = GetTranslation(`${widgetId}.title`) || widget.attributes?.title;
+  const widgetDescription =
+    GetTranslation(`${widgetId}.description`) || widget.attributes?.description;
 
   const renderContent = () => {
     if (fetchingData) {

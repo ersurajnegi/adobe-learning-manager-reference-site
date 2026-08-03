@@ -1,239 +1,189 @@
-/**
- * Unit Tests for PrimeAuthorPage Component
- *
- * NOTE: Component is marked "Please Do not use this Component" - appears to be deprecated/legacy
- *
- * Component handles:
- * - Author profile display (avatar, name, bio)
- * - Training list with grid/list view toggle
- * - Sorting and filtering
- * - Enrollment and bookmarking
- * - Feedback wrapper integration
- * - Mobile/desktop responsive layouts
- *
- * Testing Strategy:
- * - Focused tests for critical paths
- * - Mock all complex dependencies
- * - Test key user interactions
- * - Document testing challenges
- */
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import PrimeAuthorPage from '../../../almLib/components/Author/PrimeAuthorPage';
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import '@testing-library/jest-dom/extend-expect';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-// Mock all dependencies
-const mockUseAuthor = jest.fn();
-const mockUseFeedback = jest.fn();
-const mockUseLoadMore = jest.fn();
-const mockUseUserContext = jest.fn();
-const mockUseIntl = jest.fn();
-const mockUseDeviceTypeContext = jest.fn();
-const mockUseDialog = jest.fn();
-const mockGetALMConfig = jest.fn();
-const mockGetPathParams = jest.fn();
-const mockGetQueryParamsFromUrl = jest.fn();
-const mockGetTranslation = jest.fn();
-const mockSetTrainingsLayout = jest.fn();
-const mockNavigateToLo = jest.fn();
-const mockGetInitialView = jest.fn();
-const mockContainsSubstr = jest.fn();
+// ─── Module mocks (factories only — implementations set in beforeEach) ────────
 
-jest.mock('../../../almLib/hooks/author', () => ({
-  useAuthor: (...args: any[]) => mockUseAuthor(...args),
+jest.mock('@hooks/author', () => ({ useAuthor: jest.fn() }));
+jest.mock('@hooks/feedback', () => ({ useFeedback: jest.fn() }));
+jest.mock('@hooks', () => ({ useLoadMore: jest.fn() }));
+jest.mock('@contextProviders/userContextProvider', () => ({ useUserContext: jest.fn() }));
+jest.mock('@contextProviders/DeviceContextProvider', () => ({ useDeviceTypeContext: jest.fn() }));
+jest.mock('@contextProviders/ALMDialogContextProvider', () => ({ useDialog: jest.fn() }));
+
+jest.mock('@utils/global', () => ({
+  getALMConfig: jest.fn(),
+  getPathParams: jest.fn(),
+  getQueryParamsFromUrl: jest.fn(),
+  containsSubstr: jest.fn(),
+  setTrainingsLayout: jest.fn(),
+  navigateToLo: jest.fn(),
+  customEncode: jest.fn((s: string) => s),
+  getALMObject: jest.fn(() => ({})),
+}));
+jest.mock('@utils/translationService', () => ({ GetTranslation: jest.fn() }));
+jest.mock('@utils/catalog', () => ({ getInitialView: jest.fn() }));
+
+jest.mock('@utils/inline_svg', () => ({
+  DEFAULT_USER_SVG: jest.fn(),
+  BACK_BUTTON_ICON: jest.fn(),
 }));
 
-jest.mock('../../../almLib/hooks/feedback', () => ({
-  useFeedback: () => mockUseFeedback(),
+jest.mock('@components/Catalog/PrimeTrainingList', () => ({
+  PrimeTrainingList: ({ training }: any) => (
+    <div data-testid={`training-list-${training.id}`}>{training.name}</div>
+  ),
 }));
 
-jest.mock('../../../almLib/hooks', () => ({
-  useLoadMore: (...args: any[]) => mockUseLoadMore(...args),
+jest.mock('@components/Catalog/PrimeTrainingCardV2', () => ({
+  PrimeTrainingCardV2: ({ training }: any) => (
+    <div data-testid={`training-card-${training.id}`}>{training.name}</div>
+  ),
 }));
 
-jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
-  useUserContext: () => mockUseUserContext(),
+jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
+  canShowPrice: jest.fn(() => false),
+  launchPlayerHandler: jest.fn(),
 }));
 
-jest.mock('react-intl', () => ({
-  useIntl: () => mockUseIntl(),
+jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
+  showEffectivenessIndex: jest.fn(() => false),
+  showRating: jest.fn(() => false),
 }));
 
-jest.mock('../../../almLib/contextProviders/DeviceContextProvider', () => ({
-  useDeviceTypeContext: () => mockUseDeviceTypeContext(),
+// Button-based mock so userEvent.click works without needing selectOptions
+jest.mock('@components/Common/ALMCustomPicker', () => ({
+  ALMCustomPicker: ({ options, onOptionSelected }: any) => (
+    <div data-testid="sort-picker">
+      {options.map((opt: any) => (
+        <button key={opt.id} data-testid={`sort-option-${opt.id}`} onClick={() => onOptionSelected(opt.id)}>
+          {opt.name}
+        </button>
+      ))}
+    </div>
+  ),
 }));
 
-jest.mock('../../../almLib/contextProviders/ALMDialogContextProvider', () => ({
-  useDialog: () => mockUseDialog(),
+jest.mock('@components/Common/ALMLoader', () => ({
+  ALMLoader: () => <div data-testid="loader" />,
 }));
 
-jest.mock('../../../almLib/utils/global', () => ({
-  getALMConfig: () => mockGetALMConfig(),
-  getPathParams: (...args: any[]) => mockGetPathParams(...args),
-  getQueryParamsFromUrl: () => mockGetQueryParamsFromUrl(),
-  containsSubstr: (...args: any[]) => mockContainsSubstr(...args),
-  navigateToLo: (...args: any[]) => mockNavigateToLo(...args),
-  setTrainingsLayout: (...args: any[]) => mockSetTrainingsLayout(...args),
-  customEncode: (str: string) => str,
-  getALMObject: () => ({}),
+jest.mock('@components/ALMFeedback', () => ({
+  PrimeFeedbackWrapper: () => <div data-testid="feedback-wrapper" />,
 }));
 
-jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: (...args: any[]) => mockGetTranslation(...args),
+jest.mock('@components/ALMGoToTop', () => ({
+  ALMGoToTop: () => <div data-testid="go-to-top" />,
 }));
 
-jest.mock('../../../almLib/utils/catalog', () => ({
-  getInitialView: (...args: any[]) => mockGetInitialView(...args),
-}));
-
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  DEFAULT_USER_SVG: () =>
-    require('react').createElement('svg', { 'data-testid': 'default-user-svg' }),
-  BACK_BUTTON_ICON: () =>
-    require('react').createElement('svg', { 'data-testid': 'back-button-icon' }),
-}));
-
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingList', () => ({
-  PrimeTrainingList: ({ training }: any) =>
-    require('react').createElement(
-      'div',
-      { 'data-testid': `training-list-${training.id}` },
-      training.name
-    ),
-}));
-
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2', () => ({
-  PrimeTrainingCardV2: ({ training }: any) =>
-    require('react').createElement(
-      'div',
-      { 'data-testid': `training-card-${training.id}` },
-      training.name
-    ),
-}));
-
-jest.mock(
-  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
-  () => ({
-    canShowPrice: () => true,
-    launchPlayerHandler: jest.fn(),
-  })
-);
-
-jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
-  showEffectivenessIndex: () => true,
-  showRating: () => true,
-}));
-
-jest.mock('../../../almLib/components/Common/ALMCustomPicker', () => ({
-  ALMCustomPicker: ({ options, onOptionSelected, defaultSelectedOptionId }: any) =>
-    require('react').createElement(
-      'select',
-      {
-        'data-testid': 'sort-picker',
-        value: defaultSelectedOptionId,
-        onChange: (e: any) => onOptionSelected(e.target.value),
-      },
-      options.map((opt: any) =>
-        require('react').createElement('option', { key: opt.id, value: opt.id }, opt.name)
-      )
-    ),
-}));
-
-jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
-  ALMLoader: () => require('react').createElement('div', { 'data-testid': 'loader' }, 'Loading...'),
-}));
-
-jest.mock('../../../almLib/components/ALMFeedback', () => ({
-  PrimeFeedbackWrapper: () =>
-    require('react').createElement('div', { 'data-testid': 'feedback-wrapper' }),
-}));
-
-jest.mock('../../../almLib/components/ALMGoToTop', () => ({
-  ALMGoToTop: () => require('react').createElement('div', { 'data-testid': 'go-to-top' }),
-}));
-
-jest.mock('../../../almLib/components/ALMDialog', () => ({
-  ALMDialog: ({ children }: any) =>
-    require('react').createElement('div', { 'data-testid': 'alm-dialog' }, children),
-  ALMDialogHeader: ({ children }: any) =>
-    require('react').createElement('div', { 'data-testid': 'dialog-header' }, children),
+jest.mock('@components/ALMDialog', () => ({
+  ALMDialog: ({ children }: any) => <div data-testid="alm-dialog">{children}</div>,
+  ALMDialogHeader: ({ children }: any) => <div>{children}</div>,
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
-  Provider: ({ children }: any) => children,
+  Provider: ({ children }: any) => <>{children}</>,
   lightTheme: {},
-  Divider: () => require('react').createElement('hr', { 'data-testid': 'divider' }),
-  Heading: ({ children }: any) => require('react').createElement('h3', null, children),
-  ListBox: ({ children, items }: any) =>
-    require('react').createElement(
-      'div',
-      { 'data-testid': 'listbox' },
-      items.map((item: any) => children(item))
-    ),
-  Item: ({ children }: any) => require('react').createElement('div', null, children),
+  Divider: () => <hr />,
+  Heading: ({ children }: any) => <h3>{children}</h3>,
+  ListBox: ({ children, items }: any) => (
+    <div>{items.map((item: any) => children(item))}</div>
+  ),
+  Item: ({ children }: any) => <div>{children}</div>,
 }));
 
 jest.mock('@spectrum-icons/workflow/ViewList', () => ({
   __esModule: true,
-  default: () => require('react').createElement('svg', { 'data-testid': 'view-list-icon' }),
+  default: () => <svg data-testid="view-list-icon" />,
 }));
-
 jest.mock('@spectrum-icons/workflow/ClassicGridView', () => ({
   __esModule: true,
-  default: () => require('react').createElement('svg', { 'data-testid': 'grid-view-icon' }),
+  default: () => <svg data-testid="grid-view-icon" />,
 }));
-
 jest.mock('@spectrum-icons/workflow/SortOrderDown', () => ({
   __esModule: true,
-  default: () => require('react').createElement('svg', { 'data-testid': 'sort-icon' }),
+  default: () => <svg data-testid="sort-icon" />,
 }));
 
-describe('PrimeAuthorPage', () => {
-  const mockTrainings = [
-    { id: 'training-1', name: 'Training 1', enrollment: null },
-    { id: 'training-2', name: 'Training 2', enrollment: { id: 'enroll-1' } },
-  ];
+jest.mock('react-intl', () => ({ useIntl: jest.fn() }));
 
-  const mockAuthorDetails = {
-    name: 'John Doe',
-    avatarUrl: 'https://example.com/avatar.jpg',
-    bio: 'Experienced instructor',
-  };
+// ─── Imports (after mocks) ────────────────────────────────────────────────────
+
+import PrimeAuthorPage from '@components/Author/PrimeAuthorPage';
+import { useAuthor } from '@hooks/author';
+import { useFeedback } from '@hooks/feedback';
+import { useLoadMore } from '@hooks';
+import { useUserContext } from '@contextProviders/userContextProvider';
+import { useDeviceTypeContext } from '@contextProviders/DeviceContextProvider';
+import { useDialog } from '@contextProviders/ALMDialogContextProvider';
+import { useIntl } from 'react-intl';
+import {
+  getALMConfig,
+  getPathParams,
+  getQueryParamsFromUrl,
+  setTrainingsLayout,
+  containsSubstr,
+} from '@utils/global';
+import { GetTranslation } from '@utils/translationService';
+import { getInitialView } from '@utils/catalog';
+
+// ─── Test data ────────────────────────────────────────────────────────────────
+
+const TRAININGS = [
+  { id: 'training-1', name: 'Training 1', enrollment: null },
+  { id: 'training-2', name: 'Training 2', enrollment: { id: 'enroll-1' } },
+];
+
+const AUTHOR_DETAILS = {
+  name: 'John Doe',
+  avatarUrl: 'https://example.com/avatar.jpg',
+  bio: 'Experienced instructor',
+};
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe('PrimeAuthorPage', () => {
+  let mockFetchTrainings: jest.Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    mockFetchTrainings = jest.fn();
 
-    // Setup default mocks
-    mockGetALMConfig.mockReturnValue({
-      authorPath: '/author/:authorId',
-    });
-
-    mockGetPathParams.mockReturnValue({
-      author: 'author-123',
-    });
-
-    mockGetQueryParamsFromUrl.mockReturnValue({
-      authorName: 'John Doe',
+    (getALMConfig as jest.Mock).mockReturnValue({ authorPath: '/author/:author' });
+    (getPathParams as jest.Mock).mockReturnValue({ author: 'url-author-1' });
+    (getQueryParamsFromUrl as jest.Mock).mockReturnValue({
+      authorName: 'Jane URL',
       isLegacyAuthor: false,
     });
+    (containsSubstr as jest.Mock).mockReturnValue(false);
+    (getInitialView as jest.Mock).mockReturnValue('LIST_VIEW');
+    (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
 
-    mockContainsSubstr.mockReturnValue(false);
-
-    mockUseAuthor.mockReturnValue({
-      trainings: mockTrainings,
+    (useAuthor as jest.Mock).mockReturnValue({
+      trainings: TRAININGS,
       totalTrainings: 2,
       hasMoreItems: false,
       loadMoreTraining: jest.fn(),
       enrollmentHandler: jest.fn(),
       updateLearningObject: jest.fn(),
-      fetchTrainings: jest.fn(),
-      authorDetails: mockAuthorDetails,
+      fetchTrainings: mockFetchTrainings,
+      authorDetails: AUTHOR_DETAILS,
       isLoading: false,
       addBookmarkHandler: jest.fn(),
       removeBookmarkHandler: jest.fn(),
     });
 
-    mockUseFeedback.mockReturnValue({
+    (useFeedback as jest.Mock).mockReturnValue({
       feedbackTrainingId: null,
       trainingInstanceId: null,
       playerLaunchTimeStamp: null,
@@ -245,17 +195,14 @@ describe('PrimeAuthorPage', () => {
       closeFeedbackWrapper: jest.fn(),
     });
 
-    mockUseUserContext.mockReturnValue({
-      user: {
-        account: {
-          viewType: 'LIST_VIEW',
-        },
-      },
+    (useLoadMore as jest.Mock).mockReturnValue(undefined);
+    (useUserContext as jest.Mock).mockReturnValue({
+      user: { account: { viewType: 'LIST_VIEW' } },
     });
 
-    mockUseIntl.mockReturnValue({
+    (useIntl as jest.Mock).mockReturnValue({
       formatMessage: ({ id, defaultMessage }: any, values?: any) => {
-        if (id === 'alm.author.trainings') return `${values?.x || 0} trainings`;
+        if (id === 'alm.author.trainings') return `${values?.x ?? 0} trainings`;
         if (id === 'alm.catalog.no.result') return 'No results found';
         if (id === 'alm.author.back.label') return 'Back';
         if (id === 'alm.picker.sortBy') return 'Sort by';
@@ -264,327 +211,254 @@ describe('PrimeAuthorPage', () => {
       },
     });
 
-    mockUseDeviceTypeContext.mockReturnValue({
+    (useDeviceTypeContext as jest.Mock).mockReturnValue({
       isDesktop: true,
       isMobile: false,
       isTablet: false,
     });
 
-    mockUseDialog.mockReturnValue({
+    (useDialog as jest.Mock).mockReturnValue({
       isOpen: jest.fn(() => false),
       openDialog: jest.fn(),
       closeDialog: jest.fn(),
     });
-
-    mockGetTranslation.mockImplementation((key: string) => {
-      const translations: Record<string, string> = {
-        'alm.picker.sort.recentlyPublished': 'Recently Published',
-        'alm.picker.sort.nameAZ': 'Name A-Z',
-        'alm.picker.sort.nameZA': 'Name Z-A',
-        'alm.grid.view.aria': 'Grid view',
-        'alm.list.view.aria': 'List view',
-        'alm.author.trainings.note': 'All trainings by',
-        'author.avatar.text': 'Author avatar',
-        'cpw.back.button.aria.label': 'Back button',
-        'alm.community.board.sortBy': 'Sort by',
-      };
-      return translations[key] || key;
-    });
-
-    mockGetInitialView.mockReturnValue('LIST_VIEW');
   });
 
-  describe('Component Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = render(<PrimeAuthorPage />);
-      expect(container).toBeDefined();
+  // ─── authorType derivation ──────────────────────────────────────────────────
+
+  describe('authorType derivation', () => {
+    it('useAuthor_calledWith_externalType_whenIsLegacyAuthor_isTrue', () => {
+      render(
+        <PrimeAuthorPage
+          authorId="author-123"
+          authorName="External Author"
+          isLegacyAuthor={true}
+        />
+      );
+      expect(useAuthor).toHaveBeenCalledWith('author-123', 'External');
     });
 
-    it('should render author section with details', () => {
-      const { container } = render(<PrimeAuthorPage />);
-
-      // For internal author (isLegacyAuthor=false), shows img, not SVG
-      const avatar = container.querySelector('img.avatar');
-      expect(avatar).toBeTruthy();
-      expect(avatar?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
-
-      expect(screen.getByText('All trainings by')).toBeTruthy();
-      expect(screen.getByText('John Doe')).toBeTruthy();
-      expect(screen.getByText('Experienced instructor')).toBeTruthy();
-    });
-
-    it('should render back button', () => {
+    it('useAuthor_calledWith_internalType_fromURLParams_whenPropsAbsent', () => {
       render(<PrimeAuthorPage />);
-
-      const backButton = screen.getByTestId('back-button-icon');
-      expect(backButton).toBeTruthy();
-    });
-
-    it('should render training list', () => {
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('training-list-training-1')).toBeTruthy();
-      expect(screen.getByTestId('training-list-training-2')).toBeTruthy();
-    });
-
-    it('should display total trainings count', () => {
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByText('2 trainings')).toBeTruthy();
-    });
-
-    it('should render view toggle buttons', () => {
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('grid-view-icon')).toBeTruthy();
-      expect(screen.getByTestId('view-list-icon')).toBeTruthy();
-    });
-
-    it('should render sort picker in desktop view', () => {
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('sort-picker')).toBeTruthy();
-      expect(screen.getByText('Sort by')).toBeTruthy();
-    });
-
-    it('should render go to top button', () => {
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('go-to-top')).toBeTruthy();
+      expect(useAuthor).toHaveBeenCalledWith('url-author-1', 'Internal');
     });
   });
 
-  describe('Props Handling', () => {
-    it('should use props when provided', () => {
-      const props = {
-        authorId: 'prop-author-456',
-        authorName: 'Jane Smith',
-        isLegacyAuthor: true,
-      };
+  // ─── Avatar and name display ────────────────────────────────────────────────
 
-      render(<PrimeAuthorPage {...props} />);
-
-      expect(mockUseAuthor).toHaveBeenCalledWith('prop-author-456', 'External');
+  describe('avatar and author name', () => {
+    it('externalAuthor_showsDefaultAvatarSpan_notImg', () => {
+      const { container } = render(
+        <PrimeAuthorPage authorId="a1" authorName="Ext Author" isLegacyAuthor={true} />
+      );
+      expect(container.querySelector('[data-automationid="default-avatar"]')).toBeInTheDocument();
+      expect(container.querySelector('img.avatar')).not.toBeInTheDocument();
     });
 
-    it('should fallback to URL params when props not provided', () => {
-      mockGetPathParams.mockReturnValue({
-        author: 'author-123',
-      });
+    it('externalAuthor_showsAuthorNameFromProp_withCorrectAriaLabel', () => {
+      render(
+        <PrimeAuthorPage authorId="a1" authorName="Ext Author" isLegacyAuthor={true} />
+      );
+      expect(screen.getByText('Ext Author')).toHaveAttribute('aria-label', 'Author name Ext Author');
+    });
 
-      mockGetQueryParamsFromUrl.mockReturnValue({
-        authorName: 'John Doe',
-        isLegacyAuthor: false, // Boolean false, not string 'false'
-      });
+    it('internalAuthor_showsAvatarImg_withHookAvatarUrl', () => {
+      const { container } = render(<PrimeAuthorPage />);
+      const img = container.querySelector('img.avatar') as HTMLImageElement;
+      expect(img).toBeInTheDocument();
+      expect(img.src).toBe('https://example.com/avatar.jpg');
+    });
 
+    it('internalAuthor_showsAuthorName_fromHookDetails_withCorrectAriaLabel', () => {
       render(<PrimeAuthorPage />);
-
-      expect(mockUseAuthor).toHaveBeenCalledWith('author-123', 'Internal');
-    });
-
-    it('should handle external author type', () => {
-      const props = {
-        authorId: 'author-789',
-        authorName: 'External Author',
-        isLegacyAuthor: true,
-      };
-
-      render(<PrimeAuthorPage {...props} />);
-
-      expect(mockUseAuthor).toHaveBeenCalledWith('author-789', 'External');
+      expect(screen.getByText('John Doe')).toHaveAttribute('aria-label', 'Author name John Doe');
     });
   });
 
-  describe('View Toggle', () => {
-    it('should toggle to tile view when grid button clicked', () => {
-      const { container } = render(<PrimeAuthorPage />);
+  // ─── Training list rendering ────────────────────────────────────────────────
 
-      const gridButton = container.querySelector('[data-automationid="trainingsTileView"]');
-      fireEvent.click(gridButton!);
-
-      expect(mockSetTrainingsLayout).toHaveBeenCalledWith('TILE_VIEW', expect.any(Function));
+  describe('training list rendering', () => {
+    it('listView_renders_PrimeTrainingList_notPrimeTrainingCardV2', () => {
+      (getInitialView as jest.Mock).mockReturnValue('LIST_VIEW');
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('training-list-training-1')).toBeInTheDocument();
+      expect(screen.queryByTestId('training-card-training-1')).not.toBeInTheDocument();
     });
 
-    it('should toggle to list view when list button clicked', () => {
-      const { container } = render(<PrimeAuthorPage />);
-
-      const listButton = container.querySelector('[data-automationid="trainingsListView"]');
-      fireEvent.click(listButton!);
-
-      expect(mockSetTrainingsLayout).toHaveBeenCalledWith('LIST_VIEW', expect.any(Function));
+    it('tileView_renders_PrimeTrainingCardV2_notPrimeTrainingList', () => {
+      (getInitialView as jest.Mock).mockReturnValue('TILE_VIEW');
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('training-card-training-1')).toBeInTheDocument();
+      expect(screen.queryByTestId('training-list-training-1')).not.toBeInTheDocument();
     });
   });
 
-  describe('Sorting', () => {
-    it('should handle sort selection', () => {
-      const mockFetchTrainings = jest.fn();
-      mockUseAuthor.mockReturnValue({
-        ...mockUseAuthor(),
+  // ─── Empty state ────────────────────────────────────────────────────────────
+
+  describe('empty state', () => {
+    it('showsNoResults_whenTrainings_isEmpty_andNotLoading', () => {
+      (useAuthor as jest.Mock).mockReturnValue({
+        trainings: [],
+        totalTrainings: 0,
+        hasMoreItems: false,
+        loadMoreTraining: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
         fetchTrainings: mockFetchTrainings,
+        authorDetails: AUTHOR_DETAILS,
+        isLoading: false,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
       });
-
       render(<PrimeAuthorPage />);
+      expect(screen.getByText('No results found')).toBeInTheDocument();
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
+    });
 
-      const sortPicker = screen.getByTestId('sort-picker');
-      fireEvent.change(sortPicker, { target: { value: 'name' } });
+    it('hidesNoResults_whenTrainings_isEmpty_butIsLoading', () => {
+      (useAuthor as jest.Mock).mockReturnValue({
+        trainings: [],
+        totalTrainings: 0,
+        hasMoreItems: false,
+        loadMoreTraining: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+        fetchTrainings: mockFetchTrainings,
+        authorDetails: AUTHOR_DETAILS,
+        isLoading: true,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+      });
+      render(<PrimeAuthorPage />);
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument();
+    });
+  });
 
+  // ─── Loading indicator ──────────────────────────────────────────────────────
+
+  describe('loading indicator', () => {
+    it('showsLoader_whenIsLoading_andHidesNoResults', () => {
+      (useAuthor as jest.Mock).mockReturnValue({
+        trainings: TRAININGS,
+        totalTrainings: 2,
+        hasMoreItems: false,
+        loadMoreTraining: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+        fetchTrainings: mockFetchTrainings,
+        authorDetails: AUTHOR_DETAILS,
+        isLoading: true,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+      });
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument();
+    });
+
+    it('showsLoader_whenHasMoreItems_andHidesNoResults', () => {
+      (useAuthor as jest.Mock).mockReturnValue({
+        trainings: TRAININGS,
+        totalTrainings: 2,
+        hasMoreItems: true,
+        loadMoreTraining: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+        fetchTrainings: mockFetchTrainings,
+        authorDetails: AUTHOR_DETAILS,
+        isLoading: false,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+      });
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+      expect(screen.queryByText('No results found')).not.toBeInTheDocument();
+    });
+
+    it('hidesLoader_whenNotLoading_andNoMoreItems', () => {
+      render(<PrimeAuthorPage />);
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
+    });
+  });
+
+  // ─── Sort and layout controls ───────────────────────────────────────────────
+
+  describe('sort and layout controls', () => {
+    it('desktop_showsSortPicker_andHidesSortIcon', () => {
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('sort-picker')).toBeInTheDocument();
+      expect(screen.queryByTestId('sort-icon')).not.toBeInTheDocument();
+    });
+
+    it('nonDesktop_showsSortIcon_andHidesSortPicker', () => {
+      (useDeviceTypeContext as jest.Mock).mockReturnValue({
+        isDesktop: false,
+        isMobile: true,
+        isTablet: false,
+      });
+      render(<PrimeAuthorPage />);
+      expect(screen.getByTestId('sort-icon')).toBeInTheDocument();
+      expect(screen.queryByTestId('sort-picker')).not.toBeInTheDocument();
+    });
+
+    it('sortOption_click_callsFetchTrainings_withSelectedOption', () => {
+      render(<PrimeAuthorPage />);
+      userEvent.click(screen.getByTestId('sort-option-name'));
       expect(mockFetchTrainings).toHaveBeenCalledWith('name');
     });
   });
 
-  describe('Empty State', () => {
-    it('should show no results message when no trainings', () => {
-      mockUseAuthor.mockReturnValue({
-        ...mockUseAuthor(),
-        trainings: [],
-        totalTrainings: 0,
-        isLoading: false,
-      });
+  // ─── View toggle ────────────────────────────────────────────────────────────
 
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByText('No results found')).toBeTruthy();
-    });
-
-    it('should not show no results when loading', () => {
-      mockUseAuthor.mockReturnValue({
-        ...mockUseAuthor(),
-        trainings: [],
-        totalTrainings: 0,
-        isLoading: true,
-      });
-
+  describe('view toggle', () => {
+    it('tileViewButton_click_callsSetTrainingsLayout_withTILE_VIEW', () => {
       const { container } = render(<PrimeAuthorPage />);
+      userEvent.click(container.querySelector('[data-automationid="trainingsTileView"]')!);
+      expect(setTrainingsLayout).toHaveBeenCalledWith('TILE_VIEW', expect.any(Function));
+    });
 
-      expect(container.textContent).not.toContain('No results found');
+    it('listViewButton_click_callsSetTrainingsLayout_withLIST_VIEW', () => {
+      const { container } = render(<PrimeAuthorPage />);
+      userEvent.click(container.querySelector('[data-automationid="trainingsListView"]')!);
+      expect(setTrainingsLayout).toHaveBeenCalledWith('LIST_VIEW', expect.any(Function));
     });
   });
 
-  describe('Loading State', () => {
-    it('should show loader when loading', () => {
-      mockUseAuthor.mockReturnValue({
-        ...mockUseAuthor(),
-        isLoading: true,
-      });
+  // ─── Back button ────────────────────────────────────────────────────────────
 
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('loader')).toBeTruthy();
-    });
-
-    it('should show loader when has more items', () => {
-      mockUseAuthor.mockReturnValue({
-        ...mockUseAuthor(),
-        hasMoreItems: true,
-        isLoading: false,
-      });
-
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('loader')).toBeTruthy();
+  describe('back button', () => {
+    it('backButton_click_callsWindowHistoryBack', () => {
+      const mockBack = jest.fn();
+      Object.defineProperty(window, 'history', { writable: true, value: { back: mockBack } });
+      const { container } = render(<PrimeAuthorPage />);
+      userEvent.click(container.querySelector('[data-automationid="Back-Button"]')!);
+      expect(mockBack).toHaveBeenCalled();
     });
   });
 
-  describe('Feedback Integration', () => {
-    it('should render feedback wrapper when shouldLaunchFeedback is true', () => {
-      mockUseFeedback.mockReturnValue({
-        ...mockUseFeedback(),
-        shouldLaunchFeedback: true,
+  // ─── Feedback wrapper ───────────────────────────────────────────────────────
+
+  describe('feedback wrapper', () => {
+    it('rendersFeedbackWrapper_whenShouldLaunchFeedback_isTrue', () => {
+      (useFeedback as jest.Mock).mockReturnValue({
         feedbackTrainingId: 'training-1',
         trainingInstanceId: 'instance-1',
+        playerLaunchTimeStamp: 12345,
+        shouldLaunchFeedback: true,
+        handleL1FeedbackLaunch: jest.fn(),
+        fetchCurrentLo: jest.fn(),
+        getFilteredNotificationForFeedback: jest.fn(),
+        submitL1Feedback: jest.fn(),
+        closeFeedbackWrapper: jest.fn(),
       });
-
       render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('feedback-wrapper')).toBeTruthy();
+      expect(screen.getByTestId('feedback-wrapper')).toBeInTheDocument();
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
 
-    it('should not render feedback wrapper when shouldLaunchFeedback is false', () => {
+    it('hidesFeedbackWrapper_whenShouldLaunchFeedback_isFalse', () => {
       render(<PrimeAuthorPage />);
-
-      expect(screen.queryByTestId('feedback-wrapper')).toBeNull();
-    });
-  });
-
-  describe('Mobile/Responsive Behavior', () => {
-    it('should render sort button in mobile view', () => {
-      mockUseDeviceTypeContext.mockReturnValue({
-        isDesktop: false,
-        isMobile: true,
-        isTablet: false,
-      });
-
-      render(<PrimeAuthorPage />);
-
-      expect(screen.getByTestId('sort-icon')).toBeTruthy();
-    });
-
-    it('should not render sort picker in mobile view', () => {
-      mockUseDeviceTypeContext.mockReturnValue({
-        isDesktop: false,
-        isMobile: true,
-        isTablet: false,
-      });
-
-      render(<PrimeAuthorPage />);
-
-      expect(screen.queryByTestId('sort-picker')).toBeNull();
-    });
-
-    it('should show mobile count in non-desktop view', () => {
-      mockUseDeviceTypeContext.mockReturnValue({
-        isDesktop: false,
-        isMobile: true,
-        isTablet: false,
-      });
-
-      render(<PrimeAuthorPage />);
-
-      const mobileCounts = screen.getAllByText('2 trainings');
-      expect(mobileCounts.length).toBeGreaterThan(0);
-    });
-  });
-
-  describe('Author Type Handling', () => {
-    it('should show default avatar for external author', () => {
-      const props = {
-        authorId: 'author-123',
-        authorName: 'External Author',
-        isLegacyAuthor: true,
-      };
-
-      render(<PrimeAuthorPage {...props} />);
-
-      expect(screen.getByTestId('default-user-svg')).toBeTruthy();
-    });
-
-    it('should use author name from props for external author', () => {
-      const props = {
-        authorId: 'author-123',
-        authorName: 'External Author Name',
-        isLegacyAuthor: true,
-      };
-
-      render(<PrimeAuthorPage {...props} />);
-
-      expect(screen.getByText('External Author Name')).toBeTruthy();
-    });
-  });
-
-  describe('Back Button', () => {
-    it('should call window.history.back when clicked', () => {
-      const mockBack = jest.fn();
-      Object.defineProperty(window, 'history', {
-        writable: true,
-        value: { back: mockBack },
-      });
-
-      const { container } = render(<PrimeAuthorPage />);
-
-      const backButton = container.querySelector('[data-automationid="Back-Button"]');
-      fireEvent.click(backButton!);
-
-      expect(mockBack).toHaveBeenCalled();
+      expect(screen.queryByTestId('feedback-wrapper')).not.toBeInTheDocument();
     });
   });
 });

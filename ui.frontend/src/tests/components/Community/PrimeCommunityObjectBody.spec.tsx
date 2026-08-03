@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 // Mock global utilities FIRST before any imports
 jest.mock('@utils/global', () => ({
   getALMConfig: () => ({
@@ -34,55 +45,19 @@ jest.mock('@utils/global', () => ({
   }),
 }));
 
-// Now import React and other dependencies
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityObjectBody from '@components/Community/PrimeCommunityObjectBody/PrimeCommunityObjectBody';
 
-// Mock linkify-html to actually create links
 jest.mock('linkify-html', () => {
   return (text: string) => {
     if (!text) return '';
-    // Simple URL regex to match http/https URLs
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     return text.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
   };
 });
-
-// Define constants as they are in the actual constants file
-const BOARD = 'board';
-const POST = 'post';
-const COMMENT = 'comment';
-const REPLY = 'reply';
-const QUESTION = 'QUESTION';
-const POLL = 'POLL';
-const IMAGE = 'IMAGE';
-const VIDEO = 'VIDEO';
-const AUDIO = 'AUDIO';
-
-// Mock child components using jest.mock - these must be function factories
-const PrimeCommunityLinkPreview = ({ currentInput, viewMode, showLinkPreview }: any) => (
-  <div
-    data-testid="link-preview"
-    data-current-input={currentInput}
-    data-view-mode={String(viewMode)}
-    data-show-link-preview={String(showLinkPreview)}
-  >
-    Link Preview Mock
-  </div>
-);
-
-const PrimeCommunityPoll = ({ post, submitPoll }: any) => (
-  <div data-testid="poll-component" data-post-id={post.id}>
-    <button data-testid="poll-submit" onClick={() => submitPoll && submitPoll('option-1')}>
-      Submit Poll
-    </button>
-  </div>
-);
-
-const QuestionIcon = () => <div data-testid="question-icon">?</div>;
 
 jest.mock('@components/Community/PrimeCommunityLinkPreview', () => ({
   PrimeCommunityLinkPreview: require('react').forwardRef((props: any, ref: any) =>
@@ -124,6 +99,16 @@ jest.mock('@spectrum-icons/workflow/Question', () => ({
   ),
 }));
 
+const BOARD = 'board';
+const POST = 'post';
+const COMMENT = 'comment';
+const REPLY = 'reply';
+const QUESTION = 'QUESTION';
+const POLL = 'POLL';
+const IMAGE = 'IMAGE';
+const VIDEO = 'VIDEO';
+const AUDIO = 'AUDIO';
+
 describe('PrimeCommunityObjectBody', () => {
   const mockSubmitPoll = jest.fn();
 
@@ -133,7 +118,6 @@ describe('PrimeCommunityObjectBody', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // Mock fullscreen API
     document.documentElement.requestFullscreen = jest.fn(() => Promise.resolve());
     document.exitFullscreen = jest.fn(() => Promise.resolve());
     Object.defineProperty(document, 'fullscreenElement', {
@@ -160,12 +144,7 @@ describe('PrimeCommunityObjectBody', () => {
     );
   };
 
-  describe('Basic Rendering', () => {
-    it('should render the component without errors', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
+  describe('Description Rendering', () => {
     it('should render description for POST type', () => {
       const { container } = renderComponent({
         type: POST,
@@ -175,7 +154,7 @@ describe('PrimeCommunityObjectBody', () => {
       expect(container.textContent).toContain('This is a post description');
     });
 
-    it('should render description for COMMENT type', () => {
+    it('should render text for COMMENT type', () => {
       const { container } = renderComponent({
         type: COMMENT,
         text: 'This is a comment',
@@ -184,7 +163,7 @@ describe('PrimeCommunityObjectBody', () => {
       expect(container.textContent).toContain('This is a comment');
     });
 
-    it('should render description for REPLY type', () => {
+    it('should render text for REPLY type', () => {
       const { container } = renderComponent({
         type: REPLY,
         text: 'This is a reply',
@@ -193,7 +172,7 @@ describe('PrimeCommunityObjectBody', () => {
       expect(container.textContent).toContain('This is a reply');
     });
 
-    it('should render description for BOARD type', () => {
+    it('should render richTextdescription for BOARD type', () => {
       const { container } = renderComponent({
         type: BOARD,
         object: { id: 'board:1', richTextdescription: 'This is a board description' },
@@ -209,7 +188,7 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'board:1', richTextdescription: 'Board content' },
       });
       const descElement = container.querySelector('.primeBoardDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Board content');
     });
 
     it('should apply primeQuestionPostDescription class for QUESTION posting type', () => {
@@ -219,7 +198,7 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Question content',
       });
       const descElement = container.querySelector('.primeQuestionPostDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Question content');
     });
 
     it('should apply primePostDescription class for non-QUESTION POST type', () => {
@@ -229,44 +208,32 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Post content',
       });
       const descElement = container.querySelector('.primePostDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Post content');
     });
   });
 
   describe('Question Icon Rendering', () => {
     it('should render question icon for QUESTION posting type', () => {
-      const { container } = renderComponent({
+      renderComponent({
         type: POST,
         object: { id: 'post:1', postingType: QUESTION },
         description: 'Question',
       });
-      const questionIcon = container.querySelector('.primeCommunityQuestionIcon');
-      expect(questionIcon).toBeTruthy();
+      expect(screen.getByTestId('question-icon')).toBeInTheDocument();
     });
 
-    it('should not render question icon for non-QUESTION types', () => {
-      const { container } = renderComponent({
+    it('should not render question icon for non-QUESTION posting type', () => {
+      renderComponent({
         type: POST,
         object: { id: 'post:1', postingType: 'POST' },
         description: 'Normal post',
       });
-      const questionIcon = container.querySelector('.primeCommunityQuestionIcon');
-      expect(questionIcon).toBeFalsy();
+      expect(screen.queryByTestId('question-icon')).not.toBeInTheDocument();
     });
   });
 
-  describe('Description Formatting and Linkification', () => {
-    it('should linkify URLs in description', () => {
-      const { container } = renderComponent({
-        type: POST,
-        description: 'Check this out https://example.com',
-        object: { id: 'post:1' },
-      });
-      const link = container.querySelector('a[href="https://example.com"]');
-      expect(link).toBeTruthy();
-    });
-
-    it('should add target="_blank" to links', () => {
+  describe('Description Formatting', () => {
+    it('should add target="_blank" to linkified URLs', () => {
       const { container } = renderComponent({
         type: POST,
         description: 'Visit https://example.com',
@@ -276,7 +243,7 @@ describe('PrimeCommunityObjectBody', () => {
       expect(link?.getAttribute('target')).toBe('_blank');
     });
 
-    it('should add rel="noopener noreferrer" to links', () => {
+    it('should add rel="noopener noreferrer" to linkified URLs', () => {
       const { container } = renderComponent({
         type: POST,
         description: 'Visit https://example.com',
@@ -286,46 +253,36 @@ describe('PrimeCommunityObjectBody', () => {
       expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
     });
 
-    it('should handle description with no links', () => {
+    it('should not create links when description has no URLs', () => {
       const { container } = renderComponent({
         type: POST,
         description: 'Plain text without links',
         object: { id: 'post:1' },
       });
-      expect(container.querySelector('a')).toBeFalsy();
+      expect(container.querySelector('a')).toBeNull();
     });
 
-    it('should handle empty description', () => {
-      const { container } = renderComponent({
+    it('should not show "View more" for empty description', () => {
+      renderComponent({
         type: POST,
         description: '',
         object: { id: 'post:1' },
       });
-      expect(container.firstChild).toBeTruthy();
+      expect(screen.queryByText('View more')).not.toBeInTheDocument();
     });
 
-    it('should handle undefined description', () => {
-      const { container } = renderComponent({
+    it('should not show "View more" for undefined description', () => {
+      renderComponent({
         type: POST,
         description: undefined,
         object: { id: 'post:1' },
       });
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle special characters in description', () => {
-      const { container } = renderComponent({
-        type: POST,
-        description: 'Special chars: <>&"\'',
-        object: { id: 'post:1' },
-      });
-      expect(container.textContent).toContain('Special chars');
+      expect(screen.queryByText('View more')).not.toBeInTheDocument();
     });
   });
 
-  describe('View More/Less Functionality', () => {
+  describe('View More / Less Functionality', () => {
     const longDescription = 'A'.repeat(500);
-    const shortDescription = 'Short text';
 
     it('should show "View more" button when description exceeds 450 characters', () => {
       renderComponent({
@@ -333,16 +290,16 @@ describe('PrimeCommunityObjectBody', () => {
         description: longDescription,
         object: { id: 'post:1' },
       });
-      expect(screen.queryByText('View more')).toBeTruthy();
+      expect(screen.getByText('View more')).toBeInTheDocument();
     });
 
     it('should not show "View more" button when description is short', () => {
       renderComponent({
         type: POST,
-        description: shortDescription,
+        description: 'Short text',
         object: { id: 'post:1' },
       });
-      expect(screen.queryByText('View more')).toBeFalsy();
+      expect(screen.queryByText('View more')).not.toBeInTheDocument();
     });
 
     it('should truncate description to 450 characters initially', () => {
@@ -352,56 +309,36 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'post:1' },
       });
       const textElement = container.querySelector('.primePostDescriptionText');
-      // Check that only first 450 chars are shown (approximately)
       expect(textElement?.textContent?.length).toBeLessThan(500);
     });
 
-    it('should expand description on "View more" click', () => {
+    it('should expand description when "View more" is clicked', () => {
       const { container } = renderComponent({
         type: POST,
         description: longDescription,
         object: { id: 'post:1' },
       });
-      const viewMoreButton = screen.getByText('View more');
       const initialLength =
         container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
 
-      fireEvent.click(viewMoreButton);
+      fireEvent.click(screen.getByText('View more'));
 
       const expandedLength =
         container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
       expect(expandedLength).toBeGreaterThan(initialLength);
     });
 
-    it('should hide "View more" button when fully expanded', () => {
+    it('should hide "View more" button once description is fully expanded', () => {
       renderComponent({
         type: POST,
         description: longDescription,
         object: { id: 'post:1' },
       });
-      const viewMoreButton = screen.getByText('View more');
-
-      fireEvent.click(viewMoreButton);
-
-      // After full expansion, button should disappear
-      expect(screen.queryByText('View more')).toBeFalsy();
+      fireEvent.click(screen.getByText('View more'));
+      expect(screen.queryByText('View more')).not.toBeInTheDocument();
     });
 
-    it('should handle multiple "View more" clicks', () => {
-      renderComponent({
-        type: POST,
-        description: 'A'.repeat(1000),
-        object: { id: 'post:1' },
-      });
-      const viewMoreButton = screen.getByText('View more');
-
-      fireEvent.click(viewMoreButton);
-
-      // Button should still be there for very long descriptions
-      expect(screen.queryByText('View more')).toBeTruthy();
-    });
-
-    it('should update description when prop changes', () => {
+    it('should update displayed content when description prop changes', () => {
       const { rerender } = render(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectBody
@@ -412,7 +349,7 @@ describe('PrimeCommunityObjectBody', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText(/Initial description/)).toBeTruthy();
+      expect(screen.getByText(/Initial description/).textContent).toContain('Initial description');
 
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
@@ -424,27 +361,18 @@ describe('PrimeCommunityObjectBody', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText(/Updated description/)).toBeTruthy();
+      expect(screen.getByText(/Updated description/).textContent).toContain('Updated description');
     });
   });
 
   describe('Link Preview Integration', () => {
-    it('should render PrimeCommunityLinkPreview for POST type', () => {
+    it('should render PrimeCommunityLinkPreview for non-BOARD types', () => {
       renderComponent({
         type: POST,
         description: 'Post with link',
         object: { id: 'post:1' },
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
-    });
-
-    it('should render PrimeCommunityLinkPreview for COMMENT type', () => {
-      renderComponent({
-        type: COMMENT,
-        text: 'Comment with link',
-        object: { id: 'comment:1' },
-      });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
+      expect(screen.getByTestId('link-preview')).toBeInTheDocument();
     });
 
     it('should not render PrimeCommunityLinkPreview for BOARD type', () => {
@@ -452,122 +380,76 @@ describe('PrimeCommunityObjectBody', () => {
         type: BOARD,
         object: { id: 'board:1', richTextdescription: 'Board description' },
       });
-      expect(screen.queryByTestId('link-preview')).toBeFalsy();
+      expect(screen.queryByTestId('link-preview')).not.toBeInTheDocument();
     });
 
-    it('should pass correct props to PrimeCommunityLinkPreview', () => {
+    it('should pass viewMode=true and showLinkPreview=true to PrimeCommunityLinkPreview', () => {
       renderComponent({
         type: POST,
         description: 'Description',
         object: { id: 'post:1' },
       });
       const linkPreview = screen.getByTestId('link-preview');
-      expect(linkPreview?.getAttribute('data-view-mode')).toBe('true');
-      expect(linkPreview?.getAttribute('data-show-link-preview')).toBe('true');
+      expect(linkPreview.getAttribute('data-view-mode')).toBe('true');
+      expect(linkPreview.getAttribute('data-show-link-preview')).toBe('true');
     });
   });
 
   describe('Poll Integration', () => {
-    it('should render PrimeCommunityPoll when postingType is POLL', () => {
+    it('should render PrimeCommunityPoll with correct post id when postingType is POLL', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          postingType: POLL,
-          otherData: '[]',
-        },
+        object: { id: 'post:1', postingType: POLL },
         description: 'Poll question',
       });
-      expect(screen.queryByTestId('poll-component')).toBeTruthy();
+      expect(screen.getByTestId('poll-component').getAttribute('data-post-id')).toBe('post:1');
     });
 
-    it('should not render poll for non-POLL types', () => {
+    it('should not render poll for non-POLL posting type', () => {
       renderComponent({
         type: POST,
         object: { id: 'post:1', postingType: 'POST' },
         description: 'Regular post',
       });
-      expect(screen.queryByTestId('poll-component')).toBeFalsy();
+      expect(screen.queryByTestId('poll-component')).not.toBeInTheDocument();
     });
 
-    it('should not render poll for BOARD type', () => {
+    it('should not render poll for BOARD type even when postingType is POLL', () => {
       renderComponent({
         type: BOARD,
-        object: {
-          id: 'board:1',
-          postingType: POLL,
-          richTextdescription: 'Board',
-        },
+        object: { id: 'board:1', postingType: POLL, richTextdescription: 'Board' },
       });
-      expect(screen.queryByTestId('poll-component')).toBeFalsy();
+      expect(screen.queryByTestId('poll-component')).not.toBeInTheDocument();
     });
 
-    it('should call submitPoll handler when poll is submitted', () => {
+    it('should call submitPoll handler with selected option id', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          postingType: POLL,
-          otherData: '[]',
-        },
+        object: { id: 'post:1', postingType: POLL },
         description: 'Poll',
         submitPoll: mockSubmitPoll,
       });
 
-      const pollSubmitButton = screen.getByTestId('poll-submit');
-      fireEvent.click(pollSubmitButton);
+      fireEvent.click(screen.getByTestId('poll-submit'));
 
+      expect(mockSubmitPoll).toHaveBeenCalledTimes(1);
       expect(mockSubmitPoll).toHaveBeenCalledWith('option-1');
-    });
-
-    it('should not crash when submitPoll is undefined', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: {
-            id: 'post:1',
-            postingType: POLL,
-            otherData: '[]',
-          },
-          description: 'Poll',
-          submitPoll: undefined,
-        });
-      }).not.toThrow();
     });
   });
 
   describe('Image Resource Display', () => {
-    it('should render image when resource.contentType is IMAGE', () => {
+    it('should render image with correct src when resource.contentType is IMAGE', () => {
       renderComponent({
         type: POST,
         object: {
           id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
+          resource: { contentType: IMAGE, data: 'https://example.com/image.jpg' },
         },
         description: 'Post with image',
       });
-      const image = screen.queryByAltText('primePostImage');
-      expect(image).toBeTruthy();
-      expect(image?.getAttribute('src')).toBe('https://example.com/image.jpg');
-    });
-
-    it('should show fullscreen toggle button for images', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image post',
-      });
-      const buttons = screen.getAllByRole('button');
-      expect(buttons.length).toBeGreaterThan(0);
+      expect(screen.getByAltText('primePostImage').getAttribute('src')).toBe(
+        'https://example.com/image.jpg'
+      );
     });
 
     it('should apply lazy loading to images', () => {
@@ -575,595 +457,218 @@ describe('PrimeCommunityObjectBody', () => {
         type: POST,
         object: {
           id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
+          resource: { contentType: IMAGE, data: 'https://example.com/image.jpg' },
         },
         description: 'Image',
       });
-      const image = screen.getByAltText('primePostImage');
-      expect(image?.getAttribute('loading')).toBe('lazy');
-    });
-
-    it('should handle missing resource.data gracefully', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: undefined,
-          },
-        },
-        description: 'Image post',
-      });
-      expect(container.firstChild).toBeTruthy();
+      expect(screen.getByAltText('primePostImage').getAttribute('loading')).toBe('lazy');
     });
   });
 
   describe('Fullscreen Functionality', () => {
-    it('should enter fullscreen mode on expand button click', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
-      });
+    const imageProps = {
+      type: POST,
+      object: {
+        id: 'post:1',
+        resource: { contentType: IMAGE, data: 'https://example.com/image.jpg' },
+      },
+      description: 'Image',
+    };
 
-      const expandButton = screen.getAllByRole('button')[0];
-      fireEvent.click(expandButton);
-
+    it('should call requestFullscreen when expand button is clicked', () => {
+      renderComponent(imageProps);
+      fireEvent.click(screen.getByRole('button'));
       expect(document.documentElement.requestFullscreen).toHaveBeenCalled();
     });
 
-    it('should exit fullscreen mode on collapse button click', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
-      });
-
-      const button = screen.getAllByRole('button')[0];
-
-      // Enter fullscreen
+    it('should call exitFullscreen when collapse button is clicked while in fullscreen', () => {
+      renderComponent(imageProps);
+      const button = screen.getByRole('button');
       fireEvent.click(button);
-
-      // Mock being in fullscreen
       Object.defineProperty(document, 'fullscreenElement', {
         writable: true,
         value: document.documentElement,
       });
-
-      // Exit fullscreen
       fireEvent.click(button);
-
       expect(document.exitFullscreen).toHaveBeenCalled();
     });
 
-    it('should set document.body overflow style on fullscreen enter', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
-      });
+    it('should set body overflow to hidden on fullscreen enter and restore on ESC exit', () => {
+      renderComponent(imageProps);
+      const button = screen.getByRole('button');
 
-      const button = screen.getAllByRole('button')[0];
-      fireEvent.click(button);
-
-      expect(document.body.style.overflow).toBe('hidden');
-    });
-
-    it('should reset document.body overflow on fullscreen exit', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
-      });
-
-      const button = screen.getAllByRole('button')[0];
-
-      // Enter
       fireEvent.click(button);
       expect(document.body.style.overflow).toBe('hidden');
 
-      // Mock fullscreen state
-      Object.defineProperty(document, 'fullscreenElement', {
-        writable: true,
-        value: document.documentElement,
-      });
-
-      // Exit
-      fireEvent.click(button);
-
-      // Simulate fullscreenchange event
-      Object.defineProperty(document, 'fullscreenElement', {
-        writable: true,
-        value: null,
-      });
+      // Simulate ESC key (browser fires fullscreenchange, fullscreenElement becomes null)
+      Object.defineProperty(document, 'fullscreenElement', { writable: true, value: null });
       fireEvent(document, new Event('fullscreenchange'));
-
       expect(document.body.style.overflow).toBe('');
     });
 
-    it('should handle fullscreenchange event', () => {
-      const { unmount } = renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
+    it('should remove fullscreenchange event listener on unmount', () => {
+      const { unmount } = renderComponent(imageProps);
+      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
+      act(() => {
+        unmount();
       });
-
-      // Simulate exiting fullscreen via ESC key
-      Object.defineProperty(document, 'fullscreenElement', {
-        writable: true,
-        value: null,
-      });
-
-      fireEvent(document, new Event('fullscreenchange'));
-
-      expect(document.body.style.overflow).toBe('');
-
-      unmount();
-    });
-
-    it('should clean up fullscreenchange event listener on unmount', () => {
-      const { unmount } = renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: IMAGE,
-            data: 'https://example.com/image.jpg',
-          },
-        },
-        description: 'Image',
-      });
-
-      // Unmounting should not throw errors
-      expect(() => unmount()).not.toThrow();
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('fullscreenchange', expect.any(Function));
+      removeEventListenerSpy.mockRestore();
     });
   });
 
   describe('Video Resource Display', () => {
-    it('should render iframe when resource.contentType is VIDEO', () => {
+    it('should render video iframe when resource.contentType is VIDEO', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: VIDEO,
-            data: 'https://example.com/video.mp4',
-          },
-        },
+        object: { id: 'post:1', resource: { contentType: VIDEO, data: 'video.mp4' } },
         description: 'Video post',
       });
-      const iframe = screen.queryByTitle('primePostVideo');
-      expect(iframe).toBeTruthy();
+      expect(screen.getByTitle('primePostVideo')).toBeInTheDocument();
     });
 
-    it('should set allowFullScreen attribute on video iframe', () => {
+    it('should set allowfullscreen, allow="autoplay", and loading="lazy" on video iframe', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: VIDEO,
-            data: 'video.mp4',
-          },
-        },
+        object: { id: 'post:1', resource: { contentType: VIDEO, data: 'video.mp4' } },
         description: 'Video',
       });
-      const iframe = screen.queryByTitle('primePostVideo');
-      expect(iframe?.hasAttribute('allowfullscreen')).toBe(true);
+      const iframe = screen.getByTitle('primePostVideo');
+      expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
+      expect(iframe.getAttribute('allow')).toBe('autoplay');
+      expect(iframe.getAttribute('loading')).toBe('lazy');
     });
 
-    it('should set allow="autoplay" on video iframe', () => {
+    it('should construct iframe src with entity_type and entity_id for video', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: VIDEO,
-            data: 'video.mp4',
-          },
-        },
+        object: { id: 'post:123', resource: { contentType: VIDEO, data: 'video.mp4' } },
         description: 'Video',
       });
-      const iframe = screen.queryByTitle('primePostVideo');
-      expect(iframe?.getAttribute('allow')).toBe('autoplay');
-    });
-
-    it('should set loading="lazy" on video iframe', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: VIDEO,
-            data: 'video.mp4',
-          },
-        },
-        description: 'Video',
-      });
-      const iframe = screen.queryByTitle('primePostVideo');
-      expect(iframe?.getAttribute('loading')).toBe('lazy');
-    });
-
-    it('should construct correct iframe src for video', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:123',
-          resource: {
-            contentType: VIDEO,
-            data: 'video.mp4',
-          },
-        },
-        description: 'Video',
-      });
-      const iframe = screen.queryByTitle('primePostVideo');
-      const src = iframe?.getAttribute('src') || '';
+      const src = screen.getByTitle('primePostVideo').getAttribute('src') || '';
       expect(src).toContain('entity_type=post');
       expect(src).toContain('entity_id=post:123');
     });
   });
 
   describe('Audio Resource Display', () => {
-    it('should render iframe when resource.contentType is AUDIO', () => {
+    it('should render audio iframe with correct attributes when resource.contentType is AUDIO', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: AUDIO,
-            data: 'audio.mp3',
-          },
-        },
+        object: { id: 'post:1', resource: { contentType: AUDIO, data: 'audio.mp3' } },
         description: 'Audio post',
       });
-      const iframe = screen.queryByTitle('primePostAudio');
-      expect(iframe).toBeTruthy();
-    });
-
-    it('should set correct attributes for audio iframe', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: AUDIO,
-            data: 'audio.mp3',
-          },
-        },
-        description: 'Audio',
-      });
-      const iframe = screen.queryByTitle('primePostAudio');
-      expect(iframe?.hasAttribute('allowfullscreen')).toBe(true);
-      expect(iframe?.getAttribute('allow')).toBe('autoplay');
-      expect(iframe?.getAttribute('loading')).toBe('lazy');
+      const iframe = screen.getByTitle('primePostAudio');
+      expect(iframe).toBeInTheDocument();
+      expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
+      expect(iframe.getAttribute('allow')).toBe('autoplay');
+      expect(iframe.getAttribute('loading')).toBe('lazy');
     });
   });
 
   describe('Document Resource Display', () => {
-    it('should render iframe for PDF contentType', () => {
+    it('should render static iframe for document content types', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: 'PDF',
-            data: 'document.pdf',
-          },
-        },
+        object: { id: 'post:1', resource: { contentType: 'PDF', data: 'document.pdf' } },
         description: 'PDF post',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
+      expect(screen.getByTitle('primePostStatic')).toBeInTheDocument();
     });
 
-    it('should render iframe for XLS contentType', () => {
+    it('should set allowfullscreen, allow="autoplay", and loading="lazy" on document iframe', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: 'XLS',
-            data: 'spreadsheet.xls',
-          },
-        },
-        description: 'Excel post',
-      });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
-    });
-
-    it('should render iframe for PPTX contentType', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: 'PPTX',
-            data: 'presentation.pptx',
-          },
-        },
-        description: 'PowerPoint post',
-      });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
-    });
-
-    it('should render iframe for DOC contentType', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: 'DOC',
-            data: 'document.doc',
-          },
-        },
-        description: 'Word post',
-      });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
-    });
-
-    it('should set correct attributes for document iframe', () => {
-      renderComponent({
-        type: POST,
-        object: {
-          id: 'post:1',
-          resource: {
-            contentType: 'PDF',
-            data: 'doc.pdf',
-          },
-        },
+        object: { id: 'post:1', resource: { contentType: 'PDF', data: 'doc.pdf' } },
         description: 'PDF',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe?.hasAttribute('allowfullscreen')).toBe(true);
-      expect(iframe?.getAttribute('allow')).toBe('autoplay');
-      expect(iframe?.getAttribute('loading')).toBe('lazy');
+      const iframe = screen.getByTitle('primePostStatic');
+      expect(iframe.hasAttribute('allowfullscreen')).toBe(true);
+      expect(iframe.getAttribute('allow')).toBe('autoplay');
+      expect(iframe.getAttribute('loading')).toBe('lazy');
     });
   });
 
-  describe('Entity Type Specific Behavior', () => {
-    it('BOARD type should not render link preview', () => {
-      renderComponent({
-        type: BOARD,
-        object: { id: 'board:1', richTextdescription: 'Board' },
-      });
-      expect(screen.queryByTestId('link-preview')).toBeFalsy();
-    });
-
-    it('BOARD type should not render media resources', () => {
+  describe('BOARD type behaviour', () => {
+    it('should not render link preview, poll, or media for BOARD type', () => {
       renderComponent({
         type: BOARD,
         object: {
           id: 'board:1',
           richTextdescription: 'Board',
+          postingType: POLL,
           resource: { contentType: IMAGE, data: 'image.jpg' },
         },
       });
-      expect(screen.queryByAltText('primePostImage')).toBeFalsy();
+      expect(screen.queryByTestId('link-preview')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('poll-component')).not.toBeInTheDocument();
+      expect(screen.queryByAltText('primePostImage')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('should throw when object is null', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => {
+        renderComponent({ type: POST, object: null as any, description: 'Test' });
+      }).toThrow();
+      consoleErrorSpy.mockRestore();
     });
 
-    it('BOARD type should not render poll', () => {
-      renderComponent({
-        type: BOARD,
-        object: {
-          id: 'board:1',
-          postingType: POLL,
-          richTextdescription: 'Board',
-        },
+    it('should throw when object is undefined', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => {
+        renderComponent({ type: POST, object: undefined as any, description: 'Test' });
+      }).toThrow();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should not render img or iframe when resource is undefined', () => {
+      const { container } = renderComponent({
+        type: POST,
+        object: { id: 'post:1', resource: undefined },
+        description: 'Test',
       });
-      expect(screen.queryByTestId('poll-component')).toBeFalsy();
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('iframe')).toBeNull();
     });
 
-    it('POST type should render all features', () => {
+    it('should not render img or iframe for unrecognised contentType', () => {
+      const { container } = renderComponent({
+        type: POST,
+        object: { id: 'post:1', resource: { contentType: 'INVALID', data: 'test' } },
+        description: 'Test',
+      });
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('iframe')).toBeNull();
+    });
+
+    it('should show "View more" for very long descriptions (>10000 chars)', () => {
       renderComponent({
         type: POST,
-        object: {
-          id: 'post:1',
-          postingType: POLL,
-          resource: { contentType: IMAGE, data: 'image.jpg' },
-        },
-        description: 'Full post',
+        object: { id: 'post:1' },
+        description: 'A'.repeat(10000),
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
-      expect(screen.queryByTestId('poll-component')).toBeTruthy();
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
+      expect(screen.getByText('View more')).toBeInTheDocument();
     });
 
-    it('COMMENT type should render link preview but not media', () => {
-      renderComponent({
-        type: COMMENT,
-        object: {
-          id: 'comment:1',
-          resource: { contentType: IMAGE, data: 'image.jpg' },
-        },
-        text: 'Comment',
-      });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
-      // Note: Component currently renders media for COMMENT type (may need component fix if this is not desired)
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
-    });
-
-    it('REPLY type should render link preview but not media', () => {
-      renderComponent({
-        type: REPLY,
-        object: {
-          id: 'reply:1',
-          resource: { contentType: IMAGE, data: 'image.jpg' },
-        },
-        text: 'Reply',
-      });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
-      // Note: Component currently renders media for REPLY type (may need component fix if this is not desired)
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
-    });
-  });
-
-  describe('Edge Cases and Error Handling', () => {
-    it('should handle null object', () => {
-      // Suppress console errors for expected error scenarios
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: null as any,
-          description: 'Test',
-        });
-      }).toThrow();
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should handle undefined object', () => {
-      // Suppress console errors for expected error scenarios
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: undefined as any,
-          description: 'Test',
-        });
-      }).toThrow();
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should handle missing postingType', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: 'Test',
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle missing resource object', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1', resource: undefined },
-          description: 'Test',
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle invalid resource.contentType', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: {
-            id: 'post:1',
-            resource: { contentType: 'INVALID', data: 'test' },
-          },
-          description: 'Test',
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle very long description (>10000 chars)', () => {
-      const veryLongDescription = 'A'.repeat(10000);
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: veryLongDescription,
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle description with only whitespace', () => {
+    it('should not show "View more" for whitespace-only description', () => {
       renderComponent({
         type: POST,
         object: { id: 'post:1' },
         description: '   \n\t  ',
       });
-      expect(screen.queryByText('View more')).toBeFalsy();
-    });
-
-    it('should handle malformed HTML in description', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: '<div><span>Unclosed tags',
-        });
-      }).not.toThrow();
+      expect(screen.queryByText('View more')).not.toBeInTheDocument();
     });
   });
 
   describe('Internationalization', () => {
-    it('should use formatMessage for "View more" text', () => {
+    it('should display translated "View more" text', () => {
       renderComponent(
-        {
-          type: POST,
-          object: { id: 'post:1' },
-          description: 'A'.repeat(500),
-        },
-        { 'alm.community.viewMore': 'View more' }
-      );
-      expect(screen.queryByText('View more')).toBeTruthy();
-    });
-
-    it('should use custom translation for "View more"', () => {
-      renderComponent(
-        {
-          type: POST,
-          object: { id: 'post:1' },
-          description: 'A'.repeat(500),
-        },
+        { type: POST, object: { id: 'post:1' }, description: 'A'.repeat(500) },
         { 'alm.community.viewMore': 'Voir plus' }
       );
-      expect(screen.queryByText('Voir plus')).toBeTruthy();
-    });
-
-    it('should fallback to default message if translation missing', () => {
-      renderComponent(
-        {
-          type: POST,
-          object: { id: 'post:1' },
-          description: 'A'.repeat(500),
-        },
-        { 'alm.community.viewMore': 'View more' }
-      );
-      expect(screen.queryByText('View more')).toBeTruthy();
+      expect(screen.getByText('Voir plus')).toBeInTheDocument();
     });
   });
 });

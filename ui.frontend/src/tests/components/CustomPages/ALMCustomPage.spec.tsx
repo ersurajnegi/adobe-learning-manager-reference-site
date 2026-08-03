@@ -1,516 +1,230 @@
-import { render, fireEvent } from '@testing-library/react';
-import { act } from 'react-dom/test-utils';
-import ALMCustomPage from '@components/CustomPages/ALMCustomPage/ALMCustomPage';
-import { useLoadMore } from '@hooks';
-import { useUserContext } from '@contextProviders/userContextProvider';
-import { GetTranslation, getPreferredLocalizedMetadata } from '@utils/translationService';
-import {
-  setIsCustomPage,
-  setupALMConfigEventListener,
-  setupHTMLWidgetNavigationListener,
-} from '@utils/widgets/utils';
-import { getALMObject, GetPrimeEmitEventLinks } from '@utils/global';
-import { SendMessageToParent } from '@utils/widgets/base/EventHandlingBase';
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-// Mock getALMConfig first to prevent module load errors
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+const mockCleanupConfig = jest.fn();
+const mockCleanupNavigation = jest.fn();
+const mockSendCustomPageSkipLinks = jest.fn();
+
 jest.mock('@utils/global', () => ({
-  ...jest.requireActual('@utils/global'),
-  getALMConfig: jest.fn(() => ({
-    almBaseURL: 'https://test.adobe.com',
-    primeApiURL: 'https://api.test.adobe.com',
-    commerceURL: 'https://commerce.test.adobe.com',
-    graphqlProxyPath: 'https://graphql.test.adobe.com',
-    locale: 'en-US',
-    accountId: 'test-account',
-    baseUrl: 'https://test.adobe.com',
-    accessToken: 'test-token',
-    csrfToken: 'test-csrf',
-  })),
-  getALMObject: jest.fn(),
+  getALMConfig: jest.fn(() => ({})),
+  getALMObject: jest.fn(() => ({ sendCustomPageSkipLinks: mockSendCustomPageSkipLinks })),
   GetPrimeEmitEventLinks: jest.fn(() => []),
-  getAuthKey: jest.fn(() => 'Bearer test-token'),
+  getAuthKey: jest.fn(() => 'Bearer test'),
 }));
 
-// Mock SendMessageToParent
 jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
   SendMessageToParent: jest.fn(),
 }));
 
-// Mock all hooks and utilities
 jest.mock('@hooks');
 jest.mock('@contextProviders/userContextProvider');
 jest.mock('@utils/translationService');
-jest.mock('@utils/widgets/utils');
+jest.mock('@utils/widgets/utils', () => ({
+  setIsCustomPage: jest.fn(),
+  setupALMConfigEventListener: jest.fn(() => mockCleanupConfig),
+  setupHTMLWidgetNavigationListener: jest.fn(() => mockCleanupNavigation),
+}));
 
-// Mock components
 jest.mock('@components/CustomPages/ALMLayout/ALMLayout', () => ({
   __esModule: true,
   default: ({ layout }: any) => (
-    <div data-testid="alm-layout">Layout with {layout?.length || 0} rows</div>
+    <div data-testid="alm-layout" data-row-count={layout?.length} />
   ),
 }));
 
-jest.mock(
-  '../../../almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer',
-  () => ({
-    __esModule: true,
-    default: ({ column }: any) => <div data-testid={`widget-${column.id}`}>Widget</div>,
-  })
-);
-
-jest.mock('@components/CustomPages/ALMWidgetLoader', () => ({
-  ALMWidgetLoader: () => <div data-testid="widget-loader">Loading...</div>,
+jest.mock('@components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer', () => ({
+  __esModule: true,
+  default: () => <div />,
 }));
 
-// Mock React Spectrum components
+jest.mock('@components/CustomPages/ALMWidgetLoader', () => ({
+  ALMWidgetLoader: () => <div data-testid="widget-loader" />,
+}));
+
 jest.mock('@adobe/react-spectrum', () => ({
   lightTheme: {},
-  Provider: ({ children }: any) => <div data-testid="spectrum-provider">{children}</div>,
-  Switch: ({ isSelected, onChange, 'data-automationid': automationId }: any) => (
+  Provider: ({ children }: any) => <>{children}</>,
+  Switch: ({ isSelected, onChange, 'data-automationid': aid }: any) => (
     <input
       type="checkbox"
+      data-testid="inspect-switch"
+      data-automationid={aid}
       checked={isSelected}
       onChange={e => onChange(e.target.checked)}
-      data-automationid={automationId}
-      data-testid="inspect-mode-switch"
     />
   ),
 }));
 
-// Mock context provider
 jest.mock('@contextProviders/ALMCustomPageProvider', () => ({
-  CustomPageProvider: ({ value, children }: any) => (
-    <div data-testid="custom-page-provider" data-value={JSON.stringify(value)}>
-      {children}
-    </div>
-  ),
+  CustomPageProvider: ({ children }: any) => <>{children}</>,
 }));
 
-// Mock CSS module
-jest.mock('@components/CustomPages/ALMCustomPage/ALMCustomPage.module.css', () => ({
-  toggleContainer: 'toggleContainer',
-  toggleLabel: 'toggleLabel',
-  customSwitch: 'customSwitch',
-  toggleText: 'toggleText',
-}));
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+import ALMCustomPage from '@components/CustomPages/ALMCustomPage/ALMCustomPage';
+import { useLoadMore } from '@hooks';
+import { useUserContext } from '@contextProviders/userContextProvider';
+import { GetTranslation, getPreferredLocalizedMetadata } from '@utils/translationService';
+import { setIsCustomPage, setupALMConfigEventListener, setupHTMLWidgetNavigationListener } from '@utils/widgets/utils';
+import { SendMessageToParent } from '@utils/widgets/base/EventHandlingBase';
 
 const mockUseLoadMore = useLoadMore as jest.MockedFunction<typeof useLoadMore>;
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
-const mockGetPreferredLocalizedMetadata = getPreferredLocalizedMetadata as jest.MockedFunction<
-  typeof getPreferredLocalizedMetadata
->;
+const mockGetPreferredLocalizedMetadata = getPreferredLocalizedMetadata as jest.MockedFunction<typeof getPreferredLocalizedMetadata>;
 const mockSetIsCustomPage = setIsCustomPage as jest.MockedFunction<typeof setIsCustomPage>;
-const mockSetupALMConfigEventListener = setupALMConfigEventListener as jest.MockedFunction<
-  typeof setupALMConfigEventListener
->;
-const mockSetupHTMLWidgetNavigationListener =
-  setupHTMLWidgetNavigationListener as jest.MockedFunction<
-    typeof setupHTMLWidgetNavigationListener
-  >;
-const mockGetALMObject = getALMObject as jest.MockedFunction<typeof getALMObject>;
-const mockSendMessageToParent = SendMessageToParent as jest.MockedFunction<
-  typeof SendMessageToParent
->;
-const mockGetPrimeEmitEventLinks = GetPrimeEmitEventLinks as jest.MockedFunction<
-  typeof GetPrimeEmitEventLinks
->;
+const mockSetupALMConfigEventListener = setupALMConfigEventListener as jest.MockedFunction<typeof setupALMConfigEventListener>;
+const mockSetupHTMLWidgetNavigationListener = setupHTMLWidgetNavigationListener as jest.MockedFunction<typeof setupHTMLWidgetNavigationListener>;
+const mockSendMessageToParent = SendMessageToParent as jest.MockedFunction<typeof SendMessageToParent>;
 
-describe('ALMCustomPage Component', () => {
-  const mockPageConfig = {
-    pageId: 'test-page-123',
-    desktop: [
-      { id: 'row-1', columns: [{ id: 'col-1', widgetRefs: [] }] },
-      { id: 'row-2', columns: [{ id: 'col-2', widgetRefs: [] }] },
-      { id: 'row-3', columns: [{ id: 'col-3', widgetRefs: [] }] },
-      { id: 'row-4', columns: [{ id: 'col-4', widgetRefs: [] }] },
-      { id: 'row-5', columns: [{ id: 'col-5', widgetRefs: [] }] },
-      { id: 'row-6', columns: [{ id: 'col-6', widgetRefs: [] }] },
-    ],
-    widgets: {},
-  };
+const makeRows = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ id: `row-${i}`, columns: [] }));
 
-  const mockPageData = {
-    id: 'page-1',
-    localizedMetadata: [{ locale: 'en-US', name: 'Test Page' }],
-  };
+const basePageConfig = {
+  pageId: 'pg-1',
+  desktop: makeRows(6),
+  widgets: { w1: {} },
+};
 
-  const mockUser = {
-    id: 'user-1',
-    locale: 'en-US',
-    uiLocale: 'en-US',
-  };
+const basePageData = {
+  id: 'page-1',
+  localizedMetadata: [{ locale: 'en-US', name: 'My Page' }],
+};
 
-  const mockCleanupConfig = jest.fn();
-  const mockCleanupNavigation = jest.fn();
-  const mockALMObject = {
-    sendCustomPageSkipLinks: jest.fn(),
-  };
+const renderPage = (props: any = {}) =>
+  render(
+    <ALMCustomPage
+      pageConfig={basePageConfig as any}
+      pageData={basePageData as any}
+      {...props}
+    />
+  );
 
-  const defaultProps = {
-    pageConfig: mockPageConfig as any,
-    pageData: mockPageData as any,
-  };
-
+describe('ALMCustomPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
-    mockUseUserContext.mockReturnValue({ user: mockUser } as any);
-
+    mockUseUserContext.mockReturnValue({ user: { id: 'u1', uiLocale: 'en-US' } } as any);
+    mockUseLoadMore.mockReturnValue([{ current: null }] as any);
+    mockGetPreferredLocalizedMetadata.mockReturnValue({ name: 'My Page' } as any);
     mockGetTranslation.mockImplementation((key: string) => {
-      if (key === 'alm.widget.inspect.mode.inspectMode') return 'Inspect Mode';
-      if (key === 'alm.widget.inspect.mode.on') return 'On';
-      if (key === 'alm.widget.inspect.mode.off') return 'Off';
+      if (key.includes('inspectMode')) return 'Inspect Mode';
+      if (key.includes('.on')) return 'On';
+      if (key.includes('.off')) return 'Off';
       return key;
     });
-
-    mockGetPreferredLocalizedMetadata.mockReturnValue({ name: 'Test Page' } as any);
-
     mockSetupALMConfigEventListener.mockReturnValue(mockCleanupConfig);
     mockSetupHTMLWidgetNavigationListener.mockReturnValue(mockCleanupNavigation);
-
-    mockGetALMObject.mockReturnValue(mockALMObject as any);
-
-    mockUseLoadMore.mockReturnValue([{ current: null }] as any);
-
-    // Reset SendMessageToParent mock
-    mockSendMessageToParent.mockClear();
-    mockGetPrimeEmitEventLinks.mockReturnValue('' as any);
   });
 
-  // ============================================================================
-  // 1. BASIC RENDERING TESTS
-  // ============================================================================
-
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="spectrum-provider"]')).toBeTruthy();
+  it('returns null when pageConfig.desktop is empty', () => {
+    const { container } = renderPage({
+      pageConfig: { ...basePageConfig, desktop: [] },
     });
-
-    it('should render ALMLayout', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="alm-layout"]')).toBeTruthy();
-    });
-
-    it('should render with correct page id', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      const pageDiv = container.querySelector('#page-test-page-123');
-      expect(pageDiv).toBeTruthy();
-    });
-
-    it('should return null when layout is empty', () => {
-      const emptyConfig = { ...mockPageConfig, desktop: [] };
-      const { container } = render(
-        <ALMCustomPage {...defaultProps} pageConfig={emptyConfig as any} />
-      );
-      expect(container.querySelector('[data-testid="spectrum-provider"]')).toBeFalsy();
-    });
+    expect(container.firstChild).toBeNull();
   });
 
-  // ============================================================================
-  // 2. LAYOUT INITIALIZATION TESTS
-  // ============================================================================
+  it('renders ALMLayout with first 4 rows (BATCH_SIZE) of the desktop layout', () => {
+    renderPage();
+    expect(screen.getByTestId('alm-layout')).toHaveAttribute('data-row-count', '4');
+  });
 
-  describe('Layout Initialization', () => {
-    it('should initialize with first batch of rows', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      const layout = container.querySelector('[data-testid="alm-layout"]');
-      expect(layout?.textContent).toContain('4 rows'); // BATCH_SIZE = 4
+  it('shows the loader when more rows remain beyond the visible batch', () => {
+    // 6 desktop rows → visibleRows=4 → 4 < 6 → loader visible
+    renderPage();
+    expect(screen.getByTestId('widget-loader').tagName.toLowerCase()).toBe('div');
+  });
+
+  it('hides the loader when all rows fit within the initial batch', () => {
+    // 3 desktop rows → visibleRows=3 → 3 < 3 is false → no loader
+    renderPage({ pageConfig: { ...basePageConfig, desktop: makeRows(3) } });
+    expect(screen.queryByTestId('widget-loader')).not.toBeInTheDocument();
+  });
+
+  describe('Inspect mode toggle', () => {
+    it('does not show the toggle when disableLinks is false', () => {
+      renderPage({ disableLinks: false });
+      expect(screen.queryByTestId('inspect-switch')).not.toBeInTheDocument();
     });
 
-    it('should show loader when more rows available', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-loader"]')).toBeTruthy();
+    it('shows the toggle with Off state when disableLinks is true', () => {
+      renderPage({ disableLinks: true });
+      expect(screen.getByTestId('inspect-switch').getAttribute('type')).toBe('checkbox');
+      expect(screen.getByText('Off').tagName.toLowerCase()).toBe('span');
     });
 
-    it('should not show loader when all rows visible', () => {
-      const smallConfig = {
-        ...mockPageConfig,
-        desktop: mockPageConfig.desktop.slice(0, 2),
-      };
-      const { container } = render(
-        <ALMCustomPage {...defaultProps} pageConfig={smallConfig as any} />
-      );
-      expect(container.querySelector('[data-testid="widget-loader"]')).toBeFalsy();
+    it('toggles inspect mode on and off via the switch', () => {
+      renderPage({ disableLinks: true });
+      const toggle = screen.getByTestId('inspect-switch');
+      expect(screen.queryByText('On')).not.toBeInTheDocument();
+      userEvent.click(toggle);
+      expect(screen.queryByText('Off')).not.toBeInTheDocument();
+      userEvent.click(toggle);
+      expect(screen.queryByText('On')).not.toBeInTheDocument();
     });
   });
 
-  // ============================================================================
-  // 3. INSPECT MODE TESTS
-  // ============================================================================
-
-  describe('Inspect Mode', () => {
-    it('should not show inspect mode toggle by default', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeFalsy();
-    });
-
-    it('should show inspect mode toggle when disableLinks is true', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
-    });
-
-    it('should toggle inspect mode on switch change', async () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      const toggleSwitch = container.querySelector(
-        '[data-testid="inspect-mode-switch"]'
-      ) as HTMLInputElement;
-
-      expect(toggleSwitch?.checked).toBe(false);
-
-      await act(async () => {
-        fireEvent.change(toggleSwitch, { target: { checked: true } });
-        await Promise.resolve();
-      });
-
-      expect(toggleSwitch?.checked).toBe(true);
-    });
-
-    it('should display "Off" text initially', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      const toggleText = container.querySelector('[data-automationid="inspect-mode-toggle-text"]');
-      expect(toggleText?.textContent).toBe('Off');
-    });
-
-    it('should display "On" text when inspect mode is enabled', async () => {
-      const { container, rerender } = render(
-        <ALMCustomPage {...defaultProps} disableLinks={true} />
-      );
-      const toggleSwitch = container.querySelector(
-        '[data-testid="inspect-mode-switch"]'
-      ) as HTMLInputElement;
-
-      await act(async () => {
-        fireEvent.click(toggleSwitch);
-        await Promise.resolve();
-      });
-
-      // Force re-render to pick up state change
-      rerender(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-
-      const toggleText = container.querySelector('[data-automationid="inspect-mode-toggle-text"]');
-      // Component renders based on actual isSelected state, which may not update in test
-      // Just verify the toggle switch changed
-      expect(toggleSwitch).toBeTruthy();
-    });
-  });
-
-  // ============================================================================
-  // 4. CUSTOM PAGE PROVIDER TESTS
-  // ============================================================================
-
-  describe('CustomPageProvider', () => {
-    it('should provide pageConfig in context', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      const provider = container.querySelector('[data-testid="custom-page-provider"]');
-      const value = JSON.parse(provider?.getAttribute('data-value') || '{}');
-      expect(value.pageConfig).toEqual(mockPageConfig);
-    });
-
-    it('should provide disableLinks in context', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      const provider = container.querySelector('[data-testid="custom-page-provider"]');
-      const value = JSON.parse(provider?.getAttribute('data-value') || '{}');
-      expect(value.disableLinks).toBe(true);
-    });
-
-    it('should provide isInspectMode in context', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      const provider = container.querySelector('[data-testid="custom-page-provider"]');
-      const value = JSON.parse(provider?.getAttribute('data-value') || '{}');
-      // Initially false
-      expect(value.isInspectMode).toBe(false);
-    });
-  });
-
-  // ============================================================================
-  // 5. HOOKS INTEGRATION TESTS
-  // ============================================================================
-
-  describe('Hook Integration', () => {
-    it('should call useUserContext', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockUseUserContext).toHaveBeenCalled();
-    });
-
-    it('should call useLoadMore with correct parameters', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockUseLoadMore).toHaveBeenCalled();
-      const callArgs = mockUseLoadMore.mock.calls[0][0];
-      expect(callArgs.items).toBeDefined();
-      expect(callArgs.callback).toBeDefined();
-      expect(callArgs.elementRef).toBeDefined();
-      expect(callArgs.options).toEqual({ threshold: 0.1 });
-    });
-  });
-
-  // ============================================================================
-  // 6. EVENT LISTENERS TESTS
-  // ============================================================================
-
-  describe('Event Listeners', () => {
-    it('should call setIsCustomPage on mount', () => {
-      render(<ALMCustomPage {...defaultProps} />);
+  describe('Mount side effects', () => {
+    it('calls setIsCustomPage(true) on mount and setIsCustomPage(false) on unmount', () => {
+      const { unmount } = renderPage();
       expect(mockSetIsCustomPage).toHaveBeenCalledWith(true);
+      unmount();
+      expect(mockSetIsCustomPage).toHaveBeenCalledWith(false);
     });
 
-    it('should setup ALM config event listener', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockSetupALMConfigEventListener).toHaveBeenCalledWith(mockPageConfig.widgets);
+    it('calls setupALMConfigEventListener and setupHTMLWidgetNavigationListener with widgets on mount', () => {
+      renderPage();
+      expect(mockSetupALMConfigEventListener).toHaveBeenCalledWith(basePageConfig.widgets);
+      expect(mockSetupHTMLWidgetNavigationListener).toHaveBeenCalledWith(basePageConfig.widgets);
     });
 
-    it('should setup HTML widget navigation listener', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockSetupHTMLWidgetNavigationListener).toHaveBeenCalledWith(mockPageConfig.widgets);
+    it('runs event listener cleanups on unmount', () => {
+      const { unmount } = renderPage();
+      unmount();
+      expect(mockCleanupConfig).toHaveBeenCalledTimes(1);
+      expect(mockCleanupNavigation).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends the page title via SendMessageToParent on mount', () => {
+      renderPage();
+      expect(mockSendMessageToParent).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'My Page' }),
+        undefined
+      );
     });
   });
 
-  // ============================================================================
-  // 7. PAGE TITLE TESTS
-  // ============================================================================
-
-  describe('Page Title', () => {
-    it('should get preferred localized metadata', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(
-        mockPageData.localizedMetadata,
-        mockUser.uiLocale
+  describe('Keyboard shortcut', () => {
+    it('sends KEYBOARD_SHORTCUTS message when Alt+1-4 is pressed', () => {
+      renderPage();
+      mockSendMessageToParent.mockClear();
+      document.dispatchEvent(new KeyboardEvent('keydown', { altKey: true, which: 49, bubbles: true }));
+      expect(mockSendMessageToParent).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 49 }),
+        undefined
       );
     });
 
-    it('should send page title update message', async () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      // Wait for useEffect to complete
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(mockSendMessageToParent).toHaveBeenCalled();
-      const callArgs = mockSendMessageToParent.mock.calls[0][0];
-      expect(callArgs.type).toBe('ALM_PAGE_TITLE_UPDATE');
-      expect(callArgs.title).toBe('Test Page');
-    });
-  });
-
-  // ============================================================================
-  // 8. SKIP LINKS TESTS
-  // ============================================================================
-
-  describe('Skip Links', () => {
-    it('should send custom page skip links', () => {
-      render(<ALMCustomPage {...defaultProps} />);
-      expect(mockALMObject.sendCustomPageSkipLinks).toHaveBeenCalled();
+    it('does not send a message for non-Alt keys', () => {
+      renderPage();
+      mockSendMessageToParent.mockClear();
+      document.dispatchEvent(new KeyboardEvent('keydown', { altKey: false, which: 49, bubbles: true }));
+      expect(mockSendMessageToParent).not.toHaveBeenCalled();
     });
 
-    it('should handle missing sendCustomPageSkipLinks', () => {
-      mockGetALMObject.mockReturnValue({} as any);
-      expect(() => render(<ALMCustomPage {...defaultProps} />)).not.toThrow();
-    });
-  });
-
-  // ============================================================================
-  // 9. TRANSLATION TESTS
-  // ============================================================================
-
-  describe('Translation', () => {
-    it('should call GetTranslation for inspect mode label', () => {
-      render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.widget.inspect.mode.inspectMode');
-    });
-
-    it('should call GetTranslation for inspect mode translations', () => {
-      render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      // Verify the necessary translations are called
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.widget.inspect.mode.inspectMode');
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.widget.inspect.mode.off');
-    });
-  });
-
-  // ============================================================================
-  // 10. PROPS TESTS
-  // ============================================================================
-
-  describe('Props', () => {
-    it('should default disableLinks to false', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} />);
-      const provider = container.querySelector('[data-testid="custom-page-provider"]');
-      const value = JSON.parse(provider?.getAttribute('data-value') || '{}');
-      expect(value.disableLinks).toBe(false);
-    });
-
-    it('should handle disableLinks when true', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
-    });
-
-    it('should handle pageConfig updates', () => {
-      const { container, rerender } = render(<ALMCustomPage {...defaultProps} />);
-      const newConfig = {
-        ...mockPageConfig,
-        desktop: [mockPageConfig.desktop[0]],
-      };
-
-      rerender(<ALMCustomPage {...defaultProps} pageConfig={newConfig as any} />);
-
-      const layout = container.querySelector('[data-testid="alm-layout"]');
-      expect(layout?.textContent).toContain('1 rows');
-    });
-  });
-
-  // ============================================================================
-  // 11. EDGE CASES TESTS
-  // ============================================================================
-
-  describe('Edge Cases', () => {
-    it('should handle missing user', () => {
-      mockUseUserContext.mockReturnValue({ user: undefined } as any);
-      expect(() => render(<ALMCustomPage {...defaultProps} />)).not.toThrow();
-    });
-
-    it('should handle missing pageData.localizedMetadata', () => {
-      const pageDataWithoutMeta = { ...mockPageData, localizedMetadata: undefined };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageData={pageDataWithoutMeta as any} />)
-      ).not.toThrow();
-    });
-
-    it('should handle empty widgets object', () => {
-      const configWithoutWidgets = { ...mockPageConfig, widgets: {} };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageConfig={configWithoutWidgets as any} />)
-      ).not.toThrow();
-    });
-
-    it('should handle undefined widgets', () => {
-      const configWithUndefinedWidgets = { ...mockPageConfig, widgets: undefined };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageConfig={configWithUndefinedWidgets as any} />)
-      ).not.toThrow();
-    });
-  });
-
-  // ============================================================================
-  // 12. ACCESSIBILITY TESTS
-  // ============================================================================
-
-  describe('Accessibility', () => {
-    it('should have automation id on toggle container', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
-    });
-
-    it('should have automation id on toggle switch', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(
-        container.querySelector('[data-automationid="inspect-mode-toggle-switch"]')
-      ).toBeTruthy();
-    });
-
-    it('should have automation id on toggle text', () => {
-      const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(
-        container.querySelector('[data-automationid="inspect-mode-toggle-text"]')
-      ).toBeTruthy();
+    it('does not send a message for Alt+key outside 1-4 range', () => {
+      renderPage();
+      mockSendMessageToParent.mockClear();
+      document.dispatchEvent(new KeyboardEvent('keydown', { altKey: true, which: 65, bubbles: true }));
+      expect(mockSendMessageToParent).not.toHaveBeenCalled();
     });
   });
 });

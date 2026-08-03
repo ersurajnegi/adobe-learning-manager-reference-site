@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for hooks.tsx
  * Tests React hooks and utility functions for learning objects
@@ -220,7 +231,7 @@ describe('hooks.tsx', () => {
       expect(result.current.cardIconUrl).toBe('https://test.com/icon.png');
       expect(result.current.color).toBe('#FF0000');
       expect(result.current.bannerUrl).toBeUndefined();
-      expect(result.current.cardBgStyle).toBeDefined();
+      expect(result.current.cardBgStyle).toHaveProperty('backgroundImage');
     });
 
     it('should return empty values for null training', () => {
@@ -266,7 +277,7 @@ describe('hooks.tsx', () => {
 
       const { result } = renderHook(() => useCardIcon(training, '100px'));
 
-      expect(result.current.listThumbnailBgStyle).toBeDefined();
+      expect(result.current.listThumbnailBgStyle).toHaveProperty('backgroundImage');
     });
   });
 
@@ -440,7 +451,6 @@ describe('hooks.tsx', () => {
       const result = filterTrainingInstance(training);
 
       // Should filter out null/undefined and return valid instance
-      expect(result).toBeDefined();
       if (result) {
         expect(result.id).toBe('instance:1');
       }

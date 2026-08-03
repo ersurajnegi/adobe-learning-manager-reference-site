@@ -1,0 +1,5 @@
+---
+alwaysApply: false
+globs: "ui.frontend/src/**/*.ts,ui.frontend/src/**/*.tsx"
+---
+@../.agents/rules/code-rules.mdc

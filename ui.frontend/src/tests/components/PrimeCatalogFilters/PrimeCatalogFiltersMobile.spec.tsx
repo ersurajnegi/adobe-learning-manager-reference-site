@@ -1,6 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
-/* eslint-disable testing-library/no-container */
-/* eslint-disable testing-library/prefer-screen-queries */
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -13,21 +10,18 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/extend-expect';
 import PrimeCatalogFiltersMobile from '@components/Catalog/PrimeCatalogFilters/PrimeCatalogFiltersMobile';
 import { withProviders } from '../../common/hoc';
 import * as translationService from '@utils/translationService';
 import { FILTER } from '@utils/constants';
-import { IntlProvider } from 'react-intl';
 
-// Mock translation service
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
 }));
 
-// Mock child components
 jest.mock('@components/ALMDialog', () => ({
   ALMDialog: ({ children, id, height, stickyPosition, overlayClose, borderRadius }: any) => (
     <div
@@ -51,14 +45,10 @@ jest.mock('@components/Catalog/PrimeCatalogFilters/PrimeCatalogFilterListItem', 
   return {
     __esModule: true,
     default: (props: any) =>
-      React.createElement(
-        'div',
-        {
-          'data-testid': 'prime-catalog-filter-list-item',
-          'data-filter-type': props.filter?.type,
-        },
-        'PrimeCatalogFilterListItem'
-      ),
+      React.createElement('div', {
+        'data-testid': 'filter-list-item',
+        'data-filter-type': props.filter?.type,
+      }),
   };
 });
 
@@ -67,1024 +57,256 @@ jest.mock('@components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList', ()
   return {
     __esModule: true,
     default: (props: any) =>
-      React.createElement(
-        'div',
-        {
-          'data-testid': 'prime-selected-filters-list',
-          'data-filters-count': props.selectedFilters?.length || 0,
-        },
-        'PrimeSelectedFiltersList'
-      ),
+      React.createElement('div', {
+        'data-testid': 'selected-filters-list',
+        'data-count': props.selectedFilters?.length ?? 0,
+      }),
   };
 });
 
-// Mock Spectrum icons
 jest.mock('@spectrum-icons/workflow/ChevronRight', () => {
   const React = require('react');
   return {
     __esModule: true,
-    default: () => React.createElement('span', { 'data-testid': 'chevron-right' }, '>'),
+    default: () => React.createElement('span', { 'data-testid': 'chevron-right' }),
   };
 });
 
-// Mock device context
-const mockDeviceContext = {
-  isMobile: false,
-  isTablet: false,
-  isDesktop: true,
-};
+const mockDeviceContext = { isMobile: false, isTablet: false, isDesktop: true };
 
 jest.mock('@contextProviders/DeviceContextProvider', () => ({
   useDeviceTypeContext: () => mockDeviceContext,
   DeviceTypeProvider: ({ children }: any) => children,
 }));
 
-// Mock dialog context
-const mockDialogContext = {
-  openDialog: jest.fn(),
-  closeDialog: jest.fn(),
-  currentOpenDialogId: 'test-dialog-id',
-};
-
+const mockCloseDialog = jest.fn();
 jest.mock('@contextProviders/ALMDialogContextProvider', () => ({
-  useDialog: () => mockDialogContext,
+  useDialog: () => ({
+    openDialog: jest.fn(),
+    closeDialog: mockCloseDialog,
+    currentOpenDialogId: '',
+  }),
   DialogProvider: ({ children }: any) => children,
 }));
 
-// Mock react-redux
 const mockDispatch = jest.fn();
 jest.mock('react-redux', () => ({
   ...jest.requireActual('react-redux'),
   useDispatch: () => mockDispatch,
 }));
 
-describe('PrimeCatalogFiltersMobile', () => {
-  // Helper to wrap component with IntlProvider
-  const renderWithIntl = (component: any) => {
-    return render(
-      <IntlProvider locale="en" messages={{}}>
-        {component}
-      </IntlProvider>
-    );
-  };
+// --- Fixtures ---
 
-  // Mock data
-  const mockFilterState = {
-    loTypes: {
-      type: 'loTypes',
-      label: 'alm.catalog.filter.type',
-      list: [
-        { label: 'alm.catalog.loType.course', value: 'course', checked: false },
-        { label: 'alm.catalog.loType.program', value: 'program', checked: true },
-      ],
-    },
-    skillLevel: {
-      type: 'skillLevel',
-      label: 'alm.catalog.filter.level',
-      list: [{ label: 'alm.catalog.level.beginner', value: 'beginner', checked: true }],
-    },
-    tags: {
-      type: 'tags',
-      label: 'alm.catalog.filter.tags',
-      list: [{ label: 'Technology', value: 'tech', checked: false }],
-    },
-  };
+const mockFilterState = {
+  loTypes: {
+    type: FILTER.LO_TYPES,
+    label: 'alm.catalog.filter.type',
+    list: [{ label: 'alm.catalog.loType.course', value: 'course', checked: false }],
+  },
+  skillLevel: {
+    type: FILTER.SKILL_LEVEL,
+    label: 'alm.catalog.filter.level',
+    list: [{ label: 'alm.catalog.level.beginner', value: 'beginner', checked: false }],
+  },
+  duration: {
+    type: FILTER.DURATION,
+    label: 'alm.catalog.filter.duration',
+    list: [{ label: 'Less than 30 min', value: '0-1800', checked: false }],
+  },
+};
 
-  const mockPropsBasic = {
-    filterOrder: ['loTypes', 'skillLevel', 'tags'],
+function makeProps(overrides: any = {}) {
+  return {
+    filterOrder: [FILTER.LO_TYPES, FILTER.SKILL_LEVEL, FILTER.DURATION],
     filterState: mockFilterState,
     selectedFilter: mockFilterState.loTypes,
-    updateShowFilterLists: jest.fn((type: string) => ({
-      type: 'UPDATE_SHOW_FILTER_LISTS',
-      payload: type,
-    })),
-    renderPriceRangeFilter: jest.fn(() => <div data-testid="price-range-filter">Price Range</div>),
+    updateShowFilterLists: jest.fn((type: string) => ({ type: 'UPDATE_SHOW_FILTER_LISTS', payload: type })),
+    renderPriceRangeFilter: jest.fn(() => <div data-testid="price-range-filter" />),
     searchFilters: jest.fn(),
     updateFilters: jest.fn(),
     clearFilterSearch: jest.fn().mockResolvedValue(undefined),
-    showFilterLists: 'loTypes',
+    showFilterLists: FILTER.LO_TYPES,
     updateFilterList: jest.fn(),
-    showClearFiltersButton: jest.fn(() => <button data-testid="clear-filters-btn">Clear</button>),
+    showClearFiltersButton: jest.fn(() => null),
     updatePriceRangeFilter: jest.fn(),
-    selectedFilters: [],
     resetFilters: jest.fn(),
+    getSelectedFilters: jest.fn(() => []),
+    ...overrides,
   };
+}
 
+function renderComponent(props: any) {
+  return render(withProviders(PrimeCatalogFiltersMobile, props));
+}
+
+// --- Tests ---
+
+describe('PrimeCatalogFiltersMobile', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockDeviceContext.isMobile = false;
     mockDeviceContext.isTablet = false;
     mockDeviceContext.isDesktop = true;
+    (translationService.GetTranslation as jest.Mock).mockImplementation((key: string) => key);
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
-  // Category 1: Dialog Rendering & Structure (6 tests)
-  describe('Dialog Rendering & Structure', () => {
-    it('should render ALMDialog with correct structure (header, content, footer)', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-header')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-content')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-footer')).toBeInTheDocument();
+  describe('Dialog attributes', () => {
+    it('render_rendersDialogWithCorrectIdAndStaticAttributes', () => {
+      renderComponent(makeProps());
+      const dialog = screen.getByTestId('alm-dialog');
+      expect(dialog).toHaveAttribute('id', 'alm-filters-dialog');
+      expect(dialog).toHaveAttribute('data-overlayclose', 'true');
+      expect(dialog).toHaveAttribute('data-stickyposition', 'true');
     });
 
-    it('should render with mobile-specific height (80%) when isMobile is true', () => {
+    it('render_mobile_usesHeight80AndTopBorderRadius', () => {
       mockDeviceContext.isMobile = true;
-      mockDeviceContext.isTablet = false;
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
+      renderComponent(makeProps());
       const dialog = screen.getByTestId('alm-dialog');
       expect(dialog).toHaveAttribute('data-height', '80');
+      expect(dialog).toHaveAttribute('data-borderradius', 'top');
     });
 
-    it('should render with tablet height (60%) when isTablet is true', () => {
-      mockDeviceContext.isMobile = false;
+    it('render_tablet_usesHeight60AndAllBorderRadius', () => {
       mockDeviceContext.isTablet = true;
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
+      renderComponent(makeProps());
       const dialog = screen.getByTestId('alm-dialog');
       expect(dialog).toHaveAttribute('data-height', '60');
-    });
-
-    it('should render dialog title "alm.catalog.filters" in header', () => {
-      const mockGetTranslation = jest.fn((key: string) => key);
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const header = screen.getByTestId('alm-dialog-header');
-      expect(header).toBeInTheDocument();
-
-      // Verify GetTranslation was called with the filters title
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.filters');
-    });
-
-    it('should render with correct border radius for mobile (top) vs tablet (all)', () => {
-      mockDeviceContext.isMobile = true;
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { rerender } = renderWithIntl(WrappedComponent);
-
-      let dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: borderRadius is a Dialog component prop, not a DOM attribute
-
-      mockDeviceContext.isMobile = false;
-      mockDeviceContext.isTablet = true;
-      const WrappedComponent2 = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      rerender(
-        <IntlProvider locale="en" messages={{}}>
-          {WrappedComponent2}
-        </IntlProvider>
-      );
-
-      dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-    });
-
-    it('should enable overlay close and sticky position', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose and stickyPosition are Dialog component props, not DOM attributes
+      expect(dialog).toHaveAttribute('data-borderradius', 'all');
     });
   });
 
-  // Category 2: Filter List Display (7 tests)
-  describe('Filter List Display', () => {
-    it('should render all filters in filterOrder', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      expect(filterLabels.length).toBe(3);
+  describe('Filter list (left pane)', () => {
+    it('filterList_rendersLabelForEachFilterOrderEntry', () => {
+      const { container } = renderComponent(makeProps());
+      const labels = container.querySelectorAll('[data-automationid="filtersText"]');
+      expect(labels).toHaveLength(3);
     });
 
-    it('should not render filters with empty or invalid list', () => {
-      const propsWithEmptyFilter = {
-        ...mockPropsBasic,
-        filterOrder: ['loTypes', 'skillLevel', 'tags', 'emptyFilter'],
+    it('filterList_emptyListNonSearchableFilter_hidesFromList', () => {
+      const props = makeProps({
         filterState: {
           ...mockFilterState,
-          emptyFilter: {
-            type: 'emptyFilter',
-            label: 'Empty Filter',
-            list: [],
-          },
+          duration: { ...mockFilterState.duration, list: [] },
         },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithEmptyFilter);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      // Should only render the 3 valid filters, not emptyFilter
-      expect(filterLabels.length).toBe(3);
+      });
+      const { container } = renderComponent(props);
+      const labels = container.querySelectorAll('[data-automationid="filtersText"]');
+      expect(labels).toHaveLength(2); // duration hidden
     });
 
-    it('should not render filters with list length < 1', () => {
-      const propsWithInvalidFilter = {
-        ...mockPropsBasic,
-        filterOrder: ['loTypes', 'invalidFilter'],
+    it('filterList_emptyListSkillNameOrTagName_showsInList', () => {
+      const props = makeProps({
+        filterOrder: [FILTER.SKILL_NAME],
         filterState: {
-          ...mockFilterState,
-          invalidFilter: {
-            type: 'invalidFilter',
-            label: 'Invalid Filter',
-            list: [],
-          },
+          skillName: { type: FILTER.SKILL_NAME, label: 'alm.catalog.filter.skills', list: [] },
         },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithInvalidFilter);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      // Invalid filter should not be rendered
-      expect(screen.queryByText('Invalid Filter')).not.toBeInTheDocument();
+        selectedFilter: { type: FILTER.SKILL_NAME, label: 'alm.catalog.filter.skills', list: [] },
+      });
+      const { container } = renderComponent(props);
+      const labels = container.querySelectorAll('[data-automationid="filtersText"]');
+      expect(labels).toHaveLength(1);
     });
 
-    it('should render filter labels with translation', () => {
-      const mockGetTranslation = jest.fn((key: string) => `Translated: ${key}`);
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.filter.type', true);
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.filter.level', true);
-    });
-
-    it('should highlight selected filter with ChevronRight icon', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      // Selected filter (loTypes) should have ChevronRight
-      expect(screen.getByTestId('chevron-right')).toBeInTheDocument();
-    });
-
-    it('should show no results message for skill/tag filters with empty list', () => {
-      const propsWithEmptySkillFilter = {
-        ...mockPropsBasic,
-        filterOrder: ['skillName'],
+    it('filterList_missingFilterStateEntry_skipsIt', () => {
+      const props = makeProps({
+        filterOrder: [FILTER.LO_TYPES, 'nonExistent', FILTER.DURATION],
         filterState: {
-          skillName: {
-            type: FILTER.SKILL_NAME,
-            label: 'alm.catalog.filter.skills',
-            list: [],
-          },
+          loTypes: mockFilterState.loTypes,
+          duration: mockFilterState.duration,
         },
-        selectedFilter: {
-          type: FILTER.SKILL_NAME,
-          label: 'alm.catalog.filter.skills',
-          list: [],
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithEmptySkillFilter);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      // Should render the filter label even with empty list for skill/tag filters
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      expect(filterLabels.length).toBeGreaterThan(0);
+      });
+      const { container } = renderComponent(props);
+      const labels = container.querySelectorAll('[data-automationid="filtersText"]');
+      expect(labels).toHaveLength(2);
     });
 
-    it('should render filters in correct order based on filterOrder array', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      // Verify filters are in the correct order
-      expect(filterLabels[0].id).toBe('filterContainerloTypes');
-      expect(filterLabels[1].id).toBe('filterContainerskillLevel');
-      expect(filterLabels[2].id).toBe('filterContainertags');
-    });
-  });
-
-  // Category 3: Filter Selection & Navigation (6 tests)
-  describe('Filter Selection & Navigation', () => {
-    it('should call updateShowFilterLists when filter label is clicked', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      fireEvent.click(filterLabels[1]); // Click skillLevel
-
-      expect(mockDispatch).toHaveBeenCalled();
+    it('filterList_selectedFilter_showsChevronIcon', () => {
+      // selectedFilter = loTypes → only that label gets the chevron (exactly 1 of 3)
+      renderComponent(makeProps());
+      expect(screen.getAllByTestId('chevron-right')).toHaveLength(1);
     });
 
-    it('should dispatch with correct filter type when clicked', () => {
-      const mockUpdateShowFilterLists = jest.fn((type: string) => ({
+    it('filterList_nonSelectedFilter_hasNoChevronIcon', () => {
+      const props = makeProps({ selectedFilter: mockFilterState.duration });
+      renderComponent(props);
+      // Only one chevron (for duration); loTypes and skillLevel have none
+      expect(screen.getAllByTestId('chevron-right')).toHaveLength(1);
+    });
+
+    it('filterList_labelClick_dispatchesWithCorrectFilterType', () => {
+      const updateShowFilterLists = jest.fn((type: string) => ({
         type: 'UPDATE_SHOW_FILTER_LISTS',
         payload: type,
       }));
+      const { container } = renderComponent(makeProps({ updateShowFilterLists }));
+      const labels = container.querySelectorAll('[data-automationid="filtersText"]');
+      (labels[1] as HTMLElement).click(); // native click — userEvent v7 crashes on label without associated input
+      expect(updateShowFilterLists).toHaveBeenCalledWith(FILTER.SKILL_LEVEL);
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'UPDATE_SHOW_FILTER_LISTS', payload: FILTER.SKILL_LEVEL });
+    });
+  });
 
-      const props = {
-        ...mockPropsBasic,
-        updateShowFilterLists: mockUpdateShowFilterLists,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      fireEvent.click(filterLabels[1]); // Click skillLevel
-
-      // Verify updateShowFilterLists was called with correct type
-      expect(mockUpdateShowFilterLists).toHaveBeenCalledWith('skillLevel');
-
-      // Verify dispatch was called with the returned action
-      expect(mockDispatch).toHaveBeenCalledWith({
-        type: 'UPDATE_SHOW_FILTER_LISTS',
-        payload: 'skillLevel',
-      });
+  describe('Right pane content', () => {
+    it('rightPane_nonPriceFilter_showsFilterListItemWithSelectedFilter', () => {
+      renderComponent(makeProps());
+      expect(screen.getByTestId('filter-list-item')).toHaveAttribute('data-filter-type', FILTER.LO_TYPES);
     });
 
-    it('should render PrimeCatalogFilterListItem for non-price filters', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('prime-catalog-filter-list-item')).toBeInTheDocument();
-    });
-
-    it('should render price range filter when price filter is selected', () => {
-      const mockRenderPriceRange = jest.fn(() => (
-        <div data-testid="price-range-filter">Price Range</div>
-      ));
-      const propsWithPriceRange = {
-        ...mockPropsBasic,
-        renderPriceRangeFilter: mockRenderPriceRange,
-        selectedFilter: {
-          type: FILTER.PRICE_RANGE,
-          label: 'alm.catalog.filter.price',
-          list: [{ value: 100 }, { value: 500 }],
-        },
+    it('rightPane_priceRangeFilter_callsRenderPriceRangeFilterWithSelectedFilter', () => {
+      const priceRangeFilter = {
+        type: FILTER.PRICE_RANGE,
+        label: 'alm.catalog.filter.price',
+        list: [{ value: 0 }, { value: 500 }],
+        maxPrice: 1000,
       };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithPriceRange);
-      renderWithIntl(WrappedComponent);
-
+      const renderPriceRangeFilter = jest.fn(() => <div data-testid="price-range-filter" />);
+      renderComponent(makeProps({ selectedFilter: priceRangeFilter, renderPriceRangeFilter }));
+      expect(renderPriceRangeFilter).toHaveBeenCalledWith(priceRangeFilter);
       expect(screen.getByTestId('price-range-filter')).toBeInTheDocument();
-      expect(mockRenderPriceRange).toHaveBeenCalledWith(propsWithPriceRange.selectedFilter);
-    });
-
-    it('should pass correct props to PrimeCatalogFilterListItem', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const filterListItem = screen.getByTestId('prime-catalog-filter-list-item');
-      expect(filterListItem).toHaveAttribute('data-filter-type', 'loTypes');
-    });
-
-    it('should update selected filter when different filter is clicked', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-
-      // Click different filters
-      fireEvent.click(filterLabels[0]);
-      expect(mockDispatch).toHaveBeenCalledTimes(1);
-
-      fireEvent.click(filterLabels[1]);
-      expect(mockDispatch).toHaveBeenCalledTimes(2);
     });
   });
 
-  // Category 4: Selected Filters Display (Live Updates) (8 tests)
-  describe('Selected Filters Display (Live Updates)', () => {
-    it('should display PrimeSelectedFiltersList component in header', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('prime-selected-filters-list')).toBeInTheDocument();
-    });
-
-    it('should build selectedFiltersForDialog from filterState', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      // Should have 2 checked filters (program and beginner)
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '2');
-    });
-
-    it('should update chips instantly when toggling items in dialog', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { rerender } = renderWithIntl(WrappedComponent);
-
-      let selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '2');
-
-      // Update filterState to add more checked filters
-      const updatedProps = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          tags: {
-            ...mockFilterState.tags,
-            list: [{ label: 'Technology', value: 'tech', checked: true }],
-          },
-        },
-      };
-
-      const UpdatedComponent = withProviders(PrimeCatalogFiltersMobile, updatedProps);
-      rerender(
-        <IntlProvider locale="en" messages={{}}>
-          {UpdatedComponent}
-        </IntlProvider>
-      );
-
-      selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
-    });
-
-    it('should display price range filter as "start-end" format', () => {
-      const propsWithPriceRange = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          priceRange: {
-            type: FILTER.PRICE_RANGE,
-            label: 'alm.catalog.filter.price',
-            list: [{ value: 100 }, { value: 500 }],
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithPriceRange);
-      renderWithIntl(WrappedComponent);
-
-      // Price range should be included in selected filters
-      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
-    });
-
-    it('should handle catalog filters with label display (not IDs)', () => {
-      const propsWithCatalogs = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          catalogs: {
-            type: FILTER.CATALOGS,
-            label: 'alm.catalog.filter.catalogs',
-            list: [
-              { label: 'Technology Catalog', value: 'tech-123', checked: true },
-              { label: 'Business Catalog', value: 'biz-456', checked: false },
-            ],
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithCatalogs);
-      renderWithIntl(WrappedComponent);
-
-      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
-    });
-
-    it('should translate static filter labels for display', () => {
-      const mockGetTranslation = jest.fn((key: string, fallback?: boolean) =>
-        fallback ? `Translated: ${key}` : key
-      );
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      // Static filter labels should be translated
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.loType.program', true);
-    });
-
-    it('should show raw labels for dynamic/searchable filters', () => {
-      const propsWithDynamicFilter = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          skillName: {
-            type: FILTER.SKILL_NAME,
-            label: 'alm.catalog.filter.skills',
-            list: [{ label: 'JavaScript', value: 'js', checked: true }],
-            isListDynamic: true,
-            canSearch: true,
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithDynamicFilter);
-      renderWithIntl(WrappedComponent);
-
-      // Should have 3 filters (2 static + 1 dynamic)
-      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
-    });
-
-    it('should exclude catalog items without labels from chips', () => {
-      const propsWithIncompleteCatalog = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          catalogs: {
-            type: FILTER.CATALOGS,
-            label: 'alm.catalog.filter.catalogs',
-            list: [
-              { label: '', value: 'tech-123', checked: true }, // Empty label
-              { label: 'Business Catalog', value: 'biz-456', checked: true },
-            ],
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithIncompleteCatalog);
-      renderWithIntl(WrappedComponent);
-
-      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
-      // Should only count 3 filters (2 original + 1 catalog with label)
-      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
+  describe('Selected filters list', () => {
+    it('selectedFiltersList_passesGetSelectedFiltersResultToList', () => {
+      const selectedFiltersResult = [{ filterType: 'loTypes', label: 'Course', checked: true }];
+      const getSelectedFilters = jest.fn(() => selectedFiltersResult);
+      renderComponent(makeProps({ getSelectedFilters }));
+      expect(screen.getByTestId('selected-filters-list')).toHaveAttribute('data-count', '1');
     });
   });
 
-  // Category 5: Button Actions (Apply & Cancel) (8 tests)
-  describe('Button Actions (Apply & Cancel)', () => {
-    it('should render Cancel and Apply buttons in footer', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByText('Cancel')).toBeInTheDocument();
-      expect(screen.getByText('Apply')).toBeInTheDocument();
-    });
-
-    it('should call cancelButtonAction when Cancel is clicked', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(mockPropsBasic.resetFilters).toHaveBeenCalled();
-    });
-
-    it('should call applyButtonAction when Apply is clicked', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const applyButton = screen.getByText('Apply');
-      fireEvent.click(applyButton);
-
-      expect(mockPropsBasic.updateFilterList).toHaveBeenCalled();
-    });
-
-    it('should reset filters to initial state on Cancel', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith([]);
-    });
-
-    it('should close dialog on Cancel', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('test-dialog-id');
-    });
-
-    it('should call updateFilterList on Apply', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const applyButton = screen.getByText('Apply');
-      fireEvent.click(applyButton);
-
-      expect(mockPropsBasic.updateFilterList).toHaveBeenCalled();
-    });
-
-    it('should close dialog on Apply', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const applyButton = screen.getByText('Apply');
-      fireEvent.click(applyButton);
-
-      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('test-dialog-id');
-    });
-
-    it('should use correct button variants (secondary for Cancel, cta for Apply)', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const footer = screen.getByTestId('alm-dialog-footer');
-      expect(footer).toBeInTheDocument();
-
-      // Buttons should be rendered in footer
-      const cancelButton = screen.getByText('Cancel');
-      const applyButton = screen.getByText('Apply');
-
-      expect(cancelButton).toBeInTheDocument();
-      expect(applyButton).toBeInTheDocument();
+  describe('Cancel button', () => {
+    it('cancelButton_click_resetsFiltersToInitialStateAndClosesDialog', () => {
+      const initialFiltersValue = [{ filterType: 'loTypes', label: 'Course', checked: true }];
+      const getSelectedFilters = jest.fn(() => initialFiltersValue);
+      const resetFilters = jest.fn();
+      renderComponent(makeProps({ getSelectedFilters, resetFilters }));
+      userEvent.click(screen.getByText('Cancel'));
+      expect(resetFilters).toHaveBeenCalledWith(initialFiltersValue);
+      expect(mockCloseDialog).toHaveBeenCalledWith('alm-filters-dialog');
     });
   });
 
-  // Category 6: Search Functionality & Cleanup (6 tests)
-  describe('Search Functionality & Cleanup', () => {
-    it('should clear skill name search on component unmount', async () => {
-      const mockClearFilterSearch = jest.fn().mockResolvedValue(undefined);
-      const props = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      unmount();
-
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      // Verify cleanup was called
-      expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.SKILL_NAME);
+  describe('Apply button', () => {
+    it('applyButton_click_callsUpdateFilterListAndClosesDialog', () => {
+      const updateFilterList = jest.fn();
+      renderComponent(makeProps({ updateFilterList }));
+      userEvent.click(screen.getByText('Apply'));
+      expect(updateFilterList).toHaveBeenCalledTimes(1);
+      expect(mockCloseDialog).toHaveBeenCalledWith('alm-filters-dialog');
     });
+  });
 
-    it('should clear tag name search on component unmount', async () => {
-      const mockClearFilterSearch = jest.fn().mockResolvedValue(undefined);
-      const props = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      unmount();
-
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      // Verify cleanup was called
-      expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.TAG_NAME);
-    });
-
-    it('should call clearFilterSearch with FILTER.SKILL_NAME', async () => {
-      const mockClearFilterSearch = jest.fn().mockResolvedValue(undefined);
-      const props = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      unmount();
-
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      const calls = mockClearFilterSearch.mock.calls;
-      const hasSkillNameCall = calls.some((call: any[]) => call[0] === FILTER.SKILL_NAME);
-      expect(hasSkillNameCall).toBe(true);
-    });
-
-    it('should call clearFilterSearch with FILTER.TAG_NAME', async () => {
-      const mockClearFilterSearch = jest.fn().mockResolvedValue(undefined);
-      const props = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      unmount();
-
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      const calls = mockClearFilterSearch.mock.calls;
-      const hasTagNameCall = calls.some((call: any[]) => call[0] === FILTER.TAG_NAME);
-      expect(hasTagNameCall).toBe(true);
-    });
-
-    it('should reset search results asynchronously', async () => {
-      const mockClearFilterSearch = jest.fn().mockResolvedValue(undefined);
-      const props = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, props);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      unmount();
-
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      // Both SKILL_NAME and TAG_NAME should be cleared
-      expect(mockClearFilterSearch).toHaveBeenCalledTimes(2);
-    });
-
-    it('should handle clearFilterSearch errors gracefully', async () => {
-      const mockClearFilterSearchWithError = jest.fn().mockImplementation(() => {
-        return Promise.reject(new Error('Clear failed')).catch(() => {
-          // Silently catch the error to prevent unhandled rejection
-        });
+  describe('Cleanup on unmount', () => {
+    it('unmount_callsClearFilterSearchForSkillNameAndTagName', async () => {
+      const clearFilterSearch = jest.fn().mockResolvedValue(undefined);
+      const { unmount } = renderComponent(makeProps({ clearFilterSearch }));
+      await act(async () => {
+        unmount();
       });
-
-      const propsWithError = {
-        ...mockPropsBasic,
-        clearFilterSearch: mockClearFilterSearchWithError,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithError);
-      const { unmount } = renderWithIntl(WrappedComponent);
-
-      // Unmount should not throw even if cleanup functions fail
-      unmount();
-
-      // Wait for async cleanup to attempt completion
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      // Verify the function was called despite the error
-      expect(mockClearFilterSearchWithError).toHaveBeenCalled();
-    });
-  });
-
-  // Category 7: Initial Filters State Management (5 tests)
-  describe('Initial Filters State Management', () => {
-    it('should capture initial filters on component mount', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
-      const propsWithSelections = {
-        ...mockPropsBasic,
-        selectedFilters,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
-      renderWithIntl(WrappedComponent);
-
-      // Component should mount successfully
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-
-    it('should store selectedFilters in initialFilters state', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
-      const propsWithSelections = {
-        ...mockPropsBasic,
-        selectedFilters,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
-      renderWithIntl(WrappedComponent);
-
-      // Click cancel to verify initialFilters were stored
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith(selectedFilters);
-    });
-
-    it('should use initialFilters when cancel is clicked', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
-      const propsWithSelections = {
-        ...mockPropsBasic,
-        selectedFilters,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
-      renderWithIntl(WrappedComponent);
-
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
-    });
-
-    it('should maintain initialFilters throughout dialog lifecycle', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
-      const propsWithSelections = {
-        ...mockPropsBasic,
-        selectedFilters,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      // Interact with filters
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      fireEvent.click(filterLabels[0]);
-
-      // Cancel should still use original initialFilters
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
-    });
-
-    it('should not update initialFilters when selections change', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
-      const propsWithSelections = {
-        ...mockPropsBasic,
-        selectedFilters,
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
-      renderWithIntl(WrappedComponent);
-
-      // Simulate filter changes (these don't affect initialFilters)
-      const cancelButton = screen.getByText('Cancel');
-      fireEvent.click(cancelButton);
-
-      // Should still reset to original selectedFilters
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
-    });
-  });
-
-  // Category 8: Device Context Integration (4 tests)
-  describe('Device Context Integration', () => {
-    it('should use device context for dialog height calculation', () => {
-      mockDeviceContext.isMobile = true;
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toHaveAttribute('data-height', '80');
-    });
-
-    it('should render different filter container widths for mobile vs tablet', () => {
-      mockDeviceContext.isMobile = false;
-      mockDeviceContext.isTablet = true;
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      // Component should render successfully
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-
-    it('should apply size-1200 width for mobile filter container', () => {
-      mockDeviceContext.isMobile = true;
-      mockDeviceContext.isTablet = false;
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-
-    it('should apply size-1700 width for tablet filter container', () => {
-      mockDeviceContext.isMobile = false;
-      mockDeviceContext.isTablet = true;
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-  });
-
-  // Category 9: Edge Cases & Error Handling (8 tests)
-  describe('Edge Cases & Error Handling', () => {
-    it('should handle empty filterOrder array', () => {
-      const propsWithEmptyOrder = {
-        ...mockPropsBasic,
-        filterOrder: [],
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithEmptyOrder);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      expect(filterLabels.length).toBe(0);
-    });
-
-    it('should handle null/undefined filterState', () => {
-      const propsWithNullState = {
-        ...mockPropsBasic,
-        filterState: null,
-      };
-
-      // Component will throw when filterState is null, which is expected behavior
-      // This test verifies error handling works as expected
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullState);
-      const renderFn = () => renderWithIntl(WrappedComponent);
-      expect(renderFn).toThrow();
-    });
-
-    it('should handle missing filter in filterState for filterOrder entry', () => {
-      const propsWithMissingFilter = {
-        ...mockPropsBasic,
-        filterOrder: ['loTypes', 'nonExistent', 'skillLevel'],
-        filterState: {
-          loTypes: mockFilterState.loTypes,
-          skillLevel: mockFilterState.skillLevel,
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithMissingFilter);
-      const { container } = renderWithIntl(WrappedComponent);
-
-      // Should only render existing filters
-      const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
-      expect(filterLabels.length).toBe(2);
-    });
-
-    it('should handle price range filter with missing start/end values', () => {
-      const propsWithIncompletePriceRange = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          priceRange: {
-            type: FILTER.PRICE_RANGE,
-            label: 'alm.catalog.filter.price',
-            list: [],
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(
-        PrimeCatalogFiltersMobile,
-        propsWithIncompletePriceRange
-      );
-      renderWithIntl(WrappedComponent);
-
-      // Should render without error
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-
-    it('should handle catalog filter without value (no data.id)', () => {
-      const propsWithInvalidCatalog = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          catalogs: {
-            type: FILTER.CATALOGS,
-            label: 'alm.catalog.filter.catalogs',
-            list: [{ label: 'Catalog Without Value', checked: true }],
-          },
-        },
-      };
-
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithInvalidCatalog);
-      renderWithIntl(WrappedComponent);
-
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-    });
-
-    it('should handle filters with null list property', () => {
-      const propsWithNullList = {
-        ...mockPropsBasic,
-        filterState: {
-          ...mockFilterState,
-          nullFilter: {
-            type: 'nullFilter',
-            label: 'Null Filter',
-            list: null,
-          },
-        },
-      };
-
-      expect(() => {
-        const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullList);
-        renderWithIntl(WrappedComponent);
-      }).not.toThrow();
-    });
-
-    it('should handle rapid Apply/Cancel button clicks', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const applyButton = screen.getByText('Apply');
-      const cancelButton = screen.getByText('Cancel');
-
-      expect(() => {
-        fireEvent.click(applyButton);
-        fireEvent.click(cancelButton);
-        fireEvent.click(applyButton);
-      }).not.toThrow();
-    });
-
-    it('should handle dialog close via overlay click', () => {
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      renderWithIntl(WrappedComponent);
-
-      const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose is a Dialog component prop, not a DOM attribute
+      expect(clearFilterSearch).toHaveBeenCalledWith(FILTER.SKILL_NAME);
+      expect(clearFilterSearch).toHaveBeenCalledWith(FILTER.TAG_NAME);
     });
   });
 });

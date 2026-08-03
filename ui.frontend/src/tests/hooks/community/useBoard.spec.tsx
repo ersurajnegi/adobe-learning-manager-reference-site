@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useBoard Hook
  *
@@ -135,7 +146,6 @@ describe('useBoard', () => {
     it('should call useSelector with correct selector', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockSelector).toHaveBeenCalled();
@@ -152,7 +162,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Get the selector function that was passed to useSelector
@@ -165,7 +174,6 @@ describe('useBoard', () => {
     it('should dispatch loadBoard action on successful fetch', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockDispatch).toHaveBeenCalled();
@@ -179,7 +187,6 @@ describe('useBoard', () => {
     it('should call RestAdapter.get with correct URL', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -196,7 +203,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(customBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -208,7 +214,6 @@ describe('useBoard', () => {
     it('should include correct query parameters', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -222,7 +227,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalledWith(mockResponse);
@@ -240,7 +244,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -256,7 +259,6 @@ describe('useBoard', () => {
 
         await act(async () => {
           renderHook(() => useBoard(boardId));
-          await new Promise(resolve => setTimeout(resolve, 0));
         });
 
         expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -271,7 +273,6 @@ describe('useBoard', () => {
     it('should fetch board on mount', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -280,7 +281,6 @@ describe('useBoard', () => {
     it('should call fetchBoard from useEffect', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Verify API was called (which means fetchBoard was executed)
@@ -294,7 +294,6 @@ describe('useBoard', () => {
       // First render with board-123
       await act(async () => {
         result = renderHook(() => useBoard('board-123'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -308,7 +307,6 @@ describe('useBoard', () => {
       // Rerender with board-456
       await act(async () => {
         result = renderHook(() => useBoard('board-456'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -326,7 +324,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -342,7 +339,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -357,7 +353,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining(errorMessage));
@@ -373,7 +368,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalled();
@@ -391,7 +385,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -409,7 +402,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -424,7 +416,6 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -446,14 +437,12 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const fetchBoard = result.current.fetchBoard;
 
       // Verify it's a stable function
       expect(typeof fetchBoard).toBe('function');
-      expect(fetchBoard).toBeDefined();
 
       // Can be called multiple times
       jest.clearAllMocks();
@@ -474,7 +463,6 @@ describe('useBoard', () => {
     it('should handle null boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(null));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -486,7 +474,6 @@ describe('useBoard', () => {
     it('should handle undefined boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(undefined));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -498,7 +485,6 @@ describe('useBoard', () => {
     it('should handle empty string boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(''));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -510,7 +496,6 @@ describe('useBoard', () => {
     it('should handle numeric boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(12345));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -522,7 +507,6 @@ describe('useBoard', () => {
     it('should handle special characters in boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard('board-123_special.test'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -540,7 +524,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -556,7 +539,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -579,7 +561,6 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.item).toEqual(customBoard);
@@ -594,7 +575,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -610,7 +590,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -623,7 +602,6 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMConfig).toHaveBeenCalledTimes(1);

@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for usePost Hook
  *
@@ -237,7 +248,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(3);
       expect(otherData[0]).toEqual({ id: 1, text: 'Option 1', resourceId: null });
@@ -308,10 +318,12 @@ describe('usePost', () => {
 
       const { result } = renderHook(() => usePost());
 
-      // Should not throw
       await act(async () => {
         await result.current.addPost('board-123', 'text', 'DISCUSSION', null, false, null);
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addPost).toBe('function');
     });
   });
 
@@ -436,7 +448,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(2);
     });
@@ -568,6 +579,9 @@ describe('usePost', () => {
       await act(async () => {
         await result.current.addComment('post-123', 'comment');
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addComment).toBe('function');
     });
 
     it('should handle different postIds', async () => {

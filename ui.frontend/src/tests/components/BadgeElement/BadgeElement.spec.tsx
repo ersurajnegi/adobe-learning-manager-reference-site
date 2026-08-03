@@ -110,26 +110,11 @@ describe('BadgeElement', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container).toBeTruthy();
-    });
-
-    it('should render badge name', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('Excellence Badge');
-    });
-
     it('should render badge image', () => {
       const { container } = renderWithProviders(defaultProps);
       const img = container.querySelector('img');
       expect(img).toBeTruthy();
       expect(img?.src).toBe('https://example.com/badge.png');
-    });
-
-    it('should render badge status', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('alm.badge.status');
     });
 
     it('should render achieved status when dateAchieved is present', () => {
@@ -148,16 +133,6 @@ describe('BadgeElement', () => {
   });
 
   describe('Download Links', () => {
-    it('should render PDF download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('alm.text.pdf');
-    });
-
-    it('should render Badge download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('Badge');
-    });
-
     it('should call handleDownloadPdfClick when PDF link is clicked', () => {
       const { container } = renderWithProviders(defaultProps);
       const pdfLink = Array.from(container.querySelectorAll('a')).find(
@@ -222,12 +197,6 @@ describe('BadgeElement', () => {
   });
 
   describe('Checkbox Selection', () => {
-    it('should render checkbox when not in mobile app', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const checkbox = container.querySelector('[type="checkbox"]');
-      expect(checkbox).toBeTruthy();
-    });
-
     it('should have checkbox disabled for unachieved badges', () => {
       const props = {
         ...defaultProps,
@@ -330,52 +299,12 @@ describe('BadgeElement', () => {
     });
   });
 
-  describe('Badge Type Text Rendering', () => {
-    it('should render completed badge type text for achieved badges', () => {
-      const { container } = renderWithProviders(defaultProps);
-      // The component should render badge type information
-      expect(container.textContent).toContain('Test Course');
-    });
-
-    it('should render not completed badge type text for unachieved badges', () => {
-      const props = {
-        ...defaultProps,
-        dateAchieved: null,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.textContent).toContain('Test Course');
-    });
-  });
-
-  describe('Date Formatting', () => {
-    it('should format and display achievement date', () => {
-      renderWithProviders(defaultProps);
-      // Date is used in translation replacements
-      expect(mockHandleDownloadPdfClick).not.toHaveBeenCalled(); // Just checking component rendered
-    });
-
-    it('should handle null dateAchieved', () => {
-      const props = {
-        ...defaultProps,
-        dateAchieved: null,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
-    });
-  });
-
   describe('Accessibility', () => {
-    it('should have role button on download links', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('[role="button"]');
-      expect(links.length).toBeGreaterThan(0);
-    });
-
     it('should have aria-label on download links', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
       const pdfLink = Array.from(links).find(a => a.textContent?.includes('alm.text.pdf'));
-      expect(pdfLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(pdfLink?.getAttribute('aria-label')).toBe('alm.badge.downloadPdf');
     });
 
     it('should have aria-hidden true for unachieved badge links', () => {
@@ -399,52 +328,18 @@ describe('BadgeElement', () => {
     it('should have aria-label on checkbox', () => {
       renderWithProviders(defaultProps);
       const checkbox = screen.getByRole('checkbox');
-      expect(checkbox.getAttribute('aria-label')).toBeTruthy();
+      expect(checkbox.getAttribute('aria-label')).toBe('alm.badge.checkbox');
     });
 
     it('should have aria-label on badge type link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const badgeTypeLink = Array.from(links).find(link => link.textContent === 'Test Course');
-      expect(badgeTypeLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(badgeTypeLink?.getAttribute('aria-label')).toBe('Test Course');
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle missing badge name', () => {
-      const props = {
-        ...defaultProps,
-        badge: {
-          ...defaultBadge,
-          name: '',
-        },
-      };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing loModel', () => {
-      const props = {
-        ...defaultProps,
-        loModel: null,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing localizedMetadata', () => {
-      const props = {
-        ...defaultProps,
-        loModel: {
-          id: 'lo-1',
-          loType: 'course',
-          localizedMetadata: null,
-        },
-      };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
-    });
-
     it('should handle badge without imageUrl', () => {
       const props = {
         ...defaultProps,

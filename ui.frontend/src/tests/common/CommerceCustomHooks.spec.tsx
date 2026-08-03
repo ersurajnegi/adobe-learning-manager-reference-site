@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for CommerceCustomHooks
  *
@@ -16,6 +27,7 @@
  */
 
 import CommerceCustomHooksInstance from '../../almLib/common/CommerceCustomHooks';
+import { getIndividualFiltersForCommerce } from '../../almLib/utils/catalog';
 
 // Mock dependencies
 const mockGetALMConfig = jest.fn();
@@ -134,14 +146,13 @@ describe('CommerceCustomHooks', () => {
 
   describe('Singleton Instance', () => {
     it('should export a singleton instance', () => {
-      expect(CommerceCustomHooksInstance).toBeDefined();
       expect(typeof CommerceCustomHooksInstance).toBe('object');
     });
 
     it('should have config properties', () => {
-      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBeDefined();
-      expect(CommerceCustomHooksInstance.esBaseUrl).toBeDefined();
-      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBeDefined();
+      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBe('https://cdn.example.com/training');
+      expect(CommerceCustomHooksInstance.esBaseUrl).toBe('https://es.example.com');
+      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBe('https://cdn.alm.example.com');
     });
   });
 
@@ -240,6 +251,48 @@ describe('CommerceCustomHooks', () => {
 
         expect(result).toBeNull();
       });
+    });
+  });
+
+  describe('getTrainings filter transform (guest)', () => {
+    const mockGetIndividualFilters = getIndividualFiltersForCommerce as jest.Mock;
+
+    beforeEach(() => {
+      mockIsUserLoggedIn.mockReturnValue(false);
+      // Cached commerce filters so getTransformedFilter resolves without an Apollo round-trip
+      // (and the skillName/tagName boolean maps don't break the internal .forEach).
+      mockGetItemFromStorage.mockReturnValue([]);
+      mockGetIndividualFilters.mockReturnValue([]);
+      mockApolloClient.query.mockResolvedValue({
+        data: { products: { items: [], page_info: { current_page: 1, total_pages: 1 } } },
+      });
+    });
+
+    it('omits skill/tag filters when nothing is selected (empty boolean map)', async () => {
+      await CommerceCustomHooksInstance.getTrainings(
+        { skillName: {}, tagName: {} } as any,
+        'name',
+        '',
+        false
+      );
+
+      const { variables } = mockApolloClient.query.mock.calls[0][0];
+      expect(variables.filter).not.toHaveProperty('almskill');
+      expect(variables.filter).not.toHaveProperty('almtags');
+    });
+
+    it('includes the skill filter when a skill is selected', async () => {
+      mockGetIndividualFilters.mockReturnValueOnce(['java_val']);
+
+      await CommerceCustomHooksInstance.getTrainings(
+        { skillName: { Java: true } } as any,
+        'name',
+        '',
+        false
+      );
+
+      const { variables } = mockApolloClient.query.mock.calls[0][0];
+      expect(variables.filter.almskill).toEqual({ in: ['java_val'] });
     });
   });
 

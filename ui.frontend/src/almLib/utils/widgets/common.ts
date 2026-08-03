@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 // import { TemplateResult } from 'lit-html';
 import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../models/PrimeModels';
 import { WidgetCEHelperBase } from './base/WidgetCEHelperBase';
@@ -150,6 +161,8 @@ export interface Attributes {
   disableLinks?: boolean;
   catalogIds?: number[] | string;
   heading?: string;
+  title?: string;
+  description?: string;
   skillName?: string[] | string;
   tagName?: string[] | string;
   loTypes?: string[] | string;
@@ -365,7 +378,7 @@ export const enum WidgetType {
   PRL_WIZARD = 'com.adobe.captivateprime.prlWizard',
   PRL_CHIPS = 'com.adobe.captivateprime.prlChips',
   LEVEL_SELECTOR = 'com.adobe.captivateprime.lostrip.test',
-  RECOMMENDATIONS = 'com.adobe.captivateprime.lostrip.test',
+  RECOMMENDATIONS = 'com.adobe.captivateprime.recommendations',
   RECOMMENDATIONS_STRIP = 'com.adobe.captivateprime.lostrip.reco',
   DISCOVERY_RECO = 'com.adobe.captivateprime.lostrip.discovery',
   CATEGORY = 'com.adobe.captivateprime.category',

@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for fontLoading utility
  * Tests Adobe Typekit font loading script injection
@@ -82,11 +93,11 @@ describe('fontLoading utility', () => {
       };
       const tk = d.createElement('script');
       const s = d.getElementsByTagName('script')[0];
-
+      
       tk.src = '//use.typekit.net/' + config.kitId + '.js';
       tk.async = true;
       tk.id = scrId;
-
+      
       s.parentNode?.insertBefore(tk, s);
     };
 
@@ -96,7 +107,10 @@ describe('fontLoading utility', () => {
     expect(mockScriptElement.src).toBe('//use.typekit.net/mfr7zpj.js');
     expect(mockScriptElement.async).toBe(true);
     expect(mockScriptElement.id).toBe('primetypekit');
-    expect(mockScript.parentNode.insertBefore).toHaveBeenCalledWith(mockScriptElement, mockScript);
+    expect(mockScript.parentNode.insertBefore).toHaveBeenCalledWith(
+      mockScriptElement,
+      mockScript
+    );
   });
 
   it('should add wf-loading class to document element', () => {
@@ -129,7 +143,7 @@ describe('fontLoading utility', () => {
       };
       const h = d.documentElement;
       h.className = 'wf-loading';
-
+      
       setTimeout(function () {
         h.className = h.className.replace(/\bwf-loading\b/g, '') + ' wf-inactive';
       }, config.scriptTimeout);
@@ -162,7 +176,7 @@ describe('fontLoading utility', () => {
       };
       const h = d.documentElement;
       let f = false;
-
+      
       const tk = d.createElement('script');
       tk.onload = function () {
         if (f) return;
@@ -172,7 +186,7 @@ describe('fontLoading utility', () => {
           Typekit.load(config);
         } catch (e) {}
       };
-
+      
       // Trigger onload
       tk.onload();
     };
@@ -199,7 +213,7 @@ describe('fontLoading utility', () => {
         scriptTimeout: 3000,
       };
       let f = false;
-
+      
       const tk = d.createElement('script');
       (tk as any).readyState = 'complete';
       (tk as any).onreadystatechange = function () {
@@ -211,7 +225,7 @@ describe('fontLoading utility', () => {
           Typekit.load(config);
         } catch (e) {}
       };
-
+      
       // Trigger onreadystatechange
       (tk as any).onreadystatechange();
     };
@@ -238,7 +252,7 @@ describe('fontLoading utility', () => {
         scriptTimeout: 3000,
       };
       let f = false;
-
+      
       const tk = d.createElement('script');
       tk.onload = function () {
         if (f) return;
@@ -248,7 +262,7 @@ describe('fontLoading utility', () => {
           Typekit.load(config);
         } catch (e) {}
       };
-
+      
       // Trigger onload twice
       tk.onload();
       tk.onload();
@@ -273,7 +287,7 @@ describe('fontLoading utility', () => {
         scriptTimeout: 3000,
       };
       let f = false;
-
+      
       const tk = d.createElement('script');
       tk.onload = function () {
         if (f) return;
@@ -285,11 +299,14 @@ describe('fontLoading utility', () => {
           // Error handled silently
         }
       };
-
-      // Trigger onload - should not throw
-      expect(() => tk.onload()).not.toThrow();
+      
+      // Trigger onload — Typekit is absent so the catch block swallows the error
+      tk.onload();
+      // The flag `f` should now be true, meaning onload ran once
+      expect(f).toBe(true);
     };
 
     fn(mockDocument);
   });
 });
+

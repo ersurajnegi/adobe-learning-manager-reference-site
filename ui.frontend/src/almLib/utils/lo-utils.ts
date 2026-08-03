@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import {
   JsonApiResponse,
   LearnerAttemptInfo,
@@ -459,6 +470,22 @@ export function shouldShowContinueButton(
       training?.enrollment.state !== COMPLETED
     );
   }
+}
+
+// Single source of truth for the credit-duration gate, shared between PrimeModuleItem's
+// component body (compact block) and getSessionsTemplate (session block). creditDuration:
+// 0 is a valid value and must still render.
+//
+// The two blocks are mutually exclusive by design: getSessionsTemplate renders its own
+// credit-duration block only for a classroom/VC module that also hasSessionDetails, and
+// returns '' otherwise; the compact block guards on !(isClassroomOrVC && hasSessionDetails)
+// so it only fills in when the session template's block did not render. Keep that inverse
+// relationship in sync if either guard changes.
+export function shouldShowCreditDuration(
+  account: PrimeAccount | undefined,
+  loResource: PrimeLearningObjectResource
+): boolean {
+  return !!account?.enableCreditDuration && loResource.creditDuration != null;
 }
 
 export function areAllMandatoryCoursesCompleted(

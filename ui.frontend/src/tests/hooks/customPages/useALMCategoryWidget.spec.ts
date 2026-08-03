@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useALMCategoryWidget Hook
  *
@@ -446,7 +457,7 @@ describe('useALMCategoryWidget', () => {
   });
 
   describe('parseResponseFromAPI', () => {
-    it('should add pageId to categories with page relationships', async () => {
+    it('should populate items with categories from API response', async () => {
       mockGetCategoryWidgetData.mockResolvedValue({
         categories: mockCategories,
         next: '',
@@ -459,8 +470,12 @@ describe('useALMCategoryWidget', () => {
         await result.current.fetchMore();
       });
 
-      expect(result.current.items[0].attributes.pageId).toBe('page:456');
-      expect(result.current.items[1].attributes.pageId).toBe('page:457');
+      // The hook spreads categories directly into items without transformation;
+      // page relationships remain in the relationships field, not attributes.pageId
+      expect(result.current.items[0].id).toBe('category:123');
+      expect(result.current.items[1].id).toBe('category:124');
+      expect((result.current.items[0] as any).relationships.pages.data[0].id).toBe('page:456');
+      expect((result.current.items[1] as any).relationships.pages.data[0].id).toBe('page:457');
     });
 
     it('should handle categories without page relationships', async () => {

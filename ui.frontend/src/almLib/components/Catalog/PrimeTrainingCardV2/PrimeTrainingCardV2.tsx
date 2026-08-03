@@ -1114,17 +1114,35 @@ const PrimeTrainingCardV2: React.FC<{
 
           {/* Title Row Starts */}
           <div className={styles.titleContainer}>
-            <a
-              tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
-              id="title"
-              href={disableLinks ? JAVASCRIPT_VOID_0 : getTrainingLink(training.id, account.id)}
-              className={styles.title}
-              data-automationid={`${name}-title`}
-              onClick={handleClickWithDisableCheck(cardClickHandler)}
-              aria-label={`${trainingTypeLabel}, ${name}`}
-            >
-              <span title={name}>{name}</span>
-            </a>
+            {/* Job aids have no dedicated page (they open/download in place), so they
+                render as a <button> — this removes the browser's "Open in new tab"
+                option that would otherwise navigate to a non-existent job aid route.
+                Other LO types keep the <a> with an href for normal navigation. */}
+            {isJobAid ? (
+              <button
+                type="button"
+                tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
+                id="title"
+                className={`${styles.title} ${styles.titleButton}`}
+                data-automationid={`${name}-title`}
+                onClick={handleClickWithDisableCheck(cardClickHandler)}
+                aria-label={`${trainingTypeLabel}, ${name}`}
+              >
+                <span title={name}>{name}</span>
+              </button>
+            ) : (
+              <a
+                tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
+                id="title"
+                href={disableLinks ? JAVASCRIPT_VOID_0 : getTrainingLink(training.id, account.id)}
+                className={styles.title}
+                data-automationid={`${name}-title`}
+                onClick={handleClickWithDisableCheck(cardClickHandler)}
+                aria-label={`${trainingTypeLabel}, ${name}`}
+              >
+                <span title={name}>{name}</span>
+              </a>
+            )}
             {showAddToMyLearningAction && showAddToMyLearning && isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction &&
               showAddToMyLearning &&

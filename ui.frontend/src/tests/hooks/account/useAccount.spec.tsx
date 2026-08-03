@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useAccount Hook
  *
@@ -79,7 +90,6 @@ describe('useAccount', () => {
       // beforeEach already clears mocks
       await act(async () => {
         renderHook(() => useAccount());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // getALMAccount should have been called at least once
@@ -89,7 +99,6 @@ describe('useAccount', () => {
     it('should only call getALMAccount once on mount', async () => {
       await act(async () => {
         renderHook(() => useAccount());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMAccount).toHaveBeenCalledTimes(1);
@@ -101,7 +110,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual(mockAccount);
@@ -118,7 +126,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual(minimalAccount);
@@ -141,7 +148,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual(fullAccount);
@@ -156,7 +162,6 @@ describe('useAccount', () => {
 
       // After async completes
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual(mockAccount);
@@ -172,7 +177,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should not throw and account should remain empty
@@ -185,7 +189,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toBeNull();
@@ -197,7 +200,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toBeUndefined();
@@ -213,7 +215,6 @@ describe('useAccount', () => {
         const hook = renderHook(() => useAccount());
         result = hook.result;
         unmount = hook.unmount;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Account should be set
@@ -227,7 +228,7 @@ describe('useAccount', () => {
       // Note: After unmount, result.current reflects the last rendered state
       // The cleanup happens but we can't observe it since the component is unmounted
       // This test verifies that unmount doesn't cause errors
-      expect(unmount).toBeDefined();
+      expect(typeof unmount).toBe('function');
     });
 
     it('should prevent state updates after unmount', async () => {
@@ -245,13 +246,11 @@ describe('useAccount', () => {
         const hook = renderHook(() => useAccount());
         result = hook.result;
         unmount = hook.unmount;
-        await new Promise(resolve => setTimeout(resolve, 50));
       });
 
       // Unmount before async completes
       await act(async () => {
         unmount();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Account should be cleared
@@ -264,7 +263,6 @@ describe('useAccount', () => {
       const { rerender } = renderHook(() => useAccount());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMAccount).toHaveBeenCalledTimes(1);
@@ -272,7 +270,6 @@ describe('useAccount', () => {
       // Rerender shouldn't trigger another fetch
       await act(async () => {
         rerender();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMAccount).toHaveBeenCalledTimes(1);
@@ -283,7 +280,6 @@ describe('useAccount', () => {
       const { rerender } = renderHook(() => useAccount());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const firstCallCount = mockGetALMAccount.mock.calls.length;
@@ -293,7 +289,6 @@ describe('useAccount', () => {
         rerender();
         rerender();
         rerender();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMAccount).toHaveBeenCalledTimes(firstCallCount);
@@ -307,11 +302,9 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      expect(result.current).toBeDefined();
-      expect(result.current.account).toBeDefined();
+      expect(result.current.account).toEqual(mockAccount);
     });
   });
 
@@ -322,7 +315,6 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual({});
@@ -343,13 +335,14 @@ describe('useAccount', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.account).toEqual(accountWithExtras);
     });
 
     it('should handle very slow network responses', async () => {
+      jest.useFakeTimers();
+
       mockGetALMAccount.mockImplementation(() => {
         return new Promise(resolve => {
           setTimeout(() => resolve(mockAccount), 1000);
@@ -365,12 +358,16 @@ describe('useAccount', () => {
       // Initially empty
       expect(result.current.account).toEqual({});
 
-      // After delay
+      // Advance time to trigger the timeout and flush promise resolution
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 1100));
+        jest.runAllTimers();
+        await Promise.resolve();
+        await Promise.resolve();
       });
 
       expect(result.current.account).toEqual(mockAccount);
+
+      jest.useRealTimers();
     });
   });
 });

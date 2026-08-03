@@ -31,7 +31,33 @@ import {
   fetchViewedPosts,
 } from './useChannelsApi';
 import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '../../utils/channelUtils';
-import { CHANNEL_TAB } from '../../utils/constants';
+import { CHANNEL_TAB, ChannelTab } from '../../utils/constants';
+import { getQueryParamsFromUrl, getWindowObject } from '../../utils/global';
+
+// Tabs that can be deep-linked via ?tab= on the Channels list view. 'new' is derived
+// state, not directly addressable, so it is intentionally excluded.
+const DEEP_LINKABLE_TABS: ReadonlySet<string> = new Set([
+  CHANNEL_TAB.ALL,
+  CHANNEL_TAB.SUBSCRIBED,
+  CHANNEL_TAB.LIKED,
+]);
+
+// Read a valid deep-linked tab from the current URL (?tab=), or null if absent/invalid.
+// The dashboard runs under a HashRouter, so its route query lives in the hash
+// (e.g. #/channels?tab=liked) and getQueryParamsFromUrl (which reads location.search)
+// returns nothing; the AEM portal serves real search params. Check the search params
+// first, then fall back to the hash query, so the deep link resolves in either context.
+const getDeepLinkedTab = (): ChannelTab | null => {
+  let tab: string | undefined = getQueryParamsFromUrl().tab;
+  if (!tab) {
+    const hash = getWindowObject().location.hash;
+    const queryIndex = hash.indexOf('?');
+    if (queryIndex !== -1) {
+      tab = new URLSearchParams(hash.slice(queryIndex + 1)).get('tab') || undefined;
+    }
+  }
+  return tab && DEEP_LINKABLE_TABS.has(tab) ? (tab as ChannelTab) : null;
+};
 
 export const useChannels = () => {
   const dispatch = useDispatch();
@@ -102,11 +128,19 @@ export const useChannels = () => {
       dispatch(loadChannels(reshaped));
       dispatch(setViewedPosts(viewed));
       buildLikedChannel(reshaped, likedPostIds);
-      // Auto-select tab only on first load; subsequent refreshes preserve user's choice
+      // Select tab only on first load; subsequent refreshes preserve user's choice.
+      // A deep-linked ?tab= wins over the auto-select so the correct tab is set from
+      // the initial render — otherwise the auto-select default paints first and the
+      // consumer has to re-assert the deep link afterward, causing a visible flicker.
       if (!initializedRef.current) {
         initializedRef.current = true;
-        const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
-        dispatch(setChannelsTab(hasSubscribed ? CHANNEL_TAB.SUBSCRIBED : CHANNEL_TAB.ALL));
+        const deepLinkedTab = getDeepLinkedTab();
+        if (deepLinkedTab) {
+          dispatch(setChannelsTab(deepLinkedTab));
+        } else {
+          const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
+          dispatch(setChannelsTab(hasSubscribed ? CHANNEL_TAB.SUBSCRIBED : CHANNEL_TAB.ALL));
+        }
       }
     } catch (e: any) {
       dispatch(setChannelsError(e.message || 'Failed to load channels'));

@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for hooks/community
  * Tests board management, posts, comments, and social features
@@ -753,8 +764,7 @@ describe('hooks/community', () => {
       await waitForNextUpdate();
 
       await act(async () => {
-        const moderators = await result.current.fetchBoardModerators('board:123');
-        expect(moderators).toBeDefined();
+        await result.current.fetchBoardModerators('board:123');
       });
 
       expect(mockRestAdapter.get).toHaveBeenCalledWith({
@@ -780,12 +790,11 @@ describe('hooks/community', () => {
 
       await act(async () => {
         const results = await result.current.searchPostResult('React', 'board:123', 'BOARD');
-        expect(results).toBeDefined();
+        expect(results).toEqual([{ id: 'post:1', text: 'Search result' }]);
       });
 
       // The search call should be the second call (first is initial fetch)
       const searchCall = (mockRestAdapter.get as jest.Mock).mock.calls[1];
-      expect(searchCall).toBeDefined();
       expect(searchCall[0]).toEqual(
         expect.objectContaining({
           url: 'https://test.api.com//social/search',

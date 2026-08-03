@@ -31,7 +31,20 @@ const mountingPoints = {
   homePageWidgets: '.prime-widgets__container',
   calendarWidgetContainer: '.calendar_widget_container',
   complianceWidgetContainer: '.compliance__widget__container',
+  socialLearningContainer: '.social_learning_container',
+  leaderboardContainer: '.leaderboard__container',
+  recommendationsContainer: '.recommendations__container',
+  mastheadContainer: '.masthead__container',
+  myLearningContainer: '.mylearning__container',
+  recommendationsStripContainer: '.recommendations__strip__container',
+  adminRecoContainer: '.admin__reco__container',
+  bookmarksContainer: '.bookmarks__container',
+  trendingRecoContainer: '.trending__reco__container',
+  aoiRecoContainer: '.aoi__reco__container',
+  discoveryRecoContainer: '.discovery__reco__container',
+  catalogBrowserContainer: '.catalog__browser__container',
   layoutContainer: '.layout__container',
+  genericWidgetContainer: '.alm-widget-container',
 };
 
 (window as any).ALM = (window as any).ALM || {};

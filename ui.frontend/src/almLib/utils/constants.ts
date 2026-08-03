@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 export const ADOBE_COMMERCE = 'aem-commerce';
 export const CLASSROOM = 'Classroom';
 export const VIRTUAL_CLASSROOM = 'Virtual Classroom';
@@ -103,6 +114,12 @@ export const DOC = 'DOC';
 export const PPT = 'PPT';
 export const XLS = 'XLS';
 export const QUIZ = 'QUIZ';
+export const SCORM12 = 'SCORM12';
+export const SCORM2004 = 'SCORM2004';
+export const TINCAN = 'TINCAN';
+export const AICC = 'AICC';
+export const CR = 'CR';
+export const VC = 'VC';
 
 export const SKILLS = 'skills';
 export const FOLLOW = 'follow';
@@ -338,8 +355,16 @@ export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
 
 export const CONTENT_TYPES = {
   LTI: 'LTI',
+  SCORM12,
+  SCORM2004,
+  TINCAN,
+  AICC,
   AI_COACH: 'AI_COACH',
-};
+  ACTIVITY: 'ACTIVITY',
+  CP,
+  PR,
+  QUIZ,
+} as const;
 
 export const DEFAULT_SEARCH_SNIPPETTYPE =
   'loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion';
@@ -376,6 +401,7 @@ export const WIDGET_SOURCE = {
   CATALOG_SOURCE: 'CATALOGS',
   PRODUCT_SOURCE: 'PRODUCTS',
   ROLE_SOURCE: 'ROLES',
+  SKILL_SOURCE: 'SKILLS',
 };
 
 export const PIXEL_SYMBOL = 'px';
@@ -386,6 +412,8 @@ export const ALM_PAGE_TITLE_UPDATE = 'ALM_PAGE_TITLE_UPDATE';
 export const COMPACT_CARD_LAYOUT = 'compact';
 export const BADGES_EXL_URL =
   'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';
+
+export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner_gradebook_en';
 
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',
@@ -445,6 +473,28 @@ export const MENU_ITEM = 'menuitem';
 
 export const NOTE_SLIDE_PREFIX_STR = 'SLIDE__';
 
+export const GRADEBOOK_STATES = {
+  NOT_STARTED: 'NOT_STARTED',
+  FAILED: 'FAILED',
+  PASSED: 'PASSED',
+  IN_PROGRESS: 'IN_PROGRESS',
+} as const;
+
+/** Decimal places for FE-calculated gradebook percents (module score %, contribution). */
+export const CALCULATED_PERCENT_DECIMALS = 2;
+
+export const COURSE_OVERVIEW_TAB_KEYS = {
+  MODULES: 'Modules',
+  GRADEBOOK: 'Gradebook',
+  TESTOUT: 'Testout',
+  NOTES: 'Notes',
+  DISCUSSION: 'Discussion',
+} as const;
+
+export const MODULE_SCORING_TYPES = {
+  HIGHEST: 'HIGHEST',
+  LATEST: 'LATEST',
+} as const;
 // ── EVC Channels ──────────────────────────────────────────────────────────────
 
 /** Tab identifiers for the Channels view. */

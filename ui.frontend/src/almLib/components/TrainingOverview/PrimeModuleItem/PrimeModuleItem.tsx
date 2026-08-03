@@ -42,6 +42,7 @@ import {
   ENGLISH_LOCALE,
   FAILED,
   MOBILE_SCREEN_WIDTH,
+  MODULE_SCORING_TYPES,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
@@ -64,8 +65,10 @@ import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../
 import {
   checkIfLinkedInLearningCourse,
   getALMConfig,
+  isStructuredLocationEnabled,
   launchContentUrlInNewWindow,
 } from '../../../utils/global';
+import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -97,6 +100,7 @@ import {
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
   VIRTUAL_COACH_MODULE_ICON,
+  CREDIT_DURATION_SVG,
 } from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -121,9 +125,15 @@ import {
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
+  shouldShowCreditDuration,
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+import {
+  getModuleGradebookWeight,
+  isGradebookVisibleToLearner,
+  isGradebookWeightApplicable,
+} from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
@@ -376,6 +386,26 @@ const PrimeModuleItem: React.FC<{
       return ``;
     }
     return convertSecondsToHourAndMinsText(duration);
+  };
+
+  const durationText = getDurationText();
+
+  const showCreditDuration = shouldShowCreditDuration(account, loResource);
+
+  const moduleWeight = getModuleGradebookWeight(loResource);
+
+  const showModuleWeightage = training.gradebookEnabled && isGradebookWeightApplicable(loResource);
+  const hasModuleWeight = moduleWeight !== undefined && moduleWeight !== null && moduleWeight !== 0;
+
+  const getWeightageLabel = () => {
+    if (!hasModuleWeight) {
+      return GetTranslation('alm.overview.weightage.none', true);
+    }
+    return GetTranslationsReplaced(
+      'alm.overview.weightage.percent',
+      { percent: moduleWeight },
+      true
+    );
   };
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
@@ -688,7 +718,11 @@ const PrimeModuleItem: React.FC<{
           className={checklistStatusCheck(PASSED) ? styles.passStatus : styles.failStatus}
           data-automationid={`${name}-checklist-status`}
         >
-          {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
+          {GetTranslation(
+            checklistStatusCheck(PASSED)
+              ? 'alm.overview.checklistReview.passed'
+              : 'alm.overview.checklistReview.failed'
+          )}
         </span>
       </>
     );
@@ -1321,36 +1355,40 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span
-                className={styles.title}
-                data-automationid={`${name}-module-title`}
-                title={name}
-              >
-                <span aria-label={moduleTypeAriaLabel}></span>
-                {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
-              </span>
-              {isLastPlayedModule ? (
-                <span className={styles.lastVisitedMssg}>
-                  {formatMessage({ id: 'alm.module.lastVisited' })}
-                </span>
-              ) : (
-                ''
-              )}
-              {isModulePreviewAble && (
+              <div className={styles.titleLeft}>
                 <span
-                  className={`${styles.previewable} ${styles.link}`}
-                  data-automationid={`${name}-preview`}
+                  className={styles.title}
+                  data-automationid={`${name}-module-title`}
+                  title={name}
                 >
-                  {formatMessage({
-                    id: 'alm.module.session.preview',
-                    defaultMessage: 'Preview',
-                  })}
-                  <Visibility aria-hidden="true" />
+                  <span aria-label={moduleTypeAriaLabel}></span>
+                  {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                </span>
+
+                {isModulePreviewAble && (
+                  <span
+                    className={`${styles.previewable} ${styles.link}`}
+                    data-automationid={`${name}-preview`}
+                  >
+                    {formatMessage({
+                      id: 'alm.module.session.preview',
+                      defaultMessage: 'Preview',
+                    })}
+                    <Visibility aria-hidden="true" />
+                  </span>
+                )}
+              </div>
+              {showModuleWeightage && (
+                <span
+                  className={`${styles.weightageBadge} ${hasModuleWeight ? styles.weightageBadgeWeighted : styles.weightageBadgeNeutral}`}
+                  data-automationid={`${name}-weightage`}
+                >
+                  {getWeightageLabel()}
                 </span>
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <div>
+              <div className={styles.resourceAndDurationContent}>
                 <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
@@ -1385,8 +1423,48 @@ const PrimeModuleItem: React.FC<{
                     {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
+                {loResource.multipleAttemptEnabled && multipleAttempt?.moduleScoring && (
+                  <span className={styles.moduleScoring}>
+                    {getSeparatorDot()}
+                    {multipleAttempt.moduleScoring === MODULE_SCORING_TYPES.HIGHEST
+                      ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                      : GetTranslation('alm.overview.moduleScoring.latest', true)}
+                  </span>
+                )}
               </div>
-              <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
+              <div className={styles.weightageAndDurationContainer}>
+                {isLastPlayedModule ? (
+                  <span className={styles.lastVisitedMssg}>
+                    {formatMessage({ id: 'alm.module.lastVisited' })}
+                  </span>
+                ) : (
+                  ''
+                )}
+                <div className={styles.weightageAndDuration}>
+                  {isLastPlayedModule && durationText !== '' && getSeparatorDot()}
+                  <span
+                    className={styles.durationUnderWeight}
+                    data-automationid={`${name}-duration`}
+                  >
+                    {durationText}
+                  </span>
+                  {showCreditDuration && !(isClassroomOrVC && hasSessionDetails) && (
+                    <>
+                      {getSeparatorDot()}
+                      <span
+                        className={styles.durationUnderWeight}
+                        data-automationid={`${name}-creditDuration`}
+                      >
+                        {GetTranslationsReplaced(
+                          'alm.overview.session.creditDuration.compactValue',
+                          { value: loResource.creditDuration! },
+                          true
+                        )}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
             {isUploading && (
               <div className={styles.progressArea}>
@@ -1597,6 +1675,13 @@ const getSessionsTemplate = (
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale, user);
   const showSeatLimit = resource.seatLimit >= 0;
+  // Line 3 of the location block: "country > state > city" when structured location is
+  // on, else the legacy city string. Null when there is nothing to show (row hidden).
+  const geographyLine = formatStructuredGeography(
+    resource.room,
+    isStructuredLocationEnabled(user?.account)
+  );
+  const showCreditDuration = shouldShowCreditDuration(user?.account, loResource);
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
@@ -1630,6 +1715,22 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-duration`}>{getDurationText()}</span>
         </div>
       </div>
+      {showCreditDuration && (
+        <div className={metadataClass} data-automationid={`${moduleName}-creditDuration`}>
+          {getSessionMetaDataIcon(CREDIT_DURATION_SVG(), `${moduleName}-creditDuration-icon`)}
+          <div className={styles.details}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-creditDuration-header`}
+            >
+              {GetTranslation('alm.overview.session.creditDuration.header', true)}
+            </span>
+            <span data-automationid={`${moduleName}-creditDuration`}>
+              {loResource.creditDuration}
+            </span>
+          </div>
+        </div>
+      )}
       {showSeatLimit && (
         <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
@@ -1813,9 +1914,11 @@ const getSessionsTemplate = (
             >
               {resource.room.roomInfo}
             </span>
-            <span className={styles.city} data-automationid={`${moduleName}-city`}>
-              {resource.room.city}
-            </span>
+            {geographyLine && (
+              <span className={styles.city} data-automationid={`${moduleName}-city`}>
+                {geographyLine}
+              </span>
+            )}
             {resource.room.url && (
               <span className={styles.roomUrl}>
                 <a

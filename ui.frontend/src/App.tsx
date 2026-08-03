@@ -36,9 +36,10 @@ import {
   PrlPreferenceSection,
 } from './almLib';
 import ALMPrimeWidgets from './almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
-import { CalendarWidget } from './almLib/components/CalendarWidget';
+import ALMWidgetContainer, {
+  ALMWidgetProps,
+} from './almLib/components/ALMWidgetContainer/ALMWidgetContainer';
 import { PrimeAuthorPage } from './almLib/components/Author';
-
 import './almLib/utils/global';
 import './App.css';
 
@@ -153,21 +154,61 @@ const createPortalConfigs = (): PortalConfig[] => [
  * @returns The main application component
  */
 const App: React.FC<AppProps> = ({ locale, messages }) => {
-  const portalConfigs = useMemo(() => createPortalConfigs(), []);
+  console.log('App: Component is rendering with locale:', locale);
+
+  const portalConfigs = useMemo(() => {
+    console.log('App: Creating portal configs');
+    return createPortalConfigs();
+  }, []);
 
   const renderedPortals = useMemo(() => {
-    return portalConfigs.map(({ selector, component, id }) => (
-      <Portal key={`portal-${id}`} selector={selector}>
-        {component}
-      </Portal>
-    ));
+    console.log('App: Creating rendered portals, count:', portalConfigs.length);
+    return portalConfigs.map(({ selector, component, id }) => {
+      console.log(`App: Creating portal for ${id} with selector: ${selector}`);
+      return (
+        <Portal key={`portal-${id}`} selector={selector}>
+          {component}
+        </Portal>
+      );
+    });
   }, [portalConfigs]);
+
+  const renderedWidgets = useMemo(() => {
+    const widgetContainers = Array.from(
+      document.querySelectorAll<HTMLElement>(mountingPoints.genericWidgetContainer)
+    );
+    return widgetContainers.map(container => {
+      let widgetProps: ALMWidgetProps = {
+        widgetId: '',
+        widgetRef: '',
+        params: {},
+      };
+      try {
+        widgetProps = JSON.parse(container.dataset.widgetProps || '') as ALMWidgetProps;
+      } catch (error) {
+        console.error(
+          `Error parsing widget props for container ${container.dataset.widgetProps}:`,
+          error
+        );
+      }
+      return (
+        <ALMWidgetContainer
+          key={`container-${widgetProps.widgetId}`}
+          container={container}
+          widgetProps={widgetProps}
+        />
+      );
+    });
+  }, []);
 
   return (
     <IntlProvider locale={locale} messages={messages}>
       <div id="alertDialog"></div>
       <CommerceContextProvider>
-        <AppContextProvider>{renderedPortals}</AppContextProvider>
+        <AppContextProvider>
+          {renderedPortals}
+          {renderedWidgets}
+        </AppContextProvider>
       </CommerceContextProvider>
     </IntlProvider>
   );

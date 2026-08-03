@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useCategoryCard Hook
  *
@@ -315,9 +326,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: 'catalog:123',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: '',
+        catalogs: 'catalog:123',
+        roles: '',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -334,9 +346,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: 'Test Catalog',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: 'Test Catalog',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -353,9 +366,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: 'Test Catalog',
+        catalogs: '',
+        roles: '',
+        products: 'Test Catalog',
+        convertParams: true,
       });
     });
 
@@ -372,9 +386,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: '',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -392,9 +407,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: 'Special Category Name',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: 'Special Category Name',
+        products: '',
+        convertParams: true,
       });
     });
   });
@@ -517,7 +533,8 @@ describe('useCategoryCard', () => {
       );
 
       // Should default to non-catalog behavior
-      expect(result.current).toBeDefined();
+      expect(result.current.imageUrl).toBeUndefined();
+      expect(result.current.description).toBeUndefined();
     });
   });
 
@@ -570,7 +587,8 @@ describe('useCategoryCard', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
+      expect(result.current.id).toBeUndefined();
+      expect(result.current.name).toBeUndefined();
     });
   });
 });

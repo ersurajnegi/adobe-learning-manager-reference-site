@@ -29,7 +29,13 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeLearningObject, PrimeUserBadge } from '../models';
+import {
+  PaginationParams,
+  PrimeCatalog,
+  PrimeLearningObject,
+  PrimeUserBadge,
+  WidgetRecommendationFilters,
+} from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 const CART_ID = 'CART_ID';
@@ -117,9 +123,12 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
 
   if (filterState.skillName) {
     const options = filterMap.get(ALMToCommerceTypes['skillName']) || [];
-    filter[ALM_SKILLS] = {
-      in: getIndividualFiltersForCommerce(options, filterState, 'skillName'),
-    };
+    const skillNameValues = getIndividualFiltersForCommerce(options, filterState, 'skillName');
+    if (skillNameValues.length) {
+      filter[ALM_SKILLS] = {
+        in: skillNameValues,
+      };
+    }
   }
   if (filterState.skillLevel) {
     const skillLevelOptions = filterMap.get(ALMToCommerceTypes['skillLevel']) || [];
@@ -132,9 +141,12 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
 
   if (filterState.tagName) {
     const tagNameOptions = filterMap.get(ALMToCommerceTypes['tagName']) || [];
-    filter[ALM_TAGS] = {
-      in: getIndividualFiltersForCommerce(tagNameOptions, filterState, 'tagName'),
-    };
+    const tagNameValues = getIndividualFiltersForCommerce(tagNameOptions, filterState, 'tagName');
+    if (tagNameValues.length) {
+      filter[ALM_TAGS] = {
+        in: tagNameValues,
+      };
+    }
   }
 
   if (filterState.price) {
@@ -527,6 +539,15 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);
+    }
+    return null;
+  }
   async getCategoryWidgetData(filters: any, pagination: any) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
@@ -542,6 +563,34 @@ class CommerceCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }
     return [];
+  }
+
+  async getExternalLearningSettings() {
+    return ALMCustomHooksInstance.getExternalLearningSettings();
+  }
+
+  async getExternalLearnings(params: QueryParams) {
+    return ALMCustomHooksInstance.getExternalLearnings(params);
+  }
+
+  async getExternalLearningsByUrl(url: string) {
+    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);
+  }
+
+  async getExternalLearningById(id: string) {
+    return ALMCustomHooksInstance.getExternalLearningById(id);
+  }
+
+  async submitExternalLearning(payload: object) {
+    return ALMCustomHooksInstance.submitExternalLearning(payload);
+  }
+
+  async updateExternalLearning(id: string, payload: object) {
+    return ALMCustomHooksInstance.updateExternalLearning(id, payload);
+  }
+
+  async getUserById(userId: string) {
+    return ALMCustomHooksInstance.getUserById(userId);
   }
 }
 

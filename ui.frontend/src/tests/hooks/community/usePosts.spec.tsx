@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for usePosts Hook
  *
@@ -152,7 +163,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         renderHook(() => usePosts(boardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -172,7 +182,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         renderHook(() => usePosts());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).not.toHaveBeenCalled();
@@ -183,7 +192,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         renderHook(() => usePosts(boardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(loadPosts).toHaveBeenCalledWith({
@@ -202,7 +210,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -228,7 +235,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -246,7 +252,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -264,7 +269,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -282,7 +286,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -300,7 +303,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -328,7 +330,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -350,7 +351,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -382,7 +382,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -401,7 +400,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const boardIds = ['board-1', 'board-2', 'board-3'];
@@ -427,7 +425,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -446,7 +443,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -464,7 +460,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const actions = ['upvote', 'downvote', 'like'];
@@ -489,7 +484,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -506,7 +500,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -538,7 +531,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -560,7 +552,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -582,7 +573,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -610,7 +600,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -629,7 +618,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -648,7 +636,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -666,7 +653,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -699,7 +685,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -718,7 +703,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const queries = ['test', 'search query', 'multiple words here'];
@@ -742,7 +726,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.fetchPosts).toBe('function');
@@ -753,7 +736,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.fetchBoardModerators).toBe('function');
@@ -764,7 +746,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.votePost).toBe('function');
@@ -775,7 +756,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.loadMorePosts).toBe('function');
@@ -786,7 +766,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.searchPostResult).toBe('function');
@@ -795,12 +774,14 @@ describe('usePosts', () => {
 
   describe('Edge Cases', () => {
     it('should handle null boardId', async () => {
+      let result: any;
+
       await act(async () => {
-        renderHook(() => usePosts(null));
-        await new Promise(resolve => setTimeout(resolve, 0));
+        result = renderHook(() => usePosts(null)).result;
       });
 
-      // Should not throw error
+      // Hook should still expose its API when boardId is null
+      expect(typeof result.current.searchPostResult).toBe('function');
     });
 
     it('should handle undefined sortFilter', async () => {
@@ -808,7 +789,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -826,7 +806,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -844,7 +823,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -867,7 +845,6 @@ describe('usePosts', () => {
 
       await act(async () => {
         result = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -890,12 +867,10 @@ describe('usePosts', () => {
 
       await act(async () => {
         result1 = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         result2 = renderHook(() => usePosts()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));

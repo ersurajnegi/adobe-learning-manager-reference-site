@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for hooks/profile
  * Tests all profile-related React hooks
@@ -355,7 +366,11 @@ describe('hooks/profile', () => {
         await result.current.updateAccountActiveFields({ field1: 'value1' }, 'user-123');
       });
 
-      // Note: We can't assert on almAlert being called since it's a different mock instance each time
+      // The API was called despite rejection
+      expect(mockUpdateAccountActiveFieldsDetails).toHaveBeenCalledWith(
+        { field1: 'value1' } as any,
+        'user-123'
+      );
     });
 
     it('should update profile settings', async () => {
@@ -587,6 +602,7 @@ describe('hooks/profile', () => {
     it('should save user recommendations', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.post = jest.fn().mockResolvedValue({ success: true });
+      mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
       const { result } = renderHook(() => useRecommendations(), {
         wrapper: createWrapper(store),
@@ -606,6 +622,49 @@ describe('hooks/profile', () => {
         headers: { 'content-type': 'application/json' } as any,
       });
       expect(response.success).toBe(true);
+    });
+
+    it('should refresh from the POST response without a second round-trip', async () => {
+      const store = createMockStore(initialState);
+      mockRestAdapter.post = jest.fn().mockResolvedValue({ data: { id: 'pref-1' } });
+      mockRestAdapter.get = jest.fn().mockResolvedValue({});
+      (mockJsonApiParse.mockReturnValue as any)({
+        userRecommendationPreferences: { id: 'pref-1', products: [], roles: [] } as any,
+        links: { next: '' } as any,
+      });
+
+      const { result } = renderHook(() => useRecommendations(), {
+        wrapper: createWrapper(store),
+      });
+
+      await act(async () => {
+        await result.current.saveUserRecommedations({ preferences: ['product-1'] });
+      });
+
+      expect(mockJsonApiParse).toHaveBeenCalledWith({ data: { id: 'pref-1' } });
+      expect(mockRestAdapter.get).not.toHaveBeenCalled();
+    });
+
+    it('should fall back to a re-fetch when the POST returns no body (204)', async () => {
+      const store = createMockStore(initialState);
+      mockRestAdapter.post = jest.fn().mockResolvedValue('');
+      mockRestAdapter.get = jest.fn().mockResolvedValue({});
+      (mockJsonApiParse.mockReturnValue as any)({
+        userRecommendationPreferences: { id: 'pref-1' } as any,
+        links: { next: '' } as any,
+      });
+
+      const { result } = renderHook(() => useRecommendations(), {
+        wrapper: createWrapper(store),
+      });
+
+      await act(async () => {
+        await result.current.saveUserRecommedations({ preferences: [] });
+      });
+
+      expect(mockRestAdapter.get).toHaveBeenCalledWith({
+        url: 'https://test.api.com//users/user-123/recommendationPreferences',
+      });
     });
 
     it('should throw error on save failure', async () => {

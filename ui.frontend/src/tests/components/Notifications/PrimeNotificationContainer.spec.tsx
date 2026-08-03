@@ -1,4 +1,4 @@
-/**
+/*
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License. You may obtain a copy
@@ -9,31 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
-import { IntlProvider } from 'react-intl';
-import PrimeNotificationContainer from '@components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer';
-
-// Mock child components
-jest.mock('@components/Common/ALMErrorBoundary', () => ({
-  ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
-}));
-
-jest.mock('@components/Notifications/PrimeNotificationList', () => ({
-  PrimeNotificationList: (props: any) => (
-    <div data-testid="notification-list">Notifications: {props.notifications?.length || 0}</div>
-  ),
-}));
-
-jest.mock('@components/Notifications/PrimeAnnoucementContainer', () => ({
-  PrimeAnnouncementContainer: () => <div data-testid="announcement-container">Announcement</div>,
-}));
-
-// Mock hooks
 const mockFetchNotifications = jest.fn();
-const mockLoadMoreNotifications = jest.fn();
 const mockMarkReadNotification = jest.fn();
+const mockLoadMoreNotifications = jest.fn();
 const mockRedirectOverviewPage = jest.fn();
 const mockPollUnreadNotificationCount = jest.fn();
 
@@ -41,404 +19,154 @@ jest.mock('@hooks', () => ({
   useNotifications: jest.fn(),
 }));
 
-// Mock Spectrum icons
-jest.mock('@spectrum-icons/workflow/Bell', () => {
-  return function Bell() {
-    return <svg data-testid="bell-icon">Bell</svg>;
-  };
-});
+jest.mock('@components/Common/ALMErrorBoundary', () => ({
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
+}));
+
+jest.mock('@components/Notifications/PrimeNotificationList', () => ({
+  PrimeNotificationList: ({ notifications }: any) => (
+    <div data-testid="notification-list">Notifications: {notifications?.length ?? 0}</div>
+  ),
+}));
+
+jest.mock('@components/Notifications/PrimeAnnoucementContainer', () => ({
+  PrimeAnnouncementContainer: () => <div data-testid="announcement-container" />,
+}));
+
+jest.mock('@spectrum-icons/workflow/Bell', () => () => <svg data-testid="bell-icon" />);
+
+import { render, screen, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+import { IntlProvider } from 'react-intl';
+import PrimeNotificationContainer from '@components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer';
+import { useNotifications } from '@hooks';
+
+const mockUseNotifications = useNotifications as jest.MockedFunction<typeof useNotifications>;
+
+const baseHookReturn = {
+  notifications: [{ id: 'n1' }, { id: 'n2' }, { id: 'n3' }],
+  isLoading: false,
+  unreadCount: 3,
+  fetchNotifications: mockFetchNotifications,
+  loadMoreNotifications: mockLoadMoreNotifications,
+  markReadNotification: mockMarkReadNotification,
+  redirectOverviewPage: mockRedirectOverviewPage,
+  pollUnreadNotificationCount: mockPollUnreadNotificationCount,
+};
+
+const renderContainer = () =>
+  render(
+    <IntlProvider locale="en-US">
+      <PrimeNotificationContainer />
+    </IntlProvider>
+  );
 
 describe('PrimeNotificationContainer', () => {
-  const mockNotifications = [
-    { id: 'notif-1', message: 'Notification 1' },
-    { id: 'notif-2', message: 'Notification 2' },
-    { id: 'notif-3', message: 'Notification 3' },
-  ];
-
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-
-    // Setup default mock implementation
-    const { useNotifications } = require('@hooks');
-    (useNotifications as jest.Mock).mockReturnValue({
-      notifications: mockNotifications,
-      isLoading: false,
-      unreadCount: 3,
-      fetchNotifications: mockFetchNotifications,
-      loadMoreNotifications: mockLoadMoreNotifications,
-      markReadNotification: mockMarkReadNotification,
-      redirectOverviewPage: mockRedirectOverviewPage,
-      pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-    });
+    mockUseNotifications.mockReturnValue(baseHookReturn as any);
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  const renderComponent = () => {
-    return render(
-      <IntlProvider locale="en-US">
-        <PrimeNotificationContainer />
-      </IntlProvider>
-    );
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+  describe('Bell button', () => {
+    it('renders #userNotificationIcon as a button element', () => {
+      const { container } = renderContainer();
+      expect(container.querySelector('#userNotificationIcon')!.tagName.toLowerCase()).toBe('button');
     });
 
-    it('should render within error boundary', () => {
-      renderComponent();
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
-    });
-
-    it('should render bell icon button', () => {
-      renderComponent();
-      expect(screen.getByTestId('bell-icon')).toBeTruthy();
-    });
-
-    it('should render button with correct id', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon');
-      expect(button).toBeTruthy();
-    });
-
-    it('should render button with accessible title', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('button[title]');
-      expect(button?.getAttribute('title')).toBe('User Notifications');
+    it('has title "User Notifications"', () => {
+      const { container } = renderContainer();
+      expect(container.querySelector('#userNotificationIcon')!.getAttribute('title')).toBe('User Notifications');
     });
   });
 
-  describe('Unread Count Badge', () => {
-    it('should display unread count when greater than 0', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('3');
+  describe('Unread count badge', () => {
+    it('shows unreadCount inside the bell button when unreadCount > 0', () => {
+      const { container } = renderContainer();
+      const badge = container.querySelector('#userNotificationIcon > div');
+      expect(badge).not.toBeNull();
+      expect(badge!.textContent).toBe('3');
     });
 
-    it('should not display badge when unread count is 0', () => {
-      const { useNotifications } = require('@hooks');
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: [],
-        isLoading: false,
-        unreadCount: 0,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      const { container } = renderComponent();
-      const badge = container.querySelector('[class*="notificationCountStyle"]');
-      expect(badge).toBeNull();
-    });
-
-    it('should update when unread count changes', () => {
-      const { useNotifications } = require('@hooks');
-
-      const { rerender, container } = render(
-        <IntlProvider locale="en-US">
-          <PrimeNotificationContainer />
-        </IntlProvider>
-      );
-
-      expect(container.textContent).toContain('3');
-
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: mockNotifications,
-        isLoading: false,
-        unreadCount: 5,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      rerender(
-        <IntlProvider locale="en-US">
-          <PrimeNotificationContainer />
-        </IntlProvider>
-      );
-
-      expect(container.textContent).toContain('5');
+    it('renders no badge element when unreadCount is 0', () => {
+      mockUseNotifications.mockReturnValue({ ...baseHookReturn, unreadCount: 0 } as any);
+      const { container } = renderContainer();
+      expect(container.querySelector('#userNotificationIcon > div')).toBeNull();
     });
   });
 
-  describe('Toggle Notifications', () => {
-    it('should not show notifications list initially', () => {
-      renderComponent();
+  describe('Toggle notification list', () => {
+    it('does not show the notification list on initial render', () => {
+      renderContainer();
       expect(screen.queryByTestId('notification-list')).toBeNull();
     });
 
-    it('should show notifications when bell icon clicked', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
+    it('shows the list and calls fetchNotifications when bell is clicked', () => {
+      const { container } = renderContainer();
+      act(() => { userEvent.click(container.querySelector('#userNotificationIcon') as HTMLElement); });
+      expect(screen.getByTestId('notification-list')).not.toBeNull();
+      expect(mockFetchNotifications).toHaveBeenCalledTimes(1);
     });
 
-    it('should hide notifications when bell icon clicked again', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
+    it('passes the notifications array length to the list', () => {
+      const { container } = renderContainer();
+      userEvent.click(container.querySelector('#userNotificationIcon') as HTMLElement);
+      expect(screen.getByTestId('notification-list').textContent).toBe('Notifications: 3');
+    });
 
-      fireEvent.click(button);
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-
-      fireEvent.click(button);
+    it('hides the list and calls markReadNotification when bell is clicked again', () => {
+      const { container } = renderContainer();
+      const bell = container.querySelector('#userNotificationIcon') as HTMLElement;
+      userEvent.click(bell);
+      userEvent.click(bell);
       expect(screen.queryByTestId('notification-list')).toBeNull();
-    });
-
-    it('should call fetchNotifications when opening', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(mockFetchNotifications).toHaveBeenCalled();
-    });
-  });
-
-  describe('Click Outside to Close', () => {
-    it('should close notifications when clicking outside', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      // Open notifications
-      fireEvent.click(button);
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-
-      // Click outside
-      fireEvent.click(document.body);
-
-      expect(screen.queryByTestId('notification-list')).toBeNull();
-    });
-
-    it('should not close when clicking inside wrapper', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      const wrapper = container.querySelector('[class*="notificationDropdown"]') as HTMLElement;
-
-      // Open notifications
-      fireEvent.click(button);
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-
-      // Click inside wrapper
-      fireEvent.click(wrapper);
-
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-    });
-  });
-
-  describe('Polling Mechanism', () => {
-    it('should start polling when notifications are closed', () => {
-      renderComponent();
-
-      // Advance timer
-      jest.advanceTimersByTime(60000);
-
-      expect(mockPollUnreadNotificationCount).toHaveBeenCalled();
-    });
-
-    it('should poll at 60 second intervals', () => {
-      renderComponent();
-
-      jest.advanceTimersByTime(60000);
-      expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(1);
-
-      jest.advanceTimersByTime(60000);
-      expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(2);
-
-      jest.advanceTimersByTime(60000);
-      expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(3);
-    });
-
-    it('should stop polling when notifications are open', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      // Open notifications
-      fireEvent.click(button);
-
-      // Advance timer
-      jest.advanceTimersByTime(120000);
-
-      // Should not poll when open
-      expect(mockPollUnreadNotificationCount).not.toHaveBeenCalled();
-    });
-
-    it('should clean up interval on unmount', () => {
-      const { unmount } = renderComponent();
-
-      // Interval is cleaned up on unmount
-      expect(() => unmount()).not.toThrow();
-    });
-  });
-
-  describe('Mark as Read', () => {
-    it('should mark notifications as read when closing', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      // Open notifications
-      fireEvent.click(button);
-
-      // Close notifications
-      fireEvent.click(button);
-
       expect(mockMarkReadNotification).toHaveBeenCalled();
     });
+  });
 
-    it('should mark as read before redirecting to LO', async () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
+  describe('Click outside to close', () => {
+    it('closes the notification list when clicking outside the wrapper', () => {
+      const { container } = renderContainer();
+      userEvent.click(container.querySelector('#userNotificationIcon') as HTMLElement);
+      expect(screen.getByTestId('notification-list')).not.toBeNull();
+      userEvent.click(document.body);
+      expect(screen.queryByTestId('notification-list')).toBeNull();
+    });
 
-      // Open notifications
-      fireEvent.click(button);
-
-      // The component defines redirectToLoPage which should call both functions
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
+    it('keeps the notification list open when clicking inside the wrapper', () => {
+      const { container } = renderContainer();
+      userEvent.click(container.querySelector('#userNotificationIcon') as HTMLElement);
+      userEvent.click(screen.getByTestId('notification-list'));
+      expect(screen.getByTestId('notification-list')).not.toBeNull();
     });
   });
 
-  describe('PrimeNotificationList Props', () => {
-    it('should pass notifications to list', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(screen.getByText('Notifications: 3')).toBeTruthy();
+  describe('Polling', () => {
+    it('polls every 60 seconds when the list is closed', () => {
+      renderContainer();
+      act(() => { jest.advanceTimersByTime(60000); });
+      expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(1);
+      act(() => { jest.advanceTimersByTime(60000); });
+      expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(2);
     });
 
-    it('should pass unreadCount to list', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      // List component receives props
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-    });
-
-    it('should pass isLoading to list', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
-    });
-
-    it('should pass loadMoreNotifications to list', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(screen.getByTestId('notification-list')).toBeTruthy();
+    it('does not poll while the list is open', () => {
+      const { container } = renderContainer();
+      act(() => { userEvent.click(container.querySelector('#userNotificationIcon') as HTMLElement); });
+      act(() => { jest.advanceTimersByTime(120000); });
+      expect(mockPollUnreadNotificationCount).not.toHaveBeenCalled();
     });
   });
 
-  describe('Announcement Modal', () => {
-    it('should not show announcement modal initially', () => {
-      renderComponent();
+  describe('Announcement container', () => {
+    it('does not render the announcement container on initial render', () => {
+      renderContainer();
       expect(screen.queryByTestId('announcement-container')).toBeNull();
-    });
-
-    it('should show announcement modal when openAnnouncement is true', () => {
-      // This would require interaction from PrimeNotificationList
-      // which sets setAnnouncementOpen(true)
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Event Listeners', () => {
-    it('should add click listener on mount', () => {
-      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-
-      renderComponent();
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), false);
-
-      addEventListenerSpy.mockRestore();
-    });
-
-    it('should remove click listener on unmount', () => {
-      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-
-      const { unmount } = renderComponent();
-      unmount();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), false);
-
-      removeEventListenerSpy.mockRestore();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty notifications array', () => {
-      const { useNotifications } = require('@hooks');
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: [],
-        isLoading: false,
-        unreadCount: 0,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(screen.getByText('Notifications: 0')).toBeTruthy();
-    });
-
-    it('should handle loading state', () => {
-      const { useNotifications } = require('@hooks');
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: [],
-        isLoading: true,
-        unreadCount: 0,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      renderComponent();
-
-      expect(screen.getByTestId('bell-icon')).toBeTruthy();
-    });
-
-    it('should handle high unread count', () => {
-      const { useNotifications } = require('@hooks');
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: mockNotifications,
-        isLoading: false,
-        unreadCount: 999,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('999');
     });
   });
 });

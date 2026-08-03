@@ -40,6 +40,7 @@ import {
   WidgetTrainingFilters,
   CategoryWidgetFilters,
   PrimeUser,
+  WidgetRecommendationFilters,
 } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
@@ -460,6 +461,16 @@ class ESCustomHooks implements ICustomHooks {
     };
   }
 
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);
+    }
+    return null;
+  }
+
   async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
@@ -550,6 +561,34 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }
     return await getESSearchFilterList(query, type, selectedItemsFromStore);
+  }
+
+  async getExternalLearningSettings() {
+    return ALMCustomHooksInstance.getExternalLearningSettings();
+  }
+
+  async getExternalLearnings(params: QueryParams) {
+    return ALMCustomHooksInstance.getExternalLearnings(params);
+  }
+
+  async getExternalLearningsByUrl(url: string) {
+    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);
+  }
+
+  async getExternalLearningById(id: string) {
+    return ALMCustomHooksInstance.getExternalLearningById(id);
+  }
+
+  async submitExternalLearning(payload: object) {
+    return ALMCustomHooksInstance.submitExternalLearning(payload);
+  }
+
+  async updateExternalLearning(id: string, payload: object) {
+    return ALMCustomHooksInstance.updateExternalLearning(id, payload);
+  }
+
+  async getUserById(userId: string) {
+    return ALMCustomHooksInstance.getUserById(userId);
   }
 }
 

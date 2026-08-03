@@ -10,111 +10,70 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import PrimeTrainingList from '@components/Catalog/PrimeTrainingList/PrimeTrainingList';
+import { useTrainingCard } from '@hooks/catalog/useTrainingCard';
+import { useJobAids } from '@hooks/useJobAids';
+import { useAlert } from '@common/Alert/useAlert';
+import { useRatingsTemplate } from '@utils/hooks';
+import { useDeviceTypeContext } from '@contextProviders/DeviceContextProvider';
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+  GetTranslationsReplaced,
+} from '@utils/translationService';
+import { canShowPrice } from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import {
+  getALMObject,
+  isAccAltCompletionEnabled,
+  redirectToLoginAndAbort,
+} from '@utils/global';
+import { canAddSnippet, getTrainingLink } from '@utils/lo-utils';
+import { splitStringIntoArray } from '@utils/catalog';
+import { modifyTimeDDMMYY } from '@utils/dateTime';
+import { getFormattedPrice } from '@utils/price';
+import { downloadFile } from '@utils/widgets/utils';
 import { PrimeAccount, PrimeLearningObject } from '@models/PrimeModels';
 
-// Mock all dependencies
-jest.mock('react-intl', () => ({
-  ...jest.requireActual('react-intl'),
-  useIntl: () => ({
-    formatMessage: ({ id }: { id: string }) => id,
-    locale: 'en-US',
-  }),
+// Factory mocks prevent transitive imports (e.g. ESCustomHooks) from executing at load time
+jest.mock('@hooks/catalog/useTrainingCard', () => ({ useTrainingCard: jest.fn() }));
+jest.mock('@hooks/useJobAids', () => ({ useJobAids: jest.fn() }));
+jest.mock('@common/Alert/useAlert', () => ({ useAlert: jest.fn() }));
+jest.mock('@utils/hooks', () => ({ useRatingsTemplate: jest.fn() }));
+jest.mock('@contextProviders/DeviceContextProvider', () => ({ useDeviceTypeContext: jest.fn() }));
+jest.mock('@utils/translationService', () => ({
+  GetTranslation: jest.fn(),
+  GetTranslationReplaced: jest.fn(),
+  GetTranslationsReplaced: jest.fn(),
+  formatMap: { 'Self Paced': 'alm.format.self.paced' },
 }));
-
-jest.mock('@hooks/catalog/useTrainingCard', () => ({
-  useTrainingCard: () => ({
-    format: 'Self Paced',
-    type: 'course',
-    skillNames: 'JavaScript, React',
-    name: 'Test Training',
-    description: 'Test training description',
-    listThumbnailBgStyle: { backgroundImage: 'url(test.jpg)' },
-    enrollment: null,
-    cardClickHandler: jest.fn(),
-    overview: 'Test overview',
-  }),
+jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
+  canShowPrice: jest.fn(),
 }));
-
-jest.mock('@hooks/useJobAids', () => ({
-  useJobAids: () => ({
-    enroll: jest.fn(() => Promise.resolve()),
-    unenroll: jest.fn(() => Promise.resolve()),
-    handleJobAidClick: jest.fn(),
-  }),
-}));
-
-jest.mock('@common/Alert/useAlert', () => ({
-  useAlert: () => [jest.fn()],
-}));
-
-jest.mock('@utils/hooks', () => ({
-  useRatingsTemplate: () => <div data-testid="rating-template">Rating</div>,
-}));
-
-jest.mock('@contextProviders/DeviceContextProvider', () => ({
-  useDeviceTypeContext: () => ({
-    isMobile: false,
-    isTablet: false,
-    isDesktop: true,
-  }),
-}));
-
 jest.mock('@utils/global', () => ({
-  getALMObject: () => ({
-    getTrainingUrl: jest.fn(),
-  }),
-  isAccAltCompletionEnabled: () => false,
+  getALMObject: jest.fn(),
+  getALMConfig: jest.fn(() => ({})),
+  isAccAltCompletionEnabled: jest.fn(),
   navigateToLogin: jest.fn(),
   redirectToLoginAndAbort: jest.fn(),
 }));
-
-jest.mock('@utils/translationService', () => ({
-  GetTranslation: (key: string) => key,
-  GetTranslationReplaced: (key: string) => key,
-  GetTranslationsReplaced: (key: string) => key,
-  formatMap: {
-    'Self Paced': 'alm.format.self.paced',
-  },
-}));
-
 jest.mock('@utils/lo-utils', () => ({
-  canAddSnippet: () => true,
-  getTrainingLink: (trainingId: string, accountId: string) => `/training/${trainingId}`,
+  canAddSnippet: jest.fn(),
+  getTrainingLink: jest.fn(),
 }));
-
-jest.mock('@utils/catalog', () => ({
-  splitStringIntoArray: (str: string) => str.split(', '),
-}));
-
-jest.mock('@utils/dateTime', () => ({
-  modifyTimeDDMMYY: (date: string) => '01/01/2024',
-}));
-
-jest.mock('@utils/price', () => ({
-  getFormattedPrice: (price: number) => `$${price}`,
-}));
-
-jest.mock('@utils/widgets/utils', () => ({
-  downloadFile: jest.fn(),
-}));
-
+jest.mock('@utils/catalog', () => ({ splitStringIntoArray: jest.fn() }));
+jest.mock('@utils/dateTime', () => ({ modifyTimeDDMMYY: jest.fn() }));
+jest.mock('@utils/price', () => ({ getFormattedPrice: jest.fn() }));
+jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
 jest.mock('@utils/overview', () => ({
   storeActionInNonLoggedMode: jest.fn(),
   storeJobAidIdInNonLoggedMode: jest.fn(),
 }));
-
-jest.mock(
-  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
-  () => ({
-    canShowPrice: () => true,
-  })
-);
-
 jest.mock('@components/Common/ALMEffectivenessDialog', () => ({
   ALMEffectivenessDialog: ({ onClose }: { onClose: () => void }) => (
     <div data-testid="effectiveness-dialog">
@@ -122,8 +81,6 @@ jest.mock('@components/Common/ALMEffectivenessDialog', () => ({
     </div>
   ),
 }));
-
-// Mock icons
 jest.mock('@utils/inline_svg', () => ({
   ADD_ICON: () => <svg data-testid="add-icon" />,
   REMOVE_ICON: () => <svg data-testid="remove-icon" />,
@@ -135,765 +92,402 @@ jest.mock('@utils/inline_svg', () => ({
 const mockAccount: PrimeAccount = {
   id: 'account1',
   name: 'Test Account',
-  enableECommerce: false,
-  multiItemCartEnabled: false,
-  enableOffline: false,
 } as any;
 
-const mockTraining: PrimeLearningObject = {
+const baseTraining: PrimeLearningObject = {
   id: 'training1',
   loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Training',
-      description: 'Test description',
-      overview: 'Test overview',
-    },
-  ],
-  enrollment: null,
-  instances: [
-    {
-      id: 'instance1',
-      state: 'ACTIVE',
-      localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-    },
-  ],
+  localizedMetadata: [{ locale: 'en-US', name: 'Test Training', description: 'Test desc', overview: 'Test overview' }],
+  instances: [{ id: 'instance1', state: 'ACTIVE' }],
   snippets: [],
   datePublished: '2024-01-01T00:00:00Z',
   price: 0,
   effectivenessIndex: 0,
 } as any;
 
-const renderComponent = (props: any = {}) => {
-  const defaultProps = {
-    training: mockTraining,
-    account: mockAccount,
-    guest: false,
-    showRating: false,
-    showEffectivenessIndex: false,
-    handleLoEnrollment: jest.fn(),
-    updateLearningObject: jest.fn(),
-    removeTrainingFromListById: jest.fn(),
-    closeModal: jest.fn(),
-    ...props,
-  };
+let mockCardClickHandler: jest.Mock;
+let mockEnroll: jest.Mock;
+let mockUnenroll: jest.Mock;
+let mockHandleJobAidClick: jest.Mock;
+let mockAlmAlert: jest.Mock;
 
+// Default return for useTrainingCard — shared across all tests, overridden per-test as needed
+const defaultTrainingCardReturn = () => ({
+  format: 'Self Paced',
+  type: 'course',
+  skillNames: 'JavaScript, React',
+  name: 'Test Training',
+  description: 'Test desc',
+  listThumbnailBgStyle: {},
+  enrollment: null as any,
+  cardClickHandler: mockCardClickHandler,
+  overview: 'Test overview',
+});
+
+beforeEach(() => {
+  mockCardClickHandler = jest.fn();
+  mockEnroll = jest.fn().mockResolvedValue(undefined);
+  mockUnenroll = jest.fn().mockResolvedValue(undefined);
+  mockHandleJobAidClick = jest.fn();
+  mockAlmAlert = jest.fn();
+
+  (useTrainingCard as jest.Mock).mockReturnValue(defaultTrainingCardReturn());
+  (useJobAids as jest.Mock).mockReturnValue({ enroll: mockEnroll, unenroll: mockUnenroll, handleJobAidClick: mockHandleJobAidClick });
+  (useAlert as jest.Mock).mockReturnValue([mockAlmAlert]);
+  (useRatingsTemplate as jest.Mock).mockReturnValue(null);
+  (useDeviceTypeContext as jest.Mock).mockReturnValue({ isMobile: false, isTablet: false, isDesktop: true });
+  (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
+  (GetTranslationReplaced as jest.Mock).mockImplementation((key: string) => key);
+  (GetTranslationsReplaced as jest.Mock).mockImplementation((key: string) => key);
+  (canShowPrice as jest.Mock).mockReturnValue(false);
+  (isAccAltCompletionEnabled as jest.Mock).mockReturnValue(false);
+  (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: null });
+  (canAddSnippet as jest.Mock).mockReturnValue(true);
+  (getTrainingLink as jest.Mock).mockImplementation((id: string) => `/training/${id}`);
+  (splitStringIntoArray as jest.Mock).mockImplementation((str: string) => str.split(', '));
+  (modifyTimeDDMMYY as jest.Mock).mockReturnValue('01/01/2024');
+  (getFormattedPrice as jest.Mock).mockImplementation((price: number) => `$${price}`);
+});
+
+const renderComponent = (
+  trainingOverrides: Partial<PrimeLearningObject> = {},
+  props: Record<string, any> = {}
+) => {
+  const training = { ...baseTraining, ...trainingOverrides } as PrimeLearningObject;
   return render(
     <SpectrumProvider theme={defaultTheme}>
       <IntlProvider locale="en" messages={{}}>
-        <PrimeTrainingList {...defaultProps} />
+        <PrimeTrainingList
+          training={training}
+          account={mockAccount}
+          guest={false}
+          showRating={false}
+          showEffectivenessIndex={false}
+          handleLoEnrollment={jest.fn()}
+          updateLearningObject={jest.fn()}
+          removeTrainingFromListById={jest.fn()}
+          {...props}
+        />
       </IntlProvider>
     </SpectrumProvider>
   );
 };
 
 describe('PrimeTrainingList', () => {
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+  describe('Completion status icons', () => {
+    it('completionStatus_standardCompleted_rendersStandardCompletionIcon', () => {
+      renderComponent({ enrollment: { state: 'COMPLETED' } as any });
+      expect(screen.getByTestId('standard-completion-icon')).toBeInTheDocument();
     });
 
-    it('should render training name', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Test Training');
+    it('completionStatus_started_hidesCompletionIcon', () => {
+      renderComponent({ enrollment: { state: 'STARTED' } as any });
+      expect(screen.queryByTestId('standard-completion-icon')).not.toBeInTheDocument();
     });
 
-    it('should render list item', () => {
-      const { container } = renderComponent();
-      const listItem = container.querySelector('li');
-      expect(listItem).toBeTruthy();
-    });
-  });
-
-  describe('Training Types', () => {
-    it('should render course training', () => {
-      const courseTraining = {
-        ...mockTraining,
-        loType: 'course',
-      };
-      const { container } = renderComponent({ training: courseTraining });
-      expect(container).toBeTruthy();
+    it('completionStatus_alternateCompleted_rendersAlternateCompletionIcon', () => {
+      (isAccAltCompletionEnabled as jest.Mock).mockReturnValue(true);
+      renderComponent({ isAlternateComplete: true } as any);
+      expect(screen.getByTestId('alternate-completion-icon')).toBeInTheDocument();
     });
 
-    it('should render learning program training', () => {
-      const lpTraining = {
-        ...mockTraining,
-        loType: 'learningProgram',
-        dateUpdated: '2024-01-15T00:00:00Z',
-      };
-      const { container } = renderComponent({ training: lpTraining });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render job aid training', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const { container } = renderComponent({ training: jobAidTraining });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render certification training', () => {
-      const certTraining = {
-        ...mockTraining,
-        loType: 'certification',
-      };
-      const { container } = renderComponent({ training: certTraining });
-      expect(container).toBeTruthy();
+    it('completionStatus_jobAidLoType_hidesCompletionIconEvenWhenCompleted', () => {
+      renderComponent({ loType: 'jobAid', enrollment: { state: 'COMPLETED' } as any });
+      // The template gates completion icons on loType !== JOBAID
+      expect(screen.queryByTestId('standard-completion-icon')).not.toBeInTheDocument();
     });
   });
 
-  describe('Enrollment States', () => {
-    it('should render without enrollment', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+  describe('Price display', () => {
+    it('price_canShowPriceTrue_showsFormattedPrice', () => {
+      (canShowPrice as jest.Mock).mockReturnValue(true);
+      renderComponent({ price: 99.99 });
+      expect(screen.getByText('$99.99')).toBeInTheDocument();
     });
 
-    it('should render with active enrollment', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithEnrollment });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render with completed enrollment', () => {
-      const trainingWithCompleted = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'COMPLETED',
-          progressPercent: 100,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithCompleted });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render with waiting enrollment', () => {
-      const trainingWithWaiting = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'WAITING',
-          progressPercent: 0,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithWaiting });
-      expect(container).toBeTruthy();
+    it('price_canShowPriceFalse_hidesPrice', () => {
+      (canShowPrice as jest.Mock).mockReturnValue(false);
+      renderComponent({ price: 99.99 });
+      expect(screen.queryByText('$99.99')).not.toBeInTheDocument();
     });
   });
 
-  describe('Price Display', () => {
-    it('should render price when training has price', () => {
-      const paidTraining = {
-        ...mockTraining,
-        price: 99.99,
-      };
-      const { container } = renderComponent({ training: paidTraining });
-      expect(container).toBeTruthy();
+  describe('Rating and effectiveness index', () => {
+    it('rating_showRatingTrue_rendersRatingTemplate', () => {
+      (useRatingsTemplate as jest.Mock).mockReturnValue(
+        <div data-testid="rating-template">Rating</div>
+      );
+      renderComponent({}, { showRating: true });
+      expect(screen.getByTestId('rating-template')).toBeInTheDocument();
     });
 
-    it('should render without price for free training', () => {
-      const freeTraining = {
-        ...mockTraining,
-        price: 0,
-      };
-      const { container } = renderComponent({ training: freeTraining });
-      expect(container).toBeTruthy();
+    it('rating_showRatingFalse_hidesRatingTemplate', () => {
+      (useRatingsTemplate as jest.Mock).mockReturnValue(
+        <div data-testid="rating-template">Rating</div>
+      );
+      renderComponent({}, { showRating: false });
+      expect(screen.queryByTestId('rating-template')).not.toBeInTheDocument();
     });
 
-    it('should handle decimal price', () => {
-      const decimalPriceTraining = {
-        ...mockTraining,
-        price: 49.99,
-      };
-      const { container } = renderComponent({ training: decimalPriceTraining });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Completion Status', () => {
-    it('should show standard completion icon for completed enrollment', () => {
-      const completedTraining = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'COMPLETED',
-          progressPercent: 100,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: completedTraining });
-      expect(container.querySelector('[data-testid="standard-completion-icon"]')).toBeTruthy();
+    it('effectivenessIndex_nonZeroWithEnabled_rendersEffectivenessLink', () => {
+      (GetTranslationsReplaced as jest.Mock).mockReturnValue('effectiveness-label');
+      renderComponent({ effectivenessIndex: 85 }, { showEffectivenessIndex: true });
+      expect(screen.getByRole('link', { name: 'effectiveness-label' })).toBeInTheDocument();
     });
 
-    it('should show alternate completion icon when alternate complete', () => {
-      const alternateCompleteTraining = {
-        ...mockTraining,
-        isAlternateComplete: true,
-      };
-      const { container } = renderComponent({ training: alternateCompleteTraining });
-      expect(container).toBeTruthy();
+    it('effectivenessIndex_zeroValue_hidesEffectivenessLink', () => {
+      renderComponent({ effectivenessIndex: 0 }, { showEffectivenessIndex: true });
+      // getEffectivenessIndexTemplate returns null when effectivenessIndex === 0
+      expect(screen.queryByRole('link', { name: /effectiveness/i })).not.toBeInTheDocument();
     });
 
-    it('should not show completion icon for in-progress training', () => {
-      const inProgressTraining = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: inProgressTraining });
-      expect(container.querySelector('[data-testid="standard-completion-icon"]')).toBeFalsy();
+    it('effectivenessDialog_clickLink_opensDialog_clickClose_closesDialog', () => {
+      (GetTranslationsReplaced as jest.Mock).mockReturnValue('eff-label');
+      renderComponent({ effectivenessIndex: 85 }, { showEffectivenessIndex: true });
+
+      userEvent.click(screen.getByRole('link', { name: 'eff-label' }));
+      expect(screen.getByTestId('effectiveness-dialog')).toBeInTheDocument();
+
+      userEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.queryByTestId('effectiveness-dialog')).not.toBeInTheDocument();
     });
   });
 
-  describe('Rating Display', () => {
-    it('should show rating when showRating is true', () => {
-      const { container } = renderComponent({ showRating: true });
-      expect(container.querySelector('[data-testid="rating-template"]')).toBeTruthy();
-    });
-
-    it('should not show rating when showRating is false', () => {
-      const { container } = renderComponent({ showRating: false });
-      expect(container.querySelector('[data-testid="rating-template"]')).toBeFalsy();
-    });
-  });
-
-  describe('Effectiveness Index', () => {
-    it('should show effectiveness index when enabled and has value', () => {
-      const trainingWithEffectiveness = {
-        ...mockTraining,
-        effectivenessIndex: 85,
-      };
-      const { container } = renderComponent({
-        training: trainingWithEffectiveness,
-        showEffectivenessIndex: true,
-      });
-      expect(container).toBeTruthy();
-    });
-
-    it('should not show effectiveness index when value is 0', () => {
-      const trainingWithZeroEffectiveness = {
-        ...mockTraining,
-        effectivenessIndex: 0,
-      };
-      const { container } = renderComponent({
-        training: trainingWithZeroEffectiveness,
-        showEffectivenessIndex: true,
-      });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Snippets', () => {
-    it('should render snippets when available', () => {
-      const trainingWithSnippets = {
-        ...mockTraining,
-        snippets: [
-          {
-            snippetType: 'courseName',
-            snippet: 'Test snippet content',
-          },
-        ],
-      };
-      const { container } = renderComponent({ training: trainingWithSnippets });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render multiple snippets', () => {
-      const trainingWithMultipleSnippets = {
-        ...mockTraining,
-        snippets: [
-          { snippetType: 'courseName', snippet: 'Snippet 1' },
-          { snippetType: 'courseDescription', snippet: 'Snippet 2' },
-          { snippetType: 'courseOverview', snippet: 'Snippet 3' },
-        ],
-      };
-      const { container } = renderComponent({ training: trainingWithMultipleSnippets });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render description when no snippets', () => {
-      const trainingWithoutSnippets = {
-        ...mockTraining,
-        snippets: [],
-      };
-      const { container } = renderComponent({ training: trainingWithoutSnippets });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Job Aid Specific Features', () => {
-    it('should show explore button for job aid', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const { container } = renderComponent({ training: jobAidTraining });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show add to list button for unenrolled job aid', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
+  describe('State button label', () => {
+    it('showStateButton_jobAid_rendersExploreButton', () => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
         enrollment: null,
-      };
-      renderComponent({ training: jobAidTraining });
-      const addButton = screen.queryByTestId('add-icon');
-      expect(addButton || true).toBeTruthy();
-    });
-
-    it('should show remove from list button for enrolled job aid', () => {
-      const enrolledJobAid = {
-        ...mockTraining,
-        loType: 'jobAid',
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          loInstance: { id: 'instance1' },
-        },
-      };
-      renderComponent({ training: enrolledJobAid });
-      const removeButton = screen.queryByTestId('remove-icon');
-      expect(removeButton || true).toBeTruthy();
-    });
-
-    it('should show download button for downloadable job aid', () => {
-      const downloadableJobAid = {
-        ...mockTraining,
-        loType: 'jobAid',
-        instances: [
-          {
-            id: 'instance1',
-            loResources: [
-              {
-                resources: [
-                  {
-                    downloadUrl: 'https://example.com/download',
-                    contentType: 'application/pdf',
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      };
-      const { container } = renderComponent({ training: downloadableJobAid });
-      expect(container).toBeTruthy();
-    });
-
-    it('should not show download button for OTHER content type', () => {
-      const nonDownloadableJobAid = {
-        ...mockTraining,
-        loType: 'jobAid',
-        instances: [
-          {
-            id: 'instance1',
-            loResources: [
-              {
-                resources: [
-                  {
-                    downloadUrl: 'https://example.com/download',
-                    contentType: 'Other',
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      };
-      const { container } = renderComponent({ training: nonDownloadableJobAid });
-      expect(container).toBeTruthy();
-    });
-
-    it('should hide job aid actions in guest mode', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const { container } = renderComponent({
-        training: jobAidTraining,
-        guest: true,
       });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Date Display', () => {
-    it('should show published date for course', () => {
-      const trainingWithPublishedDate = {
-        ...mockTraining,
-        datePublished: '2024-01-01T00:00:00Z',
-      };
-      const { container } = renderComponent({ training: trainingWithPublishedDate });
-      expect(container).toBeTruthy();
+      renderComponent({ loType: 'jobAid' });
+      expect(screen.getByRole('button', { name: 'alm.text.explore' })).toBeInTheDocument();
     });
 
-    it('should show updated date for learning program', () => {
-      const lpWithUpdatedDate = {
-        ...mockTraining,
-        loType: 'learningProgram',
-        dateUpdated: '2024-01-15T00:00:00Z',
-      };
-      const { container } = renderComponent({ training: lpWithUpdatedDate });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show due date for enrolled training', () => {
-      const trainingWithDueDate = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: { id: 'instance1' },
-          completionDeadline: '2024-12-31T00:00:00Z',
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithDueDate });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show due date from instance when not in enrollment', () => {
-      const trainingWithInstanceDeadline = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: {
-            id: 'instance1',
-            completionDeadline: '2024-12-31T00:00:00Z',
-          },
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithInstanceDeadline });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Progress Display', () => {
-    it('should show progress bar for enrolled training', () => {
-      const enrolledTraining = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: enrolledTraining });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show 0% progress for newly enrolled', () => {
-      const newlyEnrolled = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 0,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: newlyEnrolled });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show 100% progress for completed', () => {
-      const completedTraining = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'COMPLETED',
-          progressPercent: 100,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: completedTraining });
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Skills Display', () => {
-    it('should display skills when available', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('alm.catalog.card.skills.label');
-    });
-
-    it('should show first skill from comma-separated list', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should show N/A when no skills', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Interactive Actions', () => {
-    it('should handle card click', () => {
-      const { container } = renderComponent();
-      const links = screen.getAllByRole('link');
-      if (links.length > 0) {
-        fireEvent.click(links[0]);
-      }
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle explore button click for job aid', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const { container } = renderComponent({ training: jobAidTraining });
-      const buttons = screen.queryAllByRole('button', { name: /explore/i });
-      if (buttons.length > 0) {
-        fireEvent.click(buttons[0]);
-      }
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle visit button click for enrolled training', () => {
-      const enrolledTraining = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 50,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: enrolledTraining });
-      const buttons = screen.queryAllByRole('button', { name: /visit/i });
-      if (buttons.length > 0) {
-        fireEvent.click(buttons[0]);
-      }
-      expect(container).toBeTruthy();
-    });
-
-    it('should call closeModal when provided', () => {
-      const mockCloseModal = jest.fn();
-      const { container } = renderComponent({ closeModal: mockCloseModal });
-      const links = screen.getAllByRole('link');
-      if (links.length > 0) {
-        fireEvent.click(links[0]);
-      }
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle Ctrl+click to open in new tab', () => {
-      const { container } = renderComponent();
-      const links = screen.getAllByRole('link');
-      if (links.length > 0) {
-        fireEvent.click(links[0], { ctrlKey: true });
-      }
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle Meta+click to open in new tab', () => {
-      const { container } = renderComponent();
-      const links = screen.getAllByRole('link');
-      if (links.length > 0) {
-        fireEvent.click(links[0], { metaKey: true });
-      }
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Guest Mode', () => {
-    it('should render in guest mode', () => {
-      const { container } = renderComponent({ guest: true });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle job aid click in guest mode', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const { container } = renderComponent({
-        training: jobAidTraining,
-        guest: true,
+    it('showStateButton_enrolledNonJobAid_rendersVisitButton', () => {
+      const enrollment = { state: 'STARTED', progressPercent: 50, loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'course',
+        enrollment,
       });
-      expect(container).toBeTruthy();
+      renderComponent({ enrollment: enrollment as any });
+      expect(screen.getByRole('button', { name: 'alm.text.visit' })).toBeInTheDocument();
     });
   });
 
-  describe('Device Responsive Behavior', () => {
-    it('should render for desktop', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render for mobile', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render for tablet', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle training without instances', () => {
-      const trainingWithoutInstances = {
-        ...mockTraining,
-        instances: [],
-      };
-      const { container } = renderComponent({ training: trainingWithoutInstances });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle training without metadata', () => {
-      const trainingWithoutMetadata = {
-        ...mockTraining,
-        localizedMetadata: [],
-      };
-      const { container } = renderComponent({ training: trainingWithoutMetadata });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing enrollment data gracefully', () => {
-      const trainingWithNullEnrollment = {
-        ...mockTraining,
+  describe('Job aid metadata actions', () => {
+    beforeEach(() => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
         enrollment: null,
-      };
-      const { container } = renderComponent({ training: trainingWithNullEnrollment });
-      expect(container).toBeTruthy();
+      });
     });
 
-    it('should handle negative price', () => {
-      const trainingWithNegativePrice = {
-        ...mockTraining,
-        price: -10,
-      };
-      const { container } = renderComponent({ training: trainingWithNegativePrice });
-      expect(container).toBeTruthy();
+    it('jobAidMetadata_guest_rendersNoAddOrRemoveActions', () => {
+      renderComponent({ loType: 'jobAid' }, { guest: true });
+      expect(screen.queryByTestId('add-icon')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('remove-icon')).not.toBeInTheDocument();
     });
 
-    it('should handle very high price', () => {
-      const trainingWithHighPrice = {
-        ...mockTraining,
-        price: 999999.99,
-      };
-      const { container } = renderComponent({ training: trainingWithHighPrice });
-      expect(container).toBeTruthy();
+    it('jobAidMetadata_notEnrolled_rendersAddIcon', () => {
+      renderComponent({ loType: 'jobAid' });
+      expect(screen.getAllByTestId('add-icon').length).toBeGreaterThan(0);
     });
 
-    it('should handle progress over 100%', () => {
-      const trainingWithExcessProgress = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          progressPercent: 150,
-          loInstance: { id: 'instance1' },
-        },
-      };
-      const { container } = renderComponent({ training: trainingWithExcessProgress });
-      expect(container).toBeTruthy();
+    it('jobAidMetadata_enrolled_rendersRemoveIcon', () => {
+      const enrollment = { state: 'STARTED', loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+        enrollment,
+      });
+      renderComponent({ loType: 'jobAid', enrollment: enrollment as any });
+      expect(screen.getAllByTestId('remove-icon').length).toBeGreaterThan(0);
     });
 
-    it('should handle empty snippets array', () => {
-      const trainingWithEmptySnippets = {
-        ...mockTraining,
-        snippets: [],
-      };
-      const { container } = renderComponent({ training: trainingWithEmptySnippets });
-      expect(container).toBeTruthy();
+    it('jobAidMetadata_downloadableContentType_rendersDownloadIcon', () => {
+      renderComponent({
+        loType: 'jobAid',
+        instances: [{ id: 'instance1', loResources: [{ resources: [{ downloadUrl: 'https://example.com/file.pdf', contentType: 'PDF' }] }] }] as any,
+      });
+      expect(screen.getAllByTestId('download-icon').length).toBeGreaterThan(0);
     });
 
-    it('should handle missing description and overview', () => {
-      const trainingWithoutDescription = {
-        ...mockTraining,
-        localizedMetadata: [
-          {
-            locale: 'en-US',
-            name: 'Test Training',
-            description: '',
-            overview: '',
-          },
-        ],
-      };
-      const { container } = renderComponent({ training: trainingWithoutDescription });
-      expect(container).toBeTruthy();
+    it('jobAidMetadata_otherContentType_hidesDownloadIcon', () => {
+      renderComponent({
+        loType: 'jobAid',
+        instances: [{ id: 'instance1', loResources: [{ resources: [{ downloadUrl: 'https://example.com/file', contentType: 'OTHER' }] }] }] as any,
+      });
+      expect(screen.queryByTestId('download-icon')).not.toBeInTheDocument();
     });
   });
 
-  describe('Callback Props', () => {
-    it('should use handleLoEnrollment callback', () => {
-      const mockHandleLoEnrollment = jest.fn();
-      const { container } = renderComponent({
-        handleLoEnrollment: mockHandleLoEnrollment,
+  describe('Job aid click handlers', () => {
+    beforeEach(() => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+        enrollment: null,
       });
-      expect(container).toBeTruthy();
     });
 
-    it('should use updateLearningObject callback', () => {
-      const mockUpdateLearningObject = jest.fn();
-      const { container } = renderComponent({
-        updateLearningObject: mockUpdateLearningObject,
+    it('exploreClick_guest_callsRedirectToLoginAndAbort', async () => {
+      renderComponent({ loType: 'jobAid' }, { guest: true });
+      userEvent.click(screen.getByRole('button', { name: 'alm.text.explore' }));
+      await waitFor(() => {
+        expect(redirectToLoginAndAbort).toHaveBeenCalledWith(true);
       });
-      expect(container).toBeTruthy();
+      expect(mockEnroll).not.toHaveBeenCalled();
     });
 
-    it('should use removeTrainingFromListById callback', () => {
-      const mockRemoveTraining = jest.fn();
-      const { container } = renderComponent({
-        removeTrainingFromListById: mockRemoveTraining,
+    it('exploreClick_notGuest_callsEnrollThenHandleJobAidClick', async () => {
+      renderComponent({ loType: 'jobAid' }, { guest: false });
+      userEvent.click(screen.getByRole('button', { name: 'alm.text.explore' }));
+      await waitFor(() => {
+        expect(mockEnroll).toHaveBeenCalledTimes(1);
+        expect(mockHandleJobAidClick).toHaveBeenCalledTimes(1);
       });
-      expect(container).toBeTruthy();
+    });
+
+    it('addToMyList_enrollSuccess_callsAlmAlertWithSuccessMessage', async () => {
+      renderComponent({ loType: 'jobAid' }, { guest: false });
+      const addButton = screen.getAllByTestId('add-icon')[0].closest('button')!;
+      userEvent.click(addButton);
+      await waitFor(() => {
+        expect(mockEnroll).toHaveBeenCalledTimes(1);
+        expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.jobaid.added', 'success');
+      });
+    });
+
+    it('addToMyList_enrollError_callsAlmAlertWithErrorMessage', async () => {
+      mockEnroll.mockRejectedValue(new Error('Enrollment failed'));
+      renderComponent({ loType: 'jobAid' }, { guest: false });
+      const addButton = screen.getAllByTestId('add-icon')[0].closest('button')!;
+      userEvent.click(addButton);
+      await waitFor(() => {
+        expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.enrollment.error', 'error');
+      });
     });
   });
 
-  describe('Format Display', () => {
-    it('should display training format when available', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+  describe('Progress bar for enrolled training', () => {
+    it('progressBar_withEnrollment_rendersProgressPercent', () => {
+      const enrollment = { state: 'STARTED', progressPercent: 50, loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        enrollment,
+      });
+      renderComponent({ enrollment: enrollment as any });
+      // Component renders metadata in two containers (desktop + mobile), both show progress
+      expect(screen.getAllByText('50% complete').length).toBeGreaterThan(0);
     });
 
-    it('should handle missing format gracefully', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-  describe('Accessibility', () => {
-    it('should have proper aria-label on training link', () => {
+    it('progressBar_noEnrollment_hidesProgressPercent', () => {
       renderComponent();
-      const links = screen.getAllByRole('link');
-      expect(links.length).toBeGreaterThan(0);
+      expect(screen.queryByText(/% complete/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Snippets vs description', () => {
+    it('snippets_withSnippets_rendersSnippetContent', () => {
+      const snippets = [{ snippetType: 'courseName', snippet: 'Highlighted snippet text' }];
+      renderComponent({ snippets: snippets as any });
+      expect(screen.getByText('Highlighted snippet text')).toBeInTheDocument();
     });
 
-    it('should have proper tabIndex on clickable elements', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+    it('snippets_noSnippets_rendersDescription', () => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        description: 'Plain description text',
+      });
+      renderComponent({ snippets: [] });
+      expect(screen.getByText('Plain description text')).toBeInTheDocument();
+    });
+  });
+
+  describe('Published date', () => {
+    it('publishedDate_learningProgram_usesDateUpdated_notDatePublished', () => {
+      renderComponent({
+        loType: 'learningProgram',
+        dateUpdated: '2024-06-15T00:00:00Z',
+        datePublished: '2024-01-01T00:00:00Z',
+      } as any);
+      expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-06-15T00:00:00Z', expect.any(String));
+      expect(modifyTimeDDMMYY).not.toHaveBeenCalledWith('2024-01-01T00:00:00Z', expect.any(String));
     });
 
-    it('should have proper title attributes for tooltips', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+    it('publishedDate_course_usesDatePublished', () => {
+      renderComponent({ loType: 'course', datePublished: '2024-03-20T00:00:00Z' } as any);
+      expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-03-20T00:00:00Z', expect.any(String));
+    });
+  });
+
+  describe('Title and thumbnail: anchor vs button', () => {
+    it('nonJobAid_rendersTitleAndThumbnailAsAnchorsWithHref', () => {
+      renderComponent({ loType: 'course' });
+
+      const titleEl = screen.getByText('Test Training').closest('a, button');
+      expect(titleEl?.tagName).toBe('A');
+      expect(titleEl).toHaveAttribute('href', '/training/training1');
+
+      const imageContainer = document.querySelector(`[data-automationid="Test Training-imageContainer"]`);
+      expect(imageContainer?.tagName).toBe('A');
+      expect(imageContainer).toHaveAttribute('href', '/training/training1');
+    });
+
+    it('jobAid_rendersTitleAndThumbnailAsButtonsWithoutHref', () => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+      });
+      renderComponent({ loType: 'jobAid' });
+
+      const titleEl = screen.getByText('Test Training').closest('a, button');
+      expect(titleEl?.tagName).toBe('BUTTON');
+      expect(titleEl).toHaveAttribute('type', 'button');
+      expect(titleEl).not.toHaveAttribute('href');
+
+      const imageContainer = document.querySelector(`[data-automationid="Test Training-imageContainer"]`);
+      expect(imageContainer?.tagName).toBe('BUTTON');
+      expect(imageContainer).toHaveAttribute('type', 'button');
+      expect(imageContainer).not.toHaveAttribute('href');
+    });
+
+    it('jobAid_clickTitleButton_invokesEnrollAndHandleJobAidClickNotCardClickHandler', async () => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+      });
+      renderComponent({ loType: 'jobAid' }, { guest: false });
+
+      const titleEl = screen.getByText('Test Training').closest('button')!;
+      userEvent.click(titleEl);
+
+      await waitFor(() => {
+        expect(mockEnroll).toHaveBeenCalledTimes(1);
+        expect(mockHandleJobAidClick).toHaveBeenCalledTimes(1);
+      });
+      expect(mockCardClickHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Skills display', () => {
+    it('skills_withSkillNames_rendersFirstSkillFromList', () => {
+      (splitStringIntoArray as jest.Mock).mockReturnValue(['JavaScript', 'React']);
+      renderComponent();
+      // getAllByText since skills label appears in both desktop and mobile containers
+      expect(screen.getAllByText('JavaScript').length).toBeGreaterThan(0);
+    });
+
+    it('skills_noSkillNames_rendersNotApplicableTranslation', () => {
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        skillNames: null,
+      });
+      renderComponent();
+      expect(screen.getAllByText('alm.not.applicable').length).toBeGreaterThan(0);
     });
   });
 });

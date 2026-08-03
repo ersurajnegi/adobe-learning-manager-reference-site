@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import {
+  JsonApiResponse,
   MaxPrice,
   PaginationParams,
   PrimeCatalog,
@@ -19,6 +20,7 @@ import {
   PRLCriteria,
   PRLCriteriaAttributes,
   WidgetTrainingFilters,
+  WidgetRecommendationFilters,
   CategoryWidgetFilters,
 } from '..';
 import store from '../../store/APIStore';
@@ -34,6 +36,7 @@ import {
   getParamsForCatalogApi,
   getSettledValue,
   getSnippetTypes,
+  getStructuredLocationList,
   isAttributeEnabled,
   isMyLearningPage,
 } from '../utils/catalog';
@@ -42,6 +45,7 @@ import {
   CERTIFICATION,
   COMPLETED,
   COMPLETED_VIA_ALTERNATE,
+  ENGLISH_LOCALE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
@@ -70,6 +74,7 @@ import {
   getSkuId,
   setALMAttribute,
   isAccAltCompletionEnabled,
+  isStructuredLocationEnabled,
 } from '../utils/global';
 import { JsonApiParse } from '../utils/jsonAPIAdapter';
 import { canShowPriceFilter } from '../utils/price';
@@ -84,6 +89,8 @@ export const DEFAULT_PAGE_LIMIT = 9;
 export const DEFUALT_LO_INCLUDE = 'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
+const DEFAULT_RECOMMENDATIONS_INCLUDE =
+  'learningObject.instances.loResources.resources,learningObject.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
@@ -177,7 +184,22 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
-    const { loIds, source, sourceDetails, learnerState, sort } = filters;
+    const {
+      loIds,
+      source,
+      sourceDetails,
+      learnerState,
+      bookmarks,
+      sort,
+      subLOsLang,
+      externalCertifications,
+      enrollmentType,
+      excludeIgnoredRecommendations,
+      enforcedFieldsLO,
+      loTypes,
+      include,
+      recommendationConfig,
+    } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -190,35 +212,67 @@ class ALMCustomHooks implements ICustomHooks {
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
         body['filter.recommendationProducts'] = [
           {
-            name: sourceDetails?.name,
+            name: sourceDetails?.name || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         body['filter.recommendationRoles'] = [
           {
-            name: sourceDetails?.name,
+            name: sourceDetails?.name || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = sourceDetails?.id ? [sourceDetails.id] : [];
+        const catalogIds =
+          sourceDetails?.id || sourceDetails ? [sourceDetails.id || sourceDetails] : [];
         body['filter.catalogIds'] = catalogIds;
+      } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
+        const skillName = sourceDetails?.name || sourceDetails;
+        if (skillName) {
+          body['filter.skillName'] = [skillName];
+        }
       }
     }
 
     // Apply standard filters
-    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    body['filter.loTypes'] = loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
     body['filter.ignoreEnhancedLP'] = false;
 
     // Apply learner state filter if provided
     if (learnerState && learnerState.length > 0) {
       body['filter.learnerState'] = learnerState;
     }
+    // Apply additional filters
+    if (bookmarks) {
+      body['filter.bookmarks'] = bookmarks;
+    }
+    if (subLOsLang !== undefined) {
+      body['filter.lang.subLOs'] = subLOsLang;
+    }
+    if (externalCertifications !== undefined) {
+      body['filter.externalCertifications'] = externalCertifications;
+    }
+    if (enrollmentType !== undefined) {
+      body['filter.enrollmentType'] = enrollmentType;
+    }
+    if (excludeIgnoredRecommendations !== undefined) {
+      body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations;
+    }
+    // Apply recommendations config
+    if (recommendationConfig?.products) {
+      body['filter.recommendationProducts'] = recommendationConfig.products;
+    }
+    if (recommendationConfig?.roles) {
+      body['filter.recommendationRoles'] = recommendationConfig.roles;
+    }
+    if (recommendationConfig?.skills) {
+      body['filter.skillName'] = recommendationConfig.skills;
+    }
 
     // Set up params
-    params['enforcedFields[learningObject]'] = includeParams;
-    params['include'] = DEFUALT_LO_INCLUDE;
+    params['enforcedFields[learningObject]'] = enforcedFieldsLO || includeParams;
+    params['include'] = include || DEFUALT_LO_INCLUDE;
     params['sort'] = sort;
     params['page[limit]'] = pageLimit;
 
@@ -243,6 +297,59 @@ class ALMCustomHooks implements ICustomHooks {
     const parsedResponse = JsonApiParse(response);
     return {
       trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || '',
+      meta: parsedResponse.meta,
+    };
+  }
+
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    const { sort, recommendationType, strip } = filters;
+    const { cursor, offset, pageLimit } = pagination;
+
+    const params: QueryParams = {};
+
+    // Apply standard filters
+    params['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    params['filter.ignoreEnhancedLP'] = false;
+
+    // Apply recommendation type
+    params['filter.recType'] = recommendationType;
+
+    // Apply strip number for multi_skill_interest AOI calls
+    if (strip) {
+      params['strip'] = strip;
+    }
+
+    // Set up params
+    params['enforcedFields[learningObject]'] = includeParams;
+    params['include'] = DEFAULT_RECOMMENDATIONS_INCLUDE;
+    if (sort) {
+      params['sort'] = sort;
+    }
+    params['page[limit]'] = pageLimit;
+
+    // Add pagination params
+    if (cursor) {
+      params['page[cursor]'] = cursor;
+    } else if (offset) {
+      params['page[offset]'] = offset;
+    }
+
+    const url = `${this.primeApiURL}recommendations`;
+    const response = await RestAdapter.get({
+      url,
+      params,
+      headers: {
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
+      },
+    });
+
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.recommendationList || [],
       next: parsedResponse.links?.next || '',
       meta: parsedResponse.meta,
     };
@@ -583,6 +690,7 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     const showPrice = canShowPriceFilter(account);
+    const structuredLocationEnabled = isStructuredLocationEnabled(account);
     const promises = [
       fetchFilterData(
         isAttributeEnabled(catalogAttributes.skillName) && !isMyLearning,
@@ -597,7 +705,7 @@ class ALMCustomHooks implements ICustomHooks {
       isAttributeEnabled(catalogAttributes.catalogs) ? getOrUpdateCatalogFilters() : [],
 
       fetchFilterData(
-        isAttributeEnabled(catalogAttributes.cities),
+        isAttributeEnabled(catalogAttributes.cities) && !structuredLocationEnabled,
         `${dataEndpoint}?filter.cityName=true`
       ),
 
@@ -626,6 +734,13 @@ class ALMCustomHooks implements ICustomHooks {
         isAttributeEnabled(catalogAttributes.skillName) && isMyLearning,
         `${dataEndpoint}?filter.enrolled.skillName=true`
       ),
+
+      fetchFilterData(
+        isAttributeEnabled(catalogAttributes.cities) && structuredLocationEnabled,
+        `${dataEndpoint}/filters?type=structuredLocations&language=${encodeURIComponent(
+          config.locale || ENGLISH_LOCALE
+        )}`
+      ),
     ];
 
     const results = await Promise.allSettled(promises);
@@ -641,13 +756,15 @@ class ALMCustomHooks implements ICustomHooks {
       announcedGroupsPromise,
       pricePromise,
       userSkillsPromise,
+      structuredLocationPromise,
     ] = results.map(getSettledValue);
     const rolesData = getFilterNames(rolesPromise);
     const levelsData = getFilterNames(levelsPromise);
     const productsData = getFilterNames(productsPromise);
     const skillsData = getFilterNames(skillsPromise);
     const tagsData = getFilterNames(tagsPromise);
-    const citiesData = getFilterNames(citiesPromise);
+    const citiesData =
+      getStructuredLocationList(structuredLocationPromise) || getFilterNames(citiesPromise);
     const announcedGroupsData = getAnnouncedGroupsList(announcedGroupsPromise);
 
     let userSkills = getFilterNames(userSkillsPromise);
@@ -980,6 +1097,58 @@ class ALMCustomHooks implements ICustomHooks {
     selectedItemsFromStore: { [key: string]: boolean }
   ): Promise<FilterListObject[]> {
     return await getSearchFilterList(query, type, selectedItemsFromStore);
+  }
+
+  async getExternalLearningSettings(): Promise<any> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearningSettings`,
+    });
+    return JSON.parse(response as string);
+  }
+
+  async getExternalLearnings(params: QueryParams): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearnings`,
+      params,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async getExternalLearningsByUrl(url: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({ url });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async getExternalLearningById(id: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearnings/${id}`,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async submitExternalLearning(payload: object): Promise<void> {
+    await RestAdapter.ajax({
+      url: `${this.primeApiURL}externalLearnings`,
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async updateExternalLearning(id: string, payload: object): Promise<void> {
+    await RestAdapter.ajax({
+      url: `${this.primeApiURL}externalLearnings/${id}`,
+      method: 'PUT',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async getUserById(userId: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}users/${userId}`,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
   }
 }
 

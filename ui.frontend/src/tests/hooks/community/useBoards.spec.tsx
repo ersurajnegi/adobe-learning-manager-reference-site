@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit Tests for useBoards Hook
  *
@@ -173,7 +184,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toEqual(mockBoards);
@@ -184,7 +194,6 @@ describe('useBoards', () => {
     it('should call useSelector with correct selector', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockSelector).toHaveBeenCalled();
@@ -202,7 +211,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Get the selector function that was passed to useSelector
@@ -218,7 +226,6 @@ describe('useBoards', () => {
     it('should dispatch loadBoards action on successful fetch', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockDispatch).toHaveBeenCalled();
@@ -238,7 +245,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.skills).toBe('JavaScript,React,Node.js');
@@ -254,7 +260,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(document.querySelector).toHaveBeenCalledWith('#custom-boards-container');
@@ -266,7 +271,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.skills).toBeUndefined();
@@ -278,7 +282,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.skills).toBeUndefined();
@@ -290,7 +293,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentSkill).toBe('JavaScript');
@@ -300,7 +302,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', '')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentSkill).toBe('JavaScript');
@@ -310,7 +311,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'InvalidSkill')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentSkill).toBe('JavaScript');
@@ -324,7 +324,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', '')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentSkill).toBe('');
@@ -335,7 +334,6 @@ describe('useBoards', () => {
     it('should call RestAdapter.get with correct URL and params', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -354,7 +352,6 @@ describe('useBoards', () => {
     it('should include sort filter in params', async () => {
       await act(async () => {
         renderHook(() => useBoards('-dateCreated', 'React'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -364,7 +361,6 @@ describe('useBoards', () => {
     it('should include skill filter when provided', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'React'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -378,7 +374,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', ''));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -389,7 +384,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -406,7 +400,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -425,7 +418,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalledWith(mockResponse);
@@ -444,7 +436,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoards).toHaveBeenCalledWith({
@@ -461,7 +452,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoards).toHaveBeenCalledWith({
@@ -476,7 +466,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -492,7 +481,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoards).toHaveBeenCalledWith([]);
@@ -506,7 +494,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -520,7 +507,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -543,7 +529,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -564,7 +549,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -586,7 +570,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -604,7 +587,6 @@ describe('useBoards', () => {
     it('should fetch boards on mount', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -613,7 +595,6 @@ describe('useBoards', () => {
     it('should use sortFilter from hook params', async () => {
       await act(async () => {
         renderHook(() => useBoards('-dateCreated', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -624,7 +605,6 @@ describe('useBoards', () => {
       // Pass invalid skill
       await act(async () => {
         renderHook(() => useBoards('name', 'InvalidSkill'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should use first skill from list instead
@@ -650,7 +630,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isBoardsLoading).toBe(false);
@@ -667,7 +646,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.hasMoreItems).toBe(true);
@@ -682,7 +660,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.hasMoreItems).toBe(false);
@@ -697,7 +674,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.hasMoreItems).toBe(false);
@@ -712,7 +688,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.hasMoreItems).toBe(false);
@@ -724,7 +699,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', undefined as any)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should use first skill from list
@@ -734,7 +708,6 @@ describe('useBoards', () => {
     it('should handle null sortFilter', async () => {
       await act(async () => {
         renderHook(() => useBoards(null as any, 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -744,7 +717,6 @@ describe('useBoards', () => {
     it('should handle empty string sortFilter', async () => {
       await act(async () => {
         renderHook(() => useBoards('', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -754,7 +726,6 @@ describe('useBoards', () => {
     it('should handle skill with special characters', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript/TypeScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callParams = mockRestAdapterGet.mock.calls[0][0].params;
@@ -770,7 +741,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoards).toHaveBeenCalledWith({
@@ -787,7 +757,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoards).toHaveBeenCalledWith({
@@ -812,7 +781,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toEqual(customBoards);
@@ -826,7 +794,6 @@ describe('useBoards', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoards('name', 'React')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.skills).toBe('React,Vue,Angular');
@@ -844,7 +811,6 @@ describe('useBoards', () => {
 
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -856,7 +822,6 @@ describe('useBoards', () => {
     it('should call getALMConfig multiple times', async () => {
       await act(async () => {
         renderHook(() => useBoards('name', 'JavaScript'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Called for setSkillValues and fetchBoards

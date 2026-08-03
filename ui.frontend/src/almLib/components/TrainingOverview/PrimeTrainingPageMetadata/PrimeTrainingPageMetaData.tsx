@@ -2341,9 +2341,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     isPersonalizedPath,
     alternateCompletedCount,
   ]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
+
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
+
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
@@ -2357,7 +2358,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div>
         {getCompletionStatus(
           coreContentCompleted,
-          GetTranslation('alm.catalog.card.complete.label'),
+          GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
       </div>
@@ -2371,10 +2372,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted) {
-      return null;
-    }
+
     return (
       <div>
         {mandatoryModules}
@@ -3509,9 +3507,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation('alm.module.completion.status')}
+                data-automationid={GetTranslation('alm.module.completion.requirement')}
               >
-                {GetTranslation('alm.module.completion.status', true)}
+                {GetTranslation('alm.module.completion.requirement', true)}
               </div>
             </div>
 

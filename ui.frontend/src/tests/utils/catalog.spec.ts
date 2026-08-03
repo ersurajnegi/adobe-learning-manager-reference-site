@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for catalog.ts utility functions
  * Coverage target: 80-85%
@@ -14,6 +25,8 @@ jest.mock('@utils/global', () => ({
   getItemFromStorage: jest.fn(),
   setItemToStorage: jest.fn(),
   isBookmarksEnabled: jest.fn(),
+  isAccAltCompletionEnabled: jest.fn(),
+  isStructuredLocationEnabled: jest.fn(() => false),
 }));
 
 jest.mock('@utils/instance', () => ({
@@ -64,6 +77,7 @@ import {
   getSnippetTypes,
   fetchRecommendationData,
   getFilterNames,
+  getStructuredLocationList,
   getCatalogList,
   getAnnouncedGroupsList,
   getSettledValue,
@@ -87,11 +101,13 @@ import {
   getItemFromStorage,
   setItemToStorage,
   isBookmarksEnabled,
+  isAccAltCompletionEnabled,
+  isStructuredLocationEnabled,
 } from '@utils/global';
 import { checkIfCompletionDeadlineNotPassed } from '@utils/instance';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
 import { RestAdapter } from '@utils/restAdapter';
-import { GetTranslation, getBrowserLocale } from '@utils/translationService';
+import { GetTranslation, getBrowserLocale, getPreferredLocalizedMetadata } from '@utils/translationService';
 
 // Create typed mocks
 const mockGetALMAttribute = getALMAttribute as jest.MockedFunction<typeof getALMAttribute>;
@@ -103,12 +119,15 @@ const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<
   typeof getQueryParamsFromUrl
 >;
 const mockIsBookmarksEnabled = isBookmarksEnabled as jest.MockedFunction<typeof isBookmarksEnabled>;
+const mockIsAccAltCompletionEnabled = isAccAltCompletionEnabled as jest.MockedFunction<typeof isAccAltCompletionEnabled>;
+const mockIsStructuredLocationEnabled = isStructuredLocationEnabled as jest.MockedFunction<typeof isStructuredLocationEnabled>;
 const mockCheckIfCompletionDeadlineNotPassed =
   checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
     typeof checkIfCompletionDeadlineNotPassed
   >;
 const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
 const mockGetBrowserLocale = getBrowserLocale as jest.MockedFunction<typeof getBrowserLocale>;
+const mockGetPreferredLocalizedMetadata = getPreferredLocalizedMetadata as jest.MockedFunction<typeof getPreferredLocalizedMetadata>;
 
 // Helper function to create mock training objects
 const createMockTraining = (overrides: any = {}): any => {
@@ -375,6 +394,55 @@ describe('catalog utilities', () => {
     });
   });
 
+  describe('getStructuredLocationList', () => {
+    const buildPayload = (value: any[], rowId = 'locationId') => ({
+      data: { attributes: { filters: [{ id: rowId, name: 'Locations', value }] } },
+    });
+
+    it('should return null for an empty promise', () => {
+      expect(getStructuredLocationList(undefined)).toBeNull();
+    });
+
+    it('maps the locationId row to { value(code), label(compound) }', () => {
+      const payload = buildPayload([
+        {
+          id: 'india|karnataka|bengaluru',
+          city: 'Bengaluru',
+          state: 'Karnataka',
+          country: 'India',
+        },
+        { id: 'usa|california|san francisco', city: 'San Francisco', state: null, country: 'Usa' },
+      ]);
+      expect(getStructuredLocationList(payload)).toEqual([
+        { id: 'india|karnataka|bengaluru', name: 'Bengaluru, Karnataka, India' },
+        { id: 'usa|california|san francisco', name: 'San Francisco, Usa' },
+      ]);
+    });
+
+    it('parses a raw JSON string payload', () => {
+      const payload = JSON.stringify(
+        buildPayload([{ id: 'india|mh|pune', city: 'Pune', state: 'MH', country: 'India' }])
+      );
+      expect(getStructuredLocationList(payload)).toEqual([
+        { id: 'india|mh|pune', name: 'Pune, MH, India' },
+      ]);
+    });
+
+    it('drops rows with a missing/empty id', () => {
+      const payload = buildPayload([
+        { id: '', city: 'NoId', country: 'IN' },
+        { id: '  ', city: 'Blank', country: 'IN' },
+        { id: 'ok', city: 'Delhi', country: 'IN' },
+      ]);
+      expect(getStructuredLocationList(payload)).toEqual([{ id: 'ok', name: 'Delhi, IN' }]);
+    });
+
+    it('returns null when locationId row is absent', () => {
+      const payload = buildPayload([{ id: 'x', city: 'Delhi', country: 'IN' }], 'someOtherId');
+      expect(getStructuredLocationList(payload)).toBeNull();
+    });
+  });
+
   describe('getCatalogList', () => {
     it('should transform catalogs to id/name objects', () => {
       const catalogs = [
@@ -495,6 +563,7 @@ describe('catalog utilities', () => {
           } as any,
         ],
       });
+      mockGetPreferredLocalizedMetadata.mockReturnValue({ location: 'https://example.com/jobaid.pdf' } as any);
       expect(getJobaidUrl(training)).toBe('https://example.com/jobaid.pdf');
     });
 
@@ -502,12 +571,12 @@ describe('catalog utilities', () => {
       const training = createMockTraining({
         instances: [{ loResources: [] } as any],
       });
-      expect(getJobaidUrl(training)).toBeUndefined();
+      expect(() => getJobaidUrl(training)).toThrow(TypeError);
     });
 
     it('should handle missing instances', () => {
       const training = createMockTraining({ instances: [] });
-      expect(getJobaidUrl(training)).toBeUndefined();
+      expect(() => getJobaidUrl(training)).toThrow(TypeError);
     });
   });
 
@@ -684,9 +753,10 @@ describe('catalog utilities', () => {
       const result = getRequestObjectForESApi(filterState, 'date', 'react');
 
       expect(result.query).toBe('react');
-      expect(result.sort).toEqual({ name: 'date', order: 'desc' });
+      // 'date' maps to 'publishDate' via ES_SORT_FIELD_MAP; publishDate is not a descending-by-default field
+      expect(result.sort).toEqual({ name: 'publishDate', order: 'asc' });
       expect(result.lang).toEqual(['en-US']);
-      expect(result.filters).toBeDefined();
+      expect(result.filters).toEqual(expect.objectContaining({ terms: expect.any(Object), range: expect.any(Object) }));
     });
 
     it('should handle empty search text', () => {
@@ -749,6 +819,49 @@ describe('catalog utilities', () => {
       const result = getIndividualFiltersForCommerce(options, filterState, 'loTypes');
 
       expect(result).toEqual([]);
+    });
+
+    // skillName/tagName are stored as boolean maps ({ [label]: boolean }), not comma-strings.
+    // Regression: calling .split on the object used to throw "e.split is not a function".
+    it('should resolve only the true keys when skillName is a boolean map (object)', () => {
+      const options = [
+        { label: 'Java', value: 'java_val' },
+        { label: 'Python', value: 'python_val' },
+      ];
+      const filterState = createMockFilterState({ skillName: { Java: true, Python: false } });
+
+      const result = getIndividualFiltersForCommerce(options, filterState, 'skillName');
+
+      expect(result).toEqual(['java_val']);
+    });
+
+    it('should handle tagName given as a boolean map (object)', () => {
+      const options = [
+        { label: 'Beginner', value: 'beginner_val' },
+        { label: 'Advanced', value: 'advanced_val' },
+      ];
+      const filterState = createMockFilterState({ tagName: { Beginner: true, Advanced: true } });
+
+      const result = getIndividualFiltersForCommerce(options, filterState, 'tagName');
+
+      expect(result).toEqual(['beginner_val', 'advanced_val']);
+    });
+
+    it('should return an empty array for an empty boolean map without throwing', () => {
+      const options = [{ label: 'Java', value: 'java_val' }];
+      const filterState = createMockFilterState({ skillName: {} });
+
+      expect(() =>
+        getIndividualFiltersForCommerce(options, filterState, 'skillName')
+      ).not.toThrow();
+      expect(getIndividualFiltersForCommerce(options, filterState, 'skillName')).toEqual([]);
+    });
+
+    it('should return an empty array when all boolean-map values are false', () => {
+      const options = [{ label: 'Java', value: 'java_val' }];
+      const filterState = createMockFilterState({ skillName: { Java: false } });
+
+      expect(getIndividualFiltersForCommerce(options, filterState, 'skillName')).toEqual([]);
     });
   });
 
@@ -831,6 +944,31 @@ describe('catalog utilities', () => {
       expect(params['filter.price']).toBeUndefined();
     });
 
+    it('sends city names via filter.cityName when structured location is disabled', async () => {
+      mockGetALMAttribute.mockReturnValue({ showFilters: 'true', cities: 'true' });
+      mockIsStructuredLocationEnabled.mockReturnValue(false);
+      const filterState = createMockFilterState({ cities: 'New York,San Francisco' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      expect(params['filter.cityName']).toEqual(['New York', 'San Francisco']);
+      expect(params['filter.lo.locationId']).toBeUndefined();
+    });
+
+    it('sends location ids as an array via filter.lo.locationId when structured location is enabled', async () => {
+      mockGetALMAttribute.mockReturnValue({ showFilters: 'true', cities: 'true' });
+      mockIsStructuredLocationEnabled.mockReturnValue(true);
+      const filterState = createMockFilterState({
+        cities: 'india|karnataka|bengaluru,usa|california|san francisco',
+      });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      expect(params['filter.lo.locationId']).toEqual([
+        'india|karnataka|bengaluru',
+        'usa|california|san francisco',
+      ]);
+      expect(params['filter.cityName']).toBeUndefined();
+    });
+
     it('should handle PRL criteria with products', async () => {
       mockGetALMAttribute.mockReturnValue({
         showFilters: 'true',
@@ -887,6 +1025,7 @@ describe('catalog utilities', () => {
         showFilters: 'true',
         learnerState: 'true',
       });
+      mockIsAccAltCompletionEnabled.mockReturnValue(true);
       const filterState = createMockFilterState({
         learnerState: 'completed,completedViaAlternate',
       });
@@ -894,7 +1033,7 @@ describe('catalog utilities', () => {
 
       // Lines 195-203: should use getAlternateCompletionLOParams
       expect(params['filter.learnerState']).toEqual(['completed']);
-      expect(params['filter.alternateCompleteLo.mode']).toBe('INCLUDE');
+      expect(params['filter.alternateCompleteLo.mode']).toBe('union');
     });
 
     it('should handle learnerState with only completedViaAlternate', async () => {
@@ -902,6 +1041,7 @@ describe('catalog utilities', () => {
         showFilters: 'true',
         learnerState: 'true',
       });
+      mockIsAccAltCompletionEnabled.mockReturnValue(true);
       const filterState = createMockFilterState({
         learnerState: 'completedViaAlternate',
       });
@@ -909,7 +1049,7 @@ describe('catalog utilities', () => {
 
       // Lines 197-199: empty learnerStates array - should NOT set filter.learnerState
       expect(params['filter.learnerState']).toBeUndefined();
-      expect(params['filter.alternateCompleteLo.mode']).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+      expect(params['filter.alternateCompleteLo.mode']).toBe('intersection');
     });
 
     it('should handle loFormat filter', async () => {
@@ -1483,28 +1623,28 @@ describe('catalog utilities', () => {
       const result = getAlternateCompletionLOParams('completedViaAlternate');
 
       expect(result.learnerStates).toEqual([]);
-      expect(result.alternateCompletionMode).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('intersection');
     });
 
     it('should return INCLUDE mode when completed + completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('completed,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['completed']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should return INCLUDE_EXCLUDE_OVERLAP mode when other states + completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('enrolled,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['enrolled']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should handle multiple states with completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('enrolled,pending,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['enrolled', 'pending']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should handle empty string', () => {

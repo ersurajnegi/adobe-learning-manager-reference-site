@@ -1,483 +1,318 @@
-// Import jest-dom matchers
-import '@testing-library/jest-dom/extend-expect';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-// Mock dependencies BEFORE imports to prevent circular dependency issues
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import { act } from 'react-dom/test-utils';
+import ALMPrimeRecommendations from '@components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations';
+
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
 jest.mock('@utils/global', () => ({
-  getALMConfig: jest.fn(() => ({
-    primeApiURL: 'https://test.api.com/primeapi/v2',
-    locale: 'en-US',
-  })),
-  getALMObject: jest.fn(() => ({
-    storage: { getItem: jest.fn(), setItem: jest.fn() },
-  })),
+  getALMConfig: jest.fn(),
+  getALMObject: jest.fn(),
   getALMUser: jest.fn(),
   getWidgetConfig: jest.fn(),
 }));
 
 jest.mock('@utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key: string) => key),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
 
-// Mock child components
+jest.mock('@utils/restAdapter', () => ({
+  RestAdapter: { ajax: jest.fn() },
+}));
+
+jest.mock('@utils/jsonAPIAdapter', () => ({
+  JsonApiParse: jest.fn(),
+}));
+
+jest.mock('@utils/inline_svg', () => ({
+  DOWN_ARROW_FILLED: jest.fn(() => null),
+}));
+
+jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
+  GetSkillsPageLink: jest.fn(() => '/skills'),
+  PrimeDispatchEvent: jest.fn(),
+}));
+
+jest.mock('@components/Widgets/ALMPrimeRecommendations/recommendations.helper', () => ({
+  makeStripsConfig: jest.fn(),
+}));
+
+// Preserves stripType in the data-testid so tests can assert on which types were rendered.
 jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip', () => ({
   __esModule: true,
   default: ({ widget }: any) => (
-    <div data-testid={`strip-${widget.layoutAttributes?.id}`}>
-      Strip: {widget.layoutAttributes?.id}
-    </div>
+    <div data-testid={`strip-${widget.layoutAttributes?.id}`} />
   ),
 }));
 
-// Mock RestAdapter
-jest.mock('@utils/restAdapter', () => ({
-  RestAdapter: {
-    ajax: jest.fn(),
-  },
-}));
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
 
-// Mock jsonAPIAdapter
-jest.mock('@utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => data),
-}));
+const mockWidget = {
+  widgetRef: 'com.adobe.captivateprime.recommendations',
+  type: 'recommendations',
+  attributes: { view: 'individual' },
+  layoutAttributes: { id: 'main-widget', cardsToShow: 5 },
+} as any;
 
-// Mock GetSkillsPageLink
-jest.mock('@utils/hooks', () => ({
-  GetSkillsPageLink: jest.fn(() => '/skills'),
-}));
+const mockNavigateToSkillsPage = jest.fn();
 
-// Mock makeStripsConfig
-jest.mock('@components/Widgets/ALMPrimeRecommendations/recommendations.helper', () => ({
-  makeStripsConfig: jest.fn(strips =>
-    strips.map((strip: any, index: number) => ({
-      ...strip,
-      layoutAttributes: { id: `strip-${index}` },
-      attributes: {},
-    }))
-  ),
-}));
+const makeCpeNewAccount = (overrides: any = {}) => ({
+  id: 'account-1',
+  recommendationAccountType: 'CPENEW',
+  prlCriteria: { enabled: false },
+  exploreSkills: true,
+  ...overrides,
+});
 
-// Mock SVG
-jest.mock('@utils/inline_svg', () => ({
-  DOWN_ARROW_FILLED: jest.fn(() => 'down-arrow-svg'),
-}));
+const makeUser = (overrides: any = {}) => ({
+  id: 'user-1',
+  name: 'Test User',
+  account: makeCpeNewAccount(),
+  ...overrides,
+});
 
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { waitFor } from '@testing-library/dom';
-import ALMPrimeRecommendations from '@components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations';
+const makeStrips = (types: string[]) =>
+  types.map((stripType, i) => ({ id: `strip-${i}`, stripType }));
+
+const renderAndWait = async (props: any = {}) => {
+  let result: any;
+  await act(async () => {
+    result = render(
+      <ALMPrimeRecommendations widget={mockWidget} doRefresh={false} {...props} />
+    );
+  });
+  return result!;
+};
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('ALMPrimeRecommendations', () => {
-  const mockWidget = {
-    widgetRef: 'com.adobe.captivateprime.recommendations',
-    type: 'recommendations',
-    attributes: {
-      view: 'individual',
-    },
-    layoutAttributes: {
-      id: 'main-widget',
-      cardsToShow: 5,
-    },
-  } as any;
-
-  const mockUser = {
-    id: 'user-123',
-    name: 'Test User',
-  };
-
-  const mockAccount = {
-    id: 'account-123',
-    recommendationAccountType: 'CPENEW',
-    prlCriteria: { enabled: false },
-    exploreSkills: true,
-  };
-
-  const mockRecommendationStrips = {
-    recommendationCriteriaStripList: [
-      { id: 'strip-1', stripType: 'SKILL_INTEREST_STRIP' },
-      { id: 'strip-2', stripType: 'TRENDING_STRIP' },
-      { id: 'strip-3', stripType: 'DISCOVERY_STRIP' },
-      { id: 'strip-4', stripType: 'SUPER_RELEVANT_STRIP' },
-      { id: 'strip-5', stripType: 'SKILL_INTEREST_STRIP' },
-      { id: 'strip-6', stripType: 'TRENDING_STRIP' },
-    ],
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Setup default mocks
+    const { GetTranslation } = require('@utils/translationService');
+    GetTranslation.mockImplementation((key: string) => key);
+
     const { getALMConfig, getALMObject, getALMUser, getWidgetConfig } = require('@utils/global');
+    getALMConfig.mockReturnValue({ primeApiURL: 'https://api.example.com' });
+    getALMObject.mockReturnValue({ navigateToSkillsPage: mockNavigateToSkillsPage });
+    getALMUser.mockResolvedValue({ user: makeUser() });
+    getWidgetConfig.mockReturnValue({ isMobile: false, hideSkillInterestViewUpdate: false });
+
     const { JsonApiParse } = require('@utils/jsonAPIAdapter');
-    const {
-      makeStripsConfig,
-    } = require('@components/Widgets/ALMPrimeRecommendations/recommendations.helper');
+    JsonApiParse.mockImplementation((data: any) => data);
 
-    (getALMConfig as jest.Mock).mockReturnValue({
-      primeApiURL: 'https://api.example.com',
+    const { RestAdapter } = require('@utils/restAdapter');
+    RestAdapter.ajax.mockResolvedValue({
+      recommendationCriteriaStripList: makeStrips(['TRENDING_STRIP', 'SKILL_INTEREST_STRIP']),
     });
 
-    (getALMObject as jest.Mock).mockReturnValue({
-      navigateToSkillsPage: jest.fn(),
-    });
-
-    (getWidgetConfig as jest.Mock).mockReturnValue({
-      isMobile: false,
-      hideSkillInterestViewUpdate: false,
-    });
-
-    (getALMUser as jest.Mock).mockResolvedValue({
-      user: {
-        ...mockUser,
-        account: mockAccount,
-      },
-    });
-
-    // Mock JsonApiParse to return the response as-is (already has correct structure)
-    (JsonApiParse as jest.Mock).mockImplementation(data => data);
-
-    // Mock makeStripsConfig to return strips with layout attributes
-    (makeStripsConfig as jest.Mock).mockImplementation(strips =>
+    const { makeStripsConfig } = require('@components/Widgets/ALMPrimeRecommendations/recommendations.helper');
+    // Encode stripType in the layoutAttributes.id so tests can query by type.
+    makeStripsConfig.mockImplementation((strips: any[]) =>
       strips.map((strip: any, index: number) => ({
         ...strip,
-        layoutAttributes: { id: `strip-${index}` },
+        layoutAttributes: { id: `${strip.stripType}-${index}` },
         attributes: {},
       }))
     );
-
-    const { RestAdapter } = require('@utils/restAdapter');
-    (RestAdapter.ajax as jest.Mock).mockResolvedValue(mockRecommendationStrips);
   });
 
-  const renderComponent = (props = {}) => {
-    return render(<ALMPrimeRecommendations widget={mockWidget} doRefresh={false} {...props} />);
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render the component', async () => {
-      const { container } = renderComponent();
-      await waitFor(() => {
-        expect(container).toBeTruthy();
-      });
-    });
-
-    it('should fetch user data on mount', async () => {
+  describe('Data Fetching', () => {
+    it('onMount_getALMUserCalled', async () => {
       const { getALMUser } = require('@utils/global');
-      renderComponent();
-
-      await waitFor(() => {
-        expect(getALMUser).toHaveBeenCalled();
-      });
+      await renderAndWait();
+      expect(getALMUser).toHaveBeenCalledTimes(1);
     });
 
-    it('should fetch recommendation strips when user loaded', async () => {
+    it('userWithId_recommendationStripsAPICalledWithCorrectUrl', async () => {
       const { RestAdapter } = require('@utils/restAdapter');
-      renderComponent();
-
-      await waitFor(() => {
+      await renderAndWait();
+      await waitFor(() =>
         expect(RestAdapter.ajax).toHaveBeenCalledWith({
-          url: 'https://api.example.com/users/user-123/recommendationStrips',
+          url: 'https://api.example.com/users/user-1/recommendationStrips',
           method: 'GET',
-        });
-      });
-    });
-  });
-
-  describe('Strip Rendering', () => {
-    it('should render recommendation strips', async () => {
-      renderComponent();
-
-      await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
-      });
+        })
+      );
     });
 
-    it('should filter out DISCOVERY_STRIP for CPENEW accounts', async () => {
-      renderComponent();
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBeGreaterThan(0);
-      });
-    });
-
-    it('should limit strips to MAX_STRIPS_TO_SHOW', async () => {
-      const manyStrips = {
-        recommendationCriteriaStripList: Array.from({ length: 20 }, (_, i) => ({
-          id: `strip-${i}`,
-          stripType: 'SKILL_INTEREST_STRIP',
-        })),
-      };
-
+    it('userWithoutId_recommendationStripsAPINotCalled', async () => {
+      const { getALMUser } = require('@utils/global');
+      getALMUser.mockResolvedValue({ user: null });
       const { RestAdapter } = require('@utils/restAdapter');
-      (RestAdapter.ajax as jest.Mock).mockResolvedValue(manyStrips);
-
-      renderComponent();
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        // Should load initial STRIPS_TO_LOAD_COUNT
-        expect(strips.length).toBeLessThanOrEqual(4);
-      });
+      await renderAndWait();
+      expect(RestAdapter.ajax).not.toHaveBeenCalled();
     });
   });
 
-  describe('View Filtering', () => {
-    it('should filter to SUPER_RELEVANT_STRIP for consolidated view', async () => {
-      const widgetConsolidated = {
-        ...mockWidget,
-        attributes: { view: 'consolidated' },
-      };
-
-      renderComponent({ widget: widgetConsolidated });
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBeGreaterThan(0);
-      });
-    });
-
-    it('should filter out SUPER_RELEVANT_STRIP for individual view', async () => {
-      renderComponent();
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBeGreaterThan(0);
-      });
-    });
-  });
-
-  describe('Load More Functionality', () => {
-    it('should render load more button when more strips available', async () => {
-      renderComponent();
-
-      await waitFor(() => {
-        // Check that strips are rendered first
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBeGreaterThan(0);
-      });
-
-      // The button may not appear immediately due to async state updates
-      // Check if extraActionContainer exists
-      const container = document.querySelector('.extraActionContainer');
-      if (container) {
-        // If container exists, button might be there
-        const button = screen.queryByText('viewMore');
-        // Button should exist if there are more strips to load
-        expect(container).toBeInTheDocument();
-      }
-    });
-
-    it('should not render load more button when no more strips', async () => {
+  describe('Strip Filtering', () => {
+    it('cpeNew_individual_discoveryAndSuperRelevantFiltered_othersShown', async () => {
       const { RestAdapter } = require('@utils/restAdapter');
-      (RestAdapter.ajax as jest.Mock).mockResolvedValue({
-        recommendationCriteriaStripList: [{ id: 'strip-1', stripType: 'SKILL_INTEREST_STRIP' }],
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips([
+          'DISCOVERY_STRIP',
+          'TRENDING_STRIP',
+          'SUPER_RELEVANT_STRIP',
+          'SKILL_INTEREST_STRIP',
+        ]),
       });
-
-      renderComponent();
-
-      await waitFor(() => {
-        const loadMoreButton = screen.queryByText('viewMore');
-        // Will be present initially, but empty after load
-        expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
-      });
+      await renderAndWait();
+      // makeStripsConfig re-indexes from 0 on the filtered subset, so indices restart.
+      await waitFor(() =>
+        expect(screen.getByTestId('strip-TRENDING_STRIP-0')).toBeInTheDocument()
+      );
+      expect(screen.getByTestId('strip-SKILL_INTEREST_STRIP-1')).toBeInTheDocument();
+      expect(screen.queryByTestId('strip-DISCOVERY_STRIP-0')).toBeNull();
+      expect(screen.queryByTestId('strip-SUPER_RELEVANT_STRIP-0')).toBeNull();
     });
 
-    it('should load more strips when button clicked', async () => {
-      renderComponent();
-
-      await waitFor(() => {
-        // Check strips are rendered
-        expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
+    it('cpeNew_consolidated_onlySuperRelevantShown', async () => {
+      const { RestAdapter } = require('@utils/restAdapter');
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips([
+          'DISCOVERY_STRIP',
+          'TRENDING_STRIP',
+          'SUPER_RELEVANT_STRIP',
+        ]),
       });
+      await renderAndWait({
+        widget: { ...mockWidget, attributes: { view: 'consolidated' } },
+      });
+      // After filtering DISCOVERY and keeping only SUPER_RELEVANT, makeStripsConfig re-indexes from 0.
+      await waitFor(() =>
+        expect(screen.getByTestId('strip-SUPER_RELEVANT_STRIP-0')).toBeInTheDocument()
+      );
+      expect(screen.queryByTestId('strip-DISCOVERY_STRIP-0')).toBeNull();
+      expect(screen.queryByTestId('strip-TRENDING_STRIP-0')).toBeNull();
+    });
 
-      // Try to find and click the load more button if it exists
-      const loadMoreButton = screen.queryByText('viewMore');
-      if (loadMoreButton) {
-        const initialStripCount = screen.queryAllByTestId(/strip-strip-/).length;
-        fireEvent.click(loadMoreButton);
+    it('nonCpeNew_noTypeFiltering_discoveryStripShown', async () => {
+      const { getALMUser } = require('@utils/global');
+      getALMUser.mockResolvedValue({
+        user: makeUser({ account: { ...makeCpeNewAccount(), recommendationAccountType: 'OTHER' } }),
+      });
+      const { RestAdapter } = require('@utils/restAdapter');
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips(['DISCOVERY_STRIP', 'TRENDING_STRIP']),
+      });
+      await renderAndWait();
+      await waitFor(() =>
+        expect(screen.getByTestId('strip-DISCOVERY_STRIP-0')).toBeInTheDocument()
+      );
+    });
+  });
 
-        await waitFor(() => {
-          // More strips should be loaded or count stays the same
-          expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThanOrEqual(
-            initialStripCount
-          );
-        });
-      } else {
-        // Button doesn't exist, which is also valid if no more strips
-        expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
-      }
+  describe('Load More', () => {
+    it('remainingStrips_loadMoreButtonShown', async () => {
+      // CPENEW sets STRIPS_TO_LOAD_COUNT=2; 5 strips → 2 initial, 3 remaining → button shown.
+      const { RestAdapter } = require('@utils/restAdapter');
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips([
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+        ]),
+      });
+      await renderAndWait();
+      await waitFor(() => expect(screen.getByText('viewMore')).toBeInTheDocument());
+    });
+
+    it('noRemainingStrips_loadMoreButtonHidden', async () => {
+      // Only 1 strip → fits in initial load → no remaining → no button.
+      const { RestAdapter } = require('@utils/restAdapter');
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips(['TRENDING_STRIP']),
+      });
+      await renderAndWait();
+      await waitFor(() =>
+        expect(screen.getByTestId('strip-TRENDING_STRIP-0')).toBeInTheDocument()
+      );
+      expect(screen.queryByText('viewMore')).toBeNull();
+    });
+
+    it('loadMoreClick_additionalStripsAdded', async () => {
+      // 5 TRENDING strips → 2 shown initially, button present; click → more strips added.
+      const { RestAdapter } = require('@utils/restAdapter');
+      RestAdapter.ajax.mockResolvedValue({
+        recommendationCriteriaStripList: makeStrips([
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+          'TRENDING_STRIP',
+        ]),
+      });
+      await renderAndWait();
+      await waitFor(() => expect(screen.getByText('viewMore')).toBeInTheDocument());
+      const initialCount = screen.getAllByTestId(/^strip-TRENDING/).length;
+      fireEvent.click(screen.getByText('viewMore'));
+      await waitFor(() =>
+        expect(screen.getAllByTestId(/^strip-TRENDING/).length).toBeGreaterThan(initialCount)
+      );
     });
   });
 
   describe('Skill Interest Links', () => {
-    it('should show skill interest links for CPENEW individual view', async () => {
-      const widgetIndividual = {
-        ...mockWidget,
-        attributes: { view: 'individual' },
-      };
-
-      renderComponent({ widget: widgetIndividual });
-
-      await waitFor(() => {
-        // Check if strips are rendered first
-        expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
-      });
-
-      // Skill links may or may not appear depending on full state
-      const viewLink = screen.queryByText('lo.strip.view');
-      const updateLink = screen.queryByText('lo.strip.update');
-      // If links exist, both should exist
-      if (viewLink && updateLink) {
-        expect(viewLink).toBeTruthy();
-        expect(updateLink).toBeTruthy();
-      }
+    it('skillLinks_allConditionsMet_viewAndUpdateLinksShown', async () => {
+      await renderAndWait();
+      await waitFor(() => expect(screen.getByText('lo.strip.view')).toBeInTheDocument());
+      expect(screen.getByText('lo.strip.update')).toBeInTheDocument();
     });
 
-    it('should not show skill links for consolidated view', async () => {
-      const widgetConsolidated = {
-        ...mockWidget,
-        attributes: { view: 'consolidated' },
-      };
-
-      renderComponent({ widget: widgetConsolidated });
-
-      await waitFor(() => {
-        expect(screen.queryByText('lo.strip.view')).toBeNull();
+    it('skillLinks_consolidatedView_hidden', async () => {
+      await renderAndWait({
+        widget: { ...mockWidget, attributes: { view: 'consolidated' } },
       });
+      await waitFor(() =>
+        expect(document.querySelector('[data-automationid="primelxp-view-skills"]')).toBeNull()
+      );
     });
 
-    it('should not show skill links on mobile', async () => {
+    it('skillLinks_mobile_hidden', async () => {
       const { getWidgetConfig } = require('@utils/global');
-      (getWidgetConfig as jest.Mock).mockReturnValue({ isMobile: true });
-
-      const widgetIndividual = {
-        ...mockWidget,
-        attributes: { view: 'individual' },
-      };
-
-      renderComponent({ widget: widgetIndividual });
-
-      await waitFor(() => {
-        expect(screen.queryByText('lo.strip.view')).toBeNull();
-      });
+      getWidgetConfig.mockReturnValue({ isMobile: true, hideSkillInterestViewUpdate: false });
+      await renderAndWait();
+      await waitFor(() =>
+        expect(document.querySelector('[data-automationid="primelxp-view-skills"]')).toBeNull()
+      );
     });
 
-    it('should navigate to skills page on view click', async () => {
-      const mockNavigate = jest.fn();
-      const { getALMObject } = require('@utils/global');
-      (getALMObject as jest.Mock).mockReturnValue({
-        navigateToSkillsPage: mockNavigate,
-      });
-
-      const widgetIndividual = {
-        ...mockWidget,
-        attributes: { view: 'individual' },
-      };
-
-      renderComponent({ widget: widgetIndividual });
-
-      await waitFor(() => {
-        // Check if link exists
-        const viewLink = screen.queryByText('lo.strip.view');
-        if (viewLink) {
-          fireEvent.click(viewLink);
-          expect(mockNavigate).toHaveBeenCalledWith('view');
-        } else {
-          // Link may not appear, which is also valid
-          expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
-        }
-      });
+    it('skillLinks_hideSkillInterestViewUpdate_hidden', async () => {
+      const { getWidgetConfig } = require('@utils/global');
+      getWidgetConfig.mockReturnValue({ isMobile: false, hideSkillInterestViewUpdate: true });
+      await renderAndWait();
+      await waitFor(() =>
+        expect(document.querySelector('[data-automationid="primelxp-view-skills"]')).toBeNull()
+      );
     });
 
-    it('should navigate to skills page on update click', async () => {
-      const mockNavigate = jest.fn();
-      const { getALMObject } = require('@utils/global');
-      (getALMObject as jest.Mock).mockReturnValue({
-        navigateToSkillsPage: mockNavigate,
-      });
-
-      const widgetIndividual = {
-        ...mockWidget,
-        attributes: { view: 'individual' },
-      };
-
-      renderComponent({ widget: widgetIndividual });
-
-      await waitFor(() => {
-        // Check if link exists
-        const updateLink = screen.queryByText('lo.strip.update');
-        if (updateLink) {
-          fireEvent.click(updateLink);
-          expect(mockNavigate).toHaveBeenCalledWith('update');
-        } else {
-          // Link may not appear, which is also valid
-          expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
-        }
-      });
-    });
-  });
-
-  describe('Refresh Handling', () => {
-    it('should refresh strips when doRefresh changes', async () => {
-      const { rerender } = renderComponent();
-
-      await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
-      });
-
-      rerender(<ALMPrimeRecommendations widget={mockWidget} doRefresh={true} />);
-
-      await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
-      });
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle no user gracefully', async () => {
-      const { getALMUser } = require('@utils/global');
-      (getALMUser as jest.Mock).mockResolvedValue({ user: null });
-
-      const { container } = renderComponent();
-
-      await waitFor(() => {
-        expect(container).toBeTruthy();
-      });
+    it('viewLink_click_navigatesWithViewConstant', async () => {
+      await renderAndWait();
+      await waitFor(() => expect(screen.getByText('lo.strip.view')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('lo.strip.view'));
+      expect(mockNavigateToSkillsPage).toHaveBeenCalledWith('view');
     });
 
-    it('should handle empty recommendation list', async () => {
-      const { RestAdapter } = require('@utils/restAdapter');
-      (RestAdapter.ajax as jest.Mock).mockResolvedValue({
-        recommendationCriteriaStripList: [],
-      });
-
-      renderComponent();
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBe(0);
-      });
-    });
-
-    it('should handle non-CPENEW account type', async () => {
-      const { getALMUser } = require('@utils/global');
-      (getALMUser as jest.Mock).mockResolvedValue({
-        user: {
-          ...mockUser,
-          account: {
-            ...mockAccount,
-            recommendationAccountType: 'OTHER',
-          },
-        },
-      });
-
-      renderComponent();
-
-      await waitFor(() => {
-        const strips = screen.queryAllByTestId(/strip-strip-/);
-        expect(strips.length).toBeGreaterThan(0);
-      });
+    it('updateLink_click_navigatesWithUpdateConstant', async () => {
+      await renderAndWait();
+      await waitFor(() => expect(screen.getByText('lo.strip.update')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('lo.strip.update'));
+      expect(mockNavigateToSkillsPage).toHaveBeenCalledWith('update');
     });
   });
 });

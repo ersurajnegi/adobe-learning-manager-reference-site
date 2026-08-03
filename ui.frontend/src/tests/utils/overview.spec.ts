@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 /**
  * Unit tests for overview.ts
  * Tests training overview and enrollment validation utilities
@@ -989,45 +1000,40 @@ describe('overview.ts', () => {
   });
 
   describe('notifyParentToCleanModuleParams', () => {
-    let postMessageSpy: jest.SpyInstance;
     let replaceStateSpy: jest.SpyInstance;
+    let postMessageSpy: jest.SpyInstance;
 
     beforeEach(() => {
+      replaceStateSpy = jest.spyOn(window.history, 'replaceState');
       postMessageSpy = jest.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
-      replaceStateSpy = jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
-      window.location.hash = '';
     });
 
     afterEach(() => {
-      postMessageSpy.mockRestore();
-      replaceStateSpy.mockRestore();
       window.location.hash = '';
+      replaceStateSpy.mockRestore();
+      postMessageSpy.mockRestore();
     });
 
-    it('should remove moduleId query param from hash and post message to parent', () => {
-      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+    it('queryParam_moduleIdInHash_urlCleanedAndPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456?moduleId=789_0';
 
       notifyParentToCleanModuleParams();
 
-      expect(replaceStateSpy).toHaveBeenCalled();
-      const newUrl = replaceStateSpy.mock.calls[0][2] as string;
-      expect(newUrl).not.toContain('moduleId');
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', expect.not.stringContaining('moduleId'));
       expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
     });
 
-    it('should remove /module/ path segment from hash and post message to parent', () => {
-      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+    it('pathFormat_moduleSegmentInHash_urlCleanedAndPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456/module/789_0';
 
       notifyParentToCleanModuleParams();
 
-      expect(replaceStateSpy).toHaveBeenCalled();
-      const newUrl = replaceStateSpy.mock.calls[0][2] as string;
-      expect(newUrl).not.toContain('/module/');
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', expect.not.stringContaining('/module/'));
       expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
     });
 
-    it('should not call replaceState when hash has no moduleId', () => {
-      window.location.hash = '#/course/12345/instance/67890';
+    it('noModuleParams_replaceStateNotCalledButPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456';
 
       notifyParentToCleanModuleParams();
 

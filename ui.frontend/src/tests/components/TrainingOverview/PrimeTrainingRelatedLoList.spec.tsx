@@ -20,9 +20,7 @@ import { Skill } from '@models/index';
 
 // Mock dependencies
 jest.mock('@components/Portal', () => ({
-  Portal: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="portal">{children}</div>
-  ),
+  Portal: ({ children }: { children: React.ReactNode }) => <div data-testid="portal">{children}</div>,
 }));
 
 jest.mock('@components/TrainingOverview/PrimeTrainingRelatedLO', () => ({
@@ -42,15 +40,17 @@ jest.mock('@components/Common/ALMLoader', () => ({
 }));
 
 jest.mock('@components/ALMPopup', () => ({
-  ALMPopup: ({ children, isOpen, onClose, id }: any) =>
+  ALMPopup: ({ children, isOpen, onClose, id }: any) => (
     isOpen ? (
       <div data-testid={id} onClick={onClose}>
         {children}
       </div>
-    ) : null,
+    ) : null
+  ),
 }));
 
 jest.mock('@utils/translationService', () => ({
+  GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string, params?: any) => {
     if (key === 'text.seeAllMore') {
       return `See all ${params?.count} more`;
@@ -72,32 +72,31 @@ jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
 }));
 
 // Mock data
-const createMockLO = (id: string, name: string): PrimeLearningObject =>
-  ({
-    id,
-    loType: 'course',
-    localizedMetadata: [
-      {
-        locale: 'en-US',
-        name,
-        description: `Description for ${name}`,
-        overview: `Overview for ${name}`,
-      },
-    ],
-    enrollment: null,
-    instances: [],
-    duration: 3600,
-    hasPreview: false,
-    loFormat: 'Self Paced',
-    isExternal: false,
-    completionDateSameAsApprovalDate: false,
-    dateCreated: '2024-01-01T00:00:00Z',
-    isSubLoOrderEnforced: false,
-    subLOs: [],
-    sections: [],
-    prerequisiteLOs: [],
-    prequisiteConstraints: [],
-  }) as any;
+const createMockLO = (id: string, name: string): PrimeLearningObject => ({
+  id,
+  loType: 'course',
+  localizedMetadata: [
+    {
+      locale: 'en-US',
+      name,
+      description: `Description for ${name}`,
+      overview: `Overview for ${name}`,
+    },
+  ],
+  enrollment: null,
+  instances: [],
+  duration: 3600,
+  hasPreview: false,
+  loFormat: 'Self Paced',
+  isExternal: false,
+  completionDateSameAsApprovalDate: false,
+  dateCreated: '2024-01-01T00:00:00Z',
+  isSubLoOrderEnforced: false,
+  subLOs: [],
+  sections: [],
+  prerequisiteLOs: [],
+  prequisiteConstraints: [],
+} as any);
 
 const mockRelatedLOs = [
   createMockLO('lo1', 'Related Course 1'),
@@ -155,7 +154,7 @@ describe('PrimeTrainingRelatedLoList', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should display the header text', () => {
@@ -178,9 +177,9 @@ describe('PrimeTrainingRelatedLoList', () => {
   describe('Related LO Display', () => {
     it('should display up to 3 related LOs', () => {
       renderComponent();
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo2')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo3')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
+      expect(screen.getByTestId('related-lo-lo2').textContent).toBe('Related Course 2');
+      expect(screen.getByTestId('related-lo-lo3').textContent).toBe('Related Course 3');
     });
 
     it('should display LO names correctly', () => {
@@ -192,9 +191,9 @@ describe('PrimeTrainingRelatedLoList', () => {
 
     it('should not display more than 3 LOs initially', () => {
       renderComponent({ relatedLOs: mockRelatedLOs });
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo2')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo3')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
+      expect(screen.getByTestId('related-lo-lo2').textContent).toBe('Related Course 2');
+      expect(screen.getByTestId('related-lo-lo3').textContent).toBe('Related Course 3');
       expect(screen.queryByTestId('related-lo-lo4')).toBeFalsy();
       expect(screen.queryByTestId('related-lo-lo5')).toBeFalsy();
     });
@@ -209,7 +208,7 @@ describe('PrimeTrainingRelatedLoList', () => {
   describe('See All Button', () => {
     it('should show "See All" button when total count exceeds 3', () => {
       renderComponent({ totalCount: 10 });
-      expect(screen.getByRole('button', { name: /See all 7 more/i })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /See all 7 more/i }).textContent).toContain('See all 7 more');
     });
 
     it('should not show "See All" button when total count is 3 or less', () => {
@@ -219,7 +218,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
     it('should display correct remaining count in button', () => {
       renderComponent({ totalCount: 8 });
-      expect(screen.getByText('See all 5 more')).toBeTruthy();
+      expect(screen.getByRole('button', { name: /See all 5 more/i })).toHaveTextContent('See all 5 more');
     });
 
     it('should not show "See All" button when totalCount is undefined', () => {
@@ -240,7 +239,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('related-lo-modal')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-modal').getAttribute('data-testid')).toBe('related-lo-modal');
     });
 
     it('should display modal title with training name', () => {
@@ -249,7 +248,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByText('Main Training Course')).toBeTruthy();
+      expect(screen.getByText('Main Training Course')).toHaveTextContent('Main Training Course');
     });
 
     it('should display total count in modal subheader', () => {
@@ -258,7 +257,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByText('5 alternate courses')).toBeTruthy();
+      expect(screen.getByText('5 alternate courses')).toHaveTextContent('5 alternate courses');
     });
 
     it('should not show modal initially', () => {
@@ -272,7 +271,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('portal')).toBeTruthy();
+      expect(screen.getByTestId('portal').getAttribute('data-testid')).toBe('portal');
     });
   });
 
@@ -283,11 +282,11 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('training-list-lo1')).toBeTruthy();
-      expect(screen.getByTestId('training-list-lo2')).toBeTruthy();
-      expect(screen.getByTestId('training-list-lo3')).toBeTruthy();
-      expect(screen.getByTestId('training-list-lo4')).toBeTruthy();
-      expect(screen.getByTestId('training-list-lo5')).toBeTruthy();
+      expect(screen.getByTestId('training-list-lo1').textContent).toBe('Related Course 1');
+      expect(screen.getByTestId('training-list-lo2').textContent).toBe('Related Course 2');
+      expect(screen.getByTestId('training-list-lo3').textContent).toBe('Related Course 3');
+      expect(screen.getByTestId('training-list-lo4').textContent).toBe('Related Course 4');
+      expect(screen.getByTestId('training-list-lo5').textContent).toBe('Related Course 5');
     });
 
     it('should render training list items with correct props', () => {
@@ -296,7 +295,7 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('training-list-lo1')).toBeTruthy();
+      expect(screen.getByTestId('training-list-lo1').textContent).toBe('Related Course 1');
     });
 
     it('should render modal overlay', () => {
@@ -306,7 +305,7 @@ describe('PrimeTrainingRelatedLoList', () => {
       fireEvent.click(seeAllButton);
 
       const overlay = container.querySelector('[class*="modalOverlay"]');
-      expect(overlay).toBeTruthy();
+      expect(overlay?.className).toContain('modalOverlay');
     });
   });
 
@@ -316,11 +315,11 @@ describe('PrimeTrainingRelatedLoList', () => {
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
 
       fireEvent.click(seeAllButton);
-      expect(screen.getByTestId('related-lo-modal')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-modal').getAttribute('data-testid')).toBe('related-lo-modal');
 
       const modal = screen.getByTestId('related-lo-modal');
       fireEvent.click(modal);
-
+      
       expect(screen.queryByTestId('related-lo-modal')).toBeFalsy();
     });
 
@@ -331,10 +330,10 @@ describe('PrimeTrainingRelatedLoList', () => {
       fireEvent.click(seeAllButton);
 
       const overlay = container.querySelector('[class*="modalOverlay"]');
-      expect(overlay).toBeTruthy();
+      expect(overlay?.className).toContain('modalOverlay');
 
       fireEvent.click(overlay!);
-
+      
       expect(screen.queryByTestId('related-lo-modal')).toBeFalsy();
     });
   });
@@ -343,24 +342,24 @@ describe('PrimeTrainingRelatedLoList', () => {
     it('should call loadAllItems when modal is opened', () => {
       const loadAllItems = jest.fn(() => Promise.resolve());
       renderComponent({ totalCount: 10, loadAllItems });
-
+      
       const seeAllButton = screen.getByRole('button', { name: /See all 7 more/i });
       fireEvent.click(seeAllButton);
-
+      
       expect(loadAllItems).toHaveBeenCalledTimes(1);
     });
 
     it('should not call loadAllItems if all items are already loaded', () => {
       const loadAllItems = jest.fn(() => Promise.resolve());
-      renderComponent({
-        relatedLOs: mockRelatedLOs,
-        totalCount: 5,
-        loadAllItems,
+      renderComponent({ 
+        relatedLOs: mockRelatedLOs, 
+        totalCount: 5, 
+        loadAllItems 
       });
-
+      
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
       fireEvent.click(seeAllButton);
-
+      
       expect(loadAllItems).not.toHaveBeenCalled();
     });
 
@@ -370,48 +369,46 @@ describe('PrimeTrainingRelatedLoList', () => {
       const seeAllButton = screen.getByRole('button', { name: /See all 7 more/i });
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('related-lo-modal')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-modal').getAttribute('data-testid')).toBe('related-lo-modal');
     });
   });
 
   describe('Body Scroll Prevention', () => {
     it('should add noScroll class to body when modal opens', () => {
       renderComponent({ totalCount: 5 });
-
+      
       expect(document.body.className).not.toContain('noScroll');
-
+      
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
       fireEvent.click(seeAllButton);
-
+      
       expect(document.body.className).toContain('noScroll');
     });
 
     it('should remove noScroll class from body when modal closes', () => {
       renderComponent({ totalCount: 5 });
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
-
+      
       fireEvent.click(seeAllButton);
       expect(document.body.className).toContain('noScroll');
 
       const modal = screen.getByTestId('related-lo-modal');
       fireEvent.click(modal);
-
+      
       expect(document.body.className).not.toContain('noScroll');
     });
 
     it('should clean up noScroll class on unmount', () => {
       const { unmount } = renderComponent({ totalCount: 5 });
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
-
+      
       fireEvent.click(seeAllButton);
       expect(document.body.className).toContain('noScroll');
 
       unmount();
-
+      
       // After unmount, the class should eventually be removed
-      expect(document.body.className.includes('noScroll') || document.body.className === '').toBe(
-        true
-      );
+      expect(document.body.className.includes('noScroll') || document.body.className === '').toBe(true);
     });
   });
 
@@ -420,28 +417,28 @@ describe('PrimeTrainingRelatedLoList', () => {
       const updateBookMark = jest.fn();
       renderComponent({ updateBookMark });
 
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
     });
   });
 
   describe('Edge Cases', () => {
     it('should handle empty related LOs array', () => {
       const { container } = renderComponent({ relatedLOs: [], totalCount: 0 });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
       expect(screen.queryByRole('button', { name: /See all/i })).toBeFalsy();
     });
 
     it('should handle single related LO', () => {
       renderComponent({ relatedLOs: [mockRelatedLOs[0]], totalCount: 1 });
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
       expect(screen.queryByTestId('related-lo-lo2')).toBeFalsy();
     });
 
     it('should handle exactly 3 related LOs', () => {
       renderComponent({ relatedLOs: mockRelatedLOs.slice(0, 3), totalCount: 3 });
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo2')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo3')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
+      expect(screen.getByTestId('related-lo-lo2').textContent).toBe('Related Course 2');
+      expect(screen.getByTestId('related-lo-lo3').textContent).toBe('Related Course 3');
       expect(screen.queryByRole('button', { name: /See all/i })).toBeFalsy();
     });
 
@@ -452,7 +449,7 @@ describe('PrimeTrainingRelatedLoList', () => {
         account: undefined,
         loadAllItems: undefined,
       });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle zero totalCount', () => {
@@ -470,13 +467,13 @@ describe('PrimeTrainingRelatedLoList', () => {
     it('should have automation id on header', () => {
       renderComponent();
       const header = screen.getByText('Related Courses');
-      expect(header.getAttribute('data-automationid')).toBeTruthy();
+      expect(header.getAttribute('data-automationid')).toBe('Related Courses');
     });
 
     it('should have proper button for See All', () => {
       renderComponent({ totalCount: 10 });
       const button = screen.getByRole('button', { name: /See all 7 more/i });
-      expect(button).toBeTruthy();
+      expect(button.tagName.toLowerCase()).toBe('button');
     });
 
     it('should render semantic list for training items in modal', () => {
@@ -486,16 +483,16 @@ describe('PrimeTrainingRelatedLoList', () => {
       fireEvent.click(seeAllButton);
 
       const list = container.querySelector('ul');
-      expect(list).toBeTruthy();
+      expect(list?.tagName.toLowerCase()).toBe('ul');
     });
   });
 
   describe('Component Integration', () => {
     it('should render PrimeTrainingRelatedLO for each displayed LO', () => {
       renderComponent();
-      expect(screen.getByTestId('related-lo-lo1')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo2')).toBeTruthy();
-      expect(screen.getByTestId('related-lo-lo3')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
+      expect(screen.getByTestId('related-lo-lo2').textContent).toBe('Related Course 2');
+      expect(screen.getByTestId('related-lo-lo3').textContent).toBe('Related Course 3');
     });
 
     it('should render PrimeTrainingList for each LO in modal', () => {
@@ -505,7 +502,7 @@ describe('PrimeTrainingRelatedLoList', () => {
       fireEvent.click(seeAllButton);
 
       mockRelatedLOs.forEach(lo => {
-        expect(screen.getByTestId(`training-list-lo${lo.id.slice(-1)}`)).toBeTruthy();
+        expect(screen.getByTestId(`training-list-lo${lo.id.slice(-1)}`).getAttribute('data-testid')).toBe(`training-list-lo${lo.id.slice(-1)}`);
       });
     });
 
@@ -515,7 +512,7 @@ describe('PrimeTrainingRelatedLoList', () => {
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('portal')).toBeTruthy();
+      expect(screen.getByTestId('portal').getAttribute('data-testid')).toBe('portal');
     });
 
     it('should use ALMPopup for modal', () => {
@@ -524,7 +521,9 @@ describe('PrimeTrainingRelatedLoList', () => {
       const seeAllButton = screen.getByRole('button', { name: /See all 2 more/i });
       fireEvent.click(seeAllButton);
 
-      expect(screen.getByTestId('related-lo-modal')).toBeTruthy();
+      expect(screen.getByTestId('related-lo-modal').getAttribute('data-testid')).toBe('related-lo-modal');
     });
   });
 });
+
+

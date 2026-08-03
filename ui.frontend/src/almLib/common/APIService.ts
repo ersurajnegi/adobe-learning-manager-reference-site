@@ -20,6 +20,7 @@ import {
   WidgetTrainingFilters,
   PaginationParams,
   CategoryWidgetFilters,
+  WidgetRecommendationFilters,
 } from '../models';
 import { CART_DATA, ERROR_ALREADY_ADDED } from '../utils/constants';
 import { defaultCartValues } from '../utils/lo-utils';
@@ -170,6 +171,12 @@ class APIService {
   ) {
     return this.customHooks?.getCoursePathWidgetTrainings(filters, pagination);
   }
+  public async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    return this.customHooks?.getCoursePathWidgetRecommendations(filters, pagination);
+  }
   public async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
     return this.customHooks?.getCategoryWidgetData(filters, pagination);
   }
@@ -179,6 +186,27 @@ class APIService {
     selectedItemsFromStore: { [key: string]: boolean }
   ) {
     return this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore);
+  }
+  public async getExternalLearningSettings() {
+    return this.customHooks?.getExternalLearningSettings();
+  }
+  public async getExternalLearnings(params: QueryParams) {
+    return this.customHooks?.getExternalLearnings(params);
+  }
+  public async getExternalLearningsByUrl(url: string) {
+    return this.customHooks?.getExternalLearningsByUrl(url);
+  }
+  public async getExternalLearningById(id: string) {
+    return this.customHooks?.getExternalLearningById(id);
+  }
+  public async submitExternalLearning(payload: object) {
+    return this.customHooks?.submitExternalLearning(payload);
+  }
+  public async updateExternalLearning(id: string, payload: object) {
+    return this.customHooks?.updateExternalLearning(id, payload);
+  }
+  public async getUserById(userId: string) {
+    return this.customHooks?.getUserById(userId);
   }
 }
 

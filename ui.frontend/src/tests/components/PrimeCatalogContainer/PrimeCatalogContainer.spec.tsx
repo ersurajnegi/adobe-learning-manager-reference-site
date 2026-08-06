@@ -86,6 +86,9 @@ jest.mock('@utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/utils/icons/CloseSvg', () => ({ CLOSE_SVG: () => <svg data-testid="close-icon" /> }));
+jest.mock('../../../almLib/utils/icons/ExternalLearningIcon', () => ({
+  EXTERNAL_LEARNING_ICON: () => <svg data-testid="external-learning-icon" />,
+}));
 
 jest.mock('@utils/catalog', () => ({
   getInitialView: jest.fn(),

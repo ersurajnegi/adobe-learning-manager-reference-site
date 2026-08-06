@@ -1712,7 +1712,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.getByTestId('credit-duration-svg')).toBeInTheDocument();
+        expect(screen.getByTestId('credit-duration')).toBeInTheDocument();
         expect(screen.getByText('alm.overview.session.creditDuration.header')).toBeInTheDocument();
         expect(screen.getByText('60')).toBeInTheDocument();
       });
@@ -1727,7 +1727,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.getByTestId('credit-duration-svg')).toBeInTheDocument();
+        expect(screen.getByTestId('credit-duration')).toBeInTheDocument();
         expect(screen.getByText('0')).toBeInTheDocument();
       });
 
@@ -1744,7 +1744,7 @@ describe('PrimeModuleItem', () => {
         const compact = document.querySelector('[data-automationid="Test Module-creditDuration"]');
         expect(compact).not.toBeNull();
         expect(compact!.textContent).toContain('45');
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
 
       it('does not render the credit duration when creditDuration is not set', () => {
@@ -1757,7 +1757,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
         expect(
           document.querySelector('[data-automationid="Test Module-creditDuration"]')
         ).toBeNull();
@@ -1784,7 +1784,7 @@ describe('PrimeModuleItem', () => {
         const compact = document.querySelector('[data-automationid="Test Module-creditDuration"]');
         expect(compact).not.toBeNull();
         expect(compact!.textContent).toContain('45');
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
     });
 
@@ -1801,7 +1801,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
 
       it('does not render the compact credit duration for a self-paced module even when creditDuration is set', () => {

@@ -73,6 +73,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
+  CREDIT_DURATION_SVG,
 } from '../../../utils/inline_svg';
 import { ACTIVITY_SVG } from '../../../utils/icons/ActivitySvg';
 import { AUDIO_SVG } from '../../../utils/icons/AudioSvg';

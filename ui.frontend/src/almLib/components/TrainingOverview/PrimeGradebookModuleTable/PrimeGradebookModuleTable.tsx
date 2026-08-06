@@ -158,86 +158,13 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                       onOpenChange={setIsContributionTooltipOpen}
                       shouldCloseOnPress={false}
                     >
-<<<<<<< HEAD
-                      {<ALM_TOOLTIP />}
-                    </ActionButton>
-                    <Tooltip>
-                      {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
-                    </Tooltip>
-                  </TooltipTrigger>
-                </span>
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {loResources.map(loResource => (
-            <PrimeGradebookModuleRow
-              key={`gradebook-${loResource.id}`}
-              loResource={loResource}
-              contentLocale={contentLocale}
-              enrollment={enrollment}
-              hasOptionalLoResources={hasOptionalLoResources}
-            />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className={styles.footerRow}>
-            <td colSpan={4} className={styles.footerLabel}>
-              {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-            </td>
-            <td
-              className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}
-            >
-              <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-||||||| 45ac167f8
-                      {ALM_TOOLTIP()}
-                    </ActionButton>
-                    <Tooltip>
-                      {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
-                    </Tooltip>
-                  </TooltipTrigger>
-                </span>
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {loResources.map(loResource => (
-            <PrimeGradebookModuleRow
-              key={`gradebook-${loResource.id}`}
-              loResource={loResource}
-              contentLocale={contentLocale}
-              enrollment={enrollment}
-              hasOptionalLoResources={hasOptionalLoResources}
-            />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className={styles.footerRow}>
-            <td colSpan={4} className={styles.footerLabel}>
-              {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-            </td>
-            <td
-              className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}
-            >
-              <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-=======
                       <ActionButton
                         isQuiet
                         UNSAFE_className={styles.contributionTooltipTrigger}
                         aria-label={GetTranslation('text.moreInformation', true)}
-                        onPress={() => setIsContributionTooltipOpen(isOpen => !isOpen)}
+                        onPress={() => setIsContributionTooltipOpen((isOpen: boolean) => !isOpen)}
                       >
-                        {ALM_TOOLTIP()}
+                        {<ALM_TOOLTIP />}
                       </ActionButton>
                       <Tooltip>
                         {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
@@ -272,7 +199,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
           </tfoot>
         </table>
       </div>
->>>>>>> production
     </div>
   );
 };

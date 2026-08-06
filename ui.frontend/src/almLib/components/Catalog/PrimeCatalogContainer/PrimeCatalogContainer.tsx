@@ -541,59 +541,15 @@ const PrimeCatalogContainer = (props: any) => {
                 <span dangerouslySetInnerHTML={{ __html: description }} />
                 {searchDescription}
               </div>
-<<<<<<< HEAD
-              {deviceContext.isDesktop ? (
-                <div className={styles.sortAndChangeLayoutContainer}>
-                  {isMyLearningPage() && canShowExternalLearning(account) && (
-                    <button
-                      className={styles.externalLearningBtn}
-                      onClick={() => getALMObject().navigateToExternalLearningPage()}
-                    >
-                      {<EXTERNAL_LEARNING_ICON />}
-                      {GetTranslation('alm.text.externalLearning', true)}
-                    </button>
-                  )}
-                  <div className={styles.sortContainer}>
-                    <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
-                    <div className={styles.picker} data-automationid="sortType">
-                      {renderSortPickerHTML()}
-                    </div>
-                  </div>
-                  {renderChangeLayoutHTML()}
-                </div>
-              ) : null}
-||||||| 45ac167f8
-              {deviceContext.isDesktop ? (
-                <div className={styles.sortAndChangeLayoutContainer}>
-                  {isMyLearningPage() && canShowExternalLearning(account) && (
-                    <button
-                      className={styles.externalLearningBtn}
-                      onClick={() => getALMObject().navigateToExternalLearningPage()}
-                    >
-                      {EXTERNAL_LEARNING_ICON()}
-                      {GetTranslation('alm.text.externalLearning', true)}
-                    </button>
-                  )}
-                  <div className={styles.sortContainer}>
-                    <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
-                    <div className={styles.picker} data-automationid="sortType">
-                      {renderSortPickerHTML()}
-                    </div>
-                  </div>
-                  {renderChangeLayoutHTML()}
-                </div>
-              ) : null}
-=======
               {deviceContext.isDesktop && isMyLearning && canShowExternalLearning(account) && (
                 <button
                   className={styles.externalLearningBtn}
                   onClick={() => getALMObject().navigateToExternalLearningPage()}
                 >
-                  {EXTERNAL_LEARNING_ICON()}
+                  {<EXTERNAL_LEARNING_ICON />}
                   {GetTranslation('alm.text.externalLearning', true)}
                 </button>
               )}
->>>>>>> production
             </div>
             {(deviceContext.isMobile || deviceContext.isTablet) &&
               isMyLearning &&
@@ -603,7 +559,7 @@ const PrimeCatalogContainer = (props: any) => {
                     className={styles.externalLearningBtn}
                     onClick={() => getALMObject().navigateToExternalLearningPage()}
                   >
-                    {EXTERNAL_LEARNING_ICON()}
+                    {<EXTERNAL_LEARNING_ICON />}
                     {GetTranslation('alm.text.externalLearning', true)}
                   </button>
                 </div>

@@ -307,9 +307,6 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               await handleFiles(field.id, files);
             }}
           >
-            {<FILE_UPLOAD_ICON />}
-            <p className={styles.fileUploadText}>
-              {GetTranslation('text.externallearning.dragDropFile')}
             {isUploading ? (
               <>
                 <div className={styles.loadingIconWrapper}>{FILE_UPLOAD_LOADING_ICON()}</div>

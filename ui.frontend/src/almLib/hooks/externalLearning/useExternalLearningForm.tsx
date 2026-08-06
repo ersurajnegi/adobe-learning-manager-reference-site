@@ -1,7 +1,10 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import { getUploadInfo, uploadFile } from '../../utils/uploadUtils';
 import { GetTranslation } from '../../utils/translationService';
-import { ACCEPTED_FILE_TYPES } from '../../components/ExternalLearning/externalLearningConstants';
+import {
+  ACCEPTED_FILE_TYPES,
+  DEFAULT_DURATION_PERIOD,
+} from '../../components/ExternalLearning/externalLearningConstants';
 import { ExternalLearningField, ExternalLearningSettings } from './useExternalLearningSettings';
 
 export type DateType = 'startDate' | 'endDate' | 'both';
@@ -131,29 +134,35 @@ export const useExternalLearningForm = (
       if (!field.enabled || field.id === 'attachments') return;
       const rawValue = formValues[field.id];
       let value: any;
-      if (field.id === 'date' && field.type === 'TIMESTAMP') {
+      if (field.id === 'date') {
         const dt = dateTypes[field.id] || 'startDate';
-        value = {
-          start_date:
-            dt === 'startDate' && rawValue?.startDate
-              ? `${rawValue.startDate.toString()}T00:00:00Z`
-              : dt === 'both' && rawValue?.range?.start
-                ? `${rawValue.range.start.toString()}T00:00:00Z`
-                : null,
-          end_date:
-            dt === 'endDate' && rawValue?.endDate
-              ? `${rawValue.endDate.toString()}T00:00:00Z`
-              : dt === 'both' && rawValue?.range?.end
-                ? `${rawValue.range.end.toString()}T00:00:00Z`
-                : null,
-        };
-      } else if (field.id === 'score' && field.type === 'NUMBER') {
+        // Only include the keys that were actually selected — omit the rest entirely
+        // (start only → start_date; end only → end_date; both → both keys).
+        const dateValue: Record<string, string> = {};
+        if (dt === 'startDate' && rawValue?.startDate) {
+          dateValue.start_date = `${rawValue.startDate.toString()}T00:00:00Z`;
+        } else if (dt === 'endDate' && rawValue?.endDate) {
+          dateValue.end_date = `${rawValue.endDate.toString()}T00:00:00Z`;
+        } else if (dt === 'both') {
+          if (rawValue?.range?.start)
+            dateValue.start_date = `${rawValue.range.start.toString()}T00:00:00Z`;
+          if (rawValue?.range?.end)
+            dateValue.end_date = `${rawValue.range.end.toString()}T00:00:00Z`;
+        }
+        value = Object.keys(dateValue).length ? dateValue : null;
+      } else if (field.id === 'score') {
         value = {
           achieved_score: rawValue?.achievedScore ? Number(rawValue.achievedScore) : null,
           max_score: rawValue?.maxScore ? Number(rawValue.maxScore) : null,
         };
-      } else if (field.id === 'duration' && field.type === 'TEXT') {
-        value = rawValue?.value ? `${rawValue.value} ${rawValue.unit || 'Years'}` : null;
+      } else if (field.id === 'duration') {
+        value = rawValue?.timeSpan
+          ? {
+              timeSpan: Number(rawValue.timeSpan),
+              // API only accepts the uppercase enum (MINUTES/HOURS/DAYS/WEEKS/MONTHS/YEARS).
+              period: (rawValue.period || DEFAULT_DURATION_PERIOD).toUpperCase(),
+            }
+          : null;
       } else {
         value = rawValue || null;
       }
@@ -189,11 +198,11 @@ export const useExternalLearningForm = (
     form?.coreFields?.forEach((field: ExternalLearningField) => {
       if (!field.enabled || !field.mandatory) return;
       const rawValue = formValues[field.id];
-      if (field.id === 'date' && field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
-      else if (field.id === 'score' && field.type === 'NUMBER') {
+      if (field.id === 'date') checkTimestamp(field.id, rawValue);
+      else if (field.id === 'score') {
         if (!rawValue?.achievedScore || !rawValue?.maxScore) errors[field.id] = REQUIRED_ERROR;
-      } else if (field.id === 'duration' && field.type === 'TEXT') {
-        if (!rawValue?.value) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.id === 'duration') {
+        if (!rawValue?.timeSpan) errors[field.id] = REQUIRED_ERROR;
       } else if (field.type === 'FILE_UPLOAD') {
         if (!submissionUrl) errors[field.id] = REQUIRED_ERROR;
       } else if (field.type === 'TEXT') {

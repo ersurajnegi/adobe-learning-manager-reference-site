@@ -98,9 +98,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(result.current!.isCoursePassed).toBe(false);
     });
@@ -111,9 +109,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(result.current!.isCoursePassed).toBe(true);
     });
@@ -126,9 +122,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 50 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 50 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('alm.overview.gradebook.scoreDash');
     });
@@ -143,11 +137,24 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 50 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 50 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('40%');
+    });
+
+    it('formats backend decimal aggregate score to two decimal places', () => {
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        loResourceGrades: [],
+        score: 86.65,
+      });
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining(),
+          trainingInstance: makeInstance(),
+          loResources: [makeResource('r1', { weight: 100 })],        })
+      );
+      expect(result.current!.aggregateFormatted).toBe('86.65%');
     });
 
     it('returns 0% (not a dash) when enrollment.score is 0', () => {
@@ -160,9 +167,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 100 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 100 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('0%');
     });
@@ -180,9 +185,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { weight: 60 }),
             makeResource('r2', { weight: 40 }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.aggregateFormatted).toBe('74%');
     });
@@ -195,9 +198,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('NOT_STARTED');
     });
@@ -214,9 +215,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('IN_PROGRESS');
     });
@@ -231,9 +230,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('PASSED');
     });
@@ -249,35 +246,31 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('FAILED');
     });
   });
 
   describe('progressMetrics', () => {
-    it('uses all modules for progress when no mandatory modules exist', () => {
+    it('returns zero total when no modules are required and loResourceCompletionCount is unset', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: false })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: false })],        })
       );
-      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 1 });
+      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 0 });
     });
 
-    it('counts mandatory total correctly and increments completed for each finished module', () => {
+    it('counts mandatory total correctly and increments completed for each passed module', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
         score: 50,
         loResourceGrades: [
-          makeGrade('inst_r1_g', { completed: true }),
-          makeGrade('inst_r2_g', { completed: false }),
+          makeGrade('inst_r1_g', { completed: true, hasPassed: true }),
+          makeGrade('inst_r2_g', { completed: true, hasPassed: false }),
         ],
       });
       const { result } = renderHook(() =>
@@ -287,27 +280,23 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.progressMetrics).toEqual({ completed: 1, total: 2 });
     });
   });
 
   describe('passingCriteriaText', () => {
-    it('uses the all-modules criteria key when every module is mandatory', () => {
+    it('uses the all-modules criteria key when every module is mandatory and optional resources exist', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
-          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 }),
+          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 0 }),
           trainingInstance: makeInstance(),
           loResources: [
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toBe(
         'alm.overview.gradebook.inProgressCriteriaAllModules'
@@ -324,9 +313,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
@@ -334,7 +321,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('uses the required-modules key when hasOptionalLoResources is false and not all modules are mandatory', () => {
+    it('falls back to unavailable when hasOptionalLoResources is false and loResourceCompletionCount is unset', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -344,40 +331,34 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
-      expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+      expect(result.current!.passingCriteriaText).toBe(
+        'alm.overview.gradebook.passingCriteriaUnavailable'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('uses mandatoryCount for required-modules banner count when both mandatory and optional modules exist', () => {
+    it('uses loResourceCompletionCount for complete-any banner count when set', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
-          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 3 }),
+          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 3 }),
           trainingInstance: makeInstance(),
           loResources: [
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
             makeResource('r4', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+        'alm.overview.gradebook.passingCriteriaCompleteAny'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:2]');
+      expect(result.current!.passingCriteriaText).toContain('[count:3]');
     });
 
-    it('normalizes mandatory flags when loResourceCompletionCount equals module count', () => {
+    it('uses all-modules criteria when loResourceCompletionCount equals module count', () => {
       mockGetEnrollment.mockReturnValue(null);
-      // All 2 modules are optional, but completionCount=2 → normalize → all mandatory
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({
@@ -388,11 +369,8 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { mandatory: false }),
             makeResource('r2', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
-      // After normalization all are mandatory → allCoreMandatory=true → all-modules key
       expect(result.current!.passingCriteriaText).toBe(
         'alm.overview.gradebook.inProgressCriteriaAllModules'
       );
@@ -409,12 +387,161 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(mockGetEnrollment).toHaveBeenCalledWith(training, instance);
       expect(result.current!.enrollment).toBe(enrollment);
+    });
+  });
+
+  describe('enrollment isolation — per-instance data', () => {
+    it('uses the enrollment from the specific trainingInstance, not a different instance', () => {
+      const enrollmentA = { hasPassed: true, score: 85, loResourceGrades: [] };
+      const enrollmentB = { hasPassed: false, score: 40, loResourceGrades: [] };
+      const training = makeTraining();
+      const instanceA = { id: 'instance-A' } as PrimeLearningObjectInstance;
+      const instanceB = { id: 'instance-B' } as PrimeLearningObjectInstance;
+
+      mockGetEnrollment.mockImplementation((_t: any, inst: any) =>
+        inst.id === 'instance-A' ? enrollmentA : enrollmentB
+      );
+
+      const { result: resultA } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceA,
+          loResources: [],        })
+      );
+      const { result: resultB } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceB,
+          loResources: [],        })
+      );
+
+      expect(resultA.current!.enrollment).toBe(enrollmentA);
+      expect(resultB.current!.enrollment).toBe(enrollmentB);
+      expect(resultA.current!.isCoursePassed).toBe(true);
+      expect(resultB.current!.isCoursePassed).toBe(false);
+    });
+
+    it('does not bleed grade data between two instances that share the same training object', () => {
+      const gradesA = [makeGrade('g-a', { completed: true, hasPassed: true })];
+      const gradesB = [makeGrade('g-b', { completed: false, hasPassed: false })];
+      const training = makeTraining();
+      const instanceA = { id: 'inst-A' } as PrimeLearningObjectInstance;
+      const instanceB = { id: 'inst-B' } as PrimeLearningObjectInstance;
+
+      mockGetEnrollment.mockImplementation((_t: any, inst: any) =>
+        inst.id === 'inst-A'
+          ? { hasPassed: true, score: 90, loResourceGrades: gradesA }
+          : { hasPassed: false, score: 30, loResourceGrades: gradesB }
+      );
+
+      const { result: resultA } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceA,
+          loResources: [makeResource('r1', { mandatory: true })],        })
+      );
+      const { result: resultB } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceB,
+          loResources: [makeResource('r1', { mandatory: true })],        })
+      );
+
+      expect(resultA.current!.aggregateFormatted).toBe('90%');
+      expect(resultB.current!.aggregateFormatted).toBe('30%');
+    });
+  });
+
+  describe('reattempt score — aggregate reflects latest attempt', () => {
+    it('aggregateFormatted shows the latest enrollment score after a reattempt (score increases)', () => {
+      // First attempt: score 50
+      mockGetEnrollment.mockReturnValue({ hasPassed: false, score: 50, loResourceGrades: [] });
+      const training = makeTraining();
+      const instance = makeInstance();
+      const { result: r1 } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [makeResource('r1', { weight: 100 })],        })
+      );
+      expect(r1.current!.aggregateFormatted).toBe('50%');
+
+      // Second attempt (re-render with new enrollment score 80)
+      mockGetEnrollment.mockReturnValue({ hasPassed: true, score: 80, loResourceGrades: [] });
+      const { result: r2 } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [makeResource('r1', { weight: 100 })],        })
+      );
+      expect(r2.current!.aggregateFormatted).toBe('80%');
+    });
+
+    it('isCoursePassed reflects the latest attempt result (FAILED → PASSED after reattempt)', () => {
+      // Failed first attempt
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        score: 55,
+        dateCompleted: '2024-01-01T00:00:00Z',
+        loResourceGrades: [],
+      });
+      const training = makeTraining();
+      const instance = makeInstance();
+      const { result: failed } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [],        })
+      );
+      expect(failed.current!.isCoursePassed).toBe(false);
+
+      // Passed second attempt
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: true,
+        score: 82,
+        dateCompleted: '2024-02-01T00:00:00Z',
+        loResourceGrades: [],
+      });
+      const { result: passed } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [],        })
+      );
+      expect(passed.current!.isCoursePassed).toBe(true);
+      expect(passed.current!.aggregateFormatted).toBe('82%');
+    });
+
+    it('summaryState transitions from FAILED to PASSED after a successful reattempt', () => {
+      const training = makeTraining({ hasOptionalLoResources: false });
+      const instance = makeInstance();
+      const loResources = [makeResource('r1', { mandatory: true })];
+
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        score: 45,
+        dateCompleted: '2024-01-10T00:00:00Z',
+        loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: false })],
+      });
+      const { result: failedResult } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources })
+      );
+      expect(failedResult.current!.summaryState).toBe('FAILED');
+
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: true,
+        score: 78,
+        dateCompleted: '2024-02-10T00:00:00Z',
+        loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: true })],
+      });
+      const { result: passedResult } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources })
+      );
+      expect(passedResult.current!.summaryState).toBe('PASSED');
     });
   });
 });

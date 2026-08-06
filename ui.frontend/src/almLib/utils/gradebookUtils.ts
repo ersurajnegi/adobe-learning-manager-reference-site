@@ -13,11 +13,24 @@ governing permissions and limitations under the License.
 import {
   PrimeAccount,
   PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
-import { CHECKLIST, GRADEBOOK_STATES } from './constants';
+import {
+  ACTIVITY,
+  CHECKLIST,
+  CLASSROOM,
+  CONTENT_TYPES,
+  ELEARNING,
+  GRADEBOOK_STATES,
+  MODULE_SCORING_TYPES,
+  PREWORK,
+  TESTOUT,
+  VIRTUAL_CLASSROOM,
+  CALCULATED_PERCENT_DECIMALS,
+} from './constants';
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
@@ -26,50 +39,128 @@ export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
   'alm.overview.gradebook.passingCriteriaCompleteAny';
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES =
   'alm.overview.gradebook.inProgressCriteriaRequiredModules';
+export const GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE =
+  'alm.overview.gradebook.passingCriteriaUnavailable';
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
 /**
  * Completion-rule sentence for the gradebook passing-criteria banner. Does not include minimum
  * aggregate score; callers may append that in the UI.
- *
- * @param _locale Reserved for callers that switch catalogs by locale; the active bundle is used today.
  */
 export function getGradebookPassingCriteriaText(
-  _locale: string,
-  options: {
-    loResourceCompletionCount: number;
-    mandatoryCount: number;
-    totalModulesCount: number;
-  }
+  training: PrimeLearningObject,
+  modules: PrimeLearningObjectResource[]
 ): string {
-  if (options.mandatoryCount > 0 && options.mandatoryCount < options.totalModulesCount) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-      { count: options.mandatoryCount },
-      true
+  const totalModulesCount = modules.length;
+  const loResourceCompletionCount = training.loResourceCompletionCount;
+
+  const hasOptionalLoResources = training.hasOptionalLoResources;
+
+  if (hasOptionalLoResources) {
+    const mandatoryCount = getMandatoryModuleCount(modules);
+
+    // All modules are individually mandatory.
+    if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    }
+
+    // Some (but not all) modules are required.
+    if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: mandatoryCount },
+        true
+      );
+    }
+
+    // required modules details not available.
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
+  }
+  if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
+    // All modules required
+    if (loResourceCompletionCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    } else if (
+      // x-of-y modules are required.
+      loResourceCompletionCount < totalModulesCount
+    ) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+        { count: loResourceCompletionCount },
+        true
+      );
+    }
+  }
+  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
+}
+
+// Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
+const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set<string>([
+  CONTENT_TYPES.SCORM12,
+  CONTENT_TYPES.SCORM2004,
+  CONTENT_TYPES.TINCAN,
+  CONTENT_TYPES.CP,
+  CONTENT_TYPES.AICC,
+  CONTENT_TYPES.PR,
+  CONTENT_TYPES.QUIZ,
+  CONTENT_TYPES.LTI,
+  CONTENT_TYPES.AI_COACH,
+]);
+
+/** Gradebook weightage applies to core content only; prework and testout are excluded. */
+export function isGradebookWeightApplicable(loResource: PrimeLearningObjectResource): boolean {
+  return loResource.loResourceType !== PREWORK && loResource.loResourceType !== TESTOUT;
+}
+
+/** Numeric module weight for gradebook display and filtering.
+ * - Elearning: only gradeable sub-types (SCORM, CP, QUIZ, LTI, AI_COACH…) return weight.
+ * - Classroom / Virtual Classroom / Activity: always return weight if set.
+ * - Prework / Testout: null (not part of gradebook weighting).
+ * - Unknown resourceType: null. */
+export function getModuleGradebookWeight(
+  loResource: PrimeLearningObjectResource
+): NonNullable<PrimeLearningObjectResource['weight']> | null {
+  if (!isGradebookWeightApplicable(loResource)) {
+    return null;
+  }
+
+  const { resourceType } = loResource;
+
+  if (resourceType === ELEARNING) {
+    const hasGradeableContent = loResource.resources?.some(
+      resource =>
+        resource.contentType && GRADEABLE_ELEARNING_CONTENT_TYPES.has(resource.contentType)
     );
+    if (!hasGradeableContent) {
+      return null;
+    }
+    return loResource.weight ?? null;
   }
 
   if (
-    options.loResourceCompletionCount > 0 &&
-    options.loResourceCompletionCount < options.totalModulesCount
+    resourceType === CLASSROOM ||
+    resourceType === VIRTUAL_CLASSROOM ||
+    resourceType === ACTIVITY
   ) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-      { count: options.loResourceCompletionCount },
-      true
-    );
+    return loResource.weight ?? null;
   }
 
-  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+  return null;
 }
 
-export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
-  const resourceWeight = loResource.weight;
-  return typeof resourceWeight === 'number' && !Number.isNaN(resourceWeight)
-    ? resourceWeight
-    : null;
+/** Minimum aggregate score for learner-facing copy — only when gradebook is enabled and score > 0. */
+export function getGradebookPassingScoreForDisplay(
+  training: Pick<PrimeLearningObject, 'gradebookEnabled' | 'gradebookPassingScore'>
+): number | undefined {
+  if (training.gradebookEnabled !== true) {
+    return undefined;
+  }
+  const score = training.gradebookPassingScore;
+  if (score == null || score <= 0) {
+    return undefined;
+  }
+  return score;
 }
 
 /**
@@ -89,10 +180,18 @@ export function isGradebookVisibleToLearner(
   return training.gradebookEnabled === true;
 }
 
+export const getMandatoryModuleCount = (modules: PrimeLearningObjectResource[]): number => {
+  return modules.reduce((prev, curr) => {
+    return prev + (curr.mandatory === true ? 1 : 0);
+  }, 0);
+};
+
 /**
- * Learner gradebook table rows. When {@link PrimeLearningObject.gradebookAllModules}
- * is not strictly `false`, every core module in `loResources` is shown. When it is `false`, filter
- * by mandatory and (if passing score &gt; 0) positive numeric weight.
+ * Learner gradebook table rows. Pre Work and Test Out modules are never included.
+ * When gradebookAllModules is not strictly `false`, every remaining core module in `loResources` is shown.
+ * When gradebookAllModules is `false` and loResourceCompletionCount is set (all-modules-required or x-of-y),
+ * every core module is shown. Otherwise (selected-modules-required), mandatory modules are shown; when
+ * gradebookPassingScore is positive, optional modules with a gradebook weight are also shown.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -102,63 +201,41 @@ export function getGradebookVisibleModules(
     return [];
   }
 
+  const coreModules = loResources.filter(isGradebookWeightApplicable);
   if (training.gradebookAllModules !== false) {
-    return loResources;
+    return coreModules;
   }
 
-  const rawPassingScore = training.gradebookPassingScore;
-  const passingScore =
-    typeof rawPassingScore === 'number' && !Number.isNaN(rawPassingScore) ? rawPassingScore : 0;
+  // All-modules-required (loResourceCompletionCount === module count) and x-of-y both use a positive count.
+  if (training.loResourceCompletionCount) {
+    return coreModules;
+  }
 
-  if (passingScore > 0) {
-    return loResources.filter(moduleResource => {
-      if (!moduleResource.mandatory) {
-        return false;
+  const gradebookPassingScore = training.gradebookPassingScore;
+  return coreModules.filter(moduleResource => {
+    if (gradebookPassingScore != null && gradebookPassingScore > 0) {
+      if (moduleResource.mandatory === true) {
+        return true;
       }
-      const moduleWeight = getModuleGradebookWeight(moduleResource);
-      return moduleWeight !== null && moduleWeight > 0;
-    });
-  }
 
-  return loResources.filter(moduleResource => moduleResource.mandatory);
-}
-
-/** When `loResourceCompletionCount` equals the gradebook table module count, treat every row as mandatory for metrics. */
-export function normalizeGradebookMetricsModules(
-  training: PrimeLearningObject,
-  tableModules: PrimeLearningObjectResource[]
-): PrimeLearningObjectResource[] {
-  const tableModuleCount = tableModules.length;
-  const completionCount = training.loResourceCompletionCount;
-  const shouldTreatAllTableModulesAsMandatory = completionCount === tableModuleCount;
-
-  if (!shouldTreatAllTableModulesAsMandatory) {
-    return tableModules;
-  }
-  return tableModules.map(module => Object.assign(module, { mandatory: true }));
-}
-
-export function getGradebookCompletionTargetN(modules: PrimeLearningObjectResource[]): number {
-  if (!modules.length) {
-    return 0;
-  }
-  const mandatoryCount = modules.filter(module => module.mandatory).length;
-  if (mandatoryCount > 0) {
-    return mandatoryCount;
-  }
-  return modules.length;
-}
-
-export function getLoResourceCompletionTargetCount(
-  resources: PrimeLearningObjectResource[]
-): number {
-  return getGradebookCompletionTargetN(resources);
+      const weight = getModuleGradebookWeight(moduleResource);
+      return weight !== null && weight !== 0;
+    }
+    return moduleResource.mandatory === true;
+  });
 }
 
 export function isResourceGradeCompleted(
   grade: PrimeLearningObjectResourceGrade | undefined
 ): boolean {
   return grade?.completed === true;
+}
+
+/** Module counts toward gradebook "modules passed" progress when completed and passed. */
+export function isResourceGradePassed(
+  grade: PrimeLearningObjectResourceGrade | undefined
+): boolean {
+  return grade?.completed === true && grade?.hasPassed === true;
 }
 
 export function getGradebookSummaryState(gradebookSummaryInput: {
@@ -190,32 +267,39 @@ export function getGradebookProgressMetrics(
   modules: PrimeLearningObjectResource[],
   gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): { completed: number; total: number } {
-  const metricsModules = normalizeGradebookMetricsModules(training, modules);
-  const completionTargetCount = getGradebookCompletionTargetN(metricsModules);
-  const usesCompletionCountRule =
-    training.hasOptionalLoResources === true && completionTargetCount > 0;
-  const mandatoryModuleCount = metricsModules.filter(module => module.mandatory).length;
-  const completedModuleCountForCompletionRule =
-    mandatoryModuleCount > 0
-      ? metricsModules.filter(
-          module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
-        ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
-          .length;
+  const totalModulesCount = modules.length;
+  const loCompletionCount = training.loResourceCompletionCount;
 
-  if (usesCompletionCountRule) {
+  // If minimum number of modules are required to complete.
+  if (
+    loCompletionCount != null &&
+    loCompletionCount > 0 &&
+    loCompletionCount <= totalModulesCount
+  ) {
+    const passedModulesCount = modules.reduce((prev, curr) => {
+      return prev + (isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0);
+    }, 0);
     return {
-      completed: completedModuleCountForCompletionRule,
-      total: completionTargetCount,
+      completed: Math.min(passedModulesCount, loCompletionCount),
+      total: loCompletionCount,
     };
   }
-  const mandatoryModulesOnly = metricsModules.filter(module => module.mandatory);
-  const modulesForProgress =
-    mandatoryModulesOnly.length > 0 ? mandatoryModulesOnly : metricsModules;
-  const completedModuleCount = modulesForProgress.filter(module =>
-    isResourceGradeCompleted(gradeByLoResourceId(module.id))
-  ).length;
-  return { completed: completedModuleCount, total: modulesForProgress.length };
+
+  const requiredModulesCount = modules.reduce((prev, curr) => {
+    return prev + (curr.mandatory === true ? 1 : 0);
+  }, 0);
+
+  const passedRequiredModulesCount = modules.reduce((prev, curr) => {
+    return (
+      prev +
+      (curr.mandatory === true && isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0)
+    );
+  }, 0);
+
+  return {
+    completed: passedRequiredModulesCount,
+    total: requiredModulesCount,
+  };
 }
 
 export function getGradeFormLoResource(
@@ -230,30 +314,70 @@ export function getGradeFormLoResource(
   );
 }
 
-/** Module score as a percent of max (0–100), when score and max are available. */
-export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade): number | null {
+/** Module score as a percent of max (0–100), when score and max are available.
+ * When moduleScoring is 'HIGHEST', uses grade.highestScore as the numerator. */
+export function getModuleScorePercent(
+  grade?: PrimeLearningObjectResourceGrade,
+  moduleScoring?: string | null
+): number | null {
   if (!grade) {
     return null;
   }
-  const { score, maxScore } = grade;
+  const rawScore =
+    moduleScoring === MODULE_SCORING_TYPES.HIGHEST ? grade.highestScore : grade.score;
+  const { maxScore } = grade;
 
-  if (score == null || maxScore == null || maxScore === 0) {
+  if (rawScore == null || maxScore == null || maxScore === 0) {
     return null;
   }
-  return Math.max(0, Math.min(100, (score / maxScore) * 100));
+  return roundCalculatedPercent(Math.max(0, Math.min(100, (rawScore / maxScore) * 100)));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
 export function getWeightedContributionPercent(
-  weightPercent: number,
+  weightPercent: NonNullable<PrimeLearningObjectResource['weight']>,
   moduleScorePercent: number
 ): number {
-  return Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100));
+  return roundCalculatedPercent(
+    Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100))
+  );
 }
 
-/** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */
-export function formatGradebookPercent(value: number): string {
-  return `${parseFloat(value.toFixed(1))}%`;
+/** Backend aggregate percent — rounded to {@link CALCULATED_PERCENT_DECIMALS} for display. */
+export function formatAggregateScore(
+  score: NonNullable<PrimeLearningObjectInstanceEnrollment['score']> | null | undefined
+): string {
+  if (score == null || Number.isNaN(score)) {
+    return '';
+  }
+  if (score === 0) {
+    return '0%';
+  }
+  return `${toGradebookPercentDisplay(score)}%`;
+}
+
+/** Round FE-calculated percents to a fixed precision before display or downstream use. */
+export function roundCalculatedPercent(value: number): number {
+  return Math.round(value * 10 ** CALCULATED_PERCENT_DECIMALS) / 10 ** CALCULATED_PERCENT_DECIMALS;
+}
+
+/** Round and normalize a percent for display (max 2 decimals, trailing zeros trimmed). */
+export function toGradebookPercentDisplay(value: number): number {
+  return parseFloat(roundCalculatedPercent(value).toFixed(CALCULATED_PERCENT_DECIMALS));
+}
+
+/** Format FE-calculated percents (module score %, contribution) with rounding applied. */
+export function formatGradebookPercent(
+  value: NonNullable<PrimeLearningObjectInstanceEnrollment['score']>
+): string {
+  if (value == null || Number.isNaN(value)) {
+    return '';
+  }
+  const displayValue = toGradebookPercentDisplay(value);
+  if (displayValue === 0) {
+    return '0%';
+  }
+  return `${displayValue}%`;
 }
 
 const capitalizeFirstChar = (input: string) =>
@@ -271,7 +395,7 @@ export const getModuleStatusPill = (
   if (loResourceGrade?.completed) {
     if (loResourceGrade.hasPassed) {
       return {
-        statusLabel: GetTranslation('alm.overview.gradebook.completed', true),
+        statusLabel: GetTranslation('alm.overview.gradebook.passed', true),
         statusPillClass: statusPillSuccess,
       };
     }

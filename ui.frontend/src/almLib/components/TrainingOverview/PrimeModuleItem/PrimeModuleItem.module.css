@@ -47,17 +47,20 @@ governing permissions and limitations under the License.
   display: flex;
 }
 .title {
-  width: 70%;
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--prime-color-black);
+  padding-right: 20px;
 }
 .cursor {
   cursor: pointer;
 }
 .headerWrapper {
-  width: 90%;
+  flex: 1;
+  min-width: 0;
   line-height: 1.25rem;
 }
 .resourceType {
@@ -186,25 +189,24 @@ a.details {
 
 .weightageAndDuration {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 4px;
-  flex-shrink: 0;
 }
 
 .weightageBadge {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: var(--prime-font-size-12);
   line-height: 1.2;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .weightageBadgeWeighted {
   background-color: var(--prime-color-light-blue);
   border: 1px solid var(--prime-color-link);
-  color: var(--prime-color-link);
+  color: var(--body-color);
 }
 
 .weightageBadgeNeutral {
@@ -300,7 +302,18 @@ a.details {
 .titleContainer {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
   padding-bottom: 4px;
+}
+
+.titleLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .progressArea {
@@ -632,4 +645,10 @@ a.details {
 
 .reviewerOnlyBold {
   font-weight: var(--prime-font-weight-700);
+}
+
+.weightageAndDurationContainer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }

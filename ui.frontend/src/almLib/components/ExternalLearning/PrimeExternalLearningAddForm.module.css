@@ -1,11 +1,13 @@
 @import '../../styles/variables.css';
 
 .breadcrumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 12px;
   font-size: var(--prime-font-size-14);
+  max-width: 585px;
+  min-width: 0;
 }
 
 .breadcrumbLink {
@@ -26,6 +28,10 @@
   color: var(--prime-color-black, #2c2c2c);
   font-size: var(--prime-font-size-14);
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .description {
@@ -111,7 +117,7 @@
 .fieldContainer {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   width: 580px;
 }
 
@@ -144,10 +150,32 @@
   opacity: 1;
 }
 
+.formSection .fileUploadZoneError {
+  border-color: var(--prime-error-color, #d31510);
+}
+
 .timestampContainer {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/*
+ * Date pickers must size to their content, not a fixed px width. A hardcoded
+ * width clips the editable date segments in Safari at non-100% zoom (sub-pixel
+ * rounding pushes the content past the box). min-width gives a sensible floor
+ * while fit-content lets the field grow instead of overflowing.
+ */
+.datePicker {
+  min-width: 239px !important;
+  width: fit-content !important;
+  margin-inline-start: 25px;
+}
+
+.dateRangePicker {
+  min-width: 260px !important;
+  width: fit-content !important;
+  margin-inline-start: 25px;
 }
 
 .durationContainer {
@@ -169,7 +197,7 @@
 }
 
 .scoreInput {
-  width: 93px;
+  max-width: 100px;
 }
 
 .scoreText {
@@ -178,20 +206,28 @@
 }
 
 .durationValueInput {
-  width: 90px;
+  max-width: 100px;
 }
 
 .durationPicker {
-  width: 150px;
+  max-width: 160px;
+}
+
+.customFieldDropdown {
+  max-width: 260px;
 }
 
 .fileUploadZone {
   border: 2px dashed #dadada;
   border-radius: 4px;
   padding: 45px;
-  text-align: center;
-  cursor: pointer;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
 }
 
 .fileUploadDragOver {
@@ -209,8 +245,7 @@
 }
 
 .fileUploadTextBlock {
-  width: 380px;
-  margin: 0 auto 12px;
+  text-align: center;
 }
 
 .fileUploadOrText {
@@ -224,7 +259,7 @@
 }
 
 .browseFilesButton {
-  width: 86px;
+  width: auto;
   height: 24px;
   border-radius: 12px;
   background: #e0e0e0;
@@ -232,6 +267,34 @@
   border: none;
   font-size: var(--prime-font-size-12);
   cursor: pointer;
+  padding: 0 12px;
+  font-weight: 700;
+}
+
+.uploadingButton {
+  width: auto;
+  height: 24px;
+  border-radius: 12px;
+  background: #e0e0e0;
+  color: var(--prime-color-black, #2c2c2c);
+  border: none;
+  font-size: var(--prime-font-size-12);
+  padding: 0 12px;
+  cursor: not-allowed;
+}
+
+.loadingIconWrapper {
+  display: inline-flex;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .browseButton {
@@ -250,7 +313,6 @@
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-black, #2c2c2c);
   padding: 4px 0;
-  border-bottom: 1px solid #e0e0e0;
 }
 
 .fileName:last-child {
@@ -260,7 +322,10 @@
 .errorText {
   font-size: var(--prime-font-size-12);
   color: var(--prime-error-color, #d31510);
-  margin: 4px 0 0;
+}
+
+.timestampContainer .errorText {
+  margin-left: 25px;
 }
 
 .successToast {
@@ -341,10 +406,49 @@
   margin-top: 8px;
 }
 
+.pageContainerStickyOffset {
+  padding-bottom: 100px;
+}
+
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);
     padding: 0;
+  }
+
+  .confirmDialog {
+    width: auto;
+  }
+
+  .description {
+    width: 100%;
+  }
+
+  .formSection {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .fieldsColumn {
+    width: 100%;
+  }
+
+  .fieldContainer {
+    width: 100%;
+  }
+
+  .attachmentsColumn {
+    width: 100%;
+  }
+
+  .attachmentsColumn .fieldContainer {
+    max-width: 100%;
+  }
+
+  .attachmentsColumn .fileUploadZone {
+    width: 100%;
+    height: auto;
+    min-height: 200px;
   }
 }
 

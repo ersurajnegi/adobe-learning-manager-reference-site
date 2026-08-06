@@ -17,6 +17,7 @@ import { Heading } from '@react-spectrum/text';
 import { ALMLoader } from '../Common/ALMLoader';
 import { GetTranslation } from '../../utils/translationService';
 import { isSafeUrl } from './externalLearningDetailUtils';
+import { isImageAttachment, isPdfAttachment } from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 
 interface Props {
@@ -26,21 +27,20 @@ interface Props {
   fileName: string;
 }
 
-const IMAGE_EXT = /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i;
-const PDF_EXT = /\.pdf$/i;
-
 // Direct URL approach: the browser loads the asset natively via <img> / <object>.
 // JS fetch is intentionally avoided here — it would trigger a CORS preflight that
 // the asset host typically isn't configured to allow with credentials, even when
 // the same URL loads fine in a top-level navigation. <object> with an explicit
 // type attribute invokes the browser's PDF plugin and avoids the iframe script
 // execution surface that sandbox="allow-scripts" used to expose.
+// Only images and PDFs are previewable here — doc/docx have no native renderer
+// and are surfaced as download-only by the caller (no View action).
 const AttachmentPreviewDialog = ({ open, onClose, url, fileName }: Props) => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
 
-  const isImage = IMAGE_EXT.test(fileName);
-  const isPdf = PDF_EXT.test(fileName);
+  const isImage = isImageAttachment(fileName);
+  const isPdf = isPdfAttachment(fileName);
   const isSupported = isImage || isPdf;
   const safe = !!url && isSafeUrl(url);
 

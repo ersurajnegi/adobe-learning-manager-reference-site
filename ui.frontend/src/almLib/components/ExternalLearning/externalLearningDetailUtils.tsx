@@ -17,6 +17,7 @@ import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { GetTranslation } from '../../utils/translationService';
 import { EnrichedField } from '../../hooks/externalLearning';
 import { DateType } from '../../hooks/externalLearning/useExternalLearningForm';
+import { DEFAULT_DURATION_PERIOD, getDurationPeriodLabelKey } from './externalLearningConstants';
 
 export const isNullish = (v: any): boolean => v == null || v === 'null' || v === '';
 
@@ -39,7 +40,8 @@ export const safeParseDate = (iso: string) => {
 };
 
 export const getFieldLabel = (field: EnrichedField): string => {
-  if (field.type === 'TIMESTAMP') {
+  // The date core field is identified by id (its type is now JSON_OBJECT, was TIMESTAMP).
+  if (field.type === 'TIMESTAMP' || field.id === 'date') {
     const { start_date, end_date } = field.rawValue || {};
     const hasStart = !isNullish(start_date);
     const hasEnd = !isNullish(end_date);
@@ -54,7 +56,7 @@ export const getFieldLabel = (field: EnrichedField): string => {
 export const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode => {
   const { type, rawValue, id, options } = field;
 
-  if (type === 'TIMESTAMP') {
+  if (type === 'TIMESTAMP' || id === 'date') {
     const { start_date, end_date } = rawValue || {};
     const hasStart = !isNullish(start_date);
     const hasEnd = !isNullish(end_date);
@@ -69,6 +71,12 @@ export const renderFieldValue = (field: EnrichedField, locale: string): React.Re
     const max = rawValue?.max_score;
     if (isNullish(achieved) || isNullish(max)) return '-';
     return `${achieved} ${GetTranslation('text.externallearning.outOf')} ${max}`;
+  }
+
+  if (id === 'duration') {
+    const timeSpan = rawValue?.timeSpan;
+    if (isNullish(timeSpan)) return '-';
+    return `${timeSpan} ${GetTranslation(getDurationPeriodLabelKey(rawValue?.period))}`;
   }
 
   if (type === 'CHECKBOX') {
@@ -126,7 +134,7 @@ export const buildInitialFormState = (
     const val = f.rawValue;
     if (val == null) continue;
 
-    if (f.type === 'TIMESTAMP') {
+    if (f.type === 'TIMESTAMP' || f.id === 'date') {
       const sd = val.start_date;
       const ed = val.end_date;
       const startDate = !isNullish(sd) ? safeParseDate(sd) : null;
@@ -147,10 +155,10 @@ export const buildInitialFormState = (
         maxScore: isNullish(val.max_score) ? '' : String(val.max_score),
       };
     } else if (f.id === 'duration') {
-      const parts = String(val).trim().split(' ');
-      const rawUnit = parts[1] || 'Years';
-      const unit = rawUnit.charAt(0).toUpperCase() + rawUnit.slice(1).toLowerCase();
-      formValues[f.id] = { value: parts[0] || '', unit };
+      formValues[f.id] = {
+        timeSpan: isNullish(val.timeSpan) ? '' : String(val.timeSpan),
+        period: val.period || DEFAULT_DURATION_PERIOD,
+      };
     } else {
       formValues[f.id] = val;
     }

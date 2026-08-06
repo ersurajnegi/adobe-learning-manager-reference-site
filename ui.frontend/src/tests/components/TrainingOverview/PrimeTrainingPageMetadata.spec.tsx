@@ -56,6 +56,11 @@ const mockALMConfig = {
   primeApiURL: 'https://test.example.com/primeapi/v2',
 };
 
+// Referenced by the delete-personalized-path success flow (setTimeout(() =>
+// getALMObject().navigateToHomePage(), 300)); declared here so the "delete path" test
+// below can flush and assert on it deterministically instead of leaking a real timer.
+const mockNavigateToHomePage = jest.fn();
+
 Object.defineProperty(window, 'ALM', {
   value: {
     getALMConfig: () => mockALMConfig,
@@ -65,6 +70,7 @@ Object.defineProperty(window, 'ALM', {
     handleLogOut: () => {},
     storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     ALMConfig: mockALMConfig,
+    navigateToHomePage: mockNavigateToHomePage,
   },
   writable: true,
   configurable: true,
@@ -139,8 +145,9 @@ jest.mock('@common/Alert/useAlert', () => ({
   useAlert: () => [mockAlmAlert],
 }));
 
+const mockConfirmationAlert = jest.fn();
 jest.mock('@common/Alert/useConfirmationAlert', () => ({
-  useConfirmationAlert: () => [jest.fn()],
+  useConfirmationAlert: () => [mockConfirmationAlert],
   VariantType: { WARNING: 'warning', ERROR: 'error' },
 }));
 
@@ -154,7 +161,7 @@ jest.mock('@utils/hooks', () => ({
   getCoursesInsideFlexLP: () => [],
   getCourseInstanceMapping: () => ({}),
   checkIfEntityIsValid: () => false,
-  getConflictingSessions: () => Promise.resolve([]),
+  getConflictingSessions: jest.fn(() => Promise.resolve([])),
   isValidSubLoForFlexLpToLaunch: () => false,
   isEnrolledInstanceAutoInstance: () => false,
   getTrainingUrl: (url: string) => url,
@@ -205,7 +212,7 @@ jest.mock('@utils/lo-utils', () => ({
   isRevisitAllowed: () => true,
   getCourseIdAndInstanceIdFromResourceId: () => ({ courseId: '', instanceId: '' }),
   getInstanceIdToLaunch: () => '',
-  getModuleIdToLaunch: () => '',
+  getModuleIdToLaunch: jest.fn().mockReturnValue(''),
 }));
 
 jest.mock('@utils/instance', () => ({
@@ -524,76 +531,6 @@ describe('PrimeTrainingPageMetaData', () => {
     });
   });
 
-  describe('Module completion status — gradebook aggregate rows', () => {
-    const findBodyTextRow = (container: HTMLElement, substring: string): HTMLElement | undefined =>
-      [...container.querySelectorAll('.bodyText')].find(el =>
-        Boolean(el.textContent?.includes(substring))
-      ) as HTMLElement | undefined;
-
-    it('shows minimum aggregate score, footer label, and tooltip when mandatory modules block is visible', () => {
-      const { container } = renderComponent({
-        training: makeTraining({
-          loType: 'course',
-          hasOptionalLoResources: false,
-          loResourceCompletionCount: 1,
-          gradebookPassingScore: 70,
-        }),
-      });
-      const row = findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore');
-      expect(row).toBeDefined();
-      expect(row!.textContent).toContain('70');
-      expect(row!.textContent).toContain('%');
-      expect(
-        within(row!).getByTestId('tooltip')
-      ).toHaveTextContent('alm.overview.gradebook.aggregateScore.tooltip');
-    });
-
-    it('shows current aggregate percent and completed label when core completion block is visible', () => {
-      const hooks = require('@utils/hooks');
-      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [], score: 42 });
-      const overview = require('@utils/overview');
-      overview.checkIsEnrolled.mockReturnValue(true);
-      const { container } = renderComponent({
-        training: makeTraining({
-          loType: 'course',
-          hasOptionalLoResources: false,
-          loResourceCompletionCount: 0,
-        }),
-      });
-      const row = findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore');
-      expect(row).toBeDefined();
-      expect(row!.textContent).toContain('42');
-      expect(row!.textContent).toContain('%');
-    });
-
-    it('hides minimum aggregate score row when minimumRequiredScore is null', () => {
-      const { container } = renderComponent({
-        training: makeTraining({
-          loType: 'course',
-          hasOptionalLoResources: false,
-          loResourceCompletionCount: 1,
-          gradebookPassingScore: undefined,
-        }),
-      });
-      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
-    });
-
-    it('hides current aggregate score row when enrollment has no score', () => {
-      const hooks = require('@utils/hooks');
-      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [] });
-      const overview = require('@utils/overview');
-      overview.checkIsEnrolled.mockReturnValue(true);
-      const { container } = renderComponent({
-        training: makeTraining({
-          loType: 'course',
-          hasOptionalLoResources: false,
-          loResourceCompletionCount: 0,
-        }),
-      });
-      expect(findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')).toBeUndefined();
-    });
-  });
-
   describe('Completion Deadline', () => {
     it('completionDeadline_present_deadlineSectionShown', () => {
       const { container } = renderComponent({
@@ -753,6 +690,7 @@ describe('PrimeTrainingPageMetaData', () => {
         moduleId: 'resource1',
         trainingInstanceId: 'instance1',
         isMultienrolled: false,
+        isAutoPlay: true,
       });
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
     });

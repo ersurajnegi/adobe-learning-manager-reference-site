@@ -24,6 +24,7 @@ import {
   getWeightedContributionPercent,
   getModuleStatusPill,
   getModuleFormatLabel,
+  toGradebookPercentDisplay,
 } from '../../../utils/gradebookUtils';
 import {
   getPreferredLocalizedMetadata,
@@ -36,14 +37,12 @@ export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
-  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
   enrollment,
-  hasOptionalLoResources,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
@@ -57,7 +56,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     numericWeight !== null && numericWeight > 0
       ? GetTranslationsReplaced(
           'alm.overview.weightage.percentValue',
-          { percent: Math.round(numericWeight) },
+          { percent: numericWeight },
           true
         )
       : GetTranslation('alm.overview.weightage.none', true);
@@ -69,30 +68,37 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     statusPillInProgress: styles.statusPillInProgress,
   });
 
-  const scorePercent = getModuleScorePercent(loResourceGrade);
+  const moduleScoring = loResource.multipleAttemptEnabled
+    ? loResource.multipleAttempt?.moduleScoring
+    : null;
+
+  const scorePercent = getModuleScorePercent(loResourceGrade, moduleScoring);
   const maxScore = loResourceGrade?.maxScore || 0;
 
   const scorePrimary =
     scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: parseFloat(scorePercent.toFixed(1)) },
+          {
+            percent: toGradebookPercentDisplay(scorePercent),
+          },
           true
         )
       : null;
 
+  const displayScore = loResourceGrade?.score;
   const scoreSecondary =
-    loResourceGrade && maxScore > 0
+    loResourceGrade && displayScore != null && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreFraction',
-          { score: loResourceGrade.score, max: maxScore },
+          { score: toGradebookPercentDisplay(displayScore), max: maxScore },
           true
         )
       : null;
 
   const contribution =
-    loResource.weight != null && scorePercent !== null
-      ? getWeightedContributionPercent(loResource.weight, scorePercent)
+    numericWeight !== null && numericWeight > 0 && scorePercent !== null
+      ? getWeightedContributionPercent(numericWeight, scorePercent)
       : null;
   const contributionLabel =
     contribution !== null
@@ -101,11 +107,8 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
-  const moduleScoring = loResource.multipleAttemptEnabled
-    ? loResource.multipleAttempt?.moduleScoring
-    : null;
 
-  const isOptional = hasOptionalLoResources ? loResource.mandatory === false : false;
+  const isMandatory = loResource.mandatory === true;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -113,22 +116,13 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
           {title}
         </div>
         <div className={styles.moduleMeta}>
-          {typeSubtitle ? (
-            <>
-              <span className={styles.moduleType}>{typeSubtitle}</span>
-              <span className={styles.moduleMetaSep} aria-hidden="true">
-                ·
-              </span>
-            </>
-          ) : null}
-          {isOptional ? (
-            <span
-              className={styles.optionalInline}
-              data-automationid={`gradebook-optional-${loResource.id}`}
-            >
-              {GetTranslation('alm.overview.section.optional', true)}
+          {typeSubtitle ? <span className={styles.moduleType}>{typeSubtitle}</span> : null}
+          {typeSubtitle && isMandatory && (
+            <span className={styles.moduleMetaSep} aria-hidden="true">
+              ·
             </span>
-          ) : (
+          )}
+          {isMandatory && (
             <span
               className={styles.pillRequired}
               data-automationid={`gradebook-required-${loResource.id}`}
@@ -136,20 +130,20 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               {GetTranslation('alm.overview.section.required', true)}
             </span>
           )}
+          {(typeSubtitle || isMandatory) && moduleScoring && (
+            <span className={styles.moduleMetaSep} aria-hidden="true">
+              ·
+            </span>
+          )}
           {moduleScoring ? (
-            <>
-              <span className={styles.moduleMetaSep} aria-hidden="true">
-                ·
-              </span>
-              <span
-                className={styles.moduleScoringLabel}
-                data-automationid={`gradebook-scoring-${loResource.id}`}
-              >
-                {moduleScoring === MODULE_SCORING_TYPES.HIGHEST
-                  ? GetTranslation('alm.overview.moduleScoring.highest', true)
-                  : GetTranslation('alm.overview.moduleScoring.latest', true)}
-              </span>
-            </>
+            <span
+              className={styles.moduleScoringLabel}
+              data-automationid={`gradebook-scoring-${loResource.id}`}
+            >
+              {moduleScoring === MODULE_SCORING_TYPES.HIGHEST
+                ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                : GetTranslation('alm.overview.moduleScoring.latest', true)}
+            </span>
           ) : null}
         </div>
       </td>

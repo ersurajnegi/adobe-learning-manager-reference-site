@@ -26,6 +26,7 @@ import {
   PrimeExtension,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
+import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   containsElement,
   containsSubstr,
@@ -38,6 +39,7 @@ import {
   getTokenForNativeExtensions,
   isEnrolled,
   isExtensionAllowed,
+  isStructuredLocationEnabled,
   setTrainingsLayout,
 } from '../../../utils/global';
 
@@ -234,7 +236,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
           if (showStartDateAndInstructor) {
             let [location, instructorsName] = getInstanceLocationAndInstructorsName(
               instance.loResources,
-              locale
+              locale,
+              isStructuredLocationEnabled(account)
             );
             item.instructorsName = instructorsName;
             item.location = location;
@@ -845,7 +848,8 @@ const isClassroomOrVC = (loResource: any) => {
 
 const getInstanceLocationAndInstructorsName = (
   loResources: PrimeLearningObjectResource[],
-  locale: string
+  locale: string,
+  structuredEnabled: boolean
 ) => {
   let location = new Set();
   let instructorNames = new Set();
@@ -855,8 +859,11 @@ const getInstanceLocationAndInstructorsName = (
     }
     const resource = getResourceBasedOnLocale(loResource, locale);
 
-    if (resource.room?.city) {
-      location.add(resource.room.city);
+    const geographyLine = resource.room
+      ? formatStructuredGeography(resource.room, structuredEnabled)
+      : null;
+    if (geographyLine) {
+      location.add(geographyLine);
     } else if (resource.room?.roomName) {
       location.add(resource.room.roomName);
     } else if (resource.roomLocation) {

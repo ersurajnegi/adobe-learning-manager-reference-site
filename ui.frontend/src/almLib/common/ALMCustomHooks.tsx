@@ -43,12 +43,15 @@ import {
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
+  COMPLETED,
   COMPLETED_VIA_ALTERNATE,
   ENGLISH_LOCALE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
   NOT_ENROLLED,
+  PERSONALIZED_PATH,
+  PERSONALIZED_PATH_INCLUDE,
   PRODUCT,
   ROLE,
   COURSE,
@@ -556,6 +559,9 @@ class ALMCustomHooks implements ICustomHooks {
   };
 
   async getTraining(id: string, params: QueryParams): Promise<PrimeLearningObject> {
+    if (id.startsWith(`${PERSONALIZED_PATH}:`)) {
+      return this.getPersonalizedPath(id);
+    }
     let response;
     try {
       params['enforcedFields[learningObject]'] = includeParams;
@@ -581,6 +587,55 @@ class ALMCustomHooks implements ICustomHooks {
     return JsonApiParse(response).learningObject;
   }
 
+  private async getPersonalizedPath(id: string): Promise<PrimeLearningObject> {
+    let response;
+    try {
+      response = await RestAdapter.get({
+        url: `${this.primeApiURL}personalizedPaths/${id}`,
+        params: { include: PERSONALIZED_PATH_INCLUDE },
+      });
+    } catch (e: any) {
+      if (e.status === 400) {
+        this.sendLoNotFoundEvent();
+      }
+      throw e;
+    }
+    const parsed = JsonApiParse(response) as any;
+    const pp = parsed?.personalizedPath;
+    if (!pp) return undefined as unknown as PrimeLearningObject;
+    const locale = pp.localizedMetadata?.[0];
+    const subLOs: any[] = pp.subLOs || [];
+    const completedCount = subLOs.filter(lo => lo.enrollment?.state === COMPLETED).length;
+    const progressPercent =
+      subLOs.length > 0 ? Math.round((completedCount / subLOs.length) * 100) : 0;
+    if (pp.enrollment) {
+      pp.enrollment.progressPercent = progressPercent;
+    }
+    return {
+      id: pp.id,
+      loType: PERSONALIZED_PATH,
+      name: locale?.name || '',
+      description: locale?.overview || '',
+      localizedMetadata: pp.localizedMetadata || [],
+      sections: pp.sections || [],
+      subLOs,
+      instances: [],
+      enrollment: pp.enrollment,
+      skills: pp.skills || [],
+      tags: [],
+      rating: undefined,
+      imageUrl: '',
+      isExternal: pp.isExternal || false,
+      state: pp.state || 'Active',
+      loFormat: 'Self Paced',
+      dateCreated: pp.dateCreated,
+      createdByUserId: pp.createdByUserId,
+      enrollmentType: pp.enrollmentType,
+      unenrollmentAllowed: pp.unenrollmentAllowed,
+      isSubLoOrderEnforced: pp.isSubLoOrderEnforced,
+    } as unknown as PrimeLearningObject;
+  }
+
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     const response = await RestAdapter.get({
       url: `${this.primeApiURL}learningObjects/${trainingId}/instances/${instanceId}/summary`,
@@ -599,6 +654,22 @@ class ALMCustomHooks implements ICustomHooks {
   async unenrollFromTraining(enrollmentId = '') {
     const response = await RestAdapter.delete({
       url: `${this.primeApiURL}enrollments/${enrollmentId}`,
+      method: 'DELETE',
+    });
+    return response;
+  }
+
+  async enrollToPersonalizedPath(id: string) {
+    const response = await RestAdapter.post({
+      url: `${this.primeApiURL}personalizedPaths/${id}/enrollment`,
+      method: 'POST',
+    });
+    return JsonApiParse(response);
+  }
+
+  async deletePersonalizedPath(id: string) {
+    const response = await RestAdapter.ajax({
+      url: `${this.primeApiURL}personalizedPaths/${id}`,
       method: 'DELETE',
     });
     return response;

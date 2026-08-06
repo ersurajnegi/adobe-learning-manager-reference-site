@@ -51,9 +51,10 @@ function makeSettings(coreFieldOverrides: any[] = [], customFieldOverrides: any[
     updatedAt: '2026-01-01T00:00:00Z',
     coreFields: [
       makeField({ id: 'title', type: 'TEXT' }),
-      makeField({ id: 'date', type: 'TIMESTAMP' }),
-      makeField({ id: 'score', type: 'NUMBER' }),
-      makeField({ id: 'duration', type: 'TEXT', label: 'alm.duration' }),
+      // date/score/duration are JSON_OBJECT on the backend now (client value shape unchanged).
+      makeField({ id: 'date', type: 'JSON_OBJECT' }),
+      makeField({ id: 'score', type: 'JSON_OBJECT' }),
+      makeField({ id: 'duration', type: 'JSON_OBJECT', label: 'alm.duration' }),
       makeField({ id: 'attachments', type: 'FILE_UPLOAD' }),
       ...coreFieldOverrides,
     ],
@@ -250,7 +251,8 @@ describe('useExternalLearningForm', () => {
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
       expect(dateField.value.start_date).toBe('2026-03-15T00:00:00Z');
-      expect(dateField.value.end_date).toBeNull();
+      // Only the selected date is sent — end_date key is omitted entirely.
+      expect('end_date' in dateField.value).toBe(false);
     });
 
     it('buildPayload_dateFieldBoth_buildsBothDates', () => {
@@ -288,28 +290,47 @@ describe('useExternalLearningForm', () => {
       expect(scoreField.value.max_score).toBeNull();
     });
 
-    it('buildPayload_durationField_buildsCombinedString', () => {
+    it('buildPayload_durationField_buildsTimeSpanPeriodObject', () => {
       const { result } = renderHook(makeSettings());
-      // Dropdown emits title-case unit keys (Years/Months/Days); payload forwards them verbatim.
-      act(() => { result.current.setFieldValue('duration', { value: '3', unit: 'Months' }); });
+      // Dropdown emits the period enum (MINUTES/HOURS/DAYS/WEEKS/MONTHS/YEARS); timeSpan is numeric.
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '3', period: 'MONTHS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toBe('3 Months');
+      expect(durationField.value).toEqual({ timeSpan: 3, period: 'MONTHS' });
     });
 
-    it('buildPayload_durationField_defaultsToYearsWhenUnitMissing', () => {
+    it('buildPayload_durationField_supportsWeeksPeriod', () => {
       const { result } = renderHook(makeSettings());
-      act(() => { result.current.setFieldValue('duration', { value: '5' }); });
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '2', period: 'WEEKS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toBe('5 Years');
+      expect(durationField.value).toEqual({ timeSpan: 2, period: 'WEEKS' });
     });
 
-    it('buildPayload_durationField_emptyValue_isNull', () => {
+    it('buildPayload_durationField_uppercasesPeriodForApi', () => {
       const { result } = renderHook(makeSettings());
-      act(() => { result.current.setFieldValue('duration', { value: '', unit: 'Months' }); });
+      // Even if a lowercase period somehow reaches state, the payload must send caps.
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '4', period: 'weeks' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toEqual({ timeSpan: 4, period: 'WEEKS' });
+    });
+
+    it('buildPayload_durationField_defaultsToMinutesWhenPeriodMissing', () => {
+      const { result } = renderHook(makeSettings());
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '5' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toEqual({ timeSpan: 5, period: 'MINUTES' });
+    });
+
+    it('buildPayload_durationField_emptyTimeSpan_isNull', () => {
+      const { result } = renderHook(makeSettings());
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '', period: 'MONTHS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
@@ -327,11 +348,12 @@ describe('useExternalLearningForm', () => {
 
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
-      expect(dateField.value.start_date).toBeNull();
+      // Only the selected date is sent — start_date key is omitted entirely.
+      expect('start_date' in dateField.value).toBe(false);
       expect(dateField.value.end_date).toBe('2026-06-30T00:00:00Z');
     });
 
-    it('buildPayload_dateFieldBothMissingEnd_setsEndDateNull', () => {
+    it('buildPayload_dateFieldBothMissingEnd_omitsEndDate', () => {
       const { result } = renderHook(makeSettings());
       const startMock = { toString: () => '2026-01-01' };
 
@@ -343,7 +365,19 @@ describe('useExternalLearningForm', () => {
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
       expect(dateField.value.start_date).toBe('2026-01-01T00:00:00Z');
-      expect(dateField.value.end_date).toBeNull();
+      expect('end_date' in dateField.value).toBe(false);
+    });
+
+    it('buildPayload_dateFieldNoSelection_isNull', () => {
+      const { result } = renderHook(makeSettings());
+
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'startDate' }));
+      });
+
+      const payload: any = result.current.buildPayload();
+      const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
+      expect(dateField.value).toBeNull();
     });
 
     it('buildPayload_customDropdownField_includesOptionId', () => {
@@ -460,7 +494,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateMissing_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -471,7 +505,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateStartDateFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'startDate' }));
@@ -485,7 +519,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredScoreMissingAchieved_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'score', type: 'NUMBER', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'score', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -496,7 +530,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredScoreMissingMax_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'score', type: 'NUMBER', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'score', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => { result.current.setFieldValue('score', { achievedScore: '80', maxScore: '' }); });
 
@@ -508,7 +542,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDurationMissing_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'duration', type: 'TEXT', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'duration', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -618,7 +652,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateEndDateFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'endDate' }));
@@ -632,7 +666,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateBothFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));
@@ -651,7 +685,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateBothMissingEnd_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));

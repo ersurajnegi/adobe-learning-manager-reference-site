@@ -79,7 +79,8 @@
 
 /* No-new-requests info banner */
 .infoBanner {
-  width: 1212px;
+  width: 100%;
+  max-width: 1212px;
   min-height: 79px;
   background: #e5f0fe;
   border-radius: 4px;
@@ -174,6 +175,9 @@
   cursor: pointer;
   text-align: left;
   text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .colMeta {
@@ -203,6 +207,8 @@
 
 .statusText {
   font-size: var(--prime-font-size-14);
+  /* Keep the label in normal body text color; only the dot uses the status color. */
+  color: var(--prime-color-black, #2c2c2c);
 }
 
 .statusApproved {
@@ -215,6 +221,48 @@
 
 .statusPending {
   color: #fc7d00;
+}
+
+/* Sticky add bar (mobile/tablet) */
+.stickyAddButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pageContainerStickyOffset {
+  padding-bottom: 100px;
+}
+
+/* Mobile card list */
+.cardList {
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+}
+
+.cardMetaLabel {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cardMetaValue {
+  padding-left: 10px;
 }
 
 @media screen and (max-width: 1024px) {

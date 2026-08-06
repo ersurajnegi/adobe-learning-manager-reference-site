@@ -14,6 +14,7 @@ import { INFO_ICON } from '../../utils/icons/InfoIcon';
 import { PLUS_ICON } from '../../utils/icons/PlusIcon';
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import {
   STATUS_CONFIG,
@@ -21,6 +22,7 @@ import {
   ExternalLearningStatus,
 } from './externalLearningConstants';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
+import { StickyActionBar } from '../Common/StickyActionBar';
 import styles from './PrimeExternalLearningContainer.module.css';
 
 const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
@@ -41,8 +43,13 @@ const StatusCell = ({ status }: { status: string }) => {
   );
 };
 
-const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningSubmission[] }) => {
-  const locale = getALMConfig().locale || 'en-US';
+const SubmissionsTable = ({
+  submissions,
+  locale,
+}: {
+  submissions: PrimeExternalLearningSubmission[];
+  locale: string;
+}) => {
   return (
     <div
       role="table"
@@ -69,6 +76,7 @@ const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningS
               <div role="cell" className={styles.colTitle}>
                 <button
                   className={styles.titleLink}
+                  title={getTitleValue(submission)}
                   onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
                 >
                   {getTitleValue(submission)}
@@ -85,6 +93,49 @@ const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningS
           </div>
         ))}
       </div>
+    </div>
+  );
+};
+
+const SubmissionsCardList = ({
+  submissions,
+  locale,
+}: {
+  submissions: PrimeExternalLearningSubmission[];
+  locale: string;
+}) => {
+  return (
+    <div className={styles.cardList}>
+      {submissions.map(submission => (
+        <div key={submission.id}>
+          <div className={styles.card}>
+            <button
+              className={styles.titleLink}
+              title={getTitleValue(submission)}
+              onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
+            >
+              {getTitleValue(submission)}
+            </button>
+            <div className={styles.cardMeta}>
+              <span className={styles.cardMetaLabel}>
+                {GetTranslation('text.externallearning.table.submittedOn')}:
+              </span>
+              <span className={styles.cardMetaValue}>
+                {modifyTimeDDMMYY(submission.modifiedAt, locale)}
+              </span>
+            </div>
+            <div className={styles.cardMeta}>
+              <span className={styles.cardMetaLabel}>
+                {GetTranslation('text.externallearning.table.reviewStatus')}:
+              </span>
+              <span className={styles.cardMetaValue}>
+                <StatusCell status={submission.status} />
+              </span>
+            </div>
+          </div>
+          <div className={styles.rowSeparator} />
+        </div>
+      ))}
     </div>
   );
 };
@@ -131,6 +182,10 @@ const PrimeExternalLearningContainer = () => {
   const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const canAdd = canAddExternalLearning(account);
+  const locale = getALMConfig().locale || 'en-US';
+  const deviceContext = useDeviceTypeContext();
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
+  const showStickyAddBar = isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd;
   const sentinelRef = useRef(null);
   useLoadMore({ items: submissions, callback: loadMore, elementRef: sentinelRef });
 
@@ -142,7 +197,9 @@ const PrimeExternalLearningContainer = () => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
-        <div className={styles.pageContainer}>
+        <div
+          className={`${styles.pageContainer}${showStickyAddBar ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+        >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb onMyLearningClick={handleNavigateToMyLearning} />
             <div className={styles.header}>
@@ -153,7 +210,7 @@ const PrimeExternalLearningContainer = () => {
               >
                 {GetTranslation('alm.text.externalLearning', true)}
               </Heading>
-              {!isLoading && submissions.length > 0 && canAdd && (
+              {!isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd && (
                 <button
                   className={`almButton primary ${styles.addButton}`}
                   onClick={() => getALMObject().navigateToAddExternalLearningPage()}
@@ -172,13 +229,29 @@ const PrimeExternalLearningContainer = () => {
           {!isLoading && submissions.length > 0 && (
             <>
               {!canAdd && <NoNewRequestsBanner />}
-              <SubmissionsTable submissions={submissions} />
+              {isMobileOrTablet ? (
+                <SubmissionsCardList submissions={submissions} locale={locale} />
+              ) : (
+                <SubmissionsTable submissions={submissions} locale={locale} />
+              )}
             </>
           )}
           <div ref={sentinelRef} id="load-more-external-learnings">
             {isLoadingMore && <ALMLoader classes={styles.loadMoreLoader} />}
           </div>
         </div>
+
+        {showStickyAddBar && (
+          <StickyActionBar>
+            <button
+              className={`almButton primary ${styles.stickyAddButton}`}
+              onClick={() => getALMObject().navigateToAddExternalLearningPage()}
+            >
+              {PLUS_ICON()}
+              {GetTranslation('alm.text.externalLearning.addButton', true)}
+            </button>
+          </StickyActionBar>
+        )}
       </Provider>
     </ALMErrorBoundary>
   );

@@ -7,7 +7,19 @@ import { TextField } from '@react-spectrum/textfield';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
 
 import { FILE_UPLOAD_ICON } from '../../utils/icons/FileUploadIcon';
-import { GetTranslation } from '../../utils/translationService';
+import { CalendarDate } from '@internationalized/date';
+import { DateValue } from '@react-types/datepicker';
+import { RangeValue } from '@react-types/shared';
+import {
+  FILE_UPLOAD_LOADING_ICON,
+  FILE_UPLOADED_IMAGE_ICON,
+  FILE_UPLOADED_PDF_ICON,
+  FILE_UPLOADED_DOC_ICON,
+  FILE_UPLOAD_GENERIC_FILE_TYPE_ICON,
+} from '../../utils/inline_svg';
+import { GetTranslation, GetTranslationsReplaced } from '../../utils/translationService';
+import { getALMConfig } from '../../utils/global';
+import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import {
   ExternalLearningField,
   ExternalLearningSettings,
@@ -15,10 +27,62 @@ import {
 import { ExternalLearningFormState } from '../../hooks/externalLearning/useExternalLearningForm';
 import {
   ACCEPTED_FILE_TYPES,
+  DEFAULT_DURATION_PERIOD,
+  DURATION_PERIODS,
   getLocalizedRecord,
   safeGetFileName,
 } from './externalLearningConstants';
 import styles from './PrimeExternalLearningAddForm.module.css';
+
+// Lower bound for the start date — users may back-date external learning to 1 Jan 1900.
+// There is no upper bound.
+const MIN_START_DATE = new CalendarDate(1900, 1, 1);
+
+// react-spectrum's built-in DatePicker/DateRangePicker min-date validation message always
+// renders in the browser's UI language (navigator.language), ignoring our Provider's locale
+// (see @react-stately/datepicker's getLocale()). Supplying our own `validate` takes priority
+// over that built-in message, so we can render it in the account's locale instead.
+const getMinDateError = () => {
+  const locale = (getALMConfig().locale || 'en-US').replace('_', '-');
+  const minDate = modifyTimeDDMMYY(MIN_START_DATE.toString(), locale);
+  return GetTranslationsReplaced('text.externallearning.date.minDateError', { minDate });
+};
+
+const validateMinDate = (value: DateValue | null) =>
+  value && value.compare(MIN_START_DATE) < 0 ? getMinDateError() : null;
+
+const validateDateRange = (value: RangeValue<DateValue> | null) => {
+  if (!value) {
+    return null;
+  }
+  if (
+    (value.start && value.start.compare(MIN_START_DATE) < 0) ||
+    (value.end && value.end.compare(MIN_START_DATE) < 0)
+  ) {
+    return getMinDateError();
+  }
+  if (value.start && value.end && value.end.compare(value.start) < 0) {
+    return GetTranslation('text.externallearning.date.rangeReversedError');
+  }
+  return null;
+};
+
+const getUploadedFileIcon = (fileName: string) => {
+  const ext = fileName.split('.').pop()?.toLowerCase();
+  switch (ext) {
+    case 'pdf':
+      return FILE_UPLOADED_PDF_ICON();
+    case 'doc':
+    case 'docx':
+      return FILE_UPLOADED_DOC_ICON();
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
+      return FILE_UPLOADED_IMAGE_ICON();
+    default:
+      return FILE_UPLOAD_GENERIC_FILE_TYPE_ICON();
+  }
+};
 
 const getLabel = (label: string | Record<string, string>): string => {
   if (typeof label === 'string') return GetTranslation(label);
@@ -51,6 +115,8 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     handleFiles,
   } = state;
 
+  const renderError = (message: string) => <p className={styles.errorText}>{message}</p>;
+
   const renderField = (field: ExternalLearningField) => {
     const label = getLabel(field.label);
     const dateType = dateTypes[field.id] || 'startDate';
@@ -72,13 +138,14 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             maxLength={2048}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
 
-    if (field.id === 'score' && field.type === 'NUMBER') {
+    if (field.id === 'score') {
       const validateScore = (achieved: string, max: string) => {
         if (achieved && max && Number(achieved) > Number(max)) {
           setScoreError(GetTranslation('text.externallearning.score.exceeded'));
@@ -92,16 +159,17 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <div className={styles.scoreRow}>
             <TextField
               aria-label={label}
-              inputMode="numeric"
+              inputMode="text"
               value={formValues[field.id]?.achievedScore || ''}
               onChange={val => {
-                if (val === '' || /^\d*$/.test(val)) {
+                if (val === '' || /^-?\d*$/.test(val)) {
                   const updated = { ...formValues[field.id], achievedScore: val };
                   setFieldValue(field.id, updated);
                   validateScore(val, updated.maxScore || '');
                 }
               }}
               UNSAFE_className={styles.scoreInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <span className={styles.scoreText}>
               {GetTranslation('text.externallearning.outOf')}
@@ -118,15 +186,14 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 }
               }}
               UNSAFE_className={styles.scoreInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <span className={styles.scoreText}>
               {GetTranslation('text.externallearning.marks')}
             </span>
           </div>
-          {scoreError && <p className={styles.errorText}>{scoreError}</p>}
-          {!scoreError && fieldErrors[field.id] && (
-            <p className={styles.errorText}>{fieldErrors[field.id]}</p>
-          )}
+          {scoreError && renderError(scoreError)}
+          {!scoreError && fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.fieldDescription}>
             {GetTranslation('text.externallearning.score.desc')}
           </p>
@@ -134,14 +201,17 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
       );
     }
 
-    if (field.id === 'date' && field.type === 'TIMESTAMP') {
+    if (field.id === 'date') {
       return (
         <div key={field.id} className={styles.timestampContainer}>
           <span className={labelClass}>{label}</span>
           <RadioGroup
             aria-label={label}
             value={dateType}
-            onChange={val => setDateTypes(prev => ({ ...prev, [field.id]: val as any }))}
+            onChange={val => {
+              setDateTypes(prev => ({ ...prev, [field.id]: val as any }));
+              setFieldValue(field.id, undefined);
+            }}
           >
             <Radio value="startDate">{GetTranslation('text.externallearning.startDate')}</Radio>
             <Radio value="endDate">{GetTranslation('text.externallearning.endDate')}</Radio>
@@ -158,8 +228,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               onChange={val =>
                 setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })
               }
-              width="239px"
-              marginStart="25px"
+              minValue={dateType === 'startDate' ? MIN_START_DATE : undefined}
+              validate={dateType === 'startDate' ? validateMinDate : undefined}
+              UNSAFE_className={styles.datePicker}
             />
           )}
           {dateType === 'both' && (
@@ -167,11 +238,12 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               aria-label="Date Range"
               value={formValues[field.id]?.range ?? null}
               onChange={val => setFieldValue(field.id, { range: val })}
-              width="239px"
-              marginStart="25px"
+              minValue={MIN_START_DATE}
+              validate={validateDateRange}
+              UNSAFE_className={styles.dateRangePicker}
             />
           )}
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.dateFieldDescription}>
             {GetTranslation('text.externallearning.date.desc')}
           </p>
@@ -179,7 +251,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
       );
     }
 
-    if (field.id === 'duration' && field.type === 'TEXT') {
+    if (field.id === 'duration') {
       return (
         <div key={field.id} className={styles.durationContainer}>
           <span className={labelClass}>{label}</span>
@@ -187,27 +259,28 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             <TextField
               aria-label={label}
               inputMode="numeric"
-              value={formValues[field.id]?.value || ''}
+              value={formValues[field.id]?.timeSpan || ''}
               onChange={val => {
                 if (val === '' || /^\d*$/.test(val))
-                  setFieldValue(field.id, { ...formValues[field.id], value: val });
+                  setFieldValue(field.id, { ...formValues[field.id], timeSpan: val });
               }}
               UNSAFE_className={styles.durationValueInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <Picker
               aria-label={GetTranslation('text.externallearning.duration')}
-              selectedKey={formValues[field.id]?.unit || 'Years'}
+              selectedKey={formValues[field.id]?.period || DEFAULT_DURATION_PERIOD}
               onSelectionChange={key =>
-                setFieldValue(field.id, { ...formValues[field.id], unit: key })
+                setFieldValue(field.id, { ...formValues[field.id], period: key })
               }
               UNSAFE_className={styles.durationPicker}
             >
-              <Item key="Years">{GetTranslation('text.externallearning.years')}</Item>
-              <Item key="Months">{GetTranslation('text.externallearning.months')}</Item>
-              <Item key="Days">{GetTranslation('text.externallearning.days')}</Item>
+              {DURATION_PERIODS.map(p => (
+                <Item key={p.key}>{GetTranslation(p.labelKey)}</Item>
+              ))}
             </Picker>
           </div>
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.fieldDescription}>
             {GetTranslation('text.externallearning.duration.desc')}
           </p>
@@ -216,12 +289,17 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     }
 
     if (field.id === 'attachments' && field.type === 'FILE_UPLOAD') {
+      const uploadedFileName =
+        fileNames[field.id]?.[0] ||
+        (!isUploading && submissionUrl ? safeGetFileName(submissionUrl) : '');
+      const isUploaded = !isUploading && !!uploadedFileName;
+
       return (
         <div key={field.id} className={styles.fieldContainer}>
           <span className={labelClass}>{label}</span>
           <DropZone
             className={({ isDropTarget }) =>
-              `${styles.fileUploadZone}${isDropTarget ? ` ${styles.fileUploadDragOver}` : ''}`
+              `${styles.fileUploadZone}${isDropTarget ? ` ${styles.fileUploadDragOver}` : ''}${fieldErrors[field.id] ? ` ${styles.fileUploadZoneError}` : ''}`
             }
             onDrop={async e => {
               const items = e.items.filter(item => item.kind === 'file');
@@ -232,46 +310,60 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             {<FILE_UPLOAD_ICON />}
             <p className={styles.fileUploadText}>
               {GetTranslation('text.externallearning.dragDropFile')}
+            {isUploading ? (
+              <>
+                <div className={styles.loadingIconWrapper}>{FILE_UPLOAD_LOADING_ICON()}</div>
+                {fileNames[field.id]?.[0] && (
+                  <p className={styles.fileName}>{fileNames[field.id]?.[0]}</p>
+                )}
+                <AriaButton className={styles.uploadingButton} isDisabled>
+                  {GetTranslation('text.externallearning.file.uploading')}
+                </AriaButton>
+              </>
+            ) : isUploaded ? (
+              <>
+                {getUploadedFileIcon(uploadedFileName)}
+                <p className={styles.fileName}>{uploadedFileName}</p>
+                <FileTrigger
+                  acceptedFileTypes={ACCEPTED_FILE_TYPES}
+                  onSelect={async fileList => {
+                    if (fileList) await handleFiles(field.id, Array.from(fileList));
+                  }}
+                >
+                  <AriaButton className={styles.browseFilesButton}>
+                    {GetTranslation('text.externallearning.replaceFile')}
+                  </AriaButton>
+                </FileTrigger>
+              </>
+            ) : (
+              <>
+                {FILE_UPLOAD_ICON()}
+                <p className={styles.fileUploadText}>
+                  {GetTranslation('text.externallearning.dragDropFile')}
+                </p>
+                <div className={styles.fileUploadTextBlock}>
+                  <p className={styles.fileUploadOrText}>
+                    {GetTranslation('text.externallearning.orSelectFile')}
+                  </p>
+                </div>
+                <FileTrigger
+                  acceptedFileTypes={ACCEPTED_FILE_TYPES}
+                  onSelect={async fileList => {
+                    if (fileList) await handleFiles(field.id, Array.from(fileList));
+                  }}
+                >
+                  <AriaButton className={styles.browseFilesButton}>
+                    {GetTranslation('text.externallearning.browseFiles')}
+                  </AriaButton>
+                </FileTrigger>
+              </>
+            )}
+            <p className={styles.fileUploadFormats}>
+              {GetTranslation('text.externallearning.supportedFormats')}
             </p>
-            <div className={styles.fileUploadTextBlock}>
-              <p className={styles.fileUploadOrText}>
-                {GetTranslation('text.externallearning.orSelectFile')}
-              </p>
-              <p className={styles.fileUploadFormats}>
-                {GetTranslation('text.externallearning.supportedFormats')}
-              </p>
-            </div>
-            <FileTrigger
-              acceptedFileTypes={ACCEPTED_FILE_TYPES}
-              onSelect={async fileList => {
-                if (fileList) await handleFiles(field.id, Array.from(fileList));
-              }}
-            >
-              <AriaButton className={styles.browseFilesButton}>
-                {GetTranslation('text.externallearning.browseFiles')}
-              </AriaButton>
-            </FileTrigger>
-            {isUploading && (
-              <p className={styles.fileUploadingText}>
-                {GetTranslation('text.externallearning.file.uploading')}
-              </p>
-            )}
-            {!isUploading && fileNames[field.id]?.length > 0 && (
-              <ul className={styles.fileList}>
-                {fileNames[field.id].map(name => (
-                  <li key={name} className={styles.fileName}>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!isUploading && !fileNames[field.id]?.length && submissionUrl && (
-              <p className={styles.fileName}>{safeGetFileName(submissionUrl)}</p>
-            )}
           </DropZone>
-          {(fileErrors[field.id] || fieldErrors[field.id]) && (
-            <p className={styles.errorText}>{fileErrors[field.id] || fieldErrors[field.id]}</p>
-          )}
+          {(fileErrors[field.id] || fieldErrors[field.id]) &&
+            renderError(fileErrors[field.id] || fieldErrors[field.id])}
         </div>
       );
     }
@@ -295,8 +387,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             onChange={val => setFieldValue(field.id, val)}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -315,8 +408,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             }}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -331,7 +425,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           >
             {description}
           </Checkbox>
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -345,14 +439,15 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             selectedKey={formValues[field.id] ?? null}
             onSelectionChange={key => setFieldValue(field.id, key)}
             width="100%"
-            UNSAFE_className={styles.fieldInput}
+            UNSAFE_className={`${styles.fieldInput} ${styles.customFieldDropdown}`}
+            isInvalid={!!fieldErrors[field.id]}
           >
             {field.options.map(opt => (
               <Item key={opt.option_id}>{getLocalizedRecord(opt.label)}</Item>
             ))}
           </Picker>
           {description && <p className={styles.fieldDescription}>{description}</p>}
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }

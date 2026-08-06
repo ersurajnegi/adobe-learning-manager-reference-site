@@ -11,6 +11,31 @@ governing permissions and limitations under the License.
 */
 @import '../../../styles/variables.css';
 
+.tableScrollWrapper {
+  position: relative;
+}
+
+@media screen and (max-width: 768px) {
+  /* Hints that the table scrolls horizontally. Hidden via .hideScrollFade
+     (toggled from PrimeGradebookModuleTable.tsx) once the user has scrolled
+     to the end, since there's nothing left to reveal at that point. */
+  .tableScrollWrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    background: linear-gradient(to right, transparent, var(--prime-color-white));
+    pointer-events: none;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .tableScrollWrapper.hideScrollFade::after {
+    display: none;
+  }
+}
+
 .tableScroll {
   width: 100%;
   min-width: 0;
@@ -27,20 +52,44 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
 }
 
+@media screen and (max-width: 768px) {
+  .table {
+    table-layout: auto;
+    width: auto;
+    min-width: max-content;
+  }
+
+  .thModule,
+  .cellModule {
+    width: auto;
+    max-width: none;
+  }
+
+  .moduleTitle {
+    max-width: 70vw;
+  }
+
+  .table td,
+  .table th {
+    width: auto !important;
+  }
+}
+
 .table thead tr {
-  border-bottom: 1px solid var(--light-grey-4);
+  border-bottom: 2px solid var(--dark-grey-7);
 }
 
 .table th {
   font-weight: var(--prime-font-weight-600);
   color: var(--prime-color-black);
   text-align: left;
-  padding: 12px;
+  padding: 16px;
   vertical-align: bottom;
-}
-
-.table th:first-child {
-  padding-left: 0;
+  /* Truncate header labels that don't fit the fixed column width (e.g. longer
+     translations) instead of letting them visually spill into the next column. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .thModule {
@@ -53,26 +102,46 @@ governing permissions and limitations under the License.
   width: 20%;
   min-width: 6.5rem;
   text-align: center !important;
-  padding-left: 12px;
-  padding-right: 12px;
 }
 
 .thNumeric {
   text-align: right;
-  padding-left: 12px;
+}
+
+.thScore {
+  text-align: left;
 }
 
 .thContribution {
-  width: 24%;
-  min-width: 152px;
-  padding-right: 16px !important;
+  width: 124px;
+  padding-right: 12px;
   border-top-right-radius: 10px;
+  background-color: var(--light-grey-4);
 }
 
 .contributionHeader {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.contributionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.contributionTooltipWrap {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+  /* Stack above .tableScrollWrapper::after (the mobile scroll fade above) so the
+     info icon stays visible even while the fade is still shown mid-scroll. */
+  position: relative;
+  z-index: 1;
 }
 
 .row {
@@ -80,16 +149,12 @@ governing permissions and limitations under the License.
 }
 
 .footerRow {
-  border-top: 1px solid var(--dark-grey-6);
+  border-top: 2px solid var(--dark-grey-7);
 }
 
 .row td {
-  padding: 16px 16px 16px 0;
-  vertical-align: middle;
-}
-
-.row td:first-child {
-  padding-left: 0;
+  padding: 16px;
+  vertical-align: top;
 }
 
 .cellModule {
@@ -101,9 +166,10 @@ governing permissions and limitations under the License.
 .moduleTitle {
   font-weight: var(--prime-font-weight-600);
   color: var(--prime-color-black);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .moduleMeta {
@@ -139,7 +205,6 @@ governing permissions and limitations under the License.
   width: 20%;
   min-width: 6.5rem;
   text-align: center;
-  vertical-align: middle;
 }
 
 .cellNumeric {
@@ -161,7 +226,7 @@ governing permissions and limitations under the License.
 .scoreStack {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   gap: 2px;
 }
 
@@ -180,24 +245,18 @@ governing permissions and limitations under the License.
 }
 
 .cellContribution {
-  width: 17%;
-  min-width: 152px;
   background-color: var(--light-grey-4);
-  padding-left: 16px;
-  padding-right: 16px;
 }
 
 .footerRow td {
-  padding-top: 14px;
-  padding-bottom: 14px;
   font-weight: var(--prime-font-weight-600);
+  padding: 16px;
 }
 
 .footerLabel {
   text-align: left;
   color: var(--prime-color-black);
   background-color: var(--light-grey-4);
-  padding: 12px;
   border-bottom-left-radius: 10px;
 }
 
@@ -205,6 +264,7 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-700);
   border-left: 1px solid var(--dark-grey-6);
   border-bottom-right-radius: 10px;
+  background-color: var(--dark-grey-6);
 }
 
 .pillRequired {
@@ -254,20 +314,32 @@ governing permissions and limitations under the License.
   color: var(--dark-grey-5);
 }
 
-.thContributionTooltip {
+.contributionTooltipTrigger {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  flex-shrink: 0;
+  line-height: 0;
 }
 
-.contributionTooltipTrigger {
-  min-width: 0;
-  min-height: 0;
-  padding: 2px;
+.contributionTooltipTrigger:focus-visible {
+  outline: 2px solid var(--prime-color-primary, #4283d0);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .contributionTooltipTrigger svg {
-  width: 16px;
-  height: 16px;
-  transform: scale(0.7) rotate(180deg);
+  width: 14px;
+  height: 14px;
+  display: block;
+  color: var(--prime-color-neutral-1);
 }

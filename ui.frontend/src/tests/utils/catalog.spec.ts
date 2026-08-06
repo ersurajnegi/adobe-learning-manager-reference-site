@@ -820,6 +820,49 @@ describe('catalog utilities', () => {
 
       expect(result).toEqual([]);
     });
+
+    // skillName/tagName are stored as boolean maps ({ [label]: boolean }), not comma-strings.
+    // Regression: calling .split on the object used to throw "e.split is not a function".
+    it('should resolve only the true keys when skillName is a boolean map (object)', () => {
+      const options = [
+        { label: 'Java', value: 'java_val' },
+        { label: 'Python', value: 'python_val' },
+      ];
+      const filterState = createMockFilterState({ skillName: { Java: true, Python: false } });
+
+      const result = getIndividualFiltersForCommerce(options, filterState, 'skillName');
+
+      expect(result).toEqual(['java_val']);
+    });
+
+    it('should handle tagName given as a boolean map (object)', () => {
+      const options = [
+        { label: 'Beginner', value: 'beginner_val' },
+        { label: 'Advanced', value: 'advanced_val' },
+      ];
+      const filterState = createMockFilterState({ tagName: { Beginner: true, Advanced: true } });
+
+      const result = getIndividualFiltersForCommerce(options, filterState, 'tagName');
+
+      expect(result).toEqual(['beginner_val', 'advanced_val']);
+    });
+
+    it('should return an empty array for an empty boolean map without throwing', () => {
+      const options = [{ label: 'Java', value: 'java_val' }];
+      const filterState = createMockFilterState({ skillName: {} });
+
+      expect(() =>
+        getIndividualFiltersForCommerce(options, filterState, 'skillName')
+      ).not.toThrow();
+      expect(getIndividualFiltersForCommerce(options, filterState, 'skillName')).toEqual([]);
+    });
+
+    it('should return an empty array when all boolean-map values are false', () => {
+      const options = [{ label: 'Java', value: 'java_val' }];
+      const filterState = createMockFilterState({ skillName: { Java: false } });
+
+      expect(getIndividualFiltersForCommerce(options, filterState, 'skillName')).toEqual([]);
+    });
   });
 
   describe('getParamsForCatalogApi', () => {

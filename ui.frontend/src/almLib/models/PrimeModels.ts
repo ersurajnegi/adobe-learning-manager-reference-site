@@ -76,6 +76,9 @@ export interface PrimeAccount {
   enableAiCoach?: boolean;
   gradebookVisibleLearner?: boolean;
   structuredLocationEnabled?: boolean;
+  evcEnabled?: boolean;
+  personalizedPathEnabled?: boolean;
+  enableCreditDuration?: boolean;
 }
 
 export interface CssInjection {
@@ -497,6 +500,7 @@ export interface PrimeLearningObject {
   gradebookVisibleLearner?: boolean;
   gradebookAllModules?: boolean;
   gradebookPassingScore?: number | null;
+  createdByUserId?: number;
 }
 
 export interface PrimeLearningObjectInstance {
@@ -601,6 +605,7 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  vcConnectorId?: string;
   timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;
@@ -609,6 +614,7 @@ export interface PrimeLearningObjectResource {
   submissionDate?: string;
   /** course_module.weight — Module weight for weighted / gradebook scoring (0–100 per LLD). */
   weight?: number | null;
+  creditDuration?: number | null;
 }
 
 export interface PrimeModuleAccessLimit {
@@ -624,6 +630,7 @@ export interface PrimeSessionRecordingInfo {
   startTime: string;
   url: string;
   transcriptUrl: string;
+  isHidden?: boolean;
 }
 
 export interface PrimeLearningObjectResourceGrade {
@@ -910,6 +917,10 @@ export interface PrimeRoom {
   seatLimit: number;
   url: string;
   city: string;
+  // Present on the included room only when structured location is enabled on the
+  // account. Used to render the "country > state > city" geography breadcrumb.
+  countryName?: string;
+  stateName?: string;
 }
 
 export interface PrimeSearchResult {

@@ -15,8 +15,11 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
+import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { GradebookPassedIcon, GradebookCompletionPendingIcon } from '../../../utils/inline_svg';
 import styles from './PrimeTrainingGradebookSummary.module.css';
 
 export type PrimeGradebookProgressMetrics = {
@@ -29,12 +32,12 @@ export type PrimeTrainingGradebookSummaryProps = {
   summaryState: GradebookSummaryState;
   progressMetrics: PrimeGradebookProgressMetrics;
   aggregateFormatted: string;
-  gradebookPassingScore?: number | null;
+  gradebookPassingScore?: PrimeLearningObject['gradebookPassingScore'];
 };
 
 const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement>> = {
-  PASSED: <CheckmarkCircle />,
-  IN_PROGRESS: <AlertCircle />,
+  PASSED: <GradebookPassedIcon />,
+  IN_PROGRESS: <GradebookCompletionPendingIcon />,
   FAILED: <CloseCircle />,
 };
 
@@ -167,8 +170,7 @@ const GradebookAggregateTooltip: React.FC = () => {
           <p className={styles.aggregateTooltipPara}>
             {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
           </p>
-          {/* TODO: Update the link href */}
-          <Link href="" rel="noopener noreferrer">
+          <Link href={GRADEBOOK_LEARN_MORE_GO_URL} target="_blank" rel="noopener noreferrer">
             {GetTranslation('alm.text.learnMore', true)}
           </Link>
         </div>
@@ -197,13 +199,16 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
               {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
             </span>
             {passingCriteriaText}
-            {gradebookPassingScore !== null && gradebookPassingScore !== undefined
-              ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(
+            {gradebookPassingScore != null && gradebookPassingScore > 0 ? (
+              <React.Fragment>
+                {GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}
+                {GetTranslationsReplaced(
                   'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
-                  { score: Math.round(gradebookPassingScore) },
+                  { score: gradebookPassingScore },
                   true
-                )}`
-              : ''}
+                )}
+              </React.Fragment>
+            ) : null}
           </div>
         ) : (
           <div className={styles.passingCriteriaSpacer} aria-hidden="true" />

@@ -15,10 +15,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
-import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { ENGLISH_LOCALE } from '../../../utils/constants';
-import { normalizeGradebookMetricsModules } from '../../../utils/gradebookUtils';
 import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
+import { getGradebookPassingScoreForDisplay } from '../../../utils/gradebookUtils';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeTrainingGradebookSummary } from '../PrimeTrainingGradebookSummary';
 import styles from './PrimeGradebook.module.css';
@@ -30,16 +28,12 @@ const PrimeGradebook: React.FC<{
 }> = props => {
   const { training, trainingInstance } = props;
   const loResources = props.loResources ?? [];
-  const normalizedResources = normalizeGradebookMetricsModules(training, loResources);
-  const { user } = useUserContext() || {};
-  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const { passingCriteriaText, aggregateFormatted, summaryState, progressMetrics, enrollment } =
     usePrimeGradebookDerivedMetrics({
       training,
       trainingInstance,
       loResources,
-      contentLocale,
     });
 
   return (
@@ -49,10 +43,10 @@ const PrimeGradebook: React.FC<{
         summaryState={summaryState}
         progressMetrics={progressMetrics}
         aggregateFormatted={aggregateFormatted}
-        gradebookPassingScore={training.gradebookPassingScore}
+        gradebookPassingScore={getGradebookPassingScoreForDisplay(training)}
       />
       <PrimeGradebookModuleTable
-        loResources={normalizedResources}
+        loResources={loResources}
         aggregateFormatted={aggregateFormatted}
         enrollment={enrollment}
         hasOptionalLoResources={training.hasOptionalLoResources === true}

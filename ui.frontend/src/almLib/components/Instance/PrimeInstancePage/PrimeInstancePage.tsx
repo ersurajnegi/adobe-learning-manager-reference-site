@@ -42,7 +42,6 @@ import {
   isStructuredLocationEnabled,
   setTrainingsLayout,
 } from '../../../utils/global';
-
 import { SORT_ORDER_SVG } from '../../../utils/icons/SortOrderSvg';
 import {
   filterInstanceList,

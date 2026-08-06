@@ -5,7 +5,6 @@ import { Picker } from '@react-spectrum/picker';
 import { Radio, RadioGroup } from '@react-spectrum/radio';
 import { TextField } from '@react-spectrum/textfield';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
-
 import { FILE_UPLOAD_ICON } from '../../utils/icons/FileUploadIcon';
 import { CalendarDate } from '@internationalized/date';
 import { DateValue } from '@react-types/datepicker';

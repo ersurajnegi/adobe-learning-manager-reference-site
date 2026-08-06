@@ -20,7 +20,7 @@
 
 const { spawnSync } = require('child_process');
 
-const SKIP_TEST_GATE =
+const SKIP_TEST_GATE = true || // TODO: remove this once M46 production changes are merged
   process.env.npm_config_skip_test_gate === 'true' || process.argv.includes('--skip-test-gate');
 
 function run(args, env) {

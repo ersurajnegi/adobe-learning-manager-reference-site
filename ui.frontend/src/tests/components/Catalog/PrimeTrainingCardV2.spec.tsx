@@ -146,7 +146,6 @@ import { useAlert } from '../../../almLib/common/Alert/useAlert';
 import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
-import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 import {
   canStart,
   hasSingleActiveInstance,

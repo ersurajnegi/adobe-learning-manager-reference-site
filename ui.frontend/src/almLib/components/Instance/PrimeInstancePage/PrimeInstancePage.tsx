@@ -26,6 +26,7 @@ import {
   PrimeExtension,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
+import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   containsElement,
   containsSubstr,

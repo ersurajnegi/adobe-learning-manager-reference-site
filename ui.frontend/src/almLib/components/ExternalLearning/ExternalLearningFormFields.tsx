@@ -334,7 +334,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               </>
             ) : (
               <>
-                {FILE_UPLOAD_ICON()}
+                {<FILE_UPLOAD_ICON />}
                 <p className={styles.fileUploadText}>
                   {GetTranslation('text.externallearning.dragDropFile')}
                 </p>

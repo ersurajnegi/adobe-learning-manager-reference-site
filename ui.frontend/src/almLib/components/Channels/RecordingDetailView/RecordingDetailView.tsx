@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 import {
   ActionButton,
   Breadcrumbs,
@@ -56,6 +56,10 @@ interface RecordingDetailViewProps {
   onLikeToggled?: () => void;
   onViewTracked?: () => void;
   viewedAtMs?: number;
+  /** Decorative SVG pattern URL overlaid on the hero gradient, right-aligned.
+   *  Selected app-side (from recordingId) and passed in so the pattern assets stay
+   *  in the dashboard app rather than being duplicated into almLib. */
+  patternUrl?: string;
 }
 
 const COMMENTS_PAGE_SIZE = 5;
@@ -68,9 +72,9 @@ const RecordingDetailView = ({
   onLikeToggled,
   onViewTracked,
   viewedAtMs,
+  patternUrl,
 }: RecordingDetailViewProps) => {
   const [showAllComments, setShowAllComments] = useState(false);
-  const [thumbError, setThumbError] = useState(false);
 
   const { stats, isLiking, toggleLike, refetchStats, canLike } = useRecordingSocial(
     channel.id,
@@ -128,18 +132,13 @@ const RecordingDetailView = ({
           <Item key="current">{recording.title}</Item>
         </Breadcrumbs>
 
-        {/* Hero banner — background is the channel's admin color (colorBase),
-            matching the strip/grid cards, instead of the --evc-palette class. */}
-        <div className={styles.hero} style={{ backgroundColor: channel.colorBase }}>
-          {!thumbError && (
-            <img
-              className={styles.heroBg}
-              src={recording.thumbUrl}
-              alt={recording.title}
-              onError={() => setThumbError(true)}
-            />
+        {/* Hero banner — accent gradient + right-aligned SVG pattern overlay,
+            matching the strip/grid recording cards (accent = recording.titleBg,
+            pattern passed in via patternUrl). */}
+        <div className={styles.hero} style={{ '--evc-accent': recording.titleBg } as CSSProperties}>
+          {patternUrl && (
+            <img className={styles.heroPattern} src={patternUrl} alt="" aria-hidden="true" />
           )}
-          <div className={styles.heroGradient} />
           <div className={styles.heroContent}>
             {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
             <h1 className={styles.heroTitle}>{recording.title}</h1>
@@ -179,7 +178,7 @@ const RecordingDetailView = ({
 
               <TooltipTrigger delay={0}>
                 <ToggleButton
-                  staticColor="white"
+                  isEmphasized
                   isSelected={!!stats?.isLiked}
                   isDisabled={isLiking || !canLike}
                   onPress={async () => {

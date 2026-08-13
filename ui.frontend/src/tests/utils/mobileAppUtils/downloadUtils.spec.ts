@@ -109,4 +109,34 @@ describe('showDownloadButton', () => {
       expect(showDownloadButton(account, lo, lo.instances[0])).toBe(true);
     });
   });
+
+  describe('CR/VC exclusivity gating', () => {
+    const LIVE_SESSION_TYPES = ['Classroom', 'Virtual Classroom'];
+
+    const instanceWithContentTypes = (...contentTypes: string[]) =>
+      makeInstance({
+        loResources: [{ loResourceType: 'Content', resources: contentTypes.map(makeResource) }],
+      });
+
+    it.each(LIVE_SESSION_TYPES)('returns false when the course is exclusively %s', contentType => {
+      const instance = instanceWithContentType(contentType);
+      const lo = makeLo({ instances: [instance] });
+      expect(showDownloadButton(account, lo, instance)).toBe(false);
+    });
+
+    it('returns false when the course only has Activity and Classroom/Virtual Classroom resources', () => {
+      const instance = instanceWithContentTypes('Activity', 'Classroom', 'Virtual Classroom');
+      const lo = makeLo({ instances: [instance] });
+      expect(showDownloadButton(account, lo, instance)).toBe(false);
+    });
+
+    it.each(LIVE_SESSION_TYPES)(
+      'returns true when a %s module is mixed with real downloadable content',
+      contentType => {
+        const instance = instanceWithContentTypes('HTML', contentType);
+        const lo = makeLo({ instances: [instance] });
+        expect(showDownloadButton(account, lo, instance)).toBe(true);
+      }
+    );
+  });
 });

@@ -619,7 +619,6 @@ const ALMPrimeStrip = (props: any) => {
                     <a
                       href="#"
                       className={`${styles.stripContainerName} ${heading?.headingClass}`}
-                      role="heading"
                       id={headingId}
                       data-automationid={headerAriaLabel}
                       title={headerAriaLabel}

@@ -16,7 +16,12 @@ import ALMTooltip from '@components/Common/ALMTooltip/ALMTooltip';
 
 jest.mock('../../../almLib/utils/icons/AlmTooltip', () => ({ ALM_TOOLTIP: jest.fn(() => <svg data-testid="alm-tooltip-icon" />) }));
 
+jest.mock('@utils/translationService', () => ({
+  GetTranslation: jest.fn((key: string) => key),
+}));
+
 import { ALM_TOOLTIP } from '@utils/icons/AlmTooltip';
+import { GetTranslation } from '@utils/translationService';
 
 function renderTooltip(message: string) {
   return render(
@@ -31,6 +36,7 @@ describe('ALMTooltip', () => {
     // jest config has resetMocks: true, which clears jest.fn() implementations
     // before every test - re-establish it so the mocked icon still renders.
     (ALM_TOOLTIP as jest.Mock).mockImplementation(() => <svg data-testid="alm-tooltip-icon" />);
+    (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
   });
 
   it('renders_messageText_inDOM', () => {
@@ -62,5 +68,26 @@ describe('ALMTooltip', () => {
 
     expect(screen.getByText('Updated')).toBeInTheDocument();
     expect(screen.queryByText('Initial')).not.toBeInTheDocument();
+  });
+
+  it('rendersAsButton_withAccessibleNameAndDescription', () => {
+    const { container } = renderTooltip('Helpful information');
+    const button = container.querySelector('button');
+
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-label', 'text.moreInformation');
+    expect(button).toHaveAttribute('aria-describedby');
+  });
+
+  it('twoInstances_haveUniqueDescribedByIds', () => {
+    const { container: first } = renderTooltip('First message');
+    const { container: second } = renderTooltip('Second message');
+
+    const firstId = first.querySelector('button')!.getAttribute('aria-describedby');
+    const secondId = second.querySelector('button')!.getAttribute('aria-describedby');
+
+    expect(firstId).toBeTruthy();
+    expect(secondId).toBeTruthy();
+    expect(firstId).not.toEqual(secondId);
   });
 });

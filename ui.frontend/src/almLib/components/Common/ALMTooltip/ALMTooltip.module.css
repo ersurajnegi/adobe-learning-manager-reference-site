@@ -16,8 +16,15 @@ governing permissions and limitations under the License.
 }
 .showOnHover {
   position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: 0;
 }
-.showOnHover:hover .tooltip {
+.showOnHover:hover .tooltip,
+.showOnHover:focus .tooltip {
   display: block;
 }
 .showOnHover svg {

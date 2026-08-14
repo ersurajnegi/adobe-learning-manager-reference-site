@@ -541,7 +541,9 @@ const CalendarWidget = (props: any) => {
         col++
       ) {
         if (row === 0 && col < firstDayOfTheMonth) {
-          rowsTemplate.push(<td key={`empty-${row}-${col}`} className={styles.days}></td>);
+          rowsTemplate.push(
+            <td key={`empty-${row}-${col}`} className={styles.days} role="gridcell"></td>
+          );
         } else {
           const curDate = new Date(year, month - 1, day, 0, 0, 0, 0);
           const dayOfWeek = curDate.getDay();
@@ -564,7 +566,7 @@ const CalendarWidget = (props: any) => {
           if (noOfCards === 2) {
             rowsTemplate.push(
               <>
-                <td key={`day-${row}-${col}`} className={styles.days}>
+                <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
                   <button
                     id={`primelxp-calendar-date-${date}`}
                     data-automationid={`primelxp-calendar-date-${formattedDate}`}
@@ -598,7 +600,7 @@ const CalendarWidget = (props: any) => {
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(
-              <td key={`day-${row}-${col}`} className={styles.days}>
+              <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
                 <button
                   id="primelxp-calendar-date-${date}"
                   data-automationid="primelxp-calendar-date-${formattedDate}"
@@ -633,7 +635,7 @@ const CalendarWidget = (props: any) => {
       }
       if (rowsTemplate.length > 0) {
         daysTemplate.push(
-          <tr key={`calendar-row-${row}`} style={{ display: 'flex', width: '100%' }}>
+          <tr key={`calendar-row-${row}`} role="row" style={{ display: 'flex', width: '100%' }}>
             {rowsTemplate}
           </tr>
         );
@@ -1129,16 +1131,23 @@ const CalendarWidget = (props: any) => {
         </h2>
 
         <table className={styles.calendarBody} role="grid">
-          <thead className={styles.weeksContainer}>
-            <tr className={styles.calendarWeeks}>
+          <thead className={styles.weeksContainer} role="rowgroup">
+            <tr className={styles.calendarWeeks} role="row">
               {dayOfWeek.map((day, index) => (
-                <th scope="col" className={styles.calendarWeeks} key={`${day}${index}`}>
+                <th
+                  scope="col"
+                  role="columnheader"
+                  className={styles.calendarWeeks}
+                  key={`${day}${index}`}
+                >
                   {day}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className={styles.daysContainer}>{daysTemplate}</tbody>
+          <tbody className={styles.daysContainer} role="rowgroup">
+            {daysTemplate}
+          </tbody>
         </table>
         <div className={`${styles.sessionFilter} ${styles.containerPadding}`}>
           <button

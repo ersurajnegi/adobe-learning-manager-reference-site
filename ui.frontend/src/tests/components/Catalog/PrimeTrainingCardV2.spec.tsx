@@ -696,5 +696,12 @@ describe('PrimeTrainingCardV2', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
       expect(document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName).toBe('BUTTON');
     });
+
+    it('extra options button has an accessible name', () => {
+      const downloadableTraining = { ...mockTraining, downloadable: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
+      const button = document.querySelector('[data-automationid="Test Course-extraOptions"]');
+      expect(button?.getAttribute('aria-label')).toContain('text.more.options');
+    });
   });
 });

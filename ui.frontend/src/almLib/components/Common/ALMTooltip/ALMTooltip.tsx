@@ -10,19 +10,31 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
+import { useState } from 'react';
 import { ALM_TOOLTIP } from '../../../utils/icons/AlmTooltip';
 import { Tooltip } from '@react-spectrum/tooltip';
+import { GetTranslation } from '../../../utils/translationService';
 
 import styles from './ALMTooltip.module.css';
+
+let tooltipIdCounter = 0;
 
 const ALMTooltip: React.FC<{
   message: string;
 }> = ({ message }) => {
+  const [tooltipId] = useState(() => `alm-tooltip-${++tooltipIdCounter}`);
+
   return (
-    <span className={styles.showOnHover}>
+    <button
+      type="button"
+      className={styles.showOnHover}
+      aria-label={GetTranslation('text.moreInformation')}
+      aria-describedby={tooltipId}
+    >
       {<ALM_TOOLTIP />}
       <span className={styles.tooltip}>
         <Tooltip
+          id={tooltipId}
           showIcon={true}
           placement={'bottom'}
           UNSAFE_className={styles.almTooltip}
@@ -31,7 +43,7 @@ const ALMTooltip: React.FC<{
           {message}
         </Tooltip>
       </span>
-    </span>
+    </button>
   );
 };
 

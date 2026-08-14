@@ -20,7 +20,6 @@ import { PrimeLearningObject } from '@models/PrimeModels';
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
-  GetTranslationsReplaced: (_key: string, params?: any) => `Bookmark ${params?.relatedLo}`,
 }));
 
 jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', { 'data-testid': 'bookmark-icon' }) }));
@@ -161,6 +160,22 @@ describe('PrimeTrainingRelatedLO', () => {
 
       expect(updateBookMark).toHaveBeenCalledWith(false, 'lo123');
       expect(screen.getByTestId('bookmark-icon')).toBeInTheDocument();
+    });
+
+    it('notBookmarked_hasAddToListLabel_noAriaPressed', () => {
+      renderComponent({ relatedLO: makeLO({ isBookmarked: false }) });
+      const button = screen.getByRole('button');
+
+      expect(button.getAttribute('aria-label')).toContain('alm.text.add.to.list');
+      expect(button).not.toHaveAttribute('aria-pressed');
+    });
+
+    it('bookmarked_hasRemoveFromListLabel_noAriaPressed', () => {
+      renderComponent({ relatedLO: makeLO({ isBookmarked: true }) });
+      const button = screen.getByRole('button');
+
+      expect(button.getAttribute('aria-label')).toContain('alm.text.remove.from.list');
+      expect(button).not.toHaveAttribute('aria-pressed');
     });
   });
 

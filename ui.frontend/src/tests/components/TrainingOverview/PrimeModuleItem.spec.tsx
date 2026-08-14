@@ -569,6 +569,107 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Module action inert state (aria-disabled) — classroom/VC modules', () => {
+    const passedGrade = {
+      id: 'resource-1_grade',
+      hasPassed: true,
+      completed: true,
+      dateStarted: '2024-01-01',
+    };
+
+    it('standaloneCourse_enrolledAndCompletedAndPassed_headerIsInert', () => {
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+      const launchPlayerHandler = jest.fn();
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          launchPlayerHandler={launchPlayerHandler}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+        />
+      );
+
+      const header = container.querySelector('[data-test="resource-1"]')!;
+      expect(header).toHaveAttribute('aria-disabled', 'true');
+
+      fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
+      userEvent.click(header);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('standaloneCourse_notEnrolled_headerNotInert', () => {
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+        />
+      );
+
+      const header = container.querySelector('[data-test="resource-1"]')!;
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('lpNestedModule_rawIsEnrolledFalse_butParentFlexLPTrue_headerIsInert', () => {
+      // Regression test: the inert gate must use isEnrolledForClickPurposes
+      // (isParentFlexLP || isRootLOEnrolled for LP/certification-nested modules),
+      // not the raw isEnrolled flag, mirroring resourceClickHandler's own
+      // isNotEnrolled check for this exact case.
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentFlexLP={true}
+          isRootLOEnrolled={false}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+        />
+      );
+
+      const header = container.querySelector('[data-test="resource-1"]')!;
+      expect(header).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('lpNestedModule_rawIsEnrolledTrue_butParentFlexLPFalseAndRootNotEnrolled_headerNotInert', () => {
+      // The inverse case: raw isEnrolled must NOT be used directly for LP/certification-nested
+      // modules — only isParentFlexLP/isRootLOEnrolled should count for the inert gate.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentFlexLP={false}
+          isRootLOEnrolled={false}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+        />
+      );
+
+      const header = container.querySelector('[data-test="resource-1"]')!;
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('elearningModule_enrolledAndCompletedAndPassed_headerNotInert', () => {
+      // Non-classroom/VC modules always have an in-app player, so they should
+      // never be marked inert even when completed and passed.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource }} />
+      );
+
+      const header = container.querySelector('[data-test="resource-1"]')!;
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+    });
+  });
+
   describe('resourceClickHandler', () => {
     it('guestMode_navigateToLoggedInLOCalled_launchPlayerNotCalled', () => {
       mockGetALMConfig.mockReturnValue({ guest: true });

@@ -650,18 +650,15 @@ const PrimeTrainingCardV2: React.FC<{
     IconToDisplay: JSX.Element
   ) => {
     return (
-      <a
-        href="javascript:void(0)"
-        role="button"
+      <button
+        type="button"
+        className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
+        title={GetTranslation(titleForIcon)}
+        aria-label={`${GetTranslation(titleForIcon)} ${name}`}
         onClick={handleClickWithDisableCheck(actionToPerform)}
       >
-        <div
-          className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-          title={GetTranslation(titleForIcon)}
-        >
-          {IconToDisplay}
-        </div>
-      </a>
+        {IconToDisplay}
+      </button>
     );
   };
   const jobAidIconTemplate = () => {
@@ -1214,6 +1211,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
+                    aria-label={`${GetTranslation('text.more.options')} ${trainingTypeLabel} ${name}`}
                     disabled={showExtraActions}
                   >
                     {<MoreVertical />}
@@ -1260,6 +1258,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
+                    aria-label={`${GetTranslation('text.more.options')} ${trainingTypeLabel} ${name}`}
                   >
                     {<MoreVertical />}
                   </button>

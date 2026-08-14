@@ -587,6 +587,12 @@ const PrimeCourseItemContainer: React.FC<{
                 variant="overBackground"
                 onPress={() => setIsCollapsed(prevState => !prevState)}
                 data-automationid={`${name}-collapse`}
+                aria-label={`${
+                  isCollapsed
+                    ? GetTranslation('alm.training.expandModulesAria')
+                    : GetTranslation('alm.training.collapseModulesAria')
+                } ${name}`}
+                aria-expanded={!isCollapsed}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>

@@ -333,6 +333,24 @@ const PrimeModuleItem: React.FC<{
 
   const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
+  // Classroom/VC modules have no in-app player: once enrolled and past the
+  // prerequisite/lock gate (which itself surfaces a "locked" alert), clicking
+  // the header is a silent no-op in itemClickHandler, so expose it as disabled
+  // instead of announcing an interactive control that does nothing.
+  // Mirrors resourceClickHandler's own isNotEnrolled check (below) rather than
+  // the raw isEnrolled flag, since for LP/certification modules enrollment is
+  // gated by isParentFlexLP/isRootLOEnrolled instead.
+  const isCourseForClickPurposes = !(isPartOfLP || isPartOfCertification);
+  const isEnrolledForClickPurposes = isCourseForClickPurposes
+    ? isEnrolled
+    : isParentFlexLP || isRootLOEnrolled;
+  const isModuleActionInert: boolean = Boolean(
+    isClassroomOrVC &&
+      isEnrolledForClickPurposes &&
+      !hasPendingPrerequisites &&
+      ((loResourceGrade.completed && loResourceGrade.hasPassed) || canPlay)
+  );
+
   useEffect(() => {
     if (attemptsDone === undefined) {
       setAttemptsDone(0);
@@ -1316,9 +1334,10 @@ const PrimeModuleItem: React.FC<{
           className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor}`}
           tabIndex={0}
           data-test={loResource.id}
-          onClick={resourceClickHandler}
-          onKeyDown={keyDownHandler}
+          onClick={isModuleActionInert ? undefined : resourceClickHandler}
+          onKeyDown={isModuleActionInert ? undefined : keyDownHandler}
           role="button"
+          aria-disabled={isModuleActionInert || undefined}
           data-automationid={`${name}-module-header`}
           aria-describedby={
             loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined

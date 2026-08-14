@@ -348,6 +348,25 @@ describe('CalendarWidget', () => {
         expect(container.querySelector('[role="grid"]')).not.toBeNull();
       });
     });
+
+    it('should expose the full ARIA grid structure: rowgroup > row > columnheader/gridcell', async () => {
+      mockUseWidgetLayoutReturn.noOfCards = 1;
+      mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
+
+      const { container } = render(
+        <TestWrapper>
+          <CalendarWidget widget={mockWidget} doRefresh={false} />
+        </TestWrapper>
+      );
+
+      await waitFor(() => {
+        const grid = container.querySelector('[role="grid"]');
+        expect(grid?.querySelectorAll('[role="rowgroup"]').length).toBeGreaterThanOrEqual(2);
+        expect(grid?.querySelectorAll('[role="row"]').length).toBeGreaterThan(0);
+        expect(grid?.querySelectorAll('[role="columnheader"]').length).toBe(7);
+        expect(grid?.querySelectorAll('[role="gridcell"]').length).toBeGreaterThan(0);
+      });
+    });
   });
 
   // ==========================================

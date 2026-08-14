@@ -217,6 +217,19 @@ describe('PrimeCourseItemContainer', () => {
       expect(screen.queryByTestId('course-overview')).toBeNull();
     });
 
+    it('collapseButton_hasAriaExpandedAndLabel_reflectingState', () => {
+      const { container } = renderComponent();
+      const btn = getCollapseButton(container);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'false');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.expandModulesAria');
+
+      fireEvent.click(btn);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'true');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.collapseModulesAria');
+    });
+
     it('courseInstanceMapping_matchingTrainingId_startsExpanded', () => {
       renderComponent({
         courseInstanceMapping: {

@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import React, { useEffect, useState } from 'react';
 import { PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLO.module.css';
-import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { GetTranslation } from '../../../utils/translationService';
 
 import { BOOKMARK_ICON } from '../../../utils/icons/BookmarkIcon';
 import { BOOKMARKED_ICON } from '../../../utils/icons/BookmarkedIcon';
@@ -106,9 +106,11 @@ const PrimeTrainingRelatedLO: React.FC<{
                 className={styles.bookMark}
                 onClick={toggle}
                 data-automationid="bookmark"
-                aria-label={`${GetTranslationsReplaced('alm.text.bookmark.relatedLo', {
-                  relatedLo: relatedLOName,
-                })}`}
+                aria-label={`${
+                  isBookMarked
+                    ? GetTranslation('alm.text.remove.from.list')
+                    : GetTranslation('alm.text.add.to.list')
+                } ${relatedLOName}`}
               >
                 {getBookMarkIcon}
               </button>

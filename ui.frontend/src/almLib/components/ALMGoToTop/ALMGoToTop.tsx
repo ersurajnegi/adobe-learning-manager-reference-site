@@ -15,6 +15,7 @@ import { getWindowObject } from '../../utils/global';
 import { debounce } from '../../utils/catalog';
 
 import { LEFT_ARROW_SVG } from '../../utils/icons/LeftArrowSvg';
+import { GetTranslation } from '../../utils/translationService';
 
 const scrollThreshold = 300;
 
@@ -49,7 +50,11 @@ const ALMGoToTop = () => {
   }, [showGoToTopButton]);
 
   return (
-    <button onClick={scrollToTop} className={classes}>
+    <button
+      onClick={scrollToTop}
+      className={classes}
+      aria-label={GetTranslation('alm.text.goToTop')}
+    >
       {<LEFT_ARROW_SVG />}
     </button>
   );

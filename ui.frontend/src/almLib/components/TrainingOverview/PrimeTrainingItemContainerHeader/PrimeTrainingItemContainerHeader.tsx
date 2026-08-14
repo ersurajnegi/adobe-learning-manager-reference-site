@@ -398,6 +398,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         <button
+          aria-hidden="true"
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...listThumbnailBgStyle }}
           onClick={loClickHandler}

@@ -54,6 +54,7 @@ jest.mock('@contextProviders/userContextProvider', () => ({
 jest.mock('@utils/translationService', () => ({
   getPreferredLocalizedMetadata: (metadata: any) =>
     metadata?.[0] ?? { name: '', description: '', overview: '', richTextOverview: '' },
+  GetTranslation: (key: string) => key,
 }));
 
 jest.mock('@utils/hooks', () => ({
@@ -180,6 +181,19 @@ describe('PrimeLPItemContainer', () => {
       userEvent.click(screen.getByRole('button'));
 
       expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
+    });
+
+    it('collapseToggle_hasAriaExpandedAndLabel_reflectingState', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+      const toggle = screen.getByRole('button');
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(toggle.getAttribute('aria-label')).toContain('alm.training.expandModulesAria');
+
+      userEvent.click(toggle);
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle.getAttribute('aria-label')).toContain('alm.training.collapseModulesAria');
     });
   });
 

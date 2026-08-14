@@ -60,21 +60,24 @@ jest.mock('../../../almLib/utils/breadcrumbUtils', () => ({
   clearBreadcrumbPathDetails: jest.fn(),
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canStart: jest.fn(),
-  checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(),
-  getActionTextForDisabledLinks: jest.fn(),
-  getActiveInstance: jest.fn(),
-  getAuthorName: jest.fn(),
-  handleRedirectionForLoggedIn: jest.fn(),
-  handleRedirectionForNonLoggedIn: jest.fn(),
-  hasSingleActiveInstance: jest.fn(),
-  isExtensionAllowed: jest.fn(),
-  isLinkedinLO: jest.fn(),
-  canShowPrice: jest.fn(),
-  openJobAid: jest.fn(),
-  showToast: jest.fn(),
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    canStart: jest.fn(),
+    checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(),
+    getActionTextForDisabledLinks: jest.fn(),
+    getActiveInstance: jest.fn(),
+    getAuthorName: jest.fn(),
+    handleRedirectionForLoggedIn: jest.fn(),
+    handleRedirectionForNonLoggedIn: jest.fn(),
+    hasSingleActiveInstance: jest.fn(),
+    isExtensionAllowed: jest.fn(),
+    isLinkedinLO: jest.fn(),
+    canShowPrice: jest.fn(),
+    openJobAid: jest.fn(),
+    showToast: jest.fn(),
+  })
+);
 
 jest.mock('../../../almLib/utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn(() => '1h'),
@@ -83,14 +86,14 @@ jest.mock('../../../almLib/utils/dateTime', () => ({
 
 jest.mock('../../../almLib/utils/translationService', () => ({
   formatMap: { 'Ai Coach': 'alm.training.jobAid' },
-  GetTranslation: jest.fn((key) => key),
-  GetTranslationReplaced: jest.fn((key) => key),
-  GetTranslationsReplaced: jest.fn((key) => key),
-  ReplaceAccountTerminology: jest.fn((text) => text),
+  GetTranslation: jest.fn(key => key),
+  GetTranslationReplaced: jest.fn(key => key),
+  GetTranslationsReplaced: jest.fn(key => key),
+  ReplaceAccountTerminology: jest.fn(text => text),
 }));
 
 jest.mock('../../../almLib/utils/price', () => ({
-  getFormattedPrice: jest.fn((price) => `$${price}`),
+  getFormattedPrice: jest.fn(price => `$${price}`),
 }));
 
 jest.mock('../../../almLib/utils/widgets/utils', () => ({
@@ -124,26 +127,62 @@ jest.mock('@spectrum-icons/workflow/MoreVertical', () => ({
   default: () => <div>More</div>,
 }));
 
-jest.mock('../../../almLib/utils/icons/AddedTickSvg', () => ({ ADDED_TICK_SVG: () => require('react').createElement('span', null, 'ADDED_TICK_SVG') }));
-jest.mock('../../../almLib/utils/icons/AddButtonSvg', () => ({ ADD_BUTTON_SVG: () => require('react').createElement('span', null, 'ADD_BUTTON_SVG') }));
-jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', null, 'BOOKMARK_ICON') }));
-jest.mock('../../../almLib/utils/icons/BookmarkedIcon', () => ({ BOOKMARKED_ICON: () => require('react').createElement('span', null, 'BOOKMARKED_ICON') }));
-jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: () => require('react').createElement('span', null, 'ERROR_ICON_SVG') }));
-jest.mock('../../../almLib/utils/icons/HeartInCircle', () => ({ HEART_IN_CIRCLE: () => require('react').createElement('span', null, 'HEART_IN_CIRCLE') }));
-jest.mock('../../../almLib/utils/icons/SkillSvg', () => ({ SKILL_SVG: () => require('react').createElement('span', null, 'SKILL_SVG') }));
-jest.mock('../../../almLib/utils/icons/JobaidCardRemove', () => ({ JOBAID_CARD_REMOVE: () => require('react').createElement('span', null, 'JOBAID_CARD_REMOVE') }));
-jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({ JOBAID_ICON_REMOVE: () => require('react').createElement('span', null, 'JOBAID_ICON_REMOVE') }));
-jest.mock('../../../almLib/utils/icons/DownloadIconRounded', () => ({ DOWNLOAD_ICON_ROUNDED: () => require('react').createElement('span', null, 'DOWNLOAD_ICON_ROUNDED') }));
-jest.mock('../../../almLib/utils/icons/StandardCompletionIcon', () => ({ STANDARD_COMPLETION_ICON: () => require('react').createElement('span', null, 'STANDARD_COMPLETION_ICON') }));
-jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => require('react').createElement('span', null, 'ALTERNATE_COMPLETION_ICON') }));
-jest.mock('../../../almLib/utils/icons/DotSeperatorIcon', () => ({ DOT_SEPERATOR_ICON: () => require('react').createElement('span', null, 'DOT_SEPERATOR_ICON') }));
-jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({ VIRTUAL_COACH_JOB_AID_ICON: () => require('react').createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON') }));
+jest.mock('../../../almLib/utils/icons/AddedTickSvg', () => ({
+  ADDED_TICK_SVG: () => require('react').createElement('span', null, 'ADDED_TICK_SVG'),
+}));
+jest.mock('../../../almLib/utils/icons/AddButtonSvg', () => ({
+  ADD_BUTTON_SVG: () => require('react').createElement('span', null, 'ADD_BUTTON_SVG'),
+}));
+jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({
+  BOOKMARK_ICON: () => require('react').createElement('span', null, 'BOOKMARK_ICON'),
+}));
+jest.mock('../../../almLib/utils/icons/BookmarkedIcon', () => ({
+  BOOKMARKED_ICON: () => require('react').createElement('span', null, 'BOOKMARKED_ICON'),
+}));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({
+  ERROR_ICON_SVG: () => require('react').createElement('span', null, 'ERROR_ICON_SVG'),
+}));
+jest.mock('../../../almLib/utils/icons/HeartInCircle', () => ({
+  HEART_IN_CIRCLE: () => require('react').createElement('span', null, 'HEART_IN_CIRCLE'),
+}));
+jest.mock('../../../almLib/utils/icons/SkillSvg', () => ({
+  SKILL_SVG: () => require('react').createElement('span', null, 'SKILL_SVG'),
+}));
+jest.mock('../../../almLib/utils/icons/JobaidCardRemove', () => ({
+  JOBAID_CARD_REMOVE: () => require('react').createElement('span', null, 'JOBAID_CARD_REMOVE'),
+}));
+jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({
+  JOBAID_ICON_REMOVE: () => require('react').createElement('span', null, 'JOBAID_ICON_REMOVE'),
+}));
+jest.mock('../../../almLib/utils/icons/DownloadIconRounded', () => ({
+  DOWNLOAD_ICON_ROUNDED: () =>
+    require('react').createElement('span', null, 'DOWNLOAD_ICON_ROUNDED'),
+}));
+jest.mock('../../../almLib/utils/icons/StandardCompletionIcon', () => ({
+  STANDARD_COMPLETION_ICON: () =>
+    require('react').createElement('span', null, 'STANDARD_COMPLETION_ICON'),
+}));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({
+  ALTERNATE_COMPLETION_ICON: () =>
+    require('react').createElement('span', null, 'ALTERNATE_COMPLETION_ICON'),
+}));
+jest.mock('../../../almLib/utils/icons/DotSeperatorIcon', () => ({
+  DOT_SEPERATOR_ICON: () => require('react').createElement('span', null, 'DOT_SEPERATOR_ICON'),
+}));
+jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({
+  VIRTUAL_COACH_JOB_AID_ICON: () =>
+    require('react').createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
+}));
 
 import { useTrainingCard } from '../../../almLib/hooks/catalog/useTrainingCard';
 import { useJobAids } from '../../../almLib/hooks/useJobAids';
 import { useConfirmationAlert } from '../../../almLib/common/Alert/useConfirmationAlert';
 import { useAlert } from '../../../almLib/common/Alert/useAlert';
-import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
+import {
+  getALMObject,
+  getWidgetConfig,
+  isAccAltCompletionEnabled,
+} from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
 import {
@@ -178,7 +217,11 @@ const mockCheckIfRecoOrCPENEWDiscoveryStrip = checkIfRecoOrCPENEWDiscoveryStrip 
 const mockGetActionTextForDisabledLinks = getActionTextForDisabledLinks as jest.Mock;
 
 const wrap = (ui: React.ReactElement) =>
-  render(<IntlProvider locale="en" messages={{}}>{ui}</IntlProvider>);
+  render(
+    <IntlProvider locale="en" messages={{}}>
+      {ui}
+    </IntlProvider>
+  );
 
 // Base return value for useTrainingCard — override individual fields per test
 const baseCardState = {
@@ -335,12 +378,24 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('description', () => {
     it('shown when showDescriptionInfo is true', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDescriptionInfo: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-description"]')?.textContent).toBe('Test Description');
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showDescriptionInfo: true })}
+        />
+      );
+      expect(
+        document.querySelector('[data-automationid="Test Course-description"]')?.textContent
+      ).toBe('Test Description');
     });
 
     it('hidden when showDescriptionInfo is false', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDescriptionInfo: false })} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showDescriptionInfo: false })}
+        />
+      );
       expect(document.querySelector('[data-automationid="Test Course-description"]')).toBeNull();
     });
 
@@ -391,13 +446,17 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('format label', () => {
     it('shown when showFormatInfo is true and format is set', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />);
+      wrap(
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />
+      );
       expect(document.querySelector('[data-automationid="Test Course-format"]')).not.toBeNull();
     });
 
     it('shows virtual coach icon alongside label for Ai Coach format', () => {
       mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'Ai Coach' });
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />);
+      wrap(
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />
+      );
       const formatEl = document.querySelector('[data-automationid="Test Course-format"]');
       expect(formatEl?.textContent).toContain('VIRTUAL_COACH_JOB_AID_ICON');
       expect(formatEl?.textContent).toContain('alm.training.jobAid');
@@ -426,7 +485,9 @@ describe('PrimeTrainingCardV2', () => {
         ...baseCardState,
         enrollment: { progressPercent: 50, state: 'STARTED', loInstance: {} },
       });
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showEnrollAction: false })} />);
+      wrap(
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showEnrollAction: false })} />
+      );
       const tag = document.querySelector('[data-automationid="Test Course-enrolledTag"]');
       expect(tag?.textContent).toBe('alm.catalog.filter.enrolled');
     });
@@ -434,13 +495,23 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('duration badge', () => {
     it('shown when showDurationInfo is true and duration is positive', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDurationInfo: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-duration"]')?.textContent).toBe('1h');
+      wrap(
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDurationInfo: true })} />
+      );
+      expect(
+        document.querySelector('[data-automationid="Test Course-duration"]')?.textContent
+      ).toBe('1h');
     });
 
     it('hidden when training duration is 0', () => {
       const noDurationTraining = { ...mockTraining, duration: 0 };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={noDurationTraining} account={accountWith({ showDurationInfo: true })} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={noDurationTraining}
+          account={accountWith({ showDurationInfo: true })}
+        />
+      );
       expect(document.querySelector('[data-automationid="Test Course-duration"]')).toBeNull();
     });
   });
@@ -451,13 +522,27 @@ describe('PrimeTrainingCardV2', () => {
         ...baseCardState,
         enrollment: { completionDeadline: '2024-12-31', loInstance: {} },
       });
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showPublishedDueDateInfo: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-primelxp-dateDue"]')).not.toBeNull();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showPublishedDueDateInfo: true })}
+        />
+      );
+      expect(
+        document.querySelector('[data-automationid="Test Course-primelxp-dateDue"]')
+      ).not.toBeNull();
     });
 
     it('shows published date id when there is no completion deadline', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showPublishedDueDateInfo: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-primelxp-datePublished"]')).not.toBeNull();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showPublishedDueDateInfo: true })}
+        />
+      );
+      expect(
+        document.querySelector('[data-automationid="Test Course-primelxp-datePublished"]')
+      ).not.toBeNull();
     });
   });
 
@@ -466,7 +551,9 @@ describe('PrimeTrainingCardV2', () => {
 
     it('shown with formatted value when showPrice is true', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={pricedTraining} showPrice={true} />);
-      expect(document.querySelector('[data-automationid="Test Course-price"]')?.textContent).toBe('$99.99');
+      expect(document.querySelector('[data-automationid="Test Course-price"]')?.textContent).toBe(
+        '$99.99'
+      );
     });
 
     it('hidden when showPrice is false', () => {
@@ -481,7 +568,13 @@ describe('PrimeTrainingCardV2', () => {
         ...mockTraining,
         enrollment: { state: 'COMPLETED', progressPercent: 100 },
       } as unknown as PrimeLearningObject;
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={completedTraining} account={accountWith({ showCompletionStatusInfo: true })} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={completedTraining}
+          account={accountWith({ showCompletionStatusInfo: true })}
+        />
+      );
       expect(screen.queryByText('STANDARD_COMPLETION_ICON')).not.toBeNull();
       expect(screen.queryByText('text.completed')).not.toBeNull();
     });
@@ -489,7 +582,13 @@ describe('PrimeTrainingCardV2', () => {
     it('shows alternate completion icon when isAlternateComplete is true and feature is enabled', () => {
       mockIsAccAltCompletionEnabled.mockReturnValue(true);
       const altCompletedTraining = { ...mockTraining, isAlternateComplete: true };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={altCompletedTraining} account={accountWith({ showCompletionStatusInfo: true })} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={altCompletedTraining}
+          account={accountWith({ showCompletionStatusInfo: true })}
+        />
+      );
       expect(screen.queryByText('ALTERNATE_COMPLETION_ICON')).not.toBeNull();
     });
   });
@@ -571,19 +670,37 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('rating and effectiveness', () => {
     it('rating template shown when showRating and showRatingInfo are true', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showRatingInfo: true })} showRating={true} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showRatingInfo: true })}
+          showRating={true}
+        />
+      );
       expect(screen.queryByText('Rating')).not.toBeNull();
     });
 
     it('effectiveness text shown when effectivenessIndex is positive', () => {
       const trainingWithEffectiveness = { ...mockTraining, effectivenessIndex: 50 };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingWithEffectiveness} showEffectivenessIndex={true} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithEffectiveness}
+          showEffectivenessIndex={true}
+        />
+      );
       expect(screen.queryByText('alm.lo.effectiveness')).not.toBeNull();
     });
 
     it('effectiveness not rendered when effectivenessIndex is 0', () => {
       const trainingNoEffectiveness = { ...mockTraining, effectivenessIndex: 0 };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingNoEffectiveness} showEffectivenessIndex={true} />);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingNoEffectiveness}
+          showEffectivenessIndex={true}
+        />
+      );
       expect(screen.queryByText('alm.lo.effectiveness')).toBeNull();
     });
   });
@@ -602,24 +719,58 @@ describe('PrimeTrainingCardV2', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
       expect(screen.queryByText('JOBAID_CARD_REMOVE')).not.toBeNull();
     });
+
+    it('addOrRemoveButton_hasNoTitleAttribute_avoidsLabelInNameMismatch', () => {
+      // Regression test: title and aria-label previously carried different
+      // text on the same element (title without the training name appended,
+      // aria-label with it) - a WCAG 2.5.3 "Label in Name" mismatch. This
+      // matches the aria-label-only convention already used by the other
+      // icon buttons in this component (e.g. showExtraOptions).
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+      const addButton = screen.getByText('ADD_BUTTON_SVG').closest('button')!;
+
+      expect(addButton).not.toHaveAttribute('title');
+      expect(addButton).toHaveAttribute('aria-label');
+    });
   });
 
   describe('bookmark', () => {
     it('save button rendered when training is not bookmarked and showSaveAction is true', () => {
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showSaveAction: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-save"]')?.tagName).toBe('BUTTON');
+      wrap(
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showSaveAction: true })} />
+      );
+      expect(document.querySelector('[data-automationid="Test Course-save"]')?.tagName).toBe(
+        'BUTTON'
+      );
     });
 
     it('unsave button rendered when training is bookmarked and showSaveAction is true', () => {
       const bookmarkedTraining = { ...mockTraining, isBookmarked: true };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={bookmarkedTraining} account={accountWith({ showSaveAction: true })} />);
-      expect(document.querySelector('[data-automationid="Test Course-unsave"]')?.tagName).toBe('BUTTON');
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={bookmarkedTraining}
+          account={accountWith({ showSaveAction: true })}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Course-unsave"]')?.tagName).toBe(
+        'BUTTON'
+      );
     });
 
     it('calls handleAddBookmark with training id when save is clicked', () => {
       const handleAddBookmark = jest.fn().mockResolvedValue({});
-      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showSaveAction: true })} handleAddBookmark={handleAddBookmark} />);
-      userEvent.click(document.querySelector('[data-automationid="Test Course-save"]') as HTMLElement);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showSaveAction: true })}
+          handleAddBookmark={handleAddBookmark}
+        />
+      );
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Course-save"]') as HTMLElement
+      );
       expect(handleAddBookmark).toHaveBeenCalledWith('course:123');
     });
 
@@ -634,7 +785,9 @@ describe('PrimeTrainingCardV2', () => {
           handleRemoveBookmark={handleRemoveBookmark}
         />
       );
-      userEvent.click(document.querySelector('[data-automationid="Test Course-unsave"]') as HTMLElement);
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Course-unsave"]') as HTMLElement
+      );
       expect(handleRemoveBookmark).toHaveBeenCalledWith('course:123');
     });
   });
@@ -680,13 +833,24 @@ describe('PrimeTrainingCardV2', () => {
           isAuthorPage={false}
         />
       );
-      expect(document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')).not.toBeNull();
+      expect(
+        document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')
+      ).not.toBeNull();
     });
 
     it('hidden when isAuthorPage is true', () => {
       const trainingWithAuthor = { ...mockTraining, authorNames: ['John Doe'] };
-      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingWithAuthor} showAuthorInfo={true} isAuthorPage={true} />);
-      expect(document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')).toBeNull();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithAuthor}
+          showAuthorInfo={true}
+          isAuthorPage={true}
+        />
+      );
+      expect(
+        document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')
+      ).toBeNull();
     });
   });
 
@@ -694,7 +858,9 @@ describe('PrimeTrainingCardV2', () => {
     it('extra options button shown for downloadable training', () => {
       const downloadableTraining = { ...mockTraining, downloadable: true };
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
-      expect(document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName).toBe('BUTTON');
+      expect(
+        document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName
+      ).toBe('BUTTON');
     });
 
     it('extra options button has an accessible name', () => {

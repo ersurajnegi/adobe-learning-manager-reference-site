@@ -23,7 +23,11 @@ import {
   PrimeSections,
 } from '../../../models';
 import { filterTrainingInstance, getCourseInstanceMapping } from '../../../utils/hooks';
-import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+  GetTranslationsReplaced,
+} from '../../../utils/translationService';
 import { PrimeCourseItemContainer } from '../PrimeCourseItemContainer';
 import { PrimeTrainingItemContainerHeader } from '../PrimeTrainingItemContainerHeader';
 import styles from './PrimeLPItemContainer.module.css';
@@ -293,11 +297,11 @@ const PrimeLPItemContainer: React.FC<{
           isQuiet
           onPress={clickHandler}
           data-automationid={`${name}-collapse`}
-          aria-label={`${
-            isCollapsed
-              ? GetTranslation('alm.training.expandModulesAria')
-              : GetTranslation('alm.training.collapseModulesAria')
-          } ${name}`}
+          aria-label={GetTranslationsReplaced(
+            isCollapsed ? 'alm.training.expandModulesAria' : 'alm.training.collapseModulesAria',
+            { name },
+            true
+          )}
           aria-expanded={!isCollapsed}
         >
           {isCollapsed ? <ChevronDown /> : <ChevronUp />}

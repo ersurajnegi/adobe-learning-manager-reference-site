@@ -653,7 +653,6 @@ const PrimeTrainingCardV2: React.FC<{
       <button
         type="button"
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-        title={GetTranslation(titleForIcon)}
         aria-label={`${GetTranslation(titleForIcon)} ${name}`}
         onClick={handleClickWithDisableCheck(actionToPerform)}
       >

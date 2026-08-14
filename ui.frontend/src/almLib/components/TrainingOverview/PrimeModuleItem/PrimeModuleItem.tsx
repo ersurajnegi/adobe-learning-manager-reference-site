@@ -333,22 +333,26 @@ const PrimeModuleItem: React.FC<{
 
   const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
-  // Classroom/VC modules have no in-app player: once enrolled and past the
-  // prerequisite/lock gate (which itself surfaces a "locked" alert), clicking
-  // the header is a silent no-op in itemClickHandler, so expose it as disabled
-  // instead of announcing an interactive control that does nothing.
-  // Mirrors resourceClickHandler's own isNotEnrolled check (below) rather than
-  // the raw isEnrolled flag, since for LP/certification modules enrollment is
-  // gated by isParentFlexLP/isRootLOEnrolled instead.
-  const isCourseForClickPurposes = !(isPartOfLP || isPartOfCertification);
-  const isEnrolledForClickPurposes = isCourseForClickPurposes
-    ? isEnrolled
-    : isParentFlexLP || isRootLOEnrolled;
+  // Classroom/VC modules have no in-app player: once truly enrolled and past
+  // the prerequisite/lock gate, clicking the header is a silent no-op in
+  // itemClickHandler for this specific case, so it's announced via
+  // aria-disabled as a hint to assistive tech. Reuses isRootLoUnenrolled (the
+  // same enrollment check that gates isModulePreviewAble above) rather than
+  // isParentFlexLP directly, since isParentFlexLP is a structural "is this LP
+  // flexible" flag, not an enrollment signal.
+  // Deliberately does NOT strip onClick/onKeyDown: resourceClickHandler and
+  // itemClickHandler have their own guest-mode redirect, locked-attempt
+  // alert, and pending-prerequisite dialog branches that must keep firing
+  // even when this specific "already completed" no-op case also happens to
+  // be true, and mirroring all of those conditions here would create a
+  // second copy of that logic that can drift out of sync with the handlers.
+  // aria-disabled is therefore a best-effort announcement, not an enforced
+  // block - the visual disabled style below is the sighted-user equivalent.
   const isModuleActionInert: boolean = Boolean(
     isClassroomOrVC &&
-      isEnrolledForClickPurposes &&
-      !hasPendingPrerequisites &&
-      ((loResourceGrade.completed && loResourceGrade.hasPassed) || canPlay)
+    !isRootLoUnenrolled &&
+    !hasPendingPrerequisites &&
+    ((loResourceGrade.completed && loResourceGrade.hasPassed) || canPlay)
   );
 
   useEffect(() => {
@@ -1331,11 +1335,13 @@ const PrimeModuleItem: React.FC<{
         data-automationid={`${name}-module-container`}
       >
         <div
-          className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor}`}
+          className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor} ${
+            isModuleActionInert ? styles.moduleActionInert : ''
+          }`}
           tabIndex={0}
           data-test={loResource.id}
-          onClick={isModuleActionInert ? undefined : resourceClickHandler}
-          onKeyDown={isModuleActionInert ? undefined : keyDownHandler}
+          onClick={resourceClickHandler}
+          onKeyDown={keyDownHandler}
           role="button"
           aria-disabled={isModuleActionInert || undefined}
           data-automationid={`${name}-module-header`}

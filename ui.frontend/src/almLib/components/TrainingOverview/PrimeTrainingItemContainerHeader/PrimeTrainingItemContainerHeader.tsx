@@ -397,15 +397,18 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <button
-          aria-hidden="true"
+        {/* Decorative thumbnail: the adjacent title button below already
+            exposes the same loClickHandler action with a real accessible
+            name, so this stays a non-interactive element (no onClick, no
+            tabIndex, no role) rather than aria-hidden on a still-clickable
+            control, which would hide it from the accessibility tree while
+            leaving it operable by mouse/programmatic focus. */}
+        <div
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...listThumbnailBgStyle }}
-          onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
           id={'navigate-to-training'}
-          tabIndex={-1}
-        ></button>
+        ></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <button

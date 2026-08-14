@@ -41,12 +41,20 @@ jest.mock('@spectrum-icons/workflow/Visibility', () => ({
 
 jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => ({
   __esModule: true,
-  default: ({ ...props }) => <span data-testid="checkmark-circle" {...props}>✓</span>,
+  default: ({ ...props }) => (
+    <span data-testid="checkmark-circle" {...props}>
+      ✓
+    </span>
+  ),
 }));
 
 jest.mock('@spectrum-icons/workflow/LockClosed', () => ({
   __esModule: true,
-  default: ({ ...props }) => <span data-testid="lock-closed" {...props}>🔒</span>,
+  default: ({ ...props }) => (
+    <span data-testid="lock-closed" {...props}>
+      🔒
+    </span>
+  ),
 }));
 
 jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
@@ -90,7 +98,9 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   formatMap: {},
 }));
 
-jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span> }));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({
+  ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span>,
+}));
 
 jest.mock('../../../almLib/components/ALMRatings', () => ({
   ALMStarRating: () => <div data-testid="star-rating">★★★★☆</div>,
@@ -130,10 +140,10 @@ const makeTraining = (overrides: any = {}): PrimeLearningObject =>
     enrollment: null,
     isAlternateComplete: false,
     ...overrides,
-  } as any);
+  }) as any;
 
 const makeInstance = (): PrimeLearningObjectInstance =>
-  ({ id: 'instance123', isFlexible: false } as any);
+  ({ id: 'instance123', isFlexible: false }) as any;
 
 const defaultProps = {
   name: 'Test Course',
@@ -168,9 +178,15 @@ describe('PrimeTrainingItemContainerHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Restore jest.fn() implementations cleared by resetMocks:true in jest config
-    const { checkIsLockedForDisplay, shouldShowOnlyExternalAuthor } = require('../../../almLib/utils/lo-utils');
+    const {
+      checkIsLockedForDisplay,
+      shouldShowOnlyExternalAuthor,
+    } = require('../../../almLib/utils/lo-utils');
     const { arePrerequisitesEnforcedAndCompleted } = require('../../../almLib/utils/overview');
-    const { hasSingleActiveInstance, getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
+    const {
+      hasSingleActiveInstance,
+      getEnrolledInstancesCount,
+    } = require('../../../almLib/utils/hooks');
     const { isAccAltCompletionEnabled, getALMObject } = require('../../../almLib/utils/global');
 
     checkIsLockedForDisplay.mockReturnValue(false);
@@ -250,14 +266,18 @@ describe('PrimeTrainingItemContainerHeader', () => {
     });
 
     it('avgRatingZero_starRatingHidden', () => {
-      renderComponent({ training: makeTraining({ rating: { averageRating: 0, ratingsCount: 0 } }) });
+      renderComponent({
+        training: makeTraining({ rating: { averageRating: 0, ratingsCount: 0 } }),
+      });
       expect(screen.queryByTestId('star-rating')).toBeNull();
     });
   });
 
   describe('Status Display', () => {
     it('enrollmentCompleted_isParentLOEnrolled_completedStatusShown', () => {
-      const training = makeTraining({ enrollment: { id: 'e1', state: 'COMPLETED', hasPassed: true } });
+      const training = makeTraining({
+        enrollment: { id: 'e1', state: 'COMPLETED', hasPassed: true },
+      });
       renderComponent({ training, isParentLOEnrolled: true });
       expect(screen.getByText('Completed')).toBeInTheDocument();
       expect(screen.getByTestId('checkmark-circle')).toBeInTheDocument();
@@ -307,7 +327,11 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('enrolledCourse_rootLOEnrolled_launchesPlayer', () => {
       const launchPlayerHandler = jest.fn();
       const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
-      const { container } = renderComponent({ training, isRootLOEnrolled: true, launchPlayerHandler });
+      const { container } = renderComponent({
+        training,
+        isRootLOEnrolled: true,
+        launchPlayerHandler,
+      });
 
       fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
 
@@ -326,8 +350,15 @@ describe('PrimeTrainingItemContainerHeader', () => {
 
     it('nonCourseType_playerNotLaunched', () => {
       const launchPlayerHandler = jest.fn();
-      const training = makeTraining({ loType: 'learningProgram', enrollment: { id: 'e1', state: 'STARTED' } });
-      const { container } = renderComponent({ training, isRootLOEnrolled: true, launchPlayerHandler });
+      const training = makeTraining({
+        loType: 'learningProgram',
+        enrollment: { id: 'e1', state: 'STARTED' },
+      });
+      const { container } = renderComponent({
+        training,
+        isRootLOEnrolled: true,
+        launchPlayerHandler,
+      });
       fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
@@ -335,7 +366,11 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('isRootLOEnrolledFalse_playerNotLaunched', () => {
       const launchPlayerHandler = jest.fn();
       const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
-      const { container } = renderComponent({ training, isRootLOEnrolled: false, launchPlayerHandler });
+      const { container } = renderComponent({
+        training,
+        isRootLOEnrolled: false,
+        launchPlayerHandler,
+      });
       fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
@@ -343,7 +378,12 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('flexLPTraining_playerNotLaunched', () => {
       const launchPlayerHandler = jest.fn();
       const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
-      const { container } = renderComponent({ training, isRootLOEnrolled: true, flexLPTraining: true, launchPlayerHandler });
+      const { container } = renderComponent({
+        training,
+        isRootLOEnrolled: true,
+        flexLPTraining: true,
+        launchPlayerHandler,
+      });
       fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
@@ -351,7 +391,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
 
   describe('Locked Training Click', () => {
     it('lockedCourse_click_callsDisplayPendingRequirements', () => {
-      const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
+      const {
+        checkIsLockedForDisplay,
+        displayPendingRequirements,
+      } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
       const { container } = renderComponent({ isTrainingLocked: true });
@@ -361,7 +404,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
     });
 
     it('lockedNonCourse_click_doesNotCallDisplayPendingRequirements', () => {
-      const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
+      const {
+        checkIsLockedForDisplay,
+        displayPendingRequirements,
+      } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
       const training = makeTraining({ loType: 'learningProgram' });
@@ -416,7 +462,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
 
     it('multienrollmentEnabled_multipleEnrolled_navigatesToInstancePage', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
-      const { hasSingleActiveInstance, getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
+      const {
+        hasSingleActiveInstance,
+        getEnrolledInstancesCount,
+      } = require('../../../almLib/utils/hooks');
       hasSingleActiveInstance.mockReturnValue(false);
       getEnrolledInstancesCount.mockReturnValue(2);
       const mockNavigateToInstance = jest.fn();
@@ -425,7 +474,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
         navigateToTrainingOverviewPage: jest.fn(),
       });
 
-      const training = makeTraining({ multienrollmentEnabled: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      const training = makeTraining({
+        multienrollmentEnabled: true,
+        enrollment: { id: 'e1', state: 'STARTED' },
+      });
       renderComponent({ training });
       fireEvent.click(screen.getByLabelText('Test Course'));
 
@@ -461,7 +513,9 @@ describe('PrimeTrainingItemContainerHeader', () => {
       checkIsLockedForDisplay.mockReturnValue(true);
       mockUser.account.shouldPreReqConsiderPassStatus = true;
 
-      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED', progressPercent: 0 } });
+      const training = makeTraining({
+        enrollment: { id: 'e1', state: 'STARTED', progressPercent: 0 },
+      });
       renderComponent({
         training,
         isPartOfCertification: true,
@@ -481,7 +535,9 @@ describe('PrimeTrainingItemContainerHeader', () => {
       checkIsLockedForDisplay.mockReturnValue(true);
       mockUser.account.shouldPreReqConsiderPassStatus = true;
 
-      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED', progressPercent: 0 } });
+      const training = makeTraining({
+        enrollment: { id: 'e1', state: 'STARTED', progressPercent: 0 },
+      });
       renderComponent({
         training,
         isPartOfCertification: true,
@@ -500,12 +556,27 @@ describe('PrimeTrainingItemContainerHeader', () => {
       renderComponent();
       expect(screen.getByLabelText('Test Course')).toBeInTheDocument();
     });
+
+    it('decorativeThumbnail_isNonInteractive_notAButtonWithAriaHidden', () => {
+      // Regression test: aria-hidden on a still-clickable/focusable element
+      // is invalid (hides it from the a11y tree while leaving it operable by
+      // mouse). The thumbnail must be a plain, non-interactive element - the
+      // adjacent title button is the single accessible control for this action.
+      const { container } = renderComponent();
+      const thumbnail = container.querySelector('[data-automationid="Test Course-lo-card"]')!;
+
+      expect(thumbnail.tagName).not.toBe('BUTTON');
+      expect(thumbnail).not.toHaveAttribute('aria-hidden');
+      expect(thumbnail).not.toHaveAttribute('tabIndex');
+    });
   });
 
   describe('Author Names', () => {
     it('authorNamesPresent_authorNamesShown', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[data-automationid="Test Course-author-names"]')).not.toBeNull();
+      expect(
+        container.querySelector('[data-automationid="Test Course-author-names"]')
+      ).not.toBeNull();
     });
 
     it('authorNamesEmpty_authorNamesHidden', () => {
@@ -519,7 +590,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
       const { isAccAltCompletionEnabled } = require('../../../almLib/utils/global');
       isAccAltCompletionEnabled.mockReturnValue(true);
 
-      const training = makeTraining({ isAlternateComplete: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      const training = makeTraining({
+        isAlternateComplete: true,
+        enrollment: { id: 'e1', state: 'STARTED' },
+      });
       renderComponent({ training, isParentLOEnrolled: true });
 
       expect(screen.getByText('Completed via Alternate')).toBeInTheDocument();
@@ -530,7 +604,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
       const { isAccAltCompletionEnabled } = require('../../../almLib/utils/global');
       isAccAltCompletionEnabled.mockReturnValue(false);
 
-      const training = makeTraining({ isAlternateComplete: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      const training = makeTraining({
+        isAlternateComplete: true,
+        enrollment: { id: 'e1', state: 'STARTED' },
+      });
       renderComponent({ training, isParentLOEnrolled: true });
 
       expect(screen.queryByText('Completed via Alternate')).toBeNull();

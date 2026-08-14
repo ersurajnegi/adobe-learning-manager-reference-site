@@ -9,12 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/extend-expect';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import ALMTooltip from '@components/Common/ALMTooltip/ALMTooltip';
 
-jest.mock('../../../almLib/utils/icons/AlmTooltip', () => ({ ALM_TOOLTIP: jest.fn(() => <svg data-testid="alm-tooltip-icon" />) }));
+jest.mock('../../../almLib/utils/icons/AlmTooltip', () => ({
+  ALM_TOOLTIP: jest.fn(() => <svg data-testid="alm-tooltip-icon" />),
+}));
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
@@ -72,11 +74,19 @@ describe('ALMTooltip', () => {
 
   it('rendersAsButton_withAccessibleNameAndDescription', () => {
     const { container } = renderTooltip('Helpful information');
-    const button = container.querySelector('button');
+    const button = container.querySelector('button')!;
 
     expect(button).toBeInTheDocument();
     expect(button).toHaveAttribute('aria-label', 'text.moreInformation');
-    expect(button).toHaveAttribute('aria-describedby');
+
+    // Verify aria-describedby resolves to a real element, and that it
+    // actually carries the message text - not just that the attribute is
+    // present.
+    const describedById = button.getAttribute('aria-describedby');
+    expect(describedById).toBeTruthy();
+    const describedByElement = container.querySelector(`#${describedById}`);
+    expect(describedByElement).not.toBeNull();
+    expect(describedByElement).toHaveTextContent('Helpful information');
   });
 
   it('twoInstances_haveUniqueDescribedByIds', () => {

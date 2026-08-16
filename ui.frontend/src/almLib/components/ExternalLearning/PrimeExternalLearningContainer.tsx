@@ -247,7 +247,7 @@ const PrimeExternalLearningContainer = () => {
               className={`almButton primary ${styles.stickyAddButton}`}
               onClick={() => getALMObject().navigateToAddExternalLearningPage()}
             >
-              {<PLUS_ICON />}
+              {PLUS_ICON()}
               {GetTranslation('alm.text.externalLearning.addButton', true)}
             </button>
           </StickyActionBar>

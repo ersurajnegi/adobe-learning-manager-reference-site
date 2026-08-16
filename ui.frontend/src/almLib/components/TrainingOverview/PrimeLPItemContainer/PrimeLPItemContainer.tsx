@@ -25,7 +25,6 @@ import {
 import { filterTrainingInstance, getCourseInstanceMapping } from '../../../utils/hooks';
 import {
   getPreferredLocalizedMetadata,
-  GetTranslation,
   GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { PrimeCourseItemContainer } from '../PrimeCourseItemContainer';

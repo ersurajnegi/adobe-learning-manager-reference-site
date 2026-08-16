@@ -960,6 +960,13 @@ const PrimeTrainingCardV2: React.FC<{
   const saveLabel = useMemo(() => GetTranslation('text.save'), []);
   const unSaveLabel = useMemo(() => GetTranslation('text.unsave'), []);
   const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(type), [type]);
+  // Build from non-empty parts: getTrainingTypeLabel returns '' for job aids and
+  // any unmapped type, so interpolating it directly would leave a doubled space
+  // and no type context. Extracted so the two "more options" buttons can't drift.
+  const moreOptionsLabel = useMemo(
+    () => [GetTranslation('text.more.options'), trainingTypeLabel, name].filter(Boolean).join(' '),
+    [trainingTypeLabel, name]
+  );
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
@@ -1210,7 +1217,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
-                    aria-label={`${GetTranslation('text.more.options')} ${trainingTypeLabel} ${name}`}
+                    aria-label={moreOptionsLabel}
                     disabled={showExtraActions}
                   >
                     {<MoreVertical />}
@@ -1257,7 +1264,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
-                    aria-label={`${GetTranslation('text.more.options')} ${trainingTypeLabel} ${name}`}
+                    aria-label={moreOptionsLabel}
                   >
                     {<MoreVertical />}
                   </button>

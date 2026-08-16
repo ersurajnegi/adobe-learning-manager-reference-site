@@ -107,6 +107,15 @@ describe('PrimeTrainingRelatedLO', () => {
       renderComponent();
       expect(screen.getByRole('link', { name: 'Test Course' })).toBeInTheDocument();
     });
+
+    it('loName_enterKey_navigatesByKeyboard', () => {
+      // WCAG 2.1.1 (CPRIME-104947): the name link has role="link" and no href,
+      // so Enter must be wired to navigate — keyboard alone must work.
+      const { getTraining } = require('@utils/lo-utils');
+      renderComponent();
+      fireEvent.keyDown(screen.getByRole('link', { name: 'Test Course' }), { key: 'Enter' });
+      expect(getTraining).toHaveBeenCalledWith('lo123');
+    });
   });
 
   describe('Skill Section', () => {

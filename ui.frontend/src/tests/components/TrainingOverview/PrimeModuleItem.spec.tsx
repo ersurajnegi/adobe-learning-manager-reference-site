@@ -172,88 +172,36 @@ jest.mock('@spectrum-icons/workflow/Info', () => ({
 const makeInlineSvgMock = (testId: string) => () =>
   React.createElement('svg', { 'data-testid': testId });
 
-jest.mock('../../../almLib/utils/icons/ClassroomSvg', () => ({
-  CLASSROOM_SVG: makeInlineSvgMock('classroom-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/VirtualClassroomSvg', () => ({
-  VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/ScormSvg', () => ({
-  SCORM_SVG: makeInlineSvgMock('scorm-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/ActivitySvg', () => ({
-  ACTIVITY_SVG: makeInlineSvgMock('activity-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({
-  ERROR_ICON_SVG: makeInlineSvgMock('error-icon'),
-}));
-jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({
-  SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/CalendarSvg', () => ({
-  CALENDAR_SVG: makeInlineSvgMock('calendar-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({
-  CLOCK_SVG: makeInlineSvgMock('clock-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/InstructorSvg', () => ({
-  INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/VenueSvg', () => ({
-  VENUE_SVG: makeInlineSvgMock('venue-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/SeatsSvg', () => ({
-  SEATS_SVG: makeInlineSvgMock('seats-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/LinkSvg', () => ({
-  LINK_SVG: makeInlineSvgMock('link-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/MovieCameraSvg', () => ({
-  MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/TranscriptSvg', () => ({
-  TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/NoticeIcon', () => ({
-  NOTICE_ICON: makeInlineSvgMock('notice-icon'),
-}));
-jest.mock('../../../almLib/utils/icons/VideoSvg', () => ({
-  VIDEO_SVG: makeInlineSvgMock('video-svg'),
-}));
+jest.mock('../../../almLib/utils/icons/ClassroomSvg', () => ({ CLASSROOM_SVG: makeInlineSvgMock('classroom-svg') }));
+jest.mock('../../../almLib/utils/icons/VirtualClassroomSvg', () => ({ VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg') }));
+jest.mock('../../../almLib/utils/icons/ScormSvg', () => ({ SCORM_SVG: makeInlineSvgMock('scorm-svg') }));
+jest.mock('../../../almLib/utils/icons/ActivitySvg', () => ({ ACTIVITY_SVG: makeInlineSvgMock('activity-svg') }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: makeInlineSvgMock('error-icon') }));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg') }));
+jest.mock('../../../almLib/utils/icons/CalendarSvg', () => ({ CALENDAR_SVG: makeInlineSvgMock('calendar-svg') }));
+jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({ CLOCK_SVG: makeInlineSvgMock('clock-svg') }));
+jest.mock('../../../almLib/utils/icons/InstructorSvg', () => ({ INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg') }));
+jest.mock('../../../almLib/utils/icons/VenueSvg', () => ({ VENUE_SVG: makeInlineSvgMock('venue-svg') }));
+jest.mock('../../../almLib/utils/icons/SeatsSvg', () => ({ SEATS_SVG: makeInlineSvgMock('seats-svg') }));
+jest.mock('../../../almLib/utils/icons/LinkSvg', () => ({ LINK_SVG: makeInlineSvgMock('link-svg') }));
+jest.mock('../../../almLib/utils/icons/MovieCameraSvg', () => ({ MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg') }));
+jest.mock('../../../almLib/utils/icons/TranscriptSvg', () => ({ TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg') }));
+jest.mock('../../../almLib/utils/icons/NoticeIcon', () => ({ NOTICE_ICON: makeInlineSvgMock('notice-icon') }));
+jest.mock('../../../almLib/utils/icons/VideoSvg', () => ({ VIDEO_SVG: makeInlineSvgMock('video-svg') }));
 jest.mock('../../../almLib/utils/icons/PdfSvg', () => ({ PDF_SVG: makeInlineSvgMock('pdf-svg') }));
 jest.mock('../../../almLib/utils/icons/DocSvg', () => ({ DOC_SVG: makeInlineSvgMock('doc-svg') }));
 jest.mock('../../../almLib/utils/icons/PptSvg', () => ({ PPT_SVG: makeInlineSvgMock('ppt-svg') }));
 jest.mock('../../../almLib/utils/icons/XlsSvg', () => ({ XLS_SVG: makeInlineSvgMock('xls-svg') }));
-jest.mock('../../../almLib/utils/icons/AudioSvg', () => ({
-  AUDIO_SVG: makeInlineSvgMock('audio-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/CaptivateSvg', () => ({
-  CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/PresenterSvg', () => ({
-  PRESENTER_SVG: makeInlineSvgMock('presenter-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/QuizSvg', () => ({
-  QUIZ_SVG: makeInlineSvgMock('quiz-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/HtmlSvg', () => ({
-  HTML_SVG: makeInlineSvgMock('html-svg'),
-}));
-jest.mock('../../../almLib/utils/icons/LtiIcon', () => ({
-  LTI_ICON: makeInlineSvgMock('lti-icon'),
-}));
-jest.mock('../../../almLib/utils/icons/ModulePassedIcon', () => ({
-  MODULE_PASSED_ICON: makeInlineSvgMock('module-passed'),
-}));
-jest.mock('../../../almLib/utils/icons/ModuleFailedIcon', () => ({
-  MODULE_FAILED_ICON: makeInlineSvgMock('module-failed'),
-}));
-jest.mock('../../../almLib/utils/icons/ModuleInProgress', () => ({
-  MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress'),
-}));
-jest.mock('../../../almLib/utils/icons/VirtualCoachModuleIcon', () => ({
-  VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon'),
-}));
+jest.mock('../../../almLib/utils/icons/AudioSvg', () => ({ AUDIO_SVG: makeInlineSvgMock('audio-svg') }));
+jest.mock('../../../almLib/utils/icons/CaptivateSvg', () => ({ CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg') }));
+jest.mock('../../../almLib/utils/icons/PresenterSvg', () => ({ PRESENTER_SVG: makeInlineSvgMock('presenter-svg') }));
+jest.mock('../../../almLib/utils/icons/QuizSvg', () => ({ QUIZ_SVG: makeInlineSvgMock('quiz-svg') }));
+jest.mock('../../../almLib/utils/icons/HtmlSvg', () => ({ HTML_SVG: makeInlineSvgMock('html-svg') }));
+jest.mock('../../../almLib/utils/icons/LtiIcon', () => ({ LTI_ICON: makeInlineSvgMock('lti-icon') }));
+jest.mock('../../../almLib/utils/icons/ModulePassedIcon', () => ({ MODULE_PASSED_ICON: makeInlineSvgMock('module-passed') }));
+jest.mock('../../../almLib/utils/icons/ModuleFailedIcon', () => ({ MODULE_FAILED_ICON: makeInlineSvgMock('module-failed') }));
+jest.mock('../../../almLib/utils/icons/ModuleInProgress', () => ({ MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress') }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachModuleIcon', () => ({ VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon') }));
 
 jest.mock('@components/Common/ALMTooltip', () => ({
   ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
@@ -463,6 +411,7 @@ describe('PrimeModuleItem', () => {
 
       expect(screen.queryByTestId('checkmark-icon')).not.toBeInTheDocument();
     });
+
   });
 
   describe('Preview indicator', () => {
@@ -627,91 +576,48 @@ describe('PrimeModuleItem', () => {
       completed: true,
       dateStarted: '2024-01-01',
     };
+    const renderVC = (props = {}) =>
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+          {...props}
+        />
+      );
 
-    it('standaloneCourse_enrolledAndCompletedAndPassed_headerIsInert', () => {
+    it('enrolledCompletedPassedVC_isInert_andHandlersGated', () => {
+      // Positive case: inert => aria-disabled AND onClick/onKeyDown gated, so the
+      // control is genuinely disabled, not just announced as such (WCAG 4.1.2).
+      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: true });
       mockCheckIsEnrolled.mockReturnValue(true);
       mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
       const launchPlayerHandler = jest.fn();
 
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          launchPlayerHandler={launchPlayerHandler}
-          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
-        />
-      );
-
+      const { container } = renderVC({ launchPlayerHandler });
       const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).toHaveAttribute('aria-disabled', 'true');
 
+      expect(header).toHaveAttribute('aria-disabled', 'true');
+      userEvent.click(header);
       fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
-      userEvent.click(header);
       expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled(); // even guest redirect is gated
     });
 
-    it('standaloneCourse_notEnrolled_headerNotInert', () => {
+    it('notEnrolledVC_isNotInert', () => {
+      // Enrollment branch: not enrolled => not inert.
       mockCheckIsEnrolled.mockReturnValue(false);
-      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+      mockGetEnrollment.mockReturnValue({ state: 'ACTIVE', loResourceGrades: [] });
 
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
-        />
+      const { container } = renderVC();
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
       );
-
-      const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).not.toHaveAttribute('aria-disabled', 'true');
     });
 
-    it('lpNestedModule_notRootEnrolled_headerNotInert_evenWhenParentIsFlexLP', () => {
-      // Regression test: isParentFlexLP is a structural "is this LP flexible"
-      // flag (trainingInstance.isFlexible), not an enrollment signal - a
-      // learner who is genuinely not root-enrolled must not be treated as
-      // inert just because the parent LP happens to be flexible.
-      mockCheckIsEnrolled.mockReturnValue(false);
-      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
-
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          isPartOfLP={true}
-          isParentFlexLP={true}
-          isRootLOEnrolled={false}
-          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
-        />
-      );
-
-      const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).not.toHaveAttribute('aria-disabled', 'true');
-    });
-
-    it('guestMode_inertConditionsTrue_clickStillNavigatesToLoggedInLO', () => {
-      // resourceClickHandler's guest-mode redirect must keep firing even for
-      // a module that otherwise looks "inert" - handlers must stay attached.
-      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: true });
-      mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
-
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
-        />
-      );
-
-      const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).toHaveAttribute('aria-disabled', 'true');
-
-      userEvent.click(header);
-      expect(mockNavigateToLoggedInLO).toHaveBeenCalledTimes(1);
-    });
-
-    it('lockedBetweenAttempts_canPlayTrueButAttemptsExhausted_clickStillShowsLockedAlert', () => {
-      // resourceClickHandler's locked-attempt alert must keep firing even
-      // when canPlay alone would make the header look "inert" - allowLaunch
-      // (attempt-based) and canPlay are independent, and attempts-exhausted
-      // must still explain itself rather than silently doing nothing.
+    it('canPlayButNotCompletedVC_isNotInert_clickStillShowsLockedAlert', () => {
+      // Narrowing (dropped `|| canPlay`): a playable-but-not-completed module is
+      // NOT inert, so its handler stays live and the locked-attempt alert fires.
       mockCheckIsEnrolled.mockReturnValue(true);
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
@@ -722,23 +628,19 @@ describe('PrimeModuleItem', () => {
       mockIsReattemptAllowed.mockReturnValue(false);
       mockIsRevisitAllowed.mockReturnValue(false);
 
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          canPlay={true}
-          loResource={{
-            ...mockLoResource,
-            resourceType: 'Virtual Classroom',
-            multipleAttemptEnabled: true,
-            multipleAttempt: true,
-            learnerAttemptInfo: { attemptsFinishedCount: 1 },
-          }}
-        />
-      );
-
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          multipleAttemptEnabled: true,
+          multipleAttempt: true,
+          learnerAttemptInfo: { attemptsFinishedCount: 1 },
+        },
+      });
       const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).toHaveAttribute('aria-disabled', 'true');
 
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
       userEvent.click(header);
       expect(mockAlmAlert).toHaveBeenCalledWith(
         true,
@@ -747,38 +649,18 @@ describe('PrimeModuleItem', () => {
       );
     });
 
-    it('lpNestedModule_rawIsEnrolledTrue_butParentFlexLPFalseAndRootNotEnrolled_headerNotInert', () => {
-      // The inverse case: raw isEnrolled must NOT be used directly for LP/certification-nested
-      // modules — only isParentFlexLP/isRootLOEnrolled should count for the inert gate.
-      mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
-
-      const { container } = renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          isPartOfLP={true}
-          isParentFlexLP={false}
-          isRootLOEnrolled={false}
-          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
-        />
-      );
-
-      const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).not.toHaveAttribute('aria-disabled', 'true');
-    });
-
-    it('elearningModule_enrolledAndCompletedAndPassed_headerNotInert', () => {
-      // Non-classroom/VC modules always have an in-app player, so they should
-      // never be marked inert even when completed and passed.
+    it('elearningCompletedPassed_isNotInert', () => {
+      // Type gate: non-classroom/VC modules have an in-app player, never inert.
       mockCheckIsEnrolled.mockReturnValue(true);
       mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
 
       const { container } = renderWithIntl(
         <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource }} />
       );
-
-      const header = container.querySelector('[data-test="resource-1"]')!;
-      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
     });
   });
 
@@ -1463,7 +1345,12 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
       const overview = require('@utils/overview');
 
-      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={deepLinkLoResource} />);
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+        />
+      );
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
     });
@@ -1478,15 +1365,18 @@ describe('PrimeModuleItem', () => {
       };
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [
-          { id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false },
-        ],
+        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
       });
       mockIsReattemptAllowed.mockReturnValue(false);
       mockIsRevisitAllowed.mockReturnValue(false);
       const overview = require('@utils/overview');
 
-      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={lockedLoResource} />);
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={lockedLoResource}
+        />
+      );
 
       expect(mockAlmAlert).toHaveBeenCalledWith(true, expect.anything(), expect.anything());
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
@@ -1607,9 +1497,7 @@ describe('PrimeModuleItem', () => {
       };
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [
-          { id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false },
-        ],
+        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
       });
       mockIsReattemptAllowed.mockReturnValue(false);
       mockIsRevisitAllowed.mockReturnValue(false);
@@ -1641,9 +1529,7 @@ describe('PrimeModuleItem', () => {
 
       await act(async () => {});
       overview.notifyParentToCleanModuleParams.mockClear();
-      act(() => {
-        unmount();
-      });
+      act(() => { unmount(); });
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
     });

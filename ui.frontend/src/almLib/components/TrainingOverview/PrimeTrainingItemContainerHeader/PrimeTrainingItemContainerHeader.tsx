@@ -398,16 +398,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       </div>
       <div className={styles.trainingDetailsContainer}>
         {/* Decorative thumbnail: the adjacent title button below already
-            exposes the same loClickHandler action with a real accessible
-            name, so this stays a non-interactive element (no onClick, no
-            tabIndex, no role) rather than aria-hidden on a still-clickable
-            control, which would hide it from the accessibility tree while
-            leaving it operable by mouse/programmatic focus. */}
+            exposes the loClickHandler action with a real accessible name, so
+            this stays a non-interactive element (no id, tabIndex, or role).
+            onClick only stops propagation so a click on the decorative image
+            does not bubble to the container's loClickHandler and get mis-routed
+            (without the old id="navigate-to-training", that bubbled click would
+            otherwise hit the launch-player branch instead of navigating). */}
         <div
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...listThumbnailBgStyle }}
           data-automationid={`${name}-lo-card`}
-          id={'navigate-to-training'}
+          onClick={e => e.stopPropagation()}
         ></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}

@@ -86,6 +86,13 @@ const PrimeTrainingRelatedLO: React.FC<{
             <a
               className={styles.loName}
               onClick={navigateToLoOverview}
+              onKeyDown={e => {
+                // role="link" has no href, so Enter must be wired explicitly to
+                // make the card navigable by keyboard alone (WCAG 2.1.1).
+                if (e.key === 'Enter') {
+                  navigateToLoOverview();
+                }
+              }}
               role="link"
               aria-label={relatedLOName}
               data-automationid={relatedLOName}

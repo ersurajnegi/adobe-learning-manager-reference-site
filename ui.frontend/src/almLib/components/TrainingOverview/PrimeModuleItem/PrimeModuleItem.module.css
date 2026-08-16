@@ -575,7 +575,7 @@ a.details {
 }
 
 .moduleActionInert {
-  opacity: 50%;
+  opacity: 0.5;
 }
 
 .reattemptButtonDisabled {

@@ -602,8 +602,8 @@ const CalendarWidget = (props: any) => {
             rowsTemplate.push(
               <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
                 <button
-                  id="primelxp-calendar-date-${date}"
-                  data-automationid="primelxp-calendar-date-${formattedDate}"
+                  id={`primelxp-calendar-date-${date}`}
+                  data-automationid={`primelxp-calendar-date-${formattedDate}`}
                   className={styles.dayButton}
                   onClick={e => showSingleCalendarDetailView(e)}
                   data-of-day={date}
@@ -634,6 +634,19 @@ const CalendarWidget = (props: any) => {
         }
       }
       if (rowsTemplate.length > 0) {
+        // Pad the trailing cells so every row exposes exactly maxColumnInACalendar
+        // gridcells. role="grid" requires each role="row" to have an equal number
+        // of children; without this the last week (and any short week) would carry
+        // fewer gridcells, which axe flags as an invalid grid structure.
+        while (rowsTemplate.length < maxColumnInACalendar) {
+          rowsTemplate.push(
+            <td
+              key={`empty-trailing-${row}-${rowsTemplate.length}`}
+              className={styles.days}
+              role="gridcell"
+            ></td>
+          );
+        }
         daysTemplate.push(
           <tr key={`calendar-row-${row}`} role="row" style={{ display: 'flex', width: '100%' }}>
             {rowsTemplate}

@@ -333,26 +333,17 @@ const PrimeModuleItem: React.FC<{
 
   const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
-  // Classroom/VC modules have no in-app player: once truly enrolled and past
-  // the prerequisite/lock gate, clicking the header is a silent no-op in
-  // itemClickHandler for this specific case, so it's announced via
-  // aria-disabled as a hint to assistive tech. Reuses isRootLoUnenrolled (the
-  // same enrollment check that gates isModulePreviewAble above) rather than
-  // isParentFlexLP directly, since isParentFlexLP is a structural "is this LP
-  // flexible" flag, not an enrollment signal.
-  // Deliberately does NOT strip onClick/onKeyDown: resourceClickHandler and
-  // itemClickHandler have their own guest-mode redirect, locked-attempt
-  // alert, and pending-prerequisite dialog branches that must keep firing
-  // even when this specific "already completed" no-op case also happens to
-  // be true, and mirroring all of those conditions here would create a
-  // second copy of that logic that can drift out of sync with the handlers.
-  // aria-disabled is therefore a best-effort announcement, not an enforced
-  // block - the visual disabled style below is the sighted-user equivalent.
+  // An enrolled classroom/VC module that is already completed + passed has no
+  // further action (no in-app player), so mark it disabled AND gate the handlers
+  // (see render) so aria-disabled matches a genuinely inert control (WCAG 4.1.2).
+  // Narrow on purpose (completed && hasPassed, not canPlay) so the guest/locked/
+  // prereq handler branches never overlap with this state and stay live.
   const isModuleActionInert: boolean = Boolean(
     isClassroomOrVC &&
     !isRootLoUnenrolled &&
     !hasPendingPrerequisites &&
-    ((loResourceGrade.completed && loResourceGrade.hasPassed) || canPlay)
+    loResourceGrade.completed &&
+    loResourceGrade.hasPassed
   );
 
   useEffect(() => {
@@ -1340,8 +1331,8 @@ const PrimeModuleItem: React.FC<{
           }`}
           tabIndex={0}
           data-test={loResource.id}
-          onClick={resourceClickHandler}
-          onKeyDown={keyDownHandler}
+          onClick={isModuleActionInert ? undefined : resourceClickHandler}
+          onKeyDown={isModuleActionInert ? undefined : keyDownHandler}
           role="button"
           aria-disabled={isModuleActionInert || undefined}
           data-automationid={`${name}-module-header`}

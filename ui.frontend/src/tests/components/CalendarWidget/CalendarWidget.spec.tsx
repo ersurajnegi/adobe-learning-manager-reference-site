@@ -349,24 +349,42 @@ describe('CalendarWidget', () => {
       });
     });
 
-    it('should expose the full ARIA grid structure: rowgroup > row > columnheader/gridcell', async () => {
-      mockUseWidgetLayoutReturn.noOfCards = 1;
-      mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
+    // Runs for both the single-card (<td>) and double-card (fragment-wrapped <td>)
+    // rendering paths, since day cells are built differently in each.
+    it.each([1, 2])(
+      'exposes a valid ARIA grid (equal 7 gridcells per row) when noOfCards is %i',
+      async noOfCards => {
+        mockUseWidgetLayoutReturn.noOfCards = noOfCards;
+        mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
 
-      const { container } = render(
-        <TestWrapper>
-          <CalendarWidget widget={mockWidget} doRefresh={false} />
-        </TestWrapper>
-      );
+        const { container } = render(
+          <TestWrapper>
+            <CalendarWidget widget={mockWidget} doRefresh={false} />
+          </TestWrapper>
+        );
 
-      await waitFor(() => {
-        const grid = container.querySelector('[role="grid"]');
-        expect(grid?.querySelectorAll('[role="rowgroup"]').length).toBeGreaterThanOrEqual(2);
-        expect(grid?.querySelectorAll('[role="row"]').length).toBeGreaterThan(0);
-        expect(grid?.querySelectorAll('[role="columnheader"]').length).toBe(7);
-        expect(grid?.querySelectorAll('[role="gridcell"]').length).toBeGreaterThan(0);
-      });
-    });
+        await waitFor(() => {
+          const grid = container.querySelector('[role="grid"]');
+          expect(grid?.querySelectorAll('[role="rowgroup"]').length).toBeGreaterThanOrEqual(2);
+          expect(grid?.querySelectorAll('[role="columnheader"]').length).toBe(7);
+
+          // Every body row must carry exactly 7 gridcells - role="grid" requires
+          // equal children per row; short/last weeks are padded with empty cells.
+          const bodyRows = grid?.querySelectorAll('tbody[role="rowgroup"] [role="row"]');
+          expect(bodyRows?.length).toBeGreaterThan(0);
+          bodyRows?.forEach(row => {
+            expect(row.querySelectorAll('[role="gridcell"]').length).toBe(7);
+          });
+
+          // Day buttons must have unique ids (no duplicate-id a11y violation).
+          const dayIds = Array.from(
+            grid?.querySelectorAll('button[id^="primelxp-calendar-date-"]') ?? []
+          ).map(b => b.id);
+          expect(dayIds.length).toBeGreaterThan(0);
+          expect(new Set(dayIds).size).toBe(dayIds.length);
+        });
+      }
+    );
   });
 
   // ==========================================

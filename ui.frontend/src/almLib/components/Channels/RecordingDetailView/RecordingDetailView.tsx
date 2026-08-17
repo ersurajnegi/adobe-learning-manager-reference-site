@@ -189,7 +189,6 @@ const RecordingDetailView = ({
 
               <TooltipTrigger delay={0}>
                 <ToggleButton
-                  staticColor="white"
                   isEmphasized
                   isSelected={!!stats?.isLiked}
                   isDisabled={isLiking || !canLike}

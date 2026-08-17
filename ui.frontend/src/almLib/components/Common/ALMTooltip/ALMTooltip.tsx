@@ -25,13 +25,15 @@ const ALMTooltip: React.FC<{
   const [tooltipId] = useState(() => `alm-tooltip-${++tooltipIdCounter}`);
 
   return (
-    <button
-      type="button"
+    <span
       className={styles.showOnHover}
+      role="img"
+      tabIndex={0}
       aria-label={GetTranslation('text.moreInformation')}
       aria-describedby={tooltipId}
-      // This trigger can render inside a clickable ancestor (e.g. a module
-      // header with role="button"); stop the click so opening the tooltip never
+      // A focusable info affordance (not a <button>, since it has no click
+      // action). It can render inside a clickable ancestor (e.g. a module header
+      // with role="button"); stop the click so revealing the tooltip never
       // bubbles up and triggers the ancestor's action (e.g. launching the player).
       onClick={e => e.stopPropagation()}
     >
@@ -47,7 +49,7 @@ const ALMTooltip: React.FC<{
           {message}
         </Tooltip>
       </span>
-    </button>
+    </span>
   );
 };
 

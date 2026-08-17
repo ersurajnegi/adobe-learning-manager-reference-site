@@ -72,17 +72,20 @@ describe('ALMTooltip', () => {
     expect(screen.queryByText('Initial')).not.toBeInTheDocument();
   });
 
-  it('rendersAsButton_withAccessibleNameAndDescription', () => {
+  it('rendersFocusableTrigger_withRoleNameAndDescription', () => {
     const { container } = renderTooltip('Helpful information');
-    const button = container.querySelector('button')!;
+    const trigger = container.querySelector('.showOnHover')!;
 
-    expect(button).toBeInTheDocument();
-    expect(button).toHaveAttribute('aria-label', 'text.moreInformation');
+    // Focusable info affordance (span, not a button): role + name + describedby.
+    expect(trigger).toBeInTheDocument();
+    expect(trigger.tagName).toBe('SPAN');
+    expect(trigger).toHaveAttribute('role', 'img');
+    expect(trigger).toHaveAttribute('tabindex', '0');
+    expect(trigger).toHaveAttribute('aria-label', 'text.moreInformation');
 
-    // Verify aria-describedby resolves to a real element, and that it
-    // actually carries the message text - not just that the attribute is
-    // present.
-    const describedById = button.getAttribute('aria-describedby');
+    // Verify aria-describedby resolves to a real element that actually carries
+    // the message text - not just that the attribute is present.
+    const describedById = trigger.getAttribute('aria-describedby');
     expect(describedById).toBeTruthy();
     const describedByElement = container.querySelector(`#${describedById}`);
     expect(describedByElement).not.toBeNull();
@@ -93,11 +96,30 @@ describe('ALMTooltip', () => {
     const { container: first } = renderTooltip('First message');
     const { container: second } = renderTooltip('Second message');
 
-    const firstId = first.querySelector('button')!.getAttribute('aria-describedby');
-    const secondId = second.querySelector('button')!.getAttribute('aria-describedby');
+    const firstId = first.querySelector('.showOnHover')!.getAttribute('aria-describedby');
+    const secondId = second.querySelector('.showOnHover')!.getAttribute('aria-describedby');
 
     expect(firstId).toBeTruthy();
     expect(secondId).toBeTruthy();
     expect(firstId).not.toEqual(secondId);
+  });
+
+  it('click_doesNotBubbleToClickableAncestor', () => {
+    // The tooltip can render inside a clickable ancestor (e.g. a module header
+    // with role="button"). Clicking the "!" must NOT trigger the ancestor's
+    // onClick (which would otherwise launch the player) — the button calls
+    // stopPropagation. Removing that onClick makes this test fail.
+    const ancestorClick = jest.fn();
+    const { container } = render(
+      <SpectrumProvider theme={defaultTheme}>
+        <div onClick={ancestorClick} data-testid="ancestor">
+          <ALMTooltip message="Info" />
+        </div>
+      </SpectrumProvider>
+    );
+
+    fireEvent.click(container.querySelector('.showOnHover')!);
+
+    expect(ancestorClick).not.toHaveBeenCalled();
   });
 });

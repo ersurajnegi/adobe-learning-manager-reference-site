@@ -565,8 +565,7 @@ const CalendarWidget = (props: any) => {
           } ${currentMonthSessions[day] ? styles.hasSession : ''}`;
           if (noOfCards === 2) {
             rowsTemplate.push(
-              <>
-                <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
+              <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
                   <button
                     id={`primelxp-calendar-date-${date}`}
                     data-automationid={`primelxp-calendar-date-${formattedDate}`}
@@ -595,8 +594,7 @@ const CalendarWidget = (props: any) => {
                       {day}
                     </span>
                   </button>
-                </td>
-              </>
+              </td>
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(

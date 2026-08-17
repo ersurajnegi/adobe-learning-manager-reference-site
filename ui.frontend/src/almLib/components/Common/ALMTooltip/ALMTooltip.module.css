@@ -23,6 +23,10 @@ governing permissions and limitations under the License.
   font: inherit;
   line-height: 0;
 }
+.showOnHover:focus-visible {
+  outline: 2px solid var(--prime-color-primary);
+  outline-offset: 2px;
+}
 .showOnHover:hover .tooltip,
 .showOnHover:focus .tooltip {
   display: block;

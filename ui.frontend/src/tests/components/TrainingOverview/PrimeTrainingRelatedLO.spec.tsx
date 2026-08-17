@@ -20,6 +20,7 @@ import { PrimeLearningObject } from '@models/PrimeModels';
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
+  GetTranslationsReplaced: (key: string) => key,
 }));
 
 jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', { 'data-testid': 'bookmark-icon' }) }));

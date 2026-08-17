@@ -444,6 +444,8 @@
   "alm.text.bookmark": "Bookmark",
   "alm.text.add.to.list": "Add to saved list",
   "alm.text.remove.from.list": "Remove from saved list",
+  "alm.text.add.to.list.aria": "Add to saved list ${name}",
+  "alm.text.remove.from.list.aria": "Remove from saved list ${name}",
   "alm.text.noRating.listView": "Rating : NR",
   "alm.text.resources": "Resources",
   "alm.text.unenroll.certification": "Unenroll from ||CERTIFICATION||",

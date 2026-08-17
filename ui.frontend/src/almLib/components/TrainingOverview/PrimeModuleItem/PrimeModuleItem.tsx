@@ -693,11 +693,11 @@ const PrimeModuleItem: React.FC<{
   // would otherwise be greyed out under a disabled affordance.
   const isModuleActionInert: boolean = Boolean(
     isClassroomOrVC &&
-      !isRootLoUnenrolled &&
-      !hasPendingPrerequisites &&
-      loResourceGrade.completed &&
-      loResourceGrade.hasPassed &&
-      !showFileSubmission()
+    !isRootLoUnenrolled &&
+    !hasPendingPrerequisites &&
+    loResourceGrade.completed &&
+    loResourceGrade.hasPassed &&
+    !showFileSubmission()
   );
 
   const checklistStatusCheck = (status: string) => {

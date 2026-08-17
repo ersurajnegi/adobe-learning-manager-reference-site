@@ -49,6 +49,7 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
+  GetTranslationsReplaced: (key: string, params: any) => `${key} ${JSON.stringify(params)}`,
   getPreferredLocalizedMetadata: (metadata: any) => metadata?.[0] || {},
 }));
 
@@ -66,7 +67,9 @@ jest.mock('@utils/lo-utils', () => ({
   checkIsLockedForDisplay: () => false,
 }));
 
-jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: () => '<svg>Error</svg>' }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({
+  ERROR_ICON_SVG: () => '<svg>Error</svg>',
+}));
 
 jest.mock('@components/TrainingOverview/PrimeTrainingItemContainerHeader', () => ({
   PrimeTrainingItemContainerHeader: ({ name }: any) => (
@@ -98,7 +101,7 @@ const createMockInstance = (id: string, name: string): PrimeLearningObjectInstan
     enrollmentDeadline: '',
     unenrollmentDeadline: '',
     seatLimit: 0,
-  } as any);
+  }) as any;
 
 const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
   ({
@@ -130,7 +133,7 @@ const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
     prerequisiteLOs: [],
     prequisiteConstraints: [],
     ...overrides,
-  } as any);
+  }) as any;
 
 const defaultProps = {
   training: createMockTraining(),
@@ -215,6 +218,19 @@ describe('PrimeCourseItemContainer', () => {
 
       fireEvent.click(btn);
       expect(screen.queryByTestId('course-overview')).toBeNull();
+    });
+
+    it('collapseButton_hasAriaExpandedAndLabel_reflectingState', () => {
+      const { container } = renderComponent();
+      const btn = getCollapseButton(container);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'false');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.expandModulesAria');
+
+      fireEvent.click(btn);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'true');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.collapseModulesAria');
     });
 
     it('courseInstanceMapping_matchingTrainingId_startsExpanded', () => {

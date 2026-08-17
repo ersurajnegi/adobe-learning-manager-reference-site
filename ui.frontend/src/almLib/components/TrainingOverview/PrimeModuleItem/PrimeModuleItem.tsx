@@ -684,6 +684,22 @@ const PrimeModuleItem: React.FC<{
     return isEnrolled && loResource.submissionEnabled && canPlay;
   };
 
+  // A completed + passed classroom/VC module with no in-app player is inert:
+  // mark it disabled AND gate the handlers (see render) so aria-disabled matches
+  // a genuinely non-interactive control (WCAG 4.1.2, CPRIME-104856). Narrow on
+  // purpose (completed && hasPassed, not canPlay) so the guest/locked/prereq
+  // handler branches never overlap and stay live. Exclude modules that still
+  // expose a live file-submission control (Upload/Change stays operable), which
+  // would otherwise be greyed out under a disabled affordance.
+  const isModuleActionInert: boolean = Boolean(
+    isClassroomOrVC &&
+    !isRootLoUnenrolled &&
+    !hasPendingPrerequisites &&
+    loResourceGrade.completed &&
+    loResourceGrade.hasPassed &&
+    !showFileSubmission()
+  );
+
   const checklistStatusCheck = (status: string) => {
     return (
       loResource.checklistEvaluationStatus &&
@@ -1313,12 +1329,19 @@ const PrimeModuleItem: React.FC<{
         data-automationid={`${name}-module-container`}
       >
         <div
-          className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor}`}
+          className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor} ${
+            isModuleActionInert ? styles.moduleActionInert : ''
+          }`}
           tabIndex={0}
           data-test={loResource.id}
+          // Handlers stay attached; for an inert (completed+passed classroom/VC)
+          // module resourceClickHandler is already a no-op, so aria-disabled is
+          // used purely as the "unavailable" announcement (WCAG 4.1.2, 104856)
+          // without leaving a focusable control that has no handler at all.
           onClick={resourceClickHandler}
           onKeyDown={keyDownHandler}
           role="button"
+          aria-disabled={isModuleActionInert || undefined}
           data-automationid={`${name}-module-header`}
           aria-describedby={
             loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined

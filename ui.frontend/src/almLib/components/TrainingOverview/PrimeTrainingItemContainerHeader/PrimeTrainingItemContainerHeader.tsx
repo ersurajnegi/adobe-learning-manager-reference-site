@@ -184,6 +184,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     if (
       event.target?.id !== 'navigate-to-training' &&
       event.target?.id !== 'complete-prerequisite' &&
+      !event.target?.classList?.contains(styles.card) &&
       !isprerequisiteLO
     ) {
       // Blocking player launch in case of flex lp
@@ -397,14 +398,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
         )}
       </div>
       <div className={styles.trainingDetailsContainer}>
-        <button
+        {/* Decorative thumbnail: kept out of the a11y tree (no id, tabIndex, or
+            role) so the title button below is the single keyboard/screen-reader
+            nav control. A mouse click bubbles to the container's loClickHandler,
+            which routes styles.card clicks to navigation (same destination as the
+            title) — this restores the click-the-image affordance without a
+            duplicate tab stop or the old duplicate id="navigate-to-training". */}
+        <div
           className={`${styles.card} ${isDefaultTileIcon && styles.defaultCardTiles}`}
           style={{ ...listThumbnailBgStyle }}
-          onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
-          id={'navigate-to-training'}
-          tabIndex={-1}
-        ></button>
+        ></div>
         <div className={styles.trainingDetials}>
           {/* Change it to button and role="link" */}
           <button

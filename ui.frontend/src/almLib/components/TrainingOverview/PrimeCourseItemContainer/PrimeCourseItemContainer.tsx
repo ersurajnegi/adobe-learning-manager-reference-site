@@ -28,6 +28,7 @@ import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../
 import {
   GetTranslation,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
   getPreferredLocalizedMetadata,
 } from '../../../utils/translationService';
 import { PrimeCourseOverview } from '../PrimeCourseOverview';
@@ -587,6 +588,14 @@ const PrimeCourseItemContainer: React.FC<{
                 variant="overBackground"
                 onPress={() => setIsCollapsed(prevState => !prevState)}
                 data-automationid={`${name}-collapse`}
+                aria-label={GetTranslationsReplaced(
+                  isCollapsed
+                    ? 'alm.training.expandModulesAria'
+                    : 'alm.training.collapseModulesAria',
+                  { name },
+                  true
+                )}
+                aria-expanded={!isCollapsed}
               >
                 {isCollapsed ? <ChevronDown /> : <ChevronUp />}
               </Button>

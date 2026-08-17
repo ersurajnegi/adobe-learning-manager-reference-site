@@ -86,6 +86,13 @@ const PrimeTrainingRelatedLO: React.FC<{
             <a
               className={styles.loName}
               onClick={navigateToLoOverview}
+              onKeyDown={e => {
+                // role="link" has no href, so Enter must be wired explicitly to
+                // make the card navigable by keyboard alone (WCAG 2.1.1).
+                if (e.key === 'Enter') {
+                  navigateToLoOverview();
+                }
+              }}
               role="link"
               aria-label={relatedLOName}
               data-automationid={relatedLOName}
@@ -106,9 +113,10 @@ const PrimeTrainingRelatedLO: React.FC<{
                 className={styles.bookMark}
                 onClick={toggle}
                 data-automationid="bookmark"
-                aria-label={`${GetTranslationsReplaced('alm.text.bookmark.relatedLo', {
-                  relatedLo: relatedLOName,
-                })}`}
+                aria-label={GetTranslationsReplaced(
+                  isBookMarked ? 'alm.text.remove.from.list.aria' : 'alm.text.add.to.list.aria',
+                  { name: relatedLOName }
+                )}
               >
                 {getBookMarkIcon}
               </button>

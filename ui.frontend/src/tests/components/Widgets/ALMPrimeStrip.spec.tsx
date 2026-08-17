@@ -414,6 +414,18 @@ describe('ALMPrimeStrip', () => {
       ).not.toBeNull();
     });
 
+    it('headingLink_hasNoRoleOverride_headingSemanticsComeFromWrappingH2', () => {
+      const { container } = renderComponent();
+      const h2 = container.querySelector('h2');
+      const link = h2?.querySelector('a[data-automationid="My Learning"]');
+
+      // role="heading" on an <a> is disallowed (an interactive element can't
+      // also expose a static ARIA role) - the h2 wrapper already provides
+      // heading semantics, so the anchor must keep its native link role.
+      expect(link).not.toHaveAttribute('role');
+      expect(h2).not.toBeNull();
+    });
+
     it('seeAllLink_present_viewAllTextShown', () => {
       const { container } = renderComponent();
       // seeAllLink renders getStripLink with 'text.viewAll' key

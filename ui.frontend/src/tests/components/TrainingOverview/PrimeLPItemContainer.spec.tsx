@@ -54,6 +54,8 @@ jest.mock('@contextProviders/userContextProvider', () => ({
 jest.mock('@utils/translationService', () => ({
   getPreferredLocalizedMetadata: (metadata: any) =>
     metadata?.[0] ?? { name: '', description: '', overview: '', richTextOverview: '' },
+  GetTranslation: (key: string) => key,
+  GetTranslationsReplaced: (key: string, params: any) => `${key} ${JSON.stringify(params)}`,
 }));
 
 jest.mock('@utils/hooks', () => ({
@@ -101,7 +103,9 @@ const makeCourse = (id: string) => ({
 const baseTraining: PrimeLearningObject = {
   id: 'lp1',
   loType: 'learningProgram',
-  localizedMetadata: [{ locale: 'en-US', name: 'Test LP', description: '', overview: '', richTextOverview: '' }],
+  localizedMetadata: [
+    { locale: 'en-US', name: 'Test LP', description: '', overview: '', richTextOverview: '' },
+  ],
   instances: [{ id: 'lp1-i1', isFlexible: false, localizedMetadata: [] }],
   sections: [
     {
@@ -181,13 +185,28 @@ describe('PrimeLPItemContainer', () => {
 
       expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
     });
+
+    it('collapseToggle_hasAriaExpandedAndLabel_reflectingState', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+      const toggle = screen.getByRole('button');
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(toggle.getAttribute('aria-label')).toContain('alm.training.expandModulesAria');
+
+      userEvent.click(toggle);
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle.getAttribute('aria-label')).toContain('alm.training.collapseModulesAria');
+    });
   });
 
   describe('Section labels', () => {
     it('optionalSection_showsOptionalLabel', () => {
       const training = {
         ...baseTraining,
-        sections: [{ id: 's1', mandatory: false, mandatoryLOCount: 0, loIds: ['c1'], localizedMetadata: [] }],
+        sections: [
+          { id: 's1', mandatory: false, mandatoryLOCount: 0, loIds: ['c1'], localizedMetadata: [] },
+        ],
       };
       render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
       userEvent.click(screen.getByRole('button'));
@@ -199,7 +218,13 @@ describe('PrimeLPItemContainer', () => {
       const training = {
         ...baseTraining,
         sections: [
-          { id: 's1', mandatory: true, mandatoryLOCount: 1, loIds: ['c1', 'c2'], localizedMetadata: [] },
+          {
+            id: 's1',
+            mandatory: true,
+            mandatoryLOCount: 1,
+            loIds: ['c1', 'c2'],
+            localizedMetadata: [],
+          },
         ],
       };
       render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
@@ -229,7 +254,13 @@ describe('PrimeLPItemContainer', () => {
       const training = {
         ...baseTraining,
         sections: [
-          { id: 's1', mandatory: true, mandatoryLOCount: 1, loIds: ['c1', 'c2'], localizedMetadata: [] },
+          {
+            id: 's1',
+            mandatory: true,
+            mandatoryLOCount: 1,
+            loIds: ['c1', 'c2'],
+            localizedMetadata: [],
+          },
         ],
       };
       render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
@@ -276,7 +307,11 @@ describe('PrimeLPItemContainer', () => {
     it('trainingIsSubLoOrderEnforced_childrenReceiveOrderEnforcedTrue', () => {
       const training = { ...baseTraining, isSubLoOrderEnforced: true };
       render(
-        <PrimeLPItemContainer {...baseProps} training={training as any} parentHasSubLoOrderEnforced={false} />
+        <PrimeLPItemContainer
+          {...baseProps}
+          training={training as any}
+          parentHasSubLoOrderEnforced={false}
+        />
       );
       userEvent.click(screen.getByRole('button'));
 
@@ -303,7 +338,13 @@ describe('PrimeLPItemContainer', () => {
       const training = {
         ...baseTraining,
         sections: [
-          { id: 's1', mandatory: true, mandatoryLOCount: 2, loIds: ['c2', 'c1'], localizedMetadata: [] },
+          {
+            id: 's1',
+            mandatory: true,
+            mandatoryLOCount: 2,
+            loIds: ['c2', 'c1'],
+            localizedMetadata: [],
+          },
         ],
       };
       render(<PrimeLPItemContainer {...baseProps} training={training as any} />);

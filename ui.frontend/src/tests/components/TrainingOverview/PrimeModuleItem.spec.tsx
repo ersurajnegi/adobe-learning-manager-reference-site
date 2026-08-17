@@ -569,6 +569,124 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Module action inert state (aria-disabled) — classroom/VC modules', () => {
+    const passedGrade = {
+      id: 'resource-1_grade',
+      hasPassed: true,
+      completed: true,
+      dateStarted: '2024-01-01',
+    };
+    const renderVC = (props = {}) =>
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+          {...props}
+        />
+      );
+
+    it('enrolledCompletedPassedVC_isAnnouncedUnavailable_clickIsNoOp', () => {
+      // Completed+passed classroom/VC has no further action → announced unavailable
+      // via aria-disabled. Handlers stay attached (no focusable dead control), but
+      // itemClickHandler is a genuine no-op for classroom/VC, so click/Enter launch
+      // nothing (WCAG 4.1.2, CPRIME-104856).
+      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: false });
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+      const launchPlayerHandler = jest.fn();
+
+      const { container } = renderVC({ launchPlayerHandler });
+      const header = container.querySelector('[data-test="resource-1"]')!;
+
+      expect(header).toHaveAttribute('aria-disabled', 'true');
+      userEvent.click(header);
+      fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('submissionEnabledCompletedPassedVC_isNotInert', () => {
+      // A completed+passed VC that still exposes a live file-submission control is
+      // NOT actionless, so it must not be marked inert — otherwise the operable
+      // Upload/Change control sits under a disabled/greyed affordance (WCAG 4.1.2).
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          submissionEnabled: true,
+        },
+      });
+
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('notEnrolledVC_isNotInert', () => {
+      // Enrollment branch: not enrolled => not inert.
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue({ state: 'ACTIVE', loResourceGrades: [] });
+
+      const { container } = renderVC();
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('canPlayButNotCompletedVC_isNotInert_clickStillShowsLockedAlert', () => {
+      // Narrowing (dropped `|| canPlay`): a playable-but-not-completed module is
+      // NOT inert, so its handler stays live and the locked-attempt alert fires.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1_grade', hasPassed: false, completed: false, dateStarted: '2024-01-01' },
+        ],
+      });
+      mockIsReattemptAllowed.mockReturnValue(false);
+      mockIsRevisitAllowed.mockReturnValue(false);
+
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          multipleAttemptEnabled: true,
+          multipleAttempt: true,
+          learnerAttemptInfo: { attemptsFinishedCount: 1 },
+        },
+      });
+      const header = container.querySelector('[data-test="resource-1"]')!;
+
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+      userEvent.click(header);
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.mqa.module.locked.message',
+        expect.anything()
+      );
+    });
+
+    it('elearningCompletedPassed_isNotInert', () => {
+      // Type gate: non-classroom/VC modules have an in-app player, never inert.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource }} />
+      );
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+  });
+
   describe('resourceClickHandler', () => {
     it('guestMode_navigateToLoggedInLOCalled_launchPlayerNotCalled', () => {
       mockGetALMConfig.mockReturnValue({ guest: true });

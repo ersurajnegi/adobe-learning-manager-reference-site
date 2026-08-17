@@ -541,7 +541,9 @@ const CalendarWidget = (props: any) => {
         col++
       ) {
         if (row === 0 && col < firstDayOfTheMonth) {
-          rowsTemplate.push(<td key={`empty-${row}-${col}`} className={styles.days}></td>);
+          rowsTemplate.push(
+            <td key={`empty-${row}-${col}`} className={styles.days} role="gridcell"></td>
+          );
         } else {
           const curDate = new Date(year, month - 1, day, 0, 0, 0, 0);
           const dayOfWeek = curDate.getDay();
@@ -563,45 +565,43 @@ const CalendarWidget = (props: any) => {
           } ${currentMonthSessions[day] ? styles.hasSession : ''}`;
           if (noOfCards === 2) {
             rowsTemplate.push(
-              <>
-                <td key={`day-${row}-${col}`} className={styles.days}>
-                  <button
-                    id={`primelxp-calendar-date-${date}`}
-                    data-automationid={`primelxp-calendar-date-${formattedDate}`}
-                    className={styles.dayButton}
-                    tabIndex={
-                      currentMonthSessions[day]
-                        ? 0
-                        : setTodayInCalendar
-                          ? isDayCurrentDate
-                            ? 0
-                            : -1
-                          : focusDates && day === 1
-                            ? 0
-                            : -1
-                    }
-                    aria-current={isDayCurrentDate ? 'date' : 'false'}
-                    onClick={e => showDetailView(e, currentMonthSessions, month, year)}
-                    data-of-day={date}
-                    aria-label={ariaLabel}
-                    aria-pressed="false"
+              <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
+                <button
+                  id={`primelxp-calendar-date-${date}`}
+                  data-automationid={`primelxp-calendar-date-${formattedDate}`}
+                  className={styles.dayButton}
+                  tabIndex={
+                    currentMonthSessions[day]
+                      ? 0
+                      : setTodayInCalendar
+                        ? isDayCurrentDate
+                          ? 0
+                          : -1
+                        : focusDates && day === 1
+                          ? 0
+                          : -1
+                  }
+                  aria-current={isDayCurrentDate ? 'date' : 'false'}
+                  onClick={e => showDetailView(e, currentMonthSessions, month, year)}
+                  data-of-day={date}
+                  aria-label={ariaLabel}
+                  aria-pressed="false"
+                >
+                  <span
+                    className={`${styles.calendarDayDouble} ${calendarDayClass}`}
+                    aria-hidden="true"
                   >
-                    <span
-                      className={`${styles.calendarDayDouble} ${calendarDayClass}`}
-                      aria-hidden="true"
-                    >
-                      {day}
-                    </span>
-                  </button>
-                </td>
-              </>
+                    {day}
+                  </span>
+                </button>
+              </td>
             );
           } else if (noOfCards === 1) {
             rowsTemplate.push(
-              <td key={`day-${row}-${col}`} className={styles.days}>
+              <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
                 <button
-                  id="primelxp-calendar-date-${date}"
-                  data-automationid="primelxp-calendar-date-${formattedDate}"
+                  id={`primelxp-calendar-date-${date}`}
+                  data-automationid={`primelxp-calendar-date-${formattedDate}`}
                   className={styles.dayButton}
                   onClick={e => showSingleCalendarDetailView(e)}
                   data-of-day={date}
@@ -632,8 +632,21 @@ const CalendarWidget = (props: any) => {
         }
       }
       if (rowsTemplate.length > 0) {
+        // Pad the trailing cells so every row exposes exactly maxColumnInACalendar
+        // gridcells. role="grid" requires each role="row" to have an equal number
+        // of children; without this the last week (and any short week) would carry
+        // fewer gridcells, which axe flags as an invalid grid structure.
+        while (rowsTemplate.length < maxColumnInACalendar) {
+          rowsTemplate.push(
+            <td
+              key={`empty-trailing-${row}-${rowsTemplate.length}`}
+              className={styles.days}
+              role="gridcell"
+            ></td>
+          );
+        }
         daysTemplate.push(
-          <tr key={`calendar-row-${row}`} style={{ display: 'flex', width: '100%' }}>
+          <tr key={`calendar-row-${row}`} role="row" style={{ display: 'flex', width: '100%' }}>
             {rowsTemplate}
           </tr>
         );
@@ -1129,16 +1142,23 @@ const CalendarWidget = (props: any) => {
         </h2>
 
         <table className={styles.calendarBody} role="grid">
-          <thead className={styles.weeksContainer}>
-            <tr className={styles.calendarWeeks}>
+          <thead className={styles.weeksContainer} role="rowgroup">
+            <tr className={styles.calendarWeeks} role="row">
               {dayOfWeek.map((day, index) => (
-                <th scope="col" className={styles.calendarWeeks} key={`${day}${index}`}>
+                <th
+                  scope="col"
+                  role="columnheader"
+                  className={styles.calendarWeeks}
+                  key={`${day}${index}`}
+                >
                   {day}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className={styles.daysContainer}>{daysTemplate}</tbody>
+          <tbody className={styles.daysContainer} role="rowgroup">
+            {daysTemplate}
+          </tbody>
         </table>
         <div className={`${styles.sessionFilter} ${styles.containerPadding}`}>
           <button

@@ -574,6 +574,10 @@ a.details {
   cursor: pointer;
 }
 
+.moduleActionInert {
+  opacity: 0.5;
+}
+
 .reattemptButtonDisabled {
   background-color: transparent;
   border-color: transparent;

@@ -538,24 +538,21 @@ describe('PrimeTrainingItemContainerHeader', () => {
   });
 
   describe('Decorative thumbnail (CPRIME-104947)', () => {
-    it('thumbnail_isNonInteractive_andInert_evenForEnrolledCourse', () => {
-      // The thumbnail must be a plain non-interactive element with no
-      // id="navigate-to-training" (the id the ancestor onClickHandler keys on)
-      // so it is not a mouse-only nav target without a keyboard equivalent
-      // (WCAG 2.1.1); the adjacent title button is the single control. It must
-      // also be genuinely inert: stopPropagation keeps a thumbnail click from
-      // bubbling to the container handler (which, for an enrolled course, would
-      // otherwise hit the launch-player branch).
+    it('thumbnail_isDecorativeForAT_butNavigatesOnMouseClick', () => {
+      // The thumbnail is kept out of the a11y tree — no id="navigate-to-training"
+      // (which would duplicate the title button's id), no tabIndex, no button role
+      // — so the title button is the single keyboard/screen-reader nav control
+      // (WCAG 2.1.1). A mouse click still navigates (restored affordance): it
+      // bubbles to the container handler, which routes styles.card clicks to
+      // navigation — the same destination as the title, NOT the launch player.
       const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
       const { getALMObject } = require('../../../almLib/utils/global');
-      const navOverview = jest.fn();
-      const navInstance = jest.fn();
+      const mockNavigateToOverview = jest.fn();
       getALMObject.mockReturnValue({
-        navigateToInstancePage: navInstance,
-        navigateToTrainingOverviewPage: navOverview,
+        navigateToInstancePage: jest.fn(),
+        navigateToTrainingOverviewPage: mockNavigateToOverview,
       });
 
-      // Enrolled course => without stopPropagation a bubbled click would launch the player.
       const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
       const launchPlayerHandler = jest.fn();
       const { container } = renderComponent({
@@ -565,15 +562,16 @@ describe('PrimeTrainingItemContainerHeader', () => {
       });
       const thumbnail = container.querySelector('[data-automationid="Test Course-lo-card"]')!;
 
+      // decorative for assistive tech
       expect(thumbnail.tagName).not.toBe('BUTTON');
       expect(thumbnail).not.toHaveAttribute('id');
       expect(thumbnail).not.toHaveAttribute('tabindex');
 
+      // mouse click navigates to the same destination as the title, not the player
       fireEvent.click(thumbnail);
-      expect(launchPlayerHandler).not.toHaveBeenCalled(); // did not launch the player
-      expect(pushToBreadcrumbPath).not.toHaveBeenCalled(); // did not navigate
-      expect(navOverview).not.toHaveBeenCalled();
-      expect(navInstance).not.toHaveBeenCalled();
+      expect(mockNavigateToOverview).toHaveBeenCalledWith('course123', 'instance123');
+      expect(pushToBreadcrumbPath).toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
   });
 });

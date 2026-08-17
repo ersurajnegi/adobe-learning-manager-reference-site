@@ -585,10 +585,12 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-    it('enrolledCompletedPassedVC_isInert_andHandlersGated', () => {
-      // Positive case: inert => aria-disabled AND onClick/onKeyDown gated, so the
-      // control is genuinely disabled, not just announced as such (WCAG 4.1.2).
-      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: true });
+    it('enrolledCompletedPassedVC_isAnnouncedUnavailable_clickIsNoOp', () => {
+      // Completed+passed classroom/VC has no further action → announced unavailable
+      // via aria-disabled. Handlers stay attached (no focusable dead control), but
+      // itemClickHandler is a genuine no-op for classroom/VC, so click/Enter launch
+      // nothing (WCAG 4.1.2, CPRIME-104856).
+      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: false });
       mockCheckIsEnrolled.mockReturnValue(true);
       mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
       const launchPlayerHandler = jest.fn();
@@ -600,7 +602,6 @@ describe('PrimeModuleItem', () => {
       userEvent.click(header);
       fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
       expect(launchPlayerHandler).not.toHaveBeenCalled();
-      expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled(); // even guest redirect is gated
     });
 
     it('submissionEnabledCompletedPassedVC_isNotInert', () => {

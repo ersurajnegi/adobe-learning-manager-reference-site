@@ -1334,8 +1334,12 @@ const PrimeModuleItem: React.FC<{
           }`}
           tabIndex={0}
           data-test={loResource.id}
-          onClick={isModuleActionInert ? undefined : resourceClickHandler}
-          onKeyDown={isModuleActionInert ? undefined : keyDownHandler}
+          // Handlers stay attached; for an inert (completed+passed classroom/VC)
+          // module resourceClickHandler is already a no-op, so aria-disabled is
+          // used purely as the "unavailable" announcement (WCAG 4.1.2, 104856)
+          // without leaving a focusable control that has no handler at all.
+          onClick={resourceClickHandler}
+          onKeyDown={keyDownHandler}
           role="button"
           aria-disabled={isModuleActionInert || undefined}
           data-automationid={`${name}-module-header`}

@@ -30,6 +30,10 @@ const ALMTooltip: React.FC<{
       className={styles.showOnHover}
       aria-label={GetTranslation('text.moreInformation')}
       aria-describedby={tooltipId}
+      // This trigger can render inside a clickable ancestor (e.g. a module
+      // header with role="button"); stop the click so opening the tooltip never
+      // bubbles up and triggers the ancestor's action (e.g. launching the player).
+      onClick={e => e.stopPropagation()}
     >
       {<ALM_TOOLTIP />}
       <span className={styles.tooltip}>

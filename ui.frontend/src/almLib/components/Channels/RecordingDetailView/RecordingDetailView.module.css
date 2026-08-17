@@ -34,8 +34,8 @@ governing permissions and limitations under the License.
   position: relative;
   width: 100%;
   min-height: 190px;
-  /* Rounded corners to match the strip/grid recording cards (--evc-card-radius 12px). */
-  border-radius: 12px;
+  /* Rounded corners to match the strip/grid recording cards. */
+  border-radius: var(--evc-card-radius);
   overflow: hidden;
   /* Stacking context so .heroPattern (z-index -1) sits above this gradient
      background but below .heroContent. */
@@ -63,9 +63,9 @@ governing permissions and limitations under the License.
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--evc-accent-c) 22%, #0d0a14) 0%,
-      color-mix(in srgb, var(--evc-accent-c) 12%, #0a0910) 46%,
-      color-mix(in srgb, var(--evc-accent-c) 6%, #060509) 100%
+      color-mix(in srgb, var(--evc-accent-c) 22%, var(--evc-thumb-gradient-dark-1)) 0%,
+      color-mix(in srgb, var(--evc-accent-c) 12%, var(--evc-thumb-gradient-dark-2)) 46%,
+      color-mix(in srgb, var(--evc-accent-c) 6%, var(--evc-thumb-gradient-dark-3)) 100%
     );
 }
 

@@ -591,16 +591,29 @@ describe('PrimeTrainingCardV2', () => {
   describe('jobAid icons', () => {
     const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
 
-    it('shows add icon for unenrolled jobAid', () => {
+    it('shows add icon for unenrolled jobAid, as a <button> with a discernible name', () => {
       mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
       expect(screen.queryByText('ADD_BUTTON_SVG')).not.toBeNull();
+
+      // Pin the CPRIME-104919 fix: the action icon is a real <button> (not the old
+      // <a role="button">) and exposes a discernible name via aria-label. getByRole
+      // resolves the name from the aria-label, so both are asserted at once.
+      const addBtn = screen.getByRole('button', {
+        name: 'alm.overview.job.aid.add.from.list Test Course',
+      });
+      expect(addBtn.tagName).toBe('BUTTON');
     });
 
-    it('shows remove icon for enrolled jobAid', () => {
+    it('shows remove icon for enrolled jobAid, as a <button> with a discernible name', () => {
       mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
       expect(screen.queryByText('JOBAID_CARD_REMOVE')).not.toBeNull();
+
+      const removeBtn = screen.getByRole('button', {
+        name: 'alm.overview.job.aid.remove.from.list Test Course',
+      });
+      expect(removeBtn.tagName).toBe('BUTTON');
     });
   });
 

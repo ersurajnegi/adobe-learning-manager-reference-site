@@ -333,19 +333,6 @@ const PrimeModuleItem: React.FC<{
 
   const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
 
-  // An enrolled classroom/VC module that is already completed + passed has no
-  // further action (no in-app player), so mark it disabled AND gate the handlers
-  // (see render) so aria-disabled matches a genuinely inert control (WCAG 4.1.2).
-  // Narrow on purpose (completed && hasPassed, not canPlay) so the guest/locked/
-  // prereq handler branches never overlap with this state and stay live.
-  const isModuleActionInert: boolean = Boolean(
-    isClassroomOrVC &&
-    !isRootLoUnenrolled &&
-    !hasPendingPrerequisites &&
-    loResourceGrade.completed &&
-    loResourceGrade.hasPassed
-  );
-
   useEffect(() => {
     if (attemptsDone === undefined) {
       setAttemptsDone(0);
@@ -696,6 +683,22 @@ const PrimeModuleItem: React.FC<{
   const showFileSubmission = () => {
     return isEnrolled && loResource.submissionEnabled && canPlay;
   };
+
+  // A completed + passed classroom/VC module with no in-app player is inert:
+  // mark it disabled AND gate the handlers (see render) so aria-disabled matches
+  // a genuinely non-interactive control (WCAG 4.1.2, CPRIME-104856). Narrow on
+  // purpose (completed && hasPassed, not canPlay) so the guest/locked/prereq
+  // handler branches never overlap and stay live. Exclude modules that still
+  // expose a live file-submission control (Upload/Change stays operable), which
+  // would otherwise be greyed out under a disabled affordance.
+  const isModuleActionInert: boolean = Boolean(
+    isClassroomOrVC &&
+    !isRootLoUnenrolled &&
+    !hasPendingPrerequisites &&
+    loResourceGrade.completed &&
+    loResourceGrade.hasPassed &&
+    !showFileSubmission()
+  );
 
   const checklistStatusCheck = (status: string) => {
     return (

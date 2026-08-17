@@ -603,6 +603,28 @@ describe('PrimeModuleItem', () => {
       expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled(); // even guest redirect is gated
     });
 
+    it('submissionEnabledCompletedPassedVC_isNotInert', () => {
+      // A completed+passed VC that still exposes a live file-submission control is
+      // NOT actionless, so it must not be marked inert — otherwise the operable
+      // Upload/Change control sits under a disabled/greyed affordance (WCAG 4.1.2).
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          submissionEnabled: true,
+        },
+      });
+
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
     it('notEnrolledVC_isNotInert', () => {
       // Enrollment branch: not enrolled => not inert.
       mockCheckIsEnrolled.mockReturnValue(false);

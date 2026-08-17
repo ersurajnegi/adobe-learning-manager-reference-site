@@ -566,34 +566,34 @@ const CalendarWidget = (props: any) => {
           if (noOfCards === 2) {
             rowsTemplate.push(
               <td key={`day-${row}-${col}`} className={styles.days} role="gridcell">
-                  <button
-                    id={`primelxp-calendar-date-${date}`}
-                    data-automationid={`primelxp-calendar-date-${formattedDate}`}
-                    className={styles.dayButton}
-                    tabIndex={
-                      currentMonthSessions[day]
-                        ? 0
-                        : setTodayInCalendar
-                          ? isDayCurrentDate
-                            ? 0
-                            : -1
-                          : focusDates && day === 1
-                            ? 0
-                            : -1
-                    }
-                    aria-current={isDayCurrentDate ? 'date' : 'false'}
-                    onClick={e => showDetailView(e, currentMonthSessions, month, year)}
-                    data-of-day={date}
-                    aria-label={ariaLabel}
-                    aria-pressed="false"
+                <button
+                  id={`primelxp-calendar-date-${date}`}
+                  data-automationid={`primelxp-calendar-date-${formattedDate}`}
+                  className={styles.dayButton}
+                  tabIndex={
+                    currentMonthSessions[day]
+                      ? 0
+                      : setTodayInCalendar
+                        ? isDayCurrentDate
+                          ? 0
+                          : -1
+                        : focusDates && day === 1
+                          ? 0
+                          : -1
+                  }
+                  aria-current={isDayCurrentDate ? 'date' : 'false'}
+                  onClick={e => showDetailView(e, currentMonthSessions, month, year)}
+                  data-of-day={date}
+                  aria-label={ariaLabel}
+                  aria-pressed="false"
+                >
+                  <span
+                    className={`${styles.calendarDayDouble} ${calendarDayClass}`}
+                    aria-hidden="true"
                   >
-                    <span
-                      className={`${styles.calendarDayDouble} ${calendarDayClass}`}
-                      aria-hidden="true"
-                    >
-                      {day}
-                    </span>
-                  </button>
+                    {day}
+                  </span>
+                </button>
               </td>
             );
           } else if (noOfCards === 1) {

@@ -56,9 +56,12 @@ interface RecordingDetailViewProps {
   onLikeToggled?: () => void;
   onViewTracked?: () => void;
   viewedAtMs?: number;
-  /** Decorative SVG pattern URL overlaid on the hero gradient, right-aligned.
-   *  Selected app-side (from recordingId) and passed in so the pattern assets stay
-   *  in the dashboard app rather than being duplicated into almLib. */
+  /** Optional override for the hero's decorative pattern — a right-aligned SVG URL
+   *  selected app-side from `recordingId`, so the dashboard can swap in its own
+   *  pattern asset set. When omitted, the hero falls back to `recording.thumbUrl`,
+   *  which almLib already computes as a self-contained data-URI pattern (see
+   *  `computeThumbSvg`/`patternIndexForId` in `utils/channelUtils.ts`) — so the
+   *  hero keeps working exactly as it did before this prop existed. */
   patternUrl?: string;
 }
 
@@ -133,11 +136,19 @@ const RecordingDetailView = ({
         </Breadcrumbs>
 
         {/* Hero banner — accent gradient + right-aligned SVG pattern overlay,
-            matching the strip/grid recording cards (accent = recording.titleBg,
-            pattern passed in via patternUrl). */}
+            matching the strip/grid recording cards (accent = recording.titleBg).
+            The pattern itself defaults to recording.thumbUrl — almLib's own
+            self-computed data-URI pattern (computeThumbSvg/patternIndexForId) —
+            so the hero renders a pattern with zero app-side wiring, same as
+            before this prop existed; patternUrl only overrides it. */}
         <div className={styles.hero} style={{ '--evc-accent': recording.titleBg } as CSSProperties}>
-          {patternUrl && (
-            <img className={styles.heroPattern} src={patternUrl} alt="" aria-hidden="true" />
+          {(patternUrl || recording.thumbUrl) && (
+            <img
+              className={styles.heroPattern}
+              src={patternUrl || recording.thumbUrl}
+              alt=""
+              aria-hidden="true"
+            />
           )}
           <div className={styles.heroContent}>
             {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
@@ -178,6 +189,7 @@ const RecordingDetailView = ({
 
               <TooltipTrigger delay={0}>
                 <ToggleButton
+                  staticColor="white"
                   isEmphasized
                   isSelected={!!stats?.isLiked}
                   isDisabled={isLiking || !canLike}

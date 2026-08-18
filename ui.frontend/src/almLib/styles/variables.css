@@ -98,6 +98,14 @@ governing permissions and limitations under the License.
   --evc-palette-6-title-bg: #1580c7;
   --evc-palette-7-title-bg: #4a4a4a;
   --evc-palette-title-text: #ffffff;
+
+  /* EVC channel thumbnail/card geometry + gradient base — shared with the
+     dashboard app's strip/grid recording cards (Channels.module.css
+     --evc-card-radius etc.) so the two stay visually in sync. */
+  --evc-card-radius: 12px;
+  --evc-thumb-gradient-dark-1: #0d0a14;
+  --evc-thumb-gradient-dark-2: #0a0910;
+  --evc-thumb-gradient-dark-3: #060509;
 }
 body {
   margin: 0;

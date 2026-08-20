@@ -28,6 +28,8 @@ governing permissions and limitations under the License.
   gap: 8px;
   text-align: center;
   padding: 16px;
+  max-width: 100%;
+  white-space: normal;
 }
 
 .iconWrapper {

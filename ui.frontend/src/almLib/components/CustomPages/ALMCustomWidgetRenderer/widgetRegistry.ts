@@ -95,4 +95,5 @@ widgetRegistry.registerWidget(WidgetType.COMPLIANCE, ALMCompliance as WidgetComp
 widgetRegistry.registerWidget(WidgetType.SOCIAL, ALMSocialLearning as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.LEADERBOARD, ALMLeaderboard as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.MYLEARNING, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.BOOKMARKS, ALMCoursePathWidget as WidgetComponentType);
 export { widgetRegistry };

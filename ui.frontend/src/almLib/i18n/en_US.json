@@ -894,7 +894,7 @@
   "alm.failed.to.bookmark": "Failed to save ||COURSE||",
   "alm.failed.to.undo.bookmark": "Failed to undo saved ||COURSE||",
   "alm.widget.bookmarks.empty.title": "Nothing saved yet",
-  "alm.widget.bookmarks.empty.description": "Bookmark |||COURSE||| and |||LEARNING_PATH||| to build your own personal library.",
+  "alm.widget.bookmarks.empty.description": "Bookmark |||COURSE|||, |||LEARNING_PATH|||, and |||CERTIFICATION||| to build your own personal library.",
   "alm.widget.bookmarks.empty.browseCatalog": "Browse ||CATALOG||",
   "action.undo": "Undo",
   "prl.start.heading": "Build on your expertise with our tailored learning recommendations.",

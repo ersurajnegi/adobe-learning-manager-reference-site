@@ -34,8 +34,8 @@ import { WidgetMap } from '../../models/CustomPages';
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
-  GetCatalogPageLinkWithBookmarks,
   GetMyLearningPageLink,
+  GetSavedByMePageLink,
   GetSkillsPageLink,
   GetVirtualCoachPageLink,
   SendLinkEvent,
@@ -626,7 +626,7 @@ export function getHeading(
       break;
     case WidgetType.BOOKMARKS:
       name = GetTranslation('myBookmarks', true);
-      link = `${GetCatalogPageLinkWithBookmarks()}`;
+      link = `${GetSavedByMePageLink()}`;
       automationid = 'primelxp-myBookmarks';
       break;
     // case WidgetType.SEARCH:
@@ -1133,6 +1133,7 @@ const navigateToPageHandler = async (
   const almObject = getALMObject();
   const navigationMap: Record<string, () => void> = {
     MYLEARNING: () => almObject.navigateToMyLearningPage(),
+    SAVED_BY_ME: () => almObject.navigateToSavedByMePage?.(),
     CATALOG: () => almObject.navigateToCatalogPage(),
     SKILLS: () => almObject.navigateToSkillsPage(),
     HOME: () => almObject.navigateToHomePage(),

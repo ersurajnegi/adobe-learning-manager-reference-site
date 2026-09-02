@@ -111,7 +111,7 @@ describe('showDownloadButton', () => {
   });
 
   describe('CR/VC exclusivity gating', () => {
-    const LIVE_SESSION_TYPES = ['Classroom', 'Virtual Classroom'];
+    const LIVE_SESSION_TYPES = ['Classroom', 'Virtual Classroom', 'Activity'];
 
     const instanceWithContentTypes = (...contentTypes: string[]) =>
       makeInstance({
@@ -136,6 +136,72 @@ describe('showDownloadButton', () => {
         const instance = instanceWithContentTypes('HTML', contentType);
         const lo = makeLo({ instances: [instance] });
         expect(showDownloadButton(account, lo, instance)).toBe(true);
+      }
+    );
+
+    it.each(LIVE_SESSION_TYPES)(
+      'hides a learning program when a sub-LO is exclusively %s',
+      contentType => {
+        const lo = makeLo({
+          loType: 'learningProgram',
+          subLOs: [
+            {
+              prerequisiteLOs: [],
+              instances: [instanceWithContentType(contentType)],
+            },
+          ],
+        });
+        expect(showDownloadButton(account, lo, lo.instances[0])).toBe(false);
+      }
+    );
+
+    it.each(LIVE_SESSION_TYPES)(
+      'does not hide a learning program when a sub-LO mixes %s with downloadable content',
+      contentType => {
+        const lo = makeLo({
+          loType: 'learningProgram',
+          subLOs: [
+            { prerequisiteLOs: [], instances: [instanceWithContentTypes('HTML', contentType)] },
+          ],
+        });
+        expect(showDownloadButton(account, lo, lo.instances[0])).toBe(true);
+      }
+    );
+
+    it.each(LIVE_SESSION_TYPES)(
+      'returns false when Content is exclusively %s even if a Pre Work module has downloadable content',
+      contentType => {
+        const instance = makeInstance({
+          loResources: [
+            { loResourceType: 'Content', resources: [makeResource(contentType)] },
+            { loResourceType: 'Pre Work', resources: [makeResource('HTML')] },
+          ],
+        });
+        const lo = makeLo({ instances: [instance] });
+        expect(showDownloadButton(account, lo, instance)).toBe(false);
+      }
+    );
+
+    it.each(LIVE_SESSION_TYPES)(
+      'hides a learning program when a sub-LO has Content exclusively %s even if a Pre Work module has downloadable content',
+      contentType => {
+        const lo = makeLo({
+          loType: 'learningProgram',
+          subLOs: [
+            {
+              prerequisiteLOs: [],
+              instances: [
+                makeInstance({
+                  loResources: [
+                    { loResourceType: 'Content', resources: [makeResource(contentType)] },
+                    { loResourceType: 'Pre Work', resources: [makeResource('HTML')] },
+                  ],
+                }),
+              ],
+            },
+          ],
+        });
+        expect(showDownloadButton(account, lo, lo.instances[0])).toBe(false);
       }
     );
   });

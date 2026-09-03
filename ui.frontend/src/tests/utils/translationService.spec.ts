@@ -34,6 +34,7 @@ import {
   setupCustomPageTranslations,
   langMap,
   availableLanguages,
+  getExperienceLeagueUrl,
 } from '@utils/translationService';
 import { PrimeAccountTerminology, PrimePage } from '@models/PrimeModels';
 import { CustomPageConfig } from '../../models';
@@ -1112,5 +1113,69 @@ describe('translationService', () => {
       });
       expect(result).toBe('${nested} value');
     });
+  });
+
+  describe('getExperienceLeagueUrl', () => {
+    const mockGetALMConfig = require('@utils/global').getALMConfig;
+
+    afterEach(() => {
+      mockGetALMConfig.mockReturnValue({ locale: 'en-US' });
+    });
+
+    // UI locale -> ExperienceLeague locale-directory segment. These differ from adobe.com/go's
+    // short codes (ja not jp, zh-hans/zh-hant not cn); each directory was confirmed to exist for
+    // ALM docs on experienceleague.adobe.com.
+    it.each([
+      ['fr-FR', 'fr'],
+      ['fr-CA', 'fr'],
+      ['de-DE', 'de'],
+      ['es-ES', 'es'],
+      ['it-IT', 'it'],
+      ['pt-BR', 'pt-br'],
+      ['ja-JP', 'ja'],
+      ['ko-KR', 'ko'],
+      ['zh-CN', 'zh-hans'],
+      ['zh-TW', 'zh-hant'],
+      ['nl-NL', 'nl'],
+      ['sv-SE', 'sv'],
+    ])('maps %s to the ExperienceLeague segment %s', (locale, segment) => {
+      mockGetALMConfig.mockReturnValue({ locale });
+      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
+        `https://experienceleague.adobe.com/${segment}/docs/learning-manager/using/learner/badges`
+      );
+    });
+
+    it('is generic across article paths, not tied to one article', () => {
+      mockGetALMConfig.mockReturnValue({ locale: 'de-DE' });
+      expect(getExperienceLeagueUrl('learning-manager/using/admin/settings')).toBe(
+        'https://experienceleague.adobe.com/de/docs/learning-manager/using/admin/settings'
+      );
+    });
+
+    it('falls back to English when no locale is configured', () => {
+      mockGetALMConfig.mockReturnValue({ locale: '' });
+      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
+        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges'
+      );
+    });
+
+    it('handles underscore-delimited locales (e.g. fr_FR)', () => {
+      mockGetALMConfig.mockReturnValue({ locale: 'fr_FR' });
+      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
+        'https://experienceleague.adobe.com/fr/docs/learning-manager/using/learner/badges'
+      );
+    });
+
+    // These locales have no ExperienceLeague directory for ALM docs (confirmed 404 site-wide) and
+    // fall back to English.
+    it.each(['hi-IN', 'ru-RU', 'pl-PL', 'tr-TR', 'nb-NO', 'id-ID', 'zz-ZZ', 'xx-XX'])(
+      'falls back to English for the unsupported locale %s',
+      locale => {
+        mockGetALMConfig.mockReturnValue({ locale });
+        expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
+          'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges'
+        );
+      }
+    );
   });
 });

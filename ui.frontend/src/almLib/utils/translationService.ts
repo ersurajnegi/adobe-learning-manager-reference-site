@@ -226,6 +226,45 @@ export function getBrowserLocale(): string {
   return language || ENGLISH_LOCALE;
 }
 
+const EXPERIENCE_LEAGUE_BASE = 'https://experienceleague.adobe.com';
+
+/**
+ * UI locale -> experienceleague.adobe.com locale-directory segment. Note these differ from the
+ * adobe.com/go short codes (see `getGoUrl`) — e.g. `ja` here vs `jp` there, and Chinese splits
+ * into `zh-hans` / `zh-hant`. Only locales whose ExperienceLeague `/{segment}/docs/learning-manager`
+ * directory actually exists are listed; the rest (hi-IN, ru-RU, pl-PL, tr-TR, nb-NO, id-ID, zz-ZZ)
+ * 404 site-wide for ALM docs and fall back to `en`. nl-NL and sv-SE resolve (their directories
+ * exist) but currently serve English content — kept here so the link stays valid and auto-upgrades
+ * if/when those pages are translated.
+ */
+const EXPERIENCE_LEAGUE_LOCALE_CODES: Record<string, string> = {
+  'en-US': 'en',
+  'fr-FR': 'fr',
+  'fr-CA': 'fr',
+  'de-DE': 'de',
+  'es-ES': 'es',
+  'it-IT': 'it',
+  'pt-BR': 'pt-br',
+  'ja-JP': 'ja',
+  'ko-KR': 'ko',
+  'zh-CN': 'zh-hans',
+  'zh-TW': 'zh-hant',
+  'nl-NL': 'nl',
+  'sv-SE': 'sv',
+};
+
+/**
+ * Builds a locale-aware `experienceleague.adobe.com/<locale>/docs/<articlePath>` link for the
+ * current UI locale, falling back to `en` for any locale without an ExperienceLeague directory.
+ * `articlePath` is everything after `/docs/`, e.g.
+ * `'learning-manager/using/learner/alm-learner-gradebook'`.
+ */
+export function getExperienceLeagueUrl(articlePath: string): string {
+  const locale = (getALMConfig().locale || ENGLISH_LOCALE).replace('_', '-');
+  const localeSegment = EXPERIENCE_LEAGUE_LOCALE_CODES[locale] || 'en';
+  return `${EXPERIENCE_LEAGUE_BASE}/${localeSegment}/docs/${articlePath}`;
+}
+
 export function SetupAccountTerminologies(
   accountTerminologies: PrimeAccountTerminology[] = defaultAccountTerminologies
 ): void {

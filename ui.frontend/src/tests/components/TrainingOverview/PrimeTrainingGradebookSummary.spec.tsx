@@ -24,6 +24,13 @@ jest.mock('@utils/translationService', () => ({
       .join(',');
     return paramStr ? `${key}[${paramStr}]` : key;
   },
+  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->path mapping itself is
+  // exhaustively covered in translationService.spec.ts / gradebookUtils.spec.ts; this file only
+  // needs to confirm the article path is wired through correctly, so a plain fake is enough — no
+  // jest.fn() needed (jest.config.js's resetMocks would otherwise wipe a jest.fn()'s
+  // implementation before every test).
+  getExperienceLeagueUrl: (articlePath: string) =>
+    `https://experienceleague.adobe.com/en/docs/${articlePath}`,
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
@@ -216,14 +223,16 @@ describe('PrimeTrainingGradebookSummary', () => {
       jest.useRealTimers();
     });
 
-    it('renders the Learn more link with the correct go-URL href when the popover is open', () => {
+    it('renders the Learn more link using the shared getExperienceLeagueUrl helper with the gradebook article path', () => {
       const { container } = renderSummary('NOT_STARTED');
       const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
       fireEvent.mouseEnter(btn);
       const popover = document.getElementById('gradebook-aggregate-popover')!;
       const link = popover.querySelector('a');
       expect(link).not.toBeNull();
-      expect(link!.getAttribute('href')).toBe('https://www.adobe.com/go/alm_learner_gradebook_en');
+      expect(link!.getAttribute('href')).toBe(
+        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/alm-learner-gradebook'
+      );
     });
 
     it('Learn more link opens in a new tab (target=_blank)', () => {

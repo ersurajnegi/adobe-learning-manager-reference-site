@@ -11,10 +11,12 @@ governing permissions and limitations under the License.
 */
 
 import * as translationService from '../../almLib/utils/translationService';
+import * as globalUtils from '../../almLib/utils/global';
 import {
   formatAggregateScore,
   formatGradebookPercent,
   getGradeFormLoResource,
+  getGradebookLearnMoreUrl,
   getGradebookProgressMetrics,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
@@ -66,6 +68,29 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
   } as PrimeLearningObject);
 
 describe('gradebookUtils', () => {
+  describe('getGradebookLearnMoreUrl', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    // The full locale->segment mapping and fallback behavior live in the shared
+    // getExperienceLeagueUrl (covered in translationService.spec.ts). Here we only confirm this
+    // wrapper wires the gradebook article path through it for a localized and the fallback case.
+    it('builds the localized gradebook ExperienceLeague link for a supported locale', () => {
+      jest.spyOn(globalUtils, 'getALMConfig').mockReturnValue({ locale: 'ja-JP' } as any);
+      expect(getGradebookLearnMoreUrl()).toBe(
+        'https://experienceleague.adobe.com/ja/docs/learning-manager/using/learner/alm-learner-gradebook'
+      );
+    });
+
+    it('falls back to the English gradebook article for an unsupported locale', () => {
+      jest.spyOn(globalUtils, 'getALMConfig').mockReturnValue({ locale: 'ru-RU' } as any);
+      expect(getGradebookLearnMoreUrl()).toBe(
+        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/alm-learner-gradebook'
+      );
+    });
+  });
+
   describe('getGradeFormLoResource', () => {
     it('returns undefined for missing, empty, or non-matching grades', () => {
       expect(getGradeFormLoResource('res1', undefined)).toBeUndefined();

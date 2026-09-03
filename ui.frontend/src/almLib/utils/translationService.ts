@@ -260,7 +260,12 @@ const EXPERIENCE_LEAGUE_LOCALE_CODES: Record<string, string> = {
  * `'learning-manager/using/learner/alm-learner-gradebook'`.
  */
 export function getExperienceLeagueUrl(articlePath: string): string {
-  const locale = (getALMConfig().locale || ENGLISH_LOCALE).replace('_', '-');
+  // Mirror how the UI text itself resolves its locale (see computeUserLocale in i18n/i18n.ts):
+  // config locale, then browser locale, then English. Embedded/widget hosts legitimately ship
+  // without a config locale, and there the tooltip renders in the browser locale — the link must
+  // follow it, not fall straight to /en/. getBrowserLocale returns langMap-canonical values
+  // (e.g. ja-JP) that key directly into the map.
+  const locale = (getALMConfig().locale || getBrowserLocale() || ENGLISH_LOCALE).replace('_', '-');
   const localeSegment = EXPERIENCE_LEAGUE_LOCALE_CODES[locale] || 'en';
   return `${EXPERIENCE_LEAGUE_BASE}/${localeSegment}/docs/${articlePath}`;
 }

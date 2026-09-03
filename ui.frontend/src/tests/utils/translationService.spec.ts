@@ -1152,11 +1152,42 @@ describe('translationService', () => {
       );
     });
 
-    it('falls back to English when no locale is configured', () => {
+    it('falls back to the browser locale when no config locale is set (embedded/widget hosts)', () => {
+      // The config locale is legitimately absent in embedded/widget hosts; there the UI text
+      // renders in the browser locale, so the link must follow it rather than dropping to /en/.
       mockGetALMConfig.mockReturnValue({ locale: '' });
+      const originalNavigator = window.navigator;
+      Object.defineProperty(window, 'navigator', {
+        value: { languages: ['de-DE'] },
+        writable: true,
+        configurable: true,
+      });
+      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
+        'https://experienceleague.adobe.com/de/docs/learning-manager/using/learner/badges'
+      );
+      Object.defineProperty(window, 'navigator', {
+        value: originalNavigator,
+        writable: true,
+        configurable: true,
+      });
+    });
+
+    it('falls back to English when neither config nor browser locale is available', () => {
+      mockGetALMConfig.mockReturnValue({ locale: '' });
+      const originalNavigator = window.navigator;
+      Object.defineProperty(window, 'navigator', {
+        value: { languages: [] },
+        writable: true,
+        configurable: true,
+      });
       expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
         'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges'
       );
+      Object.defineProperty(window, 'navigator', {
+        value: originalNavigator,
+        writable: true,
+        configurable: true,
+      });
     });
 
     it('handles underscore-delimited locales (e.g. fr_FR)', () => {

@@ -46,7 +46,13 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from './constants';
-import { getALMConfig, getALMObject, getALMUser, isAccAltCompletionEnabled } from './global';
+import {
+  getALMConfig,
+  getALMObject,
+  getALMUser,
+  getAuthKey,
+  isAccAltCompletionEnabled,
+} from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import {
   getPreferredLocalizedMetadata,
@@ -529,6 +535,16 @@ export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   );
   return uniqueJobAids;
 };
+
+// training/loResource.analysisLaunchUrl comes from the backend with resourceId, entityId,
+// entityType (and courseId/courseInstanceId for modules) already on it, but no locale or auth —
+// those are client-session concerns the backend has no way to know. This appends them so the
+// URL is ready to use as an iframe src.
+export const getAnalysisIframeUrl = (analysisLaunchUrl: string): string => {
+  const locale = getALMConfig().locale;
+  return `${analysisLaunchUrl}&locale=${encodeURIComponent(locale)}&${getAuthKey()}`;
+};
+
 export const getCertificationStatusMessage = (
   isExpiring: boolean,
   training: PrimeLearningObject,

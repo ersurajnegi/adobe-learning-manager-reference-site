@@ -415,6 +415,9 @@ export const BADGES_EXL_URL =
 
 export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner_gradebook_en';
 
+export const GEN_AI_USER_GUIDELINES_URL =
+  'https://www.adobe.com/legal/licenses-terms/adobe-gen-ai-user-guidelines.html';
+
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',
   'certification::adminEnrollment',

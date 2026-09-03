@@ -15,6 +15,10 @@ governing permissions and limitations under the License.
 .jobAid {
   margin-bottom: 10px;
   display: flex;
+  flex-direction: column;
+}
+.jobAidRow {
+  display: flex;
   justify-content: space-between;
 }
 .name {
@@ -57,4 +61,8 @@ governing permissions and limitations under the License.
 .jobAidIcon {
   vertical-align: text-top;
   margin-left: 4px;
+}
+
+.sessionAnalysisLink {
+  font-size: 12px;
 }

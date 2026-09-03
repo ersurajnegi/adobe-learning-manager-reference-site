@@ -24,6 +24,7 @@ import {
 } from '../../../utils/inline_svg';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { AlertType } from '../../../common/Alert/AlertDialog';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 
 const jobAidIconMap: { [key: string]: JSX.Element } = {
   AI_COACH: VIRTUAL_COACH_JOB_AID_ICON(),
@@ -46,6 +47,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
     showAlert,
   } = useJobAids(training, enrollmentHandler, () => {}, unEnrollmentHandler);
   const [almAlert] = useAlert();
+  const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
   useEffect(() => {
     if (showAlert) {
       almAlert(true, GetTranslation('alm.overview.job.aid.not.in.list', true), AlertType.error);
@@ -79,6 +81,13 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
           </span>
         )}
       </span>
+      {isEnrolled && previewAnalysisLaunchUrl && (
+        <ALMSessionAnalysisLink
+          analysisLaunchUrl={previewAnalysisLaunchUrl}
+          heading={resource.name}
+          className={styles.sessionAnalysisLink}
+        />
+      )}
     </div>
   );
 };

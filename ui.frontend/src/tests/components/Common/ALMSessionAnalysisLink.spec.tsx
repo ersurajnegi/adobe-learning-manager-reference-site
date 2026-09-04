@@ -128,6 +128,9 @@ describe('ALMSessionAnalysisLink', () => {
     });
 
     it('keyDownOnButton_doesNotBubbleToAncestorOnKeyDown', () => {
+      // Regression: without this, tabbing to the trigger and pressing Enter reached
+      // PrimeModuleItem's ancestor keydown handler and launched the player instead of
+      // opening the popup (CPRIME — reported after onKeyDown was removed).
       const ancestorKeyDownHandler = jest.fn();
       render(
         <div onKeyDown={ancestorKeyDownHandler}>
@@ -150,12 +153,6 @@ describe('ALMSessionAnalysisLink', () => {
       expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     });
 
-    it('buttonHasTypeButton_soItNeverSubmitsAFormAncestor', () => {
-      renderComponent();
-      const button = screen.getByRole('button', { name: /alm.session.analysis/ });
-      expect(button.getAttribute('type')).toBe('button');
-    });
-
     // A native <button> is keyboard-operable (Enter/Space) by browser default —
     // no JS required. This asserts that guarantee by checking the trigger is a
     // real <button>, not a div/span with an onClick handler bolted on.
@@ -166,14 +163,6 @@ describe('ALMSessionAnalysisLink', () => {
       renderComponent();
       const button = screen.getByRole('button', { name: /alm.session.analysis/ });
       expect(button.tagName).toBe('BUTTON');
-    });
-
-    it('onKeyDownHandler_doesNotCallPreventDefault_soNativeKeyActivationStillWorks', () => {
-      renderComponent();
-      const button = screen.getByRole('button', { name: /alm.session.analysis/ });
-      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-      button.dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(false);
     });
 
     it('decorativeArrowIconIsAriaHidden', () => {

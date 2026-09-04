@@ -1,0 +1,40 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import { getALMConfig } from './global';
+
+const BASE_GO_URL = 'https://www.adobe.com/go';
+
+// adobe.com/go/<key>_<suffix> only has locale variants for this fixed set of suffixes —
+// an external contract of Adobe's go-link redirect service, not something either app owns.
+// Any locale not listed here falls back to the English variant.
+const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
+  'fr-FR': 'fr',
+  'de-DE': 'de',
+  'zh-CN': 'cn',
+  'es-ES': 'es',
+  'it-IT': 'it',
+  'pt-BR': 'pt',
+  'ja-JP': 'jp',
+  'ru-RU': 'ru',
+  'ko-KR': 'kr',
+  'nl-NL': 'nl',
+  'tr-TR': 'tr',
+  'pl-PL': 'pl',
+  'nb-NO': 'no',
+  'sv-SE': 'se',
+};
+
+export const getGoUrl = (key: string): string => {
+  const locale = getALMConfig().locale;
+  const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale] || 'en';
+  return `${BASE_GO_URL}/${key}_${suffix}`;
+};

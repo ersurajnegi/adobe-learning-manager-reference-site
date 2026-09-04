@@ -33,6 +33,7 @@ import {
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ELEARNING,
+  ENGLISH_LOCALE,
   ENROLLED,
   EXTERNAL_AUTHOR,
   INCLUDE_SUBLO_INSTANCES,
@@ -541,7 +542,7 @@ export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
 // those are client-session concerns the backend has no way to know. This appends them so the
 // URL is ready to use as an iframe src.
 export const getAnalysisIframeUrl = (analysisLaunchUrl: string): string => {
-  const locale = getALMConfig().locale;
+  const locale = getALMConfig().locale || ENGLISH_LOCALE;
   return `${analysisLaunchUrl}&locale=${encodeURIComponent(locale)}&${getAuthKey()}`;
 };
 

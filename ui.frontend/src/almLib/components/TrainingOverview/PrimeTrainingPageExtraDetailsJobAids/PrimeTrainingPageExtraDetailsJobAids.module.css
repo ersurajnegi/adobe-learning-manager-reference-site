@@ -14,8 +14,6 @@ governing permissions and limitations under the License.
 /* changes for Job Aid */
 .jobAid {
   margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
 }
 .jobAidRow {
   display: flex;

@@ -679,6 +679,7 @@ describe('PrimeTrainingCardV2', () => {
 
     it('jobAidWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {
       mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
 
       wrap(
         <PrimeTrainingCardV2

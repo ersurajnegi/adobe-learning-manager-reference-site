@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useEffect, useRef } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { ActionButton, Button } from '@react-spectrum/button';
 import { ButtonGroup } from '@react-spectrum/buttongroup';
 import { Dialog, DialogTrigger } from '@react-spectrum/dialog';
@@ -17,13 +18,9 @@ import { Provider } from '@react-spectrum/provider';
 import { Heading } from '@react-spectrum/text';
 import { Content } from '@react-spectrum/view';
 import { getALMConfig, getModalColorScheme, getModalTheme } from '../../../utils/global';
+import { getGoUrl } from '../../../utils/goUrls';
 import { getAnalysisIframeUrl } from '../../../utils/lo-utils';
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-  GetTranslationsReplaced,
-} from '../../../utils/translationService';
-import { GEN_AI_USER_GUIDELINES_URL } from '../../../utils/constants';
+import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
 import { GEN_AI_DISCLAIMER_ICON } from '../../../utils/icons/GenAiDisclaimerIcon';
 import styles from './ALMViewAnalysisPopup.module.css';
 
@@ -34,22 +31,56 @@ const ALMViewAnalysisPopup: React.FC<{
   heading: string;
 }> = ({ isOpen, onClose, url, heading }) => {
   const showDialog = useRef(false);
+  // This component mounts once per training/resource row, so a hardcoded id would collide if
+  // more than one instance is ever in the DOM at once (React 17 has no useId() for a built-in
+  // per-instance id).
+  const triggerId = useRef(`sessionAnalysisTrigger-${Math.random().toString(36).slice(2)}`).current;
   const themeName = getALMConfig().themeData?.name;
   const iframeSrc = getAnalysisIframeUrl(url);
+  const aiGuidelinesUrl = getGoUrl('adobe_gen_ai_guidelines');
   const popupHeading = GetTranslationReplaced(
     'alm.overview.sessionAnalysis.heading',
     heading,
     true
   );
 
+  const renderGuidelinesLink = (chunks: React.ReactNode[]) => (
+    <a
+      className={styles.aiDisclaimerLink}
+      href={aiGuidelinesUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {chunks}
+    </a>
+  );
+
   useEffect(() => {
     if (isOpen && !showDialog.current) {
-      document.getElementById('sessionAnalysisTrigger')?.click();
+      document.getElementById(triggerId)?.click();
       showDialog.current = true;
     } else if (!isOpen) {
       showDialog.current = false;
     }
-  }, [isOpen]);
+  }, [isOpen, triggerId]);
+
+  const wrapperClickHandler = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+  };
+
+  const wrapperKeyDownHandler = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Rendered via a portal, but React's synthetic events still bubble along the
+    // component tree, not the DOM tree — without this, any keydown inside the open
+    // dialog (e.g. Enter on the Close button) would reach an ancestor's own keydown
+    // handler (e.g. PrimeModuleItem's), launching the player behind this popup.
+    event.stopPropagation();
+  };
+
+  const dialogOpenChangeHandler = (open: boolean) => {
+    if (!open) {
+      onClose();
+    }
+  };
 
   if (!isOpen) {
     return null;
@@ -63,20 +94,13 @@ const ALMViewAnalysisPopup: React.FC<{
     // resourceClickHandler), launching the player behind/after this popup.
     <div
       style={{ display: 'contents' }}
-      onClick={event => event.stopPropagation()}
-      onKeyDown={event => event.stopPropagation()}
+      onClick={wrapperClickHandler}
+      onKeyDown={wrapperKeyDownHandler}
     >
       <Provider theme={getModalTheme(themeName)} colorScheme={getModalColorScheme(themeName)}>
-        <DialogTrigger
-          type="fullscreen"
-          onOpenChange={(open: boolean) => {
-            if (!open) {
-              onClose();
-            }
-          }}
-        >
+        <DialogTrigger type="fullscreen" onOpenChange={dialogOpenChangeHandler}>
           <ActionButton
-            id="sessionAnalysisTrigger"
+            id={triggerId}
             UNSAFE_className={styles.hiddenTrigger}
             excludeFromTabOrder
             aria-hidden="true"
@@ -89,18 +113,13 @@ const ALMViewAnalysisPopup: React.FC<{
                   <span className={styles.aiDisclaimerIcon} aria-hidden="true">
                     <GEN_AI_DISCLAIMER_ICON />
                   </span>
-                  <span
-                    dangerouslySetInnerHTML={{
-                      __html: GetTranslationsReplaced(
-                        'alm.overview.sessionAnalysis.aiDisclaimerWithLink',
-                        {
-                          url: GEN_AI_USER_GUIDELINES_URL,
-                          linkClass: styles.aiDisclaimerLink,
-                        },
-                        true
-                      ),
-                    }}
-                  />
+                  <span>
+                    <FormattedMessage
+                      id="alm.overview.sessionAnalysis.aiDisclaimerWithLink"
+                      defaultMessage="This analysis is generated by AI and may occasionally be inaccurate. <link>Generative AI User Guidelines</link>"
+                      values={{ link: renderGuidelinesLink }}
+                    />
+                  </span>
                 </p>
                 <div className={styles.separator} role="separator" />
                 <div className={styles.modalBody}>

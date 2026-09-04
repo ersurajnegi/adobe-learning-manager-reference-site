@@ -1856,6 +1856,23 @@ describe('PrimeModuleItem', () => {
       expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
 
+    it('aiCoachWithAnalysisLaunchUrlButNotEnrolled_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+      mockGetEnrollment.mockReturnValue(null);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
     it('nonAiCoachWithAnalysisLaunchUrl_doesNotRenderLink', () => {
       mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
 

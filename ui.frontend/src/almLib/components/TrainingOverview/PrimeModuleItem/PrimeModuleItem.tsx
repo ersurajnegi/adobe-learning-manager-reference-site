@@ -1396,16 +1396,18 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
-                  {resource.contentType === CONTENT_TYPES.AI_COACH && previewAnalysisLaunchUrl && (
-                    <>
-                      {getSeparatorDot()}
-                      <ALMSessionAnalysisLink
-                        analysisLaunchUrl={previewAnalysisLaunchUrl}
-                        heading={name}
-                        className={styles.sessionAnalysisLink}
-                      />
-                    </>
-                  )}
+                  {resource.contentType === CONTENT_TYPES.AI_COACH &&
+                    previewAnalysisLaunchUrl &&
+                    enrollment && (
+                      <>
+                        {getSeparatorDot()}
+                        <ALMSessionAnalysisLink
+                          analysisLaunchUrl={previewAnalysisLaunchUrl}
+                          heading={name}
+                          className={styles.sessionAnalysisLink}
+                        />
+                      </>
+                    )}
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

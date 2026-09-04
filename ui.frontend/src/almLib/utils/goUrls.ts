@@ -37,6 +37,6 @@ const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
 
 export const getGoUrl = (key: string): string => {
   const locale = getALMConfig().locale || ENGLISH_LOCALE;
-  const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale];
+  const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale] || 'en';
   return `${BASE_GO_URL}/${key}_${suffix}`;
 };

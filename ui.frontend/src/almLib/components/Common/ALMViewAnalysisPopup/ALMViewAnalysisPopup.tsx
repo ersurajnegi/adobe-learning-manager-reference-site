@@ -9,7 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useRef } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { ActionButton, Button } from '@react-spectrum/button';
 import { ButtonGroup } from '@react-spectrum/buttongroup';
@@ -30,11 +29,6 @@ const ALMViewAnalysisPopup: React.FC<{
   url: string;
   heading: string;
 }> = ({ isOpen, onClose, url, heading }) => {
-  const showDialog = useRef(false);
-  // This component mounts once per training/resource row, so a hardcoded id would collide if
-  // more than one instance is ever in the DOM at once (React 17 has no useId() for a built-in
-  // per-instance id).
-  const triggerId = useRef(`sessionAnalysisTrigger-${Math.random().toString(36).slice(2)}`).current;
   const themeName = getALMConfig().themeData?.name;
   const iframeSrc = getAnalysisIframeUrl(url);
   const aiGuidelinesUrl = getGoUrl('adobe_gen_ai_guidelines');
@@ -54,15 +48,6 @@ const ALMViewAnalysisPopup: React.FC<{
       {chunks}
     </a>
   );
-
-  useEffect(() => {
-    if (isOpen && !showDialog.current) {
-      document.getElementById(triggerId)?.click();
-      showDialog.current = true;
-    } else if (!isOpen) {
-      showDialog.current = false;
-    }
-  }, [isOpen, triggerId]);
 
   const wrapperClickHandler = (event: React.MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
@@ -87,20 +72,21 @@ const ALMViewAnalysisPopup: React.FC<{
   }
 
   return (
-    // The hidden trigger button below is dispatched a real .click() from the effect above,
-    // and the Dialog content (e.g. the plain-text Heading) can also be clicked directly —
-    // both are real DOM elements inside this same React subtree, so without this they'd
-    // otherwise bubble to an ancestor's own click handler (e.g. PrimeModuleItem's
-    // resourceClickHandler), launching the player behind/after this popup.
+    // The Dialog content (e.g. the plain-text Heading) can be clicked/key-activated
+    // directly — it's a real DOM element inside this same React subtree, so without this
+    // it would otherwise bubble to an ancestor's own click/keydown handler (e.g.
+    // PrimeModuleItem's resourceClickHandler), launching the player behind this popup.
     <div
       style={{ display: 'contents' }}
       onClick={wrapperClickHandler}
       onKeyDown={wrapperKeyDownHandler}
     >
       <Provider theme={getModalTheme(themeName)} colorScheme={getModalColorScheme(themeName)}>
-        <DialogTrigger type="fullscreen" onOpenChange={dialogOpenChangeHandler}>
+        <DialogTrigger type="fullscreen" isOpen={isOpen} onOpenChange={dialogOpenChangeHandler}>
+          {/* DialogTrigger requires exactly 2 children — a trigger and the dialog content.
+              With isOpen driving open state directly, this trigger is never interacted
+              with; it only satisfies that structural requirement. */}
           <ActionButton
-            id={triggerId}
             UNSAFE_className={styles.hiddenTrigger}
             excludeFromTabOrder
             aria-hidden="true"

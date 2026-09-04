@@ -66,13 +66,13 @@ jest.mock('@react-spectrum/buttongroup', () => ({
 // PrimeCommunityAddPostDialogTrigger.spec.tsx — close() simulates the real
 // DialogTrigger calling onOpenChange(false) when the dialog is dismissed.
 jest.mock('@react-spectrum/dialog', () => ({
-  DialogTrigger: ({ children, onOpenChange }: any) => {
+  DialogTrigger: ({ children, isOpen, onOpenChange }: any) => {
     const childArray = Array.isArray(children) ? children : [children];
     const trigger = childArray[0];
     const dialogFn = childArray[1];
     const close = () => onOpenChange?.(false);
     return (
-      <div>
+      <div data-testid="dialog-trigger" data-is-open={String(isOpen)}>
         {trigger}
         {/* Exposes the real onOpenChange prop so tests can exercise the open (true) path too —
             the real Spectrum DialogTrigger would call this itself; our mock never does on its own. */}
@@ -89,9 +89,8 @@ jest.mock('@react-spectrum/dialog', () => ({
 }));
 
 jest.mock('@react-spectrum/button', () => ({
-  ActionButton: ({ id, UNSAFE_className, excludeFromTabOrder, ...rest }: any) => (
+  ActionButton: ({ UNSAFE_className, excludeFromTabOrder, ...rest }: any) => (
     <button
-      id={id}
       className={UNSAFE_className}
       data-exclude-from-tab-order={String(!!excludeFromTabOrder)}
       {...rest}
@@ -138,6 +137,13 @@ describe('ALMViewAnalysisPopup', () => {
     it('isOpenTrue_rendersDialogContent', () => {
       renderComponent();
       expect(screen.getByTestId('dialog')).toBeInTheDocument();
+    });
+
+    it('isOpenTrue_passesIsOpenDirectlyToDialogTrigger', () => {
+      // DialogTrigger is driven by this prop directly (controlled), rather than via a
+      // simulated click on a hidden trigger element.
+      renderComponent();
+      expect(screen.getByTestId('dialog-trigger').getAttribute('data-is-open')).toBe('true');
     });
   });
 
@@ -199,37 +205,6 @@ describe('ALMViewAnalysisPopup', () => {
     });
   });
 
-  describe('Reopening after close', () => {
-    it('isOpenGoesFalseThenTrueAgain_reclicksHiddenTriggerOnEachOpen', () => {
-      const clickSpy = jest.spyOn(HTMLElement.prototype, 'click');
-
-      const { rerender } = render(
-        <IntlProvider locale="en" messages={{}}>
-          <ALMViewAnalysisPopup {...defaultProps} isOpen={true} />
-        </IntlProvider>
-      );
-      expect(clickSpy).toHaveBeenCalledTimes(1);
-
-      // isOpen -> false: component unmounts its content (hidden trigger goes away too),
-      // and the effect's showDialog ref must reset so a later reopen fires the click again.
-      rerender(
-        <IntlProvider locale="en" messages={{}}>
-          <ALMViewAnalysisPopup {...defaultProps} isOpen={false} />
-        </IntlProvider>
-      );
-      expect(clickSpy).toHaveBeenCalledTimes(1);
-
-      rerender(
-        <IntlProvider locale="en" messages={{}}>
-          <ALMViewAnalysisPopup {...defaultProps} isOpen={true} />
-        </IntlProvider>
-      );
-      expect(clickSpy).toHaveBeenCalledTimes(2);
-
-      clickSpy.mockRestore();
-    });
-  });
-
   describe('Event propagation (ancestor click handlers should not fire)', () => {
     it('clickingHeading_doesNotBubbleToAncestorOnClick', () => {
       const ancestorClickHandler = jest.fn();
@@ -268,24 +243,9 @@ describe('ALMViewAnalysisPopup', () => {
   describe('Accessibility', () => {
     it('hiddenTriggerButton_isExcludedFromTabOrderAndAriaHidden', () => {
       renderComponent();
-      const hiddenTrigger = document.querySelector('[id^="sessionAnalysisTrigger-"]');
+      const hiddenTrigger = document.querySelector('button[aria-hidden="true"]');
       expect(hiddenTrigger?.getAttribute('data-exclude-from-tab-order')).toBe('true');
       expect(hiddenTrigger?.getAttribute('aria-hidden')).toBe('true');
-    });
-
-    it('hiddenTriggerButtonId_isUniquePerInstance_soMultipleOpenPopupsCannotCollide', () => {
-      // WCAG 1.3.1 — a hardcoded id would collide if two instances of this component were
-      // ever open at once (one per training/resource row). Two mounts must get distinct ids.
-      const { unmount: unmountFirst } = renderComponent();
-      const firstId = document.querySelector('[id^="sessionAnalysisTrigger-"]')?.id;
-
-      unmountFirst();
-      renderComponent();
-      const secondId = document.querySelector('[id^="sessionAnalysisTrigger-"]')?.id;
-
-      expect(firstId).toBeTruthy();
-      expect(secondId).toBeTruthy();
-      expect(firstId).not.toBe(secondId);
     });
 
     it('disclaimerIcon_wrapperIsAriaHidden', () => {

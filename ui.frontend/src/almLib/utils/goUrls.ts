@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { ENGLISH_LOCALE } from './constants';
 import { getALMConfig } from './global';
 
 const BASE_GO_URL = 'https://www.adobe.com/go';
@@ -17,6 +18,7 @@ const BASE_GO_URL = 'https://www.adobe.com/go';
 // an external contract of Adobe's go-link redirect service, not something either app owns.
 // Any locale not listed here falls back to the English variant.
 const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
+  'en-US': 'en',
   'fr-FR': 'fr',
   'de-DE': 'de',
   'zh-CN': 'cn',
@@ -34,7 +36,7 @@ const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
 };
 
 export const getGoUrl = (key: string): string => {
-  const locale = getALMConfig().locale;
-  const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale] || 'en';
+  const locale = getALMConfig().locale || ENGLISH_LOCALE;
+  const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale];
   return `${BASE_GO_URL}/${key}_${suffix}`;
 };

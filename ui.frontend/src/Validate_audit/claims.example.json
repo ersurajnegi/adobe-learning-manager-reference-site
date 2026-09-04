@@ -1,0 +1,37 @@
+{
+  "//": "Fill this from the audit's branch rows for PrimeTrainingPageMetadata. One claim per branch the audit judged. Run: node validate-audit.mjs claims.example.json",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "meta-guard-uncovered",
+      "file": "ui.frontend/src/components/PrimeTrainingPageMetadata.tsx",
+      "find": "if (!metadata) return null;",
+      "replace": "if (metadata) return null;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit said this guard is unprotected. predictSurvives=true => it expects tests to STILL PASS after the flip. If they fail, the audit was wrong."
+    },
+    {
+      "id": "title-render-protected",
+      "file": "ui.frontend/src/components/PrimeTrainingPageMetadata.tsx",
+      "find": "content={metadata.title}",
+      "replace": "content={\"\"}",
+      "auditVerdict": "PROTECTED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit said the title output is protected. predictSurvives=false => it expects a test to FAIL. If tests still pass, that's a false-negative in the audit."
+    },
+    {
+      "id": "duration-boundary",
+      "file": "ui.frontend/src/components/PrimeTrainingPageMetadata.tsx",
+      "find": "duration > 0",
+      "replace": "duration >= 0",
+      "auditVerdict": "EXECUTED-ONLY",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import { createStore } from 'redux';
 import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData';
 import { AlertType } from '@common/Alert/AlertDialog';
 import { AppMode, DownloadStatus } from '@utils/mobileAppUtils/appConstants';
+import { CONTENT } from '@utils/constants';
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
@@ -153,7 +154,7 @@ jest.mock('@common/Alert/useConfirmationAlert', () => ({
 
 jest.mock('@utils/hooks', () => ({
   useCanShowRating: () => false,
-  filterLoReourcesBasedOnResourceType: () => [],
+  filterLoReourcesBasedOnResourceType: jest.fn(() => []),
   hasSingleActiveInstance: jest.fn(() => true),
   getEnrolledInstancesCount: () => 0,
   getEnrollment: jest.fn(() => null),
@@ -204,8 +205,8 @@ jest.mock('@utils/lo-utils', () => ({
   getAllJobAidsInTraining: () => [],
   getAllPreviewableModules: () => [],
   getSectionLOsOrder: () => [],
-  courseIsNotCrVcOrTimingEnabled: () => true,
-  disableStart: () => false,
+  courseIsNotCrVcOrTimingEnabled: jest.fn(() => true),
+  disableStart: jest.fn(() => false),
   findSubLoToLaunchForFlexLp: () => ({}),
   getFirstSubLoOfParentLo: (lo: any) => lo,
   isReattemptAllowed: () => true,
@@ -353,9 +354,14 @@ describe('PrimeTrainingPageMetaData', () => {
     const hooks = require('@utils/hooks');
     hooks.getEnrollment.mockReturnValue(null);
     hooks.hasSingleActiveInstance.mockReturnValue(true);
+    hooks.filterLoReourcesBasedOnResourceType.mockReturnValue([]);
 
     const overview = require('@utils/overview');
     overview.checkIsEnrolled.mockReturnValue(false);
+
+    const loUtils = require('@utils/lo-utils');
+    loUtils.courseIsNotCrVcOrTimingEnabled.mockReturnValue(true);
+    loUtils.disableStart.mockReturnValue(false);
 
     const almHooks = require('../../../almLib/hooks');
 
@@ -455,6 +461,208 @@ describe('PrimeTrainingPageMetaData', () => {
       // isCourse && !isCourseEnrollable && !isCourseEnrolled → action='' → no button
       renderComponent({ isCourseEnrollable: false, isCourseEnrolled: false });
       expect(screen.queryByText('alm.overview.button.enroll')).toBeNull();
+    });
+  });
+
+  describe('Action memo — other enrollment/interest states', () => {
+    // The `action` useMemo dispatches to a different button per enrollment.state /
+    // progress combination. Only ENROLL_ACTION and '' were previously exercised; each
+    // branch below is a distinct, previously-untested outcome of that same memo.
+    //
+    // getEnrollment(training, trainingInstance) is a pure derivation over those two
+    // props: for a course (the default loType here) it's just `trainingInstance.enrollment`.
+    // So instead of mocking a canned return value (a lower seam than necessary), restore
+    // the real implementation and drive every state below through the `trainingInstance`
+    // prop — the same seam the real app uses to reach this state.
+    beforeEach(() => {
+      require('@utils/hooks').getEnrollment.mockImplementation(
+        jest.requireActual('@utils/hooks').getEnrollment
+      );
+    });
+
+    it('enrollment.state=PENDING_APPROVAL → shows the disabled pending-approval button', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', progressPercent: 0 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.pendingApproval')).toBeInTheDocument();
+    });
+
+    it('enrollment.state=PENDING_ACCEPTANCE → shows the disabled pending-acceptance button', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'PENDING_ACCEPTANCE', progressPercent: 0 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.pendingAcceptance')).toBeInTheDocument();
+    });
+
+    it('enrollment.state=WAITING → shows the disabled waiting button', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'WAITING', progressPercent: 0 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.waiting')).toBeInTheDocument();
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.waiting"]')
+      ).toBeDisabled();
+    });
+
+    it('enrollment.state=STARTED, progress<100 → shows the continue button', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'STARTED', progressPercent: 40 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.continue')).toBeInTheDocument();
+    });
+
+    it('enrollment.state=ENROLLED (not started), progress=0 → shows the start button', () => {
+      // Must NOT be STARTED (that takes the CONTINUE branch first) to reach the
+      // progressPercent===0 branch.
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 0 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.start')).toBeInTheDocument();
+    });
+
+    it('enrollment.state=COMPLETED (even with progress<100) → shows the revisit button', () => {
+      // progressPercent deliberately != 100 so this isolates the `state === COMPLETED`
+      // disjunct from the `trainingProgressPercent === 100` one — both independently
+      // lead to REVISIT, and a test using progress=100 here wouldn't notice if the
+      // state check broke.
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'COMPLETED', progressPercent: 50 },
+        }),
+      });
+      expect(screen.getByText('alm.overview.button.revisit')).toBeInTheDocument();
+    });
+
+    it('flex-LP instance update pending → shows the update-enrollment button', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 50 },
+        }),
+        isFlexLPOrContainsFlexLP: true,
+        courseInstanceMapping: { c1: { isInstanceUpdated: true } },
+      });
+      expect(screen.getByText('alm.overview.button.updateEnrollment')).toBeInTheDocument();
+    });
+
+    it('retired instance, register-interest disabled → shows the register-interest button', () => {
+      // makeInstance() has no `enrollment` field, so getEnrollment's real derivation
+      // returns undefined here — the same "no enrollment" state the app itself starts in.
+      renderComponent({
+        trainingInstance: makeInstance({ state: 'Retired' }),
+        isRegisterInterestEnabled: false,
+      });
+      expect(document.querySelector('[data-automationid="registerInterest"]')).toBeInTheDocument();
+    });
+
+    it('retired instance, register-interest already enabled → shows the unregister-interest button', () => {
+      renderComponent({
+        trainingInstance: makeInstance({ state: 'Retired' }),
+        isRegisterInterestEnabled: true,
+      });
+      expect(document.querySelector('[data-automationid="unregisterInterest"]')).toBeInTheDocument();
+    });
+  });
+
+  describe('Start button disable logic (disableStartForCourse)', () => {
+    // isButtonDisabled(), for action===START, reduces to disableStartForLo(training) once
+    // prerequisites are satisfied (arePrerequisitesEnforcedAndCompleted defaults true,
+    // hasPrerequisites defaults false — see top-of-file mocks). That in turn depends on
+    // the CR/VC-first-module + order-enforced logic inside disableStartForCourse.
+    //
+    // filterLoReourcesBasedOnResourceType/disableStart/courseIsNotCrVcOrTimingEnabled are
+    // all pure derivations over trainingInstance.loResources (disableStart also reads the
+    // real clock, so fixtures use far-past/future dates rather than mocking time). Mocking
+    // their return values directly can assert combinations the real functions could never
+    // produce together (e.g. disableStart(firstModule)=false while
+    // courseIsNotCrVcOrTimingEnabled — which itself calls the real disableStart per module
+    // — is independently forced to a contradictory result). Restore the real
+    // implementations and drive every case through trainingInstance.loResources instead.
+    beforeEach(() => {
+      const hooksReal = jest.requireActual('@utils/hooks');
+      const loUtilsReal = jest.requireActual('@utils/lo-utils');
+      require('@utils/hooks').getEnrollment.mockImplementation(hooksReal.getEnrollment);
+      require('@utils/hooks').filterLoReourcesBasedOnResourceType.mockImplementation(
+        hooksReal.filterLoReourcesBasedOnResourceType
+      );
+      require('@utils/lo-utils').disableStart.mockImplementation(loUtilsReal.disableStart);
+      require('@utils/lo-utils').courseIsNotCrVcOrTimingEnabled.mockImplementation(
+        loUtilsReal.courseIsNotCrVcOrTimingEnabled
+      );
+    });
+
+    const renderStartAction = (loResources: any[], trainingOverrides: any = {}) =>
+      renderComponent({
+        training: makeTraining(trainingOverrides),
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 0 },
+          loResources,
+        }),
+      });
+
+    it('order-enforced course, CR/VC first module not startable within 15 minutes → Start button disabled', () => {
+      const { container } = renderStartAction(
+        [
+          {
+            loResourceType: CONTENT,
+            resourceType: 'Virtual Classroom',
+            // >15 min in the future -> disableStart(firstModule) = true
+            resources: [{ dateStart: '2099-01-01T00:00:00Z' }],
+          },
+          { loResourceType: CONTENT, resourceType: 'Elearning' },
+        ],
+        { isSubLoOrderEnforced: true }
+      );
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('order not enforced, every core-content module is a not-yet-open CR/VC session → Start button still disabled', () => {
+      // Distinct from the previous test: isSubLoOrderEnforced=false skips the
+      // first-module special case entirely and falls straight to the shared
+      // `!courseIsNotCrVcOrTimingEnabled(...)` fallback, which is disabled only when
+      // *every* core-content module is a CR/VC session that isn't launchable yet.
+      const { container } = renderStartAction(
+        [
+          {
+            loResourceType: CONTENT,
+            resourceType: 'Virtual Classroom',
+            resources: [{ dateStart: '2099-01-01T00:00:00Z' }],
+          },
+          {
+            loResourceType: CONTENT,
+            resourceType: 'Classroom',
+            resources: [{ dateStart: '2099-01-01T00:00:00Z' }],
+          },
+        ],
+        { isSubLoOrderEnforced: false }
+      );
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('a launchable course (single Elearning core-content module) → Start button enabled', () => {
+      const { container } = renderStartAction(
+        [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        { isSubLoOrderEnforced: false }
+      );
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).not.toBeDisabled();
     });
   });
 
@@ -855,6 +1063,91 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(document.querySelector('[data-automationid="External Doc"]')).not.toBeNull();
       expect(document.querySelector('[data-automationid="Local Doc"]')).not.toBeNull();
+    });
+  });
+
+  describe('Delete personalized path', () => {
+    // isCreatedByCurrentUser = isPersonalizedPath && training.createdByUserId === user?.id
+    // (mocked user.id is 'user123' — see userContextProvider mock above).
+    const ownedPathTraining = () =>
+      makeTraining({ loType: 'personalizedPath', createdByUserId: 'user123' });
+
+    // almConfirmationAlert (mockConfirmationAlert) is a bare jest.fn(): calling it only
+    // records the call, it does not invoke the primary-action callback itself. Grab that
+    // callback (5th arg) from the mock's captured call and invoke it directly to simulate
+    // the user confirming the dialog.
+    const confirmDelete = async () => {
+      const primaryAction = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        await primaryAction();
+      });
+    };
+
+    it('does not render the delete-path button for a personalized path the current user did not create', () => {
+      const training = makeTraining({ loType: 'personalizedPath', createdByUserId: 'someone-else' });
+      renderComponent({ training, deletePersonalizedPathHandler: jest.fn() });
+
+      expect(document.querySelector('[data-automationid="delete-path"]')).toBeNull();
+    });
+
+    it('opens a confirmation dialog with the delete copy when the delete-path button is clicked', () => {
+      renderComponent({ training: ownedPathTraining(), deletePersonalizedPathHandler: jest.fn() });
+
+      fireEvent.click(document.querySelector('[data-automationid="delete-path"]')!);
+
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'alm.personalizedPath.delete.confirmation.title',
+        'alm.personalizedPath.delete.confirmation.message',
+        'alm.personalizedPath.delete.button',
+        'alm.overview.cancel',
+        expect.any(Function)
+      );
+    });
+
+    it('deletes the path, shows a success alert, and navigates home after confirming', async () => {
+      jest.useFakeTimers();
+      const deletePersonalizedPathHandler = jest.fn().mockResolvedValue(undefined);
+      renderComponent({ training: ownedPathTraining(), deletePersonalizedPathHandler });
+
+      fireEvent.click(document.querySelector('[data-automationid="delete-path"]')!);
+      await confirmDelete();
+
+      expect(deletePersonalizedPathHandler).toHaveBeenCalledWith('course1');
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.personalizedPath.delete.success',
+        AlertType.success
+      );
+      expect(mockNavigateToHomePage).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(mockNavigateToHomePage).toHaveBeenCalledTimes(1);
+
+      jest.useRealTimers();
+    });
+
+    it('shows an error alert and does not navigate when the delete request fails', async () => {
+      jest.useFakeTimers();
+      const deletePersonalizedPathHandler = jest.fn().mockRejectedValue(new Error('network error'));
+      renderComponent({ training: ownedPathTraining(), deletePersonalizedPathHandler });
+
+      fireEvent.click(document.querySelector('[data-automationid="delete-path"]')!);
+      await confirmDelete();
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.personalizedPath.delete.error',
+        AlertType.error
+      );
+
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(mockNavigateToHomePage).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
     });
   });
 });

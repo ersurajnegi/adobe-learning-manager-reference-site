@@ -1,0 +1,68 @@
+{
+  "//": "Claims for PrimeTrainingPageMetadata, from ui.frontend/src/test-audit-progress.md (PrimeTrainingPageMetadata detail table). Filled in as gaps are closed via the fixing-react-test-gaps skill.",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "delete-path-success-message",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "GetTranslation('alm.personalizedPath.delete.success', true)",
+      "replace": "GetTranslation('alm.personalizedPath.delete.error', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: delete-personalized-path flow (handleDeletePath + navigateToHomePage) — was MISSING (dead setup): mockNavigateToHomePage was wired but no test used it. Closed by the 'Delete personalized path' describe block. predictSurvives=false => expect a test to now FAIL on this mutation."
+    },
+    {
+      "id": "action-memo-start-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "trainingProgressPercent === 0 && enrollment.state !== COMPLETED",
+      "replace": "trainingProgressPercent === 1 && enrollment.state !== COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — START via the progress-based branch was UNCOVERED. Closed by 'enrollment.state=ENROLLED (not started), progress=0 -> shows the start button'."
+    },
+    {
+      "id": "action-memo-revisit-completed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "trainingProgressPercent === 100 || enrollment.state === COMPLETED",
+      "replace": "trainingProgressPercent === 100 || enrollment.state === 'COMPLETED_X'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — REVISIT was UNCOVERED. Closed by 'enrollment.state=COMPLETED -> shows the revisit button'."
+    },
+    {
+      "id": "action-memo-register-interest-negation",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isInstanceRetired && !isRegisterInterestEnabled",
+      "replace": "isInstanceRetired && isRegisterInterestEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — REGISTER_INTEREST was UNCOVERED. Closed by 'retired instance, register-interest disabled -> shows the register-interest button' (and its unregister-interest sibling, which would newly fail as a false-positive if this negation broke silently)."
+    },
+    {
+      "id": "disable-start-for-course-length-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (coreContentOfTheCourse?.length > 1) {",
+      "replace": "if (coreContentOfTheCourse?.length > 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse gating — CR/VC first-module + order-enforced logic was UNCOVERED. Closed by 'Start button disable logic' describe block; the off-by-one here would route a 2-module course fixture into the wrong branch."
+    },
+    {
+      "id": "disable-start-for-course-cr-vc-return",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return true; // Disable start for the course",
+      "replace": "return false; // Disable start for the course",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse gating — the CR/VC-first-module-disabled early return was UNCOVERED. Closed by 'order-enforced course, CR/VC first module, disableStart(firstModule)=true -> Start button disabled'."
+    }
+  ]
+}

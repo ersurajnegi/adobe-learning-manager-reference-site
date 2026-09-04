@@ -1,0 +1,18 @@
+{
+  "//": "Branch rows for PrimeTrainingGradebookSummary, from ui.frontend/src/test-audit-progress.md (PrimeTrainingGradebookSummary detail table). Only 1 row is kind:branch (onFocus={show} EXEC-ONLY); the other 2 rows in that table are kind:test (WEAK-ASSERTION delete, REDUNDANT delete/merge) and are excluded — they aren't branch-protection claims and the HANDOFF doc validates them differently (delete-and-see-nothing-breaks, not mutation testing).",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "gradebook-tooltip-onfocus-opens-popover",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary.tsx",
+      "find": "onFocus={show}",
+      "replace": "onFocus={() => {}}",
+      "auditVerdict": "EXECUTED-ONLY",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookSummary",
+      "//comment": "Audit row: onFocus={show} (focus opens popover) — EXEC-ONLY. 'the focus test only checks tabindex / no-throw; remove onFocus → no test fails.' Mutation disconnects focus from opening the popover, same observable change the audit named."
+    }
+  ]
+}

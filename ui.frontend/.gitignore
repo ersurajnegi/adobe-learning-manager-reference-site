@@ -23,3 +23,5 @@ yarn-debug.log*
 yarn-error.log*
 
 src/.transient/
+# Local test-audit tooling (react-test-effectiveness skill) — durable across sessions, not committed
+.test-audit/

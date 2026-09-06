@@ -109,6 +109,16 @@ jest.mock('../../../almLib/components/Common/ALMEffectivenessDialog', () => ({
   ALMEffectivenessDialog: () => <div>Effectiveness Dialog</div>,
 }));
 
+jest.mock('../../../almLib/components/Common/ALMSessionAnalysisLink', () => ({
+  ALMSessionAnalysisLink: (props: any) => (
+    <div
+      data-testid="session-analysis-link"
+      data-analysis-launch-url={props.analysisLaunchUrl}
+      data-heading={props.heading}
+    />
+  ),
+}));
+
 jest.mock('../../../almLib/components/SessionConflict/SessionConflictDialog', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -639,6 +649,127 @@ describe('PrimeTrainingCardV2', () => {
       const downloadableTraining = { ...mockTraining, downloadable: true };
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
       expect(document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName).toBe('BUTTON');
+    });
+  });
+
+  describe('Session Analysis Link', () => {
+    it('jobAidWithAnalysisLaunchUrl_rendersLinkWithUrlAndNameAsHeading', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={
+            {
+              ...mockTraining,
+              loType: 'jobAid',
+              analysisLaunchUrl: 'https://example.com/analysis/abc',
+            } as any
+          }
+        />
+      );
+
+      const link = screen.getByTestId('session-analysis-link');
+      expect(link.getAttribute('data-analysis-launch-url')).toBe(
+        'https://example.com/analysis/abc'
+      );
+      expect(link.getAttribute('data-heading')).toBe('Test Course');
+    });
+
+    it('jobAidWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={
+            { ...mockTraining, loType: 'jobAid', analysisLaunchUrl: undefined } as any
+          }
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('jobAidWithAnalysisLaunchUrl_doesNotRenderLinkWhenShowAuthorNameInfoIsFalse', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          account={accountWith({ showAuthorNameInfo: false })}
+          training={
+            {
+              ...mockTraining,
+              loType: 'jobAid',
+              analysisLaunchUrl: 'https://example.com/analysis/abc',
+            } as any
+          }
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('jobAidWithAnalysisLaunchUrl_doesNotRenderLinkWhenIsAuthorPage', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          isAuthorPage={true}
+          training={
+            {
+              ...mockTraining,
+              loType: 'jobAid',
+              analysisLaunchUrl: 'https://example.com/analysis/abc',
+            } as any
+          }
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('jobAidWithAnalysisLaunchUrlButNotEnrolled_doesNotRenderLink', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={
+            {
+              ...mockTraining,
+              loType: 'jobAid',
+              analysisLaunchUrl: 'https://example.com/analysis/abc',
+            } as any
+          }
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('nonJobAidWithAnalysisLaunchUrl_doesNotRenderLink', () => {
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={
+            {
+              ...mockTraining,
+              loType: 'course',
+              analysisLaunchUrl: 'https://example.com/analysis/abc',
+            } as any
+          }
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
   });
 });

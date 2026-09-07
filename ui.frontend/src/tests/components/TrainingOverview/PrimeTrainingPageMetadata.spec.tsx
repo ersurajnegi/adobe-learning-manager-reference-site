@@ -18,7 +18,13 @@ import { createStore } from 'redux';
 import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData';
 import { AlertType } from '@common/Alert/AlertDialog';
 import { AppMode, DownloadStatus } from '@utils/mobileAppUtils/appConstants';
-import { CONTENT, ADOBE_COMMERCE, ERROR_ALREADY_ADDED, ALM_FETCH_CART } from '@utils/constants';
+import {
+  CONTENT,
+  ADOBE_COMMERCE,
+  ERROR_ALREADY_ADDED,
+  ALM_FETCH_CART,
+  PAPI_ERROR_CODES,
+} from '@utils/constants';
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
@@ -73,6 +79,12 @@ const mockUpdateCart = jest.fn();
 // Without this, isExtensionAllowed is permanently false and showNativeExtensions can never render.
 const mockIsExtensionAllowed = jest.fn(() => false);
 
+// Referenced by renderAuthorDetails's getAuthorDetails/navigateToAuthorPage click handler.
+const mockNavigateToAuthorPage = jest.fn();
+
+// Referenced by the real utils/global.ts#navigateToLoggedInLO (guest-mode enroll click).
+const mockHandleLogIn = jest.fn();
+
 Object.defineProperty(window, 'ALM', {
   value: {
     getALMConfig: () => mockALMConfig,
@@ -80,11 +92,13 @@ Object.defineProperty(window, 'ALM', {
     getCsrfToken: () => 'test-csrf',
     isPrimeUserLoggedIn: () => true,
     handleLogOut: () => {},
+    handleLogIn: mockHandleLogIn,
     storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     ALMConfig: mockALMConfig,
     navigateToHomePage: mockNavigateToHomePage,
     updateCart: mockUpdateCart,
     isExtensionAllowed: mockIsExtensionAllowed,
+    navigateToAuthorPage: mockNavigateToAuthorPage,
   },
   writable: true,
   configurable: true,
@@ -185,8 +199,8 @@ jest.mock('@utils/hooks', () => ({
   getEnrollment: jest.fn(() => null),
   isEnrolledInAutoInstance: () => false,
   getCoursesInsideFlexLP: () => [],
-  getCourseInstanceMapping: () => ({}),
-  checkIfEntityIsValid: () => false,
+  getCourseInstanceMapping: jest.fn(() => ({})),
+  checkIfEntityIsValid: jest.fn(() => false),
   getConflictingSessions: jest.fn(() => Promise.resolve([])),
   isValidSubLoForFlexLpToLaunch: () => false,
   isEnrolledInstanceAutoInstance: () => false,
@@ -203,15 +217,22 @@ jest.mock('@utils/global', () => {
   };
 });
 
+// launchContentUrlInNewWindow (real, from @utils/global) calls RestAdapter.ajax — mock the
+// I/O boundary so the LinkedIn-redirect branch can run for real without a live network call.
+jest.mock('@utils/restAdapter', () => ({
+  RestAdapter: { ajax: jest.fn(() => Promise.resolve(null)) },
+}));
+
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
-  GetTranslationsReplaced: (key: string) => key,
+  GetTranslationsReplaced: (key: string, params?: Record<string, any>) =>
+    params ? `${key}::${JSON.stringify(params)}` : key,
   getPreferredLocalizedMetadata: (items: any[]) => items?.[0] || {},
 }));
 
 jest.mock('@utils/overview', () => ({
-  arePrerequisitesEnforcedAndCompleted: () => true,
+  arePrerequisitesEnforcedAndCompleted: jest.fn(() => true),
   checkIsEnrolled: jest.fn(() => false),
   storeActionInNonLoggedMode: jest.fn(),
   notifyParentToCleanModuleParams: jest.fn(),
@@ -221,10 +242,13 @@ jest.mock('@utils/lo-utils', () => ({
   getTrainingTypeLabel: () => 'Course',
   shouldResetAttempt: () => false,
   shouldShowContinueButton: () => false,
-  shouldShowOnlyExternalAuthor: () => false,
+  shouldShowOnlyExternalAuthor: jest.fn(() => false),
   subLoHasResources: () => false,
   getTrainingLink: () => 'https://test.com',
-  doesFirstTrainingHavePrerequisites: () => ({ hasPrerequisites: false, trainingType: 'course' }),
+  doesFirstTrainingHavePrerequisites: jest.fn(() => ({
+    hasPrerequisites: false,
+    trainingType: 'course',
+  })),
   getAllCoreContentModulesOfTraining: () => [],
   getAllCoursesOfTraining: () => [],
   getAllJobAidsInTraining: () => [],
@@ -254,7 +278,7 @@ jest.mock('@utils/native-extensibility', () => ({
   // (showNativeExtensions) can be driven to its truthy branch per test — see the
   // "Recommendations / job-aids / ..." describe block.
   getExtension: jest.fn(() => null),
-  isExtensionAllowedForLO: () => false,
+  isExtensionAllowedForLO: jest.fn(() => false),
 }));
 
 jest.mock('@utils/price', () => ({
@@ -390,9 +414,12 @@ describe('PrimeTrainingPageMetaData', () => {
     hooks.getEnrollment.mockReturnValue(null);
     hooks.hasSingleActiveInstance.mockReturnValue(true);
     hooks.filterLoReourcesBasedOnResourceType.mockReturnValue([]);
+    hooks.getCourseInstanceMapping.mockReturnValue({});
+    hooks.checkIfEntityIsValid.mockReturnValue(false);
 
     const overview = require('@utils/overview');
     overview.checkIsEnrolled.mockReturnValue(false);
+    overview.arePrerequisitesEnforcedAndCompleted.mockReturnValue(true);
 
     mockUseUserContext.mockReturnValue(defaultUserContext);
 
@@ -401,8 +428,14 @@ describe('PrimeTrainingPageMetaData', () => {
     loUtils.disableStart.mockReturnValue(false);
     loUtils.isReattemptAllowed.mockReturnValue(true);
     loUtils.isRevisitAllowed.mockReturnValue(true);
+    loUtils.doesFirstTrainingHavePrerequisites.mockReturnValue({
+      hasPrerequisites: false,
+      trainingType: 'course',
+    });
+    loUtils.shouldShowOnlyExternalAuthor.mockReturnValue(false);
 
     require('@utils/native-extensibility').getExtension.mockReturnValue(null);
+    require('@utils/native-extensibility').isExtensionAllowedForLO.mockReturnValue(false);
     mockIsExtensionAllowed.mockReturnValue(false);
 
     const almHooks = require('../../../almLib/hooks');
@@ -489,6 +522,45 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       expect(screen.queryByText('alm.text.author(s)')).toBeNull();
+    });
+
+    it('training.authorDetails with an external author → renders via getAuthorDetails(author, true) with default avatar, click navigates with the external args', () => {
+      renderComponent({
+        showAuthorInfo: 'true',
+        training: makeTraining({
+          authorNames: ['Placeholder'], // only needed to satisfy the showAuthors gate
+          authorDetails: [{ authorId: 'ext1', authorName: 'External Author', authorType: 'External' }],
+        }),
+      });
+
+      fireEvent.click(screen.getByText('External Author'));
+
+      expect(mockNavigateToAuthorPage).toHaveBeenCalledWith('ext1', true, 'External Author');
+    });
+
+    it('training.authors (new-style, avatar image) → renders via getAuthorDetails(author, false), click navigates with just the author id', () => {
+      renderComponent({
+        showAuthorInfo: 'true',
+        training: makeTraining({
+          authorNames: ['Placeholder'],
+          authors: [{ id: 'auth1', name: 'Jane Smith', avatarUrl: 'https://example.com/jane.png' }],
+        }),
+      });
+
+      fireEvent.click(screen.getByText('Jane Smith'));
+
+      expect(mockNavigateToAuthorPage).toHaveBeenCalledWith('auth1');
+    });
+
+    it('shouldShowOnlyExternalAuthor=true → shows only the external-author placeholder card', () => {
+      require('@utils/lo-utils').shouldShowOnlyExternalAuthor.mockReturnValue(true);
+      renderComponent({
+        showAuthorInfo: 'true',
+        training: makeTraining({ authorNames: ['Some Real Author'] }),
+      });
+
+      expect(screen.getByText('alm.text.externalAuthor')).toBeInTheDocument();
+      expect(screen.queryByText('Some Real Author')).toBeNull();
     });
   });
 
@@ -613,6 +685,169 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(document.querySelector('[data-automationid="unregisterInterest"]')).toBeInTheDocument();
     });
+
+    it('clicking register-interest → calls registerInterestHandler(POST) and shows the success alert', async () => {
+      const registerInterestHandler = jest.fn(() => Promise.resolve());
+      renderComponent({
+        trainingInstance: makeInstance({ state: 'Retired' }),
+        isRegisterInterestEnabled: false,
+        registerInterestHandler,
+      });
+
+      fireEvent.click(document.querySelector('[data-automationid="registerInterest"]')!);
+      await act(async () => {});
+
+      expect(registerInterestHandler).toHaveBeenCalledWith('POST');
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'learner.registerInterestSuccessMessage',
+        AlertType.success
+      );
+    });
+
+    it('clicking register-interest, handler rejects → shows the error alert', async () => {
+      const registerInterestHandler = jest.fn(() => Promise.reject(new Error('fail')));
+      renderComponent({
+        trainingInstance: makeInstance({ state: 'Retired' }),
+        isRegisterInterestEnabled: false,
+        registerInterestHandler,
+      });
+
+      fireEvent.click(document.querySelector('[data-automationid="registerInterest"]')!);
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'learner.registerInterestErrorMessage',
+        AlertType.error
+      );
+    });
+
+    it('clicking unregister-interest → calls registerInterestHandler(DELETE) and shows the success alert', async () => {
+      const registerInterestHandler = jest.fn(() => Promise.resolve());
+      renderComponent({
+        trainingInstance: makeInstance({ state: 'Retired' }),
+        isRegisterInterestEnabled: true,
+        registerInterestHandler,
+      });
+
+      fireEvent.click(document.querySelector('[data-automationid="unregisterInterest"]')!);
+      await act(async () => {});
+
+      expect(registerInterestHandler).toHaveBeenCalledWith('DELETE');
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'learner.unregisterInterestSuccessMessage',
+        AlertType.success
+      );
+    });
+  });
+
+  describe('Enrollment info text (showEnrollmentInfoText)', () => {
+    // Rendered whenever !isCertification && !isMobile (default fixture state) — this
+    // describe drives each of the function's own branches directly via training.enrollment
+    // (primaryEnrollment) / trainingInstance.enrollment (enrollment), pure props.
+    // getEnrollment must be restored to real: branches E/F check `enrollment === undefined`
+    // by strict equality, but the outer beforeEach's default mock returns `null`, which
+    // would never satisfy that check regardless of what trainingInstance.enrollment is set to.
+    beforeEach(() => {
+      require('@utils/hooks').getEnrollment.mockImplementation(
+        jest.requireActual('@utils/hooks').getEnrollment
+      );
+    });
+
+    it('courseInstanceNotSelected → shows the instance-not-selected warning text', () => {
+      renderComponent({
+        training: makeTraining({ enrollment: { id: 'e1', state: 'ENROLLED' } }), // no loInstance
+      });
+      expect(
+        screen.getByText('alm.overview.flexlp.course.instance.not.selected')
+      ).toBeInTheDocument();
+    });
+
+    it('primaryEnrollment pending manager approval, viewing a different (non-pending) instance → shows pending-approval text + navigate-to-enrolled-instance link', () => {
+      renderComponent({
+        training: makeTraining({
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', loInstance: { id: 'instance-x' } },
+        }),
+      });
+      expect(screen.getByText('alm.overview.pending.approval')).toBeInTheDocument();
+      expect(screen.getByText('alm.visit.enrolled.instance')).toBeInTheDocument();
+    });
+
+    it('primaryEnrollment on waiting list, viewing the same waiting instance → shows the waitlist-position text + change-instance link', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false); // hasMultipleInstances -> changeInstanceText renders too
+      hooks.getEnrollment.mockReturnValue({ id: 'e2', state: 'WAITING' });
+      renderComponent({
+        training: makeTraining({
+          enrollment: { id: 'e1', state: 'WAITING', loInstance: { id: 'instance-x' } },
+        }),
+        waitlistPosition: '5',
+      });
+      expect(screen.getByText(/alm\.overview\.waitlist\.position/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.waitlist.change.instance')).toBeInTheDocument();
+    });
+
+    it('primaryEnrollment on waiting list, viewing a different (non-waiting) instance → shows the instance-enrolled-elsewhere text', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+      renderComponent({
+        training: makeTraining({
+          enrollment: { id: 'e1', state: 'WAITING', loInstance: { id: 'instance-x' } },
+        }),
+      });
+      expect(screen.getByText('alm.instance.enrolled')).toBeInTheDocument();
+    });
+
+    it('no primary enrollment, manager-approval enrollment type → shows the manager-approval request text', () => {
+      renderComponent({
+        training: makeTraining({ enrollmentType: 'Manager Approval' }),
+      });
+      expect(screen.getByText('alm.overview.request.manager.approval')).toBeInTheDocument();
+    });
+
+    it('no primary enrollment, enrollment deadline already passed → shows the enrollment-deadline-passed text', () => {
+      renderComponent({
+        trainingInstance: makeInstance({ enrollmentDeadline: '2000-01-01T00:00:00Z' }),
+      });
+      expect(
+        screen.getByText('alm.training.overview.enrollmentDeadline.passed')
+      ).toBeInTheDocument();
+    });
+
+    it('primaryEnrollment already completed on another instance, instance-switch enabled → shows the instance-already-completed text', () => {
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'COMPLETED',
+            progressPercent: 100,
+            loInstance: { id: 'primary-instance' },
+          },
+        }),
+      });
+      expect(screen.getByText('alm.instance.completed')).toBeInTheDocument();
+      expect(screen.getByText('alm.visit.enrolled.instance')).toBeInTheDocument();
+    });
+
+    it('primaryEnrollment on another instance, instance-switch and multi-enrollment both disabled → shows the enrolled-elsewhere text', () => {
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: false,
+          multienrollmentEnabled: false,
+          enrollment: {
+            id: 'e1',
+            state: 'STARTED',
+            progressPercent: 30,
+            loInstance: { id: 'primary-instance' },
+          },
+        }),
+      });
+      expect(screen.getByText('alm.instance.enrolled')).toBeInTheDocument();
+      expect(screen.getByText('alm.visit.enrolled.instance')).toBeInTheDocument();
+    });
   });
 
   describe('Start button disable logic (disableStartForCourse)', () => {
@@ -706,6 +941,83 @@ describe('PrimeTrainingPageMetaData', () => {
         container.querySelector('[data-automationid="alm.overview.button.start"]')
       ).not.toBeDisabled();
     });
+
+    // The 4 tests below drive isButtonDisabled()'s own top-level OR-terms directly, each
+    // against an otherwise-launchable fixture — the 3 tests above only ever reach it via
+    // the disableStartForLo(training) term, with every other term held at its no-op default.
+
+    it('prerequisites not enforced/completed (arePrerequisitesEnforcedAndCompleted=false) → Start button disabled even though otherwise launchable', () => {
+      require('@utils/overview').arePrerequisitesEnforcedAndCompleted.mockReturnValue(false);
+
+      const { container } = renderStartAction(
+        [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        { isSubLoOrderEnforced: false }
+      );
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('hasPrerequisites (doesFirstTrainingHavePrerequisites) → Start button disabled even though otherwise launchable', () => {
+      require('@utils/lo-utils').doesFirstTrainingHavePrerequisites.mockReturnValue({
+        hasPrerequisites: true,
+        trainingType: 'course',
+      });
+
+      const { container } = renderStartAction(
+        [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        { isSubLoOrderEnforced: false }
+      );
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('courseInstanceNotSelected (primary enrollment with no loInstance) → Start button disabled even though otherwise launchable', () => {
+      const { container } = renderComponent({
+        training: makeTraining({ enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 0 } }), // no loInstance
+        trainingInstance: makeInstance({
+          loResources: [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        }),
+      });
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('flex-LP with an unselected course instance (courseInstanceInsideFlexLPSelected=false) → Start button disabled even though otherwise launchable', () => {
+      const { container } = renderComponent({
+        isFlexLPOrContainsFlexLP: true,
+        training: makeTraining({
+          enrollment: { id: 'e1', state: 'ENROLLED', loInstance: { id: 'instance1' } },
+        }),
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e2', state: 'ENROLLED', progressPercent: 0 },
+          loResources: [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        }),
+      });
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
+
+    it('timeBetweenAttemptEnabled → Start button disabled even though otherwise launchable', () => {
+      const { container } = renderComponent({
+        timeBetweenAttemptEnabled: true,
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 0 },
+          loResources: [{ loResourceType: CONTENT, resourceType: 'Elearning' }],
+        }),
+      });
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.start"]')
+      ).toBeDisabled();
+    });
   });
 
   describe('Start button disable logic — LP/cert dispatch (disableStartForLPOrCert)', () => {
@@ -781,6 +1093,55 @@ describe('PrimeTrainingPageMetaData', () => {
 
     it('last-played module has multiple attempts, revisit still allowed → Revisit button enabled', () => {
       const { container } = renderRevisitAction(false, true);
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.revisit"]')
+      ).not.toBeDisabled();
+    });
+
+    it('no last-played module resolved (empty loResources) → Revisit button enabled regardless of reattempt/revisit flags', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'e1', state: 'COMPLETED', progressPercent: 100 });
+      const loUtils = require('@utils/lo-utils');
+      loUtils.isReattemptAllowed.mockReturnValue(false);
+      loUtils.isRevisitAllowed.mockReturnValue(false);
+
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ loResources: [] }),
+        lastPlayingLoResourceId: 'resource-1',
+      });
+
+      expect(
+        container.querySelector('[data-automationid="alm.overview.button.revisit"]')
+      ).not.toBeDisabled();
+    });
+
+    it('last-played module does not have multipleAttemptEnabled → Revisit button enabled regardless of reattempt/revisit flags', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({
+        id: 'e1',
+        state: 'COMPLETED',
+        progressPercent: 100,
+        loResourceGrades: [{ id: 'resource-1_grade', dateStarted: '2024-01-01' }],
+      });
+      const loUtils = require('@utils/lo-utils');
+      loUtils.isReattemptAllowed.mockReturnValue(false);
+      loUtils.isRevisitAllowed.mockReturnValue(false);
+
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          // multipleAttempt must be truthy too, so multipleAttemptEnabled:false is the only
+          // reason the guard is false (isolates the term from the other two AND operands).
+          loResources: [
+            {
+              id: 'resource-1',
+              multipleAttemptEnabled: false,
+              multipleAttempt: { maxAttemptCount: 3 },
+            },
+          ],
+        }),
+        lastPlayingLoResourceId: 'resource-1',
+      });
 
       expect(
         container.querySelector('[data-automationid="alm.overview.button.revisit"]')
@@ -1048,6 +1409,60 @@ describe('PrimeTrainingPageMetaData', () => {
     });
   });
 
+  describe('Guest mode', () => {
+    const originalGuest = mockALMConfig.guest;
+    afterEach(() => {
+      mockALMConfig.guest = originalGuest;
+    });
+
+    it('guest=true → bookmark and preview buttons are hidden', () => {
+      mockALMConfig.guest = true;
+      renderComponent({ isPreviewEnabled: true, training: makeTraining({ hasPreview: true }) });
+
+      expect(document.querySelector('[data-automationid="bookmark"]')).toBeNull();
+      expect(document.querySelector('[data-automationid="preview"]')).toBeNull();
+    });
+
+    it('guest=true, click enroll → dispatches navigateToLoggedInLO instead of enrolling', () => {
+      mockALMConfig.guest = true;
+      const enrollmentHandler = jest.fn();
+      renderComponent({ enrollmentHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+
+      expect(require('@utils/overview').storeActionInNonLoggedMode).toHaveBeenCalledWith('enroll');
+      expect(mockHandleLogIn).toHaveBeenCalled();
+      expect(enrollmentHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Enroll-time extension blocks enrollment (enrollButtonNotAvailableText)', () => {
+    it('an enroll-time extension exists but is not directly launchable (isExtensionAllowed=false) → replaces the action button with the not-available text', async () => {
+      const nativeExt = require('@utils/native-extensibility');
+      nativeExt.getExtension.mockReturnValue({ id: 'ext1', name: 'My Extension' });
+      nativeExt.isExtensionAllowedForLO.mockReturnValue(true);
+      mockIsExtensionAllowed.mockReturnValue(false);
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        multiItemCartEnabled: false,
+        enableECommerce: false,
+        enableOffline: false,
+        contentLocales: [],
+        extensions: [{ id: 'ext1' }],
+      });
+
+      renderComponent();
+      await act(async () => {});
+
+      expect(
+        screen.getByText(
+          'This feature is currently not available on teams app, please login to ALM to access this feature.'
+        )
+      ).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.button.enroll')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Preview Button', () => {
     it('previewEnabled_hasPreview_notEnrolled_previewButtonShown', () => {
       const { container } = renderComponent({
@@ -1070,6 +1485,15 @@ describe('PrimeTrainingPageMetaData', () => {
         training: makeTraining({ hasPreview: true, enrollment: { id: 'e1', state: 'STARTED' } }),
       });
       expect(container.querySelector('[data-automationid="preview"]')).toBeNull();
+    });
+
+    it('areAllInstancesSelected()=false → Preview button disabled', () => {
+      const { container } = renderComponent({
+        isPreviewEnabled: true,
+        training: makeTraining({ hasPreview: true }),
+        areAllInstancesSelected: jest.fn(() => false),
+      });
+      expect(container.querySelector('[data-automationid="preview"]')).toBeDisabled();
     });
   });
 
@@ -1231,7 +1655,7 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(mockConfirmationAlert).toHaveBeenCalledWith(
         'Confirmation Required',
-        'alm.instance.switch.confirmation',
+        'alm.instance.switch.confirmation::{"x":"Other Instance","y":"Default Instance"}',
         'alm.overview.confirm',
         'alm.overview.cancel',
         expect.any(Function)
@@ -1268,6 +1692,127 @@ describe('PrimeTrainingPageMetaData', () => {
     });
   });
 
+  describe('Plain enrollment (enrollmentClickHandler / personalizedPathEnrollmentHandler)', () => {
+    // checkIsEnrolled is a pure derivation over `enrollment` alone (see the seam note on
+    // "Action memo" above) — restore it to real so the prereqs/linkedIn tests, which need
+    // enrollmentClickHandler's post-enrollment success path, actually reach it.
+    beforeEach(() => {
+      require('@utils/overview').checkIsEnrolled.mockImplementation(
+        jest.requireActual('@utils/overview').checkIsEnrolled
+      );
+    });
+
+    it('enrollmentHandler rejects with ERROR_ENROLLMENT_WAITLIST_FULL → shows the waitlist-limit confirmation', async () => {
+      const enrollmentHandler = jest.fn(() =>
+        Promise.reject({ message: PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL })
+      );
+      renderComponent({ enrollmentHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'alm.error.waitlist.limit.title',
+        'alm.error.waitlist.limit.message',
+        'alm.community.ok.label'
+      );
+    });
+
+    it('enrollmentHandler rejects with ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT → shows the course-limit error alert', async () => {
+      const enrollmentHandler = jest.fn(() =>
+        Promise.reject({ message: PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT })
+      );
+      renderComponent({ enrollmentHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'enrollment.limit.reached.error.course',
+        AlertType.error
+      );
+    });
+
+    it('enrollmentHandler rejects with an unrecognized error → shows the generic enrollment-error alert', async () => {
+      const enrollmentHandler = jest.fn(() => Promise.reject({ message: 'SOME_OTHER_ERROR' }));
+      renderComponent({ enrollmentHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.enrollment.error', AlertType.error);
+    });
+
+    it('training has pending prerequisites → blocks the player launch with the unmet-prerequisite alert', async () => {
+      const loUtils = require('@utils/lo-utils');
+      loUtils.doesFirstTrainingHavePrerequisites.mockReturnValue({
+        hasPrerequisites: true,
+        trainingType: 'course',
+      });
+      const playerHandler = jest.fn();
+      const enrollmentHandler = jest.fn(() => Promise.resolve({ state: 'ENROLLED' }));
+      renderComponent({ enrollmentHandler, playerHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.overview.error.unmetPreReqMessage.course',
+        AlertType.error
+      );
+      expect(playerHandler).not.toHaveBeenCalled();
+    });
+
+    it('a LinkedIn Learning course with handleLinkedInContentExternally enabled → opens the external content URL instead of the player', async () => {
+      const restAdapter = require('@utils/restAdapter').RestAdapter;
+      restAdapter.ajax.mockResolvedValue(
+        JSON.stringify({ location: 'https://linkedin.example.com/course' })
+      );
+      // coreContentModules[0] (filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT))
+      // must be non-empty — launchContentUrlInNewWindow reads module.id/module.resources[0].id.
+      require('@utils/hooks').filterLoReourcesBasedOnResourceType.mockReturnValue([
+        { id: 'mod1', resources: [{ id: 'res1' }] },
+      ]);
+      const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+      const originalHandleLinkedIn = mockALMConfig.handleLinkedInContentExternally;
+      mockALMConfig.handleLinkedInContentExternally = true;
+      const playerHandler = jest.fn();
+      const enrollmentHandler = jest.fn(() => Promise.resolve({ state: 'ENROLLED' }));
+
+      try {
+        renderComponent({
+          enrollmentHandler,
+          playerHandler,
+          training: makeTraining({ authorNames: ['LinkedIn Learning'] }),
+        });
+
+        fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+        await act(async () => {});
+
+        expect(openSpy).toHaveBeenCalledWith('https://linkedin.example.com/course', '_blank');
+        expect(playerHandler).not.toHaveBeenCalled();
+      } finally {
+        mockALMConfig.handleLinkedInContentExternally = originalHandleLinkedIn;
+        openSpy.mockRestore();
+      }
+    });
+
+    it('a personalized-path training dispatches personalizedPathEnrollmentHandler with the training id', async () => {
+      const personalizedPathEnrollmentHandler = jest.fn(() => Promise.resolve());
+      renderComponent({
+        personalizedPathEnrollmentHandler,
+        training: makeTraining({ loType: 'personalizedPath', id: 'pp1' }),
+      });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(personalizedPathEnrollmentHandler).toHaveBeenCalledWith('pp1');
+    });
+  });
+
   describe('Flex-LP enrollment engine (handleEnrollment isFlexLPOrContainsFlexLP branch)', () => {
     const confirmEnrollment = async () => {
       const primaryAction = mockConfirmationAlert.mock.calls[0][4];
@@ -1291,6 +1836,109 @@ describe('PrimeTrainingPageMetaData', () => {
       );
     });
 
+    it('flex-LP confirmation dialog lists each section\'s courses with their selected instance name (flexLPInstanceConfirmationMessage)', async () => {
+      // getCourseInstanceMapping/checkIfEntityIsValid are pure lookups over the
+      // courseInstanceMapping prop — restore them to real so the fixture actually drives
+      // the rendered instance name, instead of the static "always {}" mock.
+      const hooks = require('@utils/hooks');
+      hooks.getCourseInstanceMapping.mockImplementation(
+        jest.requireActual('@utils/hooks').getCourseInstanceMapping
+      );
+      hooks.checkIfEntityIsValid.mockImplementation(
+        jest.requireActual('@utils/hooks').checkIfEntityIsValid
+      );
+
+      renderComponent({
+        isFlexLPOrContainsFlexLP: true,
+        training: makeTraining({
+          sections: [{ loIds: ['course-a'] }],
+          subLOs: [
+            {
+              id: 'course-a',
+              loType: 'course',
+              localizedMetadata: [{ name: 'Course A' }],
+              enrollment: null,
+            },
+          ],
+        }),
+        trainingInstance: makeInstance({ isFlexible: true }),
+        courseInstanceMapping: { 'course-a': { instanceName: 'Morning Batch' } },
+      });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      // almConfirmationAlert is a bare mock, so the message JSX it's called with is never
+      // mounted by the component under test — render it directly to assert its contents.
+      const messageElement = mockConfirmationAlert.mock.calls[0][1];
+      render(messageElement);
+
+      expect(screen.getByText('Course A')).toBeInTheDocument();
+      expect(screen.getByText(/Morning Batch/)).toBeInTheDocument();
+    });
+
+    it('an enroll-time extension is allowed for this LO → redirects to the extension instead of enrolling (flexLpEnrollmentHandler extension-redirect branch)', async () => {
+      const nativeExt = require('@utils/native-extensibility');
+      nativeExt.isExtensionAllowedForLO.mockReturnValue(true);
+      nativeExt.getExtension.mockReturnValue({ id: 'ext1', name: 'My Extension' });
+      mockIsExtensionAllowed.mockReturnValue(true);
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        multiItemCartEnabled: false,
+        enableECommerce: false,
+        enableOffline: false,
+        contentLocales: [],
+        extensions: [{ id: 'ext1', name: 'My Extension' }],
+      });
+      const setActiveExtension = jest.fn();
+      const enrollmentHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+
+      renderComponent({ isFlexLPOrContainsFlexLP: true, setActiveExtension, enrollmentHandler });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+      await confirmEnrollment();
+
+      expect(setActiveExtension).toHaveBeenCalledWith({ id: 'ext1', name: 'My Extension' });
+      // The redirect returns early -> the normal enroll dispatch must not also fire.
+      expect(enrollmentHandler).not.toHaveBeenCalled();
+    });
+
+    it('primaryEnrollment is waitlisted (UPDATE_ENROLLMENT_ACTION) → confirming dispatches updateEnrollmentHandler with the non-empty request (updateOrEnrollFlexLP\'s non-ENROLL_ACTION branch)', async () => {
+      const updateEnrollmentHandler = jest.fn(() => Promise.resolve({}));
+      renderComponent({
+        isFlexLPOrContainsFlexLP: true,
+        updateEnrollmentHandler,
+        training: makeTraining({
+          // loInstance must be set, otherwise courseInstanceNotSelected forces action=START
+          // ahead of the isPrimaryEnrollmentWaitlisted check.
+          enrollment: { id: 'enr-1', state: 'WAITING', loInstance: { id: 'instance1' } },
+          subLOs: [{ id: 'course-a', loType: 'course' }],
+        }),
+        courseInstanceMapping: {
+          // isInstanceUpdated must be explicit here: getFlexLpPayload's isInstanceUpdated =
+          // (action === ENROLL_ACTION || course.isInstanceUpdated) — for UPDATE_ENROLLMENT_ACTION
+          // the first operand is false, so without this the course is silently excluded.
+          'course-a': {
+            name: 'Course A',
+            instanceId: 'inst-a',
+            isInstanceSwitchAllowed: true,
+            isInstanceUpdated: true,
+          },
+        },
+      });
+
+      fireEvent.click(screen.getByText('alm.overview.button.updateEnrollment'));
+      await act(async () => {});
+      await confirmEnrollment();
+
+      expect(updateEnrollmentHandler).toHaveBeenCalledWith({
+        enrollmentId: 'enr-1',
+        instanceEnrollList: { enroll: { 'course-a': 'inst-a' } },
+        isFlexLp: true,
+      });
+    });
+
     it('confirming with an empty courseInstanceMapping → enrolls directly via enrollmentHandler (empty flex-LP request)', async () => {
       const enrollmentHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
       renderComponent({ isFlexLPOrContainsFlexLP: true, enrollmentHandler });
@@ -1306,6 +1954,52 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       // No course was left unenrolled, so the failure alert must not fire a second time.
       expect(mockConfirmationAlert).toHaveBeenCalledTimes(1);
+    });
+
+    it('confirming with a nested flex-LP sub-LO → recurses and enrolls the nested LP via flexLpEnrollHandler (updateOrEnrollFlexibleSubLOs recursion)', async () => {
+      const enrollmentHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+      const flexLpEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment2' }));
+      renderComponent({
+        isFlexLPOrContainsFlexLP: true,
+        enrollmentHandler,
+        flexLpEnrollHandler,
+        training: makeTraining({
+          // a sub-LO that is itself a flex-LP, containing its own course — the
+          // subLO.loType===LEARNING_PROGRAM && subLO.instances[0].isFlexible branch.
+          subLOs: [
+            {
+              id: 'nested-lp',
+              loType: 'learningProgram',
+              instances: [{ id: 'nested-instance', isFlexible: true }],
+              multienrollmentEnabled: false,
+              subLOs: [{ id: 'course-x', loType: 'course' }],
+            },
+          ],
+        }),
+        courseInstanceMapping: {
+          'course-x': { name: 'Course X', instanceId: 'inst-x', isInstanceSwitchAllowed: true },
+        },
+      });
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+      await confirmEnrollment();
+
+      // The nested LP's own course isn't among the root's direct subLOs, so the root's
+      // request is empty -> enrolls directly.
+      expect(enrollmentHandler).toHaveBeenCalledWith({
+        id: 'course1',
+        instanceId: 'instance1',
+        allowMultiEnrollment: false,
+      });
+      // The nested LP's request contains course-x's mapped instance -> non-empty ->
+      // dispatched through flexLpEnrollHandler instead, proving the recursive branch ran.
+      expect(flexLpEnrollHandler).toHaveBeenCalledWith({
+        id: 'nested-lp',
+        instanceId: 'nested-instance',
+        allowMultiEnrollment: false,
+        body: { enroll: { 'course-x': 'inst-x' } },
+      });
     });
 
     it('confirming when a mapped course disallows an instance switch → shows the flex-LP enrollment-failed alert', async () => {
@@ -1362,6 +2056,8 @@ describe('PrimeTrainingPageMetaData', () => {
     it('mandatoryModulesCount > 0 (loResourceCompletionCount) → shows the mandatory-module-required block', () => {
       renderComponent({ training: makeTraining({ loResourceCompletionCount: 2 }) });
       expect(screen.getByText('alm.minimum.module.required')).toBeInTheDocument();
+      // totalCount = coreContentModules?.length, mocked filterLoReourcesBasedOnResourceType → []
+      expect(screen.getByText('alm.modules.required::{"x":2,"y":0}')).toBeInTheDocument();
     });
 
     it('mandatoryModulesCount === 0 → hides the mandatory-module-required block', () => {
@@ -1380,6 +2076,9 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       renderComponent();
       expect(screen.getByText('alm.catalog.card.completion.status')).toBeInTheDocument();
+      // coreContentCompleted counts only completed CONTENT grades (1 of 2) — proves the
+      // real .forEach body, not just that the block rendered; totalCount = mocked filter → 0.
+      expect(screen.getByText('alm.modules.required::{"x":1,"y":0}')).toBeInTheDocument();
     });
 
     it('not enrolled → hides the completion-status count even with mandatoryModulesCount set', () => {
@@ -1401,6 +2100,9 @@ describe('PrimeTrainingPageMetaData', () => {
         }),
       });
       expect(screen.getByText('alm.catalog.card.completion.status')).toBeInTheDocument();
+      // coreContentCompleted's subLOs branch counts state===COMPLETED OR progressPercent===100
+      // (1 of 2 sub-LOs qualifies); totalCount = training.subLOs.length = 2.
+      expect(screen.getByText('alm.modules.completed::{"x":1,"y":2}')).toBeInTheDocument();
     });
 
     it('learning program with an alternate-completed sub-LO (account alternateCompletionEnabled) → shows the alternate-completed count', () => {
@@ -1415,13 +2117,21 @@ describe('PrimeTrainingPageMetaData', () => {
       renderComponent({
         training: makeTraining({
           loType: 'learningProgram',
+          // 3 sub-LOs so coreContentCompleted (2) and alternateCompletedCount (1) differ —
+          // proves each count independently instead of two blocks coincidentally matching.
           subLOs: [
-            { isAlternateComplete: true, enrollment: { state: 'STARTED' } },
-            { isAlternateComplete: false, enrollment: { state: 'COMPLETED' } },
+            { isAlternateComplete: true, enrollment: { state: 'STARTED' } }, // alt-complete only
+            { isAlternateComplete: false, enrollment: { state: 'COMPLETED' } }, // core-complete only
+            { isAlternateComplete: true, enrollment: { state: 'COMPLETED' } }, // core-complete; excluded from alt (state===COMPLETED)
           ],
         }),
       });
       expect(screen.getByText('alm.catalog.filter.completedViaAlternate')).toBeInTheDocument();
+      // alternateCompletedCount's .filter counts isAlternateComplete && state!==COMPLETED (1 of 3).
+      expect(screen.getByText('alm.modules.completed::{"x":1,"y":3}')).toBeInTheDocument();
+      // coreContentCompleted's subLOs branch counts state===COMPLETED (2 of 3) — distinct value
+      // proves the two counts aren't just echoing each other.
+      expect(screen.getByText('alm.modules.completed::{"x":2,"y":3}')).toBeInTheDocument();
     });
   });
 
@@ -1713,6 +2423,50 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(mockAlmAlert).not.toHaveBeenCalled();
     });
+
+    it('clicking the download button when the download is already completed → shows the delete-confirmation dialog', async () => {
+      const { container } = await renderWithDownloadButton([
+        { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
+      ]);
+
+      const downloadButton = container.querySelector(
+        '[data-automationid="download-lo"]'
+      ) as HTMLElement;
+      fireEvent.click(downloadButton);
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'alm.app.offline.deleteDownload.title',
+        'alm.app.offline.deleteDownload.confirmMessage::{"name":"Test Course"}',
+        'alm.app.offline.deleteDownload.ok',
+        'text.cancel',
+        expect.any(Function)
+      );
+    });
+
+    it('confirming the delete-download dialog → calls deleteDownloadedContentForTraining', async () => {
+      // resetMocks:true wipes the module-scope default implementation before every test.
+      require('@utils/mobileAppUtils/downloadUtils').deleteDownloadedContentForTraining.mockReturnValue(
+        Promise.resolve()
+      );
+      const { container } = await renderWithDownloadButton([
+        { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
+      ]);
+
+      const downloadButton = container.querySelector(
+        '[data-automationid="download-lo"]'
+      ) as HTMLElement;
+      fireEvent.click(downloadButton);
+      await act(async () => {});
+
+      const confirmCallback = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        confirmCallback();
+      });
+
+      const downloadUtils = require('@utils/mobileAppUtils/downloadUtils');
+      expect(downloadUtils.deleteDownloadedContentForTraining).toHaveBeenCalled();
+    });
   });
 
   describe('Supplementary resources', () => {
@@ -1820,6 +2574,72 @@ describe('PrimeTrainingPageMetaData', () => {
       it('a single active instance → hides the instance-configuration block', () => {
         renderComponent();
         expect(document.querySelector('[data-automationid="instance-name"]')).toBeNull();
+      });
+
+      it('instance has a locale → getInstanceLanguage resolves the name via account.contentLocales', async () => {
+        const hooks = require('@utils/hooks');
+        hooks.hasSingleActiveInstance.mockReturnValue(false);
+        mockGetALMAccount.mockResolvedValue({
+          id: 'account123',
+          multiItemCartEnabled: false,
+          enableECommerce: false,
+          enableOffline: false,
+          contentLocales: [{ locale: 'fr-FR', name: 'French' }],
+          extensions: [],
+        });
+
+        renderComponent({ trainingInstance: makeInstance({ locale: 'fr-FR' }) });
+        await act(async () => {});
+
+        expect(screen.getByText('French')).toBeInTheDocument();
+      });
+    });
+
+    describe('Recommendations (isRecommendationAvailable / showRecomendations)', () => {
+      it('no products or roles → hides the recommendation container entirely', () => {
+        renderComponent({ training: makeTraining({ products: undefined, roles: undefined }) });
+        expect(screen.queryByText('alm.lo.recommended.for')).not.toBeInTheDocument();
+      });
+
+      it('products present with a level → shows the products card with name and level text', () => {
+        renderComponent({
+          training: makeTraining({
+            products: [{ id: 'p1', name: 'Photoshop', levels: ['INTERMEDIATE'] }],
+            roles: undefined, // isolate from the default roles:[] (also truthy → would render its own header)
+          }),
+        });
+        expect(screen.getByText('alm.lo.recommended.for')).toBeInTheDocument();
+        // showLevels(products)=true here, so the header renders "alm.lo.products alm.level" —
+        // match on the automationid attribute (set to just headerText) instead of full text.
+        expect(document.querySelector('[data-automationid="alm.lo.products"]')).toBeInTheDocument();
+        expect(screen.getByText('Photoshop')).toBeInTheDocument();
+        // getProductOrRoleLevel maps the real INTERMEDIATE constant to its label —
+        // proves showLevels()/getProductOrRoleLevel actually ran, not just the name.
+        expect(screen.getByText('(Intermediate)')).toBeInTheDocument();
+        expect(screen.queryByText('alm.lo.roles')).not.toBeInTheDocument();
+      });
+
+      it('roles present without a level → shows the roles card without a level suffix', () => {
+        renderComponent({
+          training: makeTraining({
+            products: undefined,
+            roles: [{ id: 'r1', name: 'Designer' }],
+          }),
+        });
+        expect(screen.getByText('alm.lo.roles')).toBeInTheDocument();
+        expect(screen.getByText('Designer')).toBeInTheDocument();
+        // showLevels() returns false when no role has a `levels` array — no level span rendered.
+        expect(screen.queryByText(/^\(.*\)$/)).not.toBeInTheDocument();
+        expect(screen.queryByText('alm.lo.products')).not.toBeInTheDocument();
+      });
+
+      it('an unrecognized level value falls back to the Beginner label (getProductOrRoleLevel default branch)', () => {
+        renderComponent({
+          training: makeTraining({
+            products: [{ id: 'p2', name: 'Illustrator', levels: ['SOMETHING_ELSE'] }],
+          }),
+        });
+        expect(screen.getByText('(Beginner)')).toBeInTheDocument();
       });
     });
   });

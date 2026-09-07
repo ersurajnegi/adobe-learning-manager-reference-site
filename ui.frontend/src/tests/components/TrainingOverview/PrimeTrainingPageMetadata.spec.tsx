@@ -735,7 +735,10 @@ describe('PrimeTrainingPageMetaData', () => {
       consoleErrorSpy.mockRestore();
     });
 
-    const renderWithDownloadButton = async (initialDownloadProgress: any[] = []) => {
+    const renderWithDownloadButton = async (
+      initialDownloadProgress: any[] = [],
+      showDownload = true
+    ) => {
       // downloadButtonDisplay() is only rendered inside the mobile sticky popup.
       mockUseDeviceTypeContext.mockReturnValue({
         isDesktop: false,
@@ -756,7 +759,7 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       const downloadUtils = require('@utils/mobileAppUtils/downloadUtils');
-      downloadUtils.showDownloadButton.mockReturnValue(true);
+      downloadUtils.showDownloadButton.mockReturnValue(showDownload);
 
       const store = createDownloadTestStore({
         appMode: AppMode.INSIDEAPP,
@@ -775,6 +778,20 @@ describe('PrimeTrainingPageMetaData', () => {
         store.dispatch({ type: 'SET_APP_STATE', payload: { downloadProgress } });
       });
     };
+
+    it('renders the download button when showDownloadButton returns true', async () => {
+      const { container } = await renderWithDownloadButton([]);
+
+      const downloadButton = container.querySelector('[data-automationid="download-lo"]');
+      expect(downloadButton).toBeInTheDocument();
+    });
+
+    it('does not render the download button when showDownloadButton returns false', async () => {
+      const { container } = await renderWithDownloadButton([], false);
+
+      const downloadButton = container.querySelector('[data-automationid="download-lo"]');
+      expect(downloadButton).not.toBeInTheDocument();
+    });
 
     it('downloadCompleted_userInitiated_successAlertShown', async () => {
       const { container, store } = await renderWithDownloadButton([]);

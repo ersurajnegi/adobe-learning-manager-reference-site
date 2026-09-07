@@ -1115,6 +1115,21 @@ const hasNonDownloadableContent = (loInstance: PrimeLearningObjectInstance): boo
     hasResourceOfContentType(loInstance, contentType)
   );
 
+// Classroom, Virtual Classroom and Activity are live/in-person sessions with no offline content.
+const LIVE_SESSION_CONTENT_TYPES = [ContentType.CR, ContentType.VCR, ContentType.ACTIVITY];
+
+// True if the instance's Content modules have at least one resource that isn't a
+// live-session type, i.e. there is something other than CR/VCR/Activity actually worth
+// downloading.
+const hasDownloadableContent = (loInstance: PrimeLearningObjectInstance): boolean =>
+  loInstance.loResources
+    ?.filter(loResource => loResource.loResourceType === CONTENT)
+    .some(loResource =>
+      loResource.resources?.some(
+        resource => !LIVE_SESSION_CONTENT_TYPES.includes(resource.contentType)
+      )
+    ) ?? false;
+
 export function showDownloadButton(
   account: PrimeAccount,
   lo: PrimeLearningObject,
@@ -1158,12 +1173,15 @@ export function showDownloadButton(
         if (hasNonDownloadableContent(subLo.instances![0])) {
           return false;
         }
+        if (!hasDownloadableContent(subLo.instances![0])) {
+          return false;
+        }
       }
     }
   } else if (lo.loType === COURSE) {
     const contentModules =
       loInstance.loResources?.filter(res => res.loResourceType === CONTENT) || [];
-    if (contentModules?.length === 0) {
+    if (contentModules?.length === 0 || !hasDownloadableContent(loInstance)) {
       return false;
     }
   }

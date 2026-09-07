@@ -63,6 +63,286 @@
       "predictSurvives": false,
       "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
       "//comment": "Audit row: isButtonDisabled/disableStartForCourse gating — the CR/VC-first-module-disabled early return was UNCOVERED. Closed by 'order-enforced course, CR/VC first module, disableStart(firstModule)=true -> Start button disabled'."
+    },
+    {
+      "id": "cart-add-to-cart-web-login-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (isPrimeUserLoggedIn) {\n        if (error && error.length) {",
+      "replace": "if (!isPrimeUserLoggedIn) {\n        if (error && error.length) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart (web/ADOBE_COMMERCE) was entirely UNCOVERED. Closed by the 'Cart actions' > 'addToCart (web checkout, ADOBE_COMMERCE)' describe block (success + both error variants)."
+    },
+    {
+      "id": "cart-add-to-cart-web-success-alert-type",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "getALMObject().updateCart(totalQuantity);\n          almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "replace": "getALMObject().updateCart(totalQuantity);\n          almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.error);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart's success alert type was UNCOVERED. Closed by 'success -> updates the cart badge and shows the success alert'."
+    },
+    {
+      "id": "cart-add-to-cart-web-maxqty-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (item && item.message && item.message?.includes('exceeds the maximum qty allowed')) {\n              errorKey = 'alm.overview.added.to.cart.error';",
+      "replace": "if (item && item.message && item.message?.includes('exceeds the maximum qty allowed')) {\n              errorKey = 'alm.addToCart.general.error';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart's max-qty-specific error key was UNCOVERED. Closed by 'error mentioning \"exceeds the maximum qty allowed\" -> shows the qty-specific error alert'."
+    },
+    {
+      "id": "cart-add-to-cart-native-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (item && item === ERROR_ALREADY_ADDED) {\n            errorKey = 'alm.overview.added.to.cart.error';",
+      "replace": "if (item && item === ERROR_ALREADY_ADDED) {\n            errorKey = 'alm.addToCart.general.error';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCartNative's already-added-specific error key was UNCOVERED. Closed by 'error matching the already-added sentinel -> shows the qty-specific error alert'."
+    },
+    {
+      "id": "cart-add-to-cart-native-success-event",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "sendEvent(ALM_FETCH_CART);\n        almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "replace": "almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCartNative's success path (sendEvent(ALM_FETCH_CART)) was UNCOVERED. Closed by 'success -> fetches the cart and shows the success alert'."
+    },
+    {
+      "id": "cart-buy-now-native-redirect-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (redirectionUrl && window.parent) {",
+      "replace": "if (redirectionUrl && !window.parent) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — buyNowNative's redirect-via-window.parent path was UNCOVERED. Closed by 'success with a redirection URL -> navigates window.parent to it'."
+    },
+    {
+      "id": "cart-buy-now-native-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const errorKey = 'alm.addToCart.general.error';\n        almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);\n      } else {\n        if (redirectionUrl && window.parent)",
+      "replace": "const errorKey = 'alm.addToCart.general.error';\n        almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.success);\n      } else {\n        if (redirectionUrl && window.parent)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — buyNowNative's error alert type was UNCOVERED. Closed by 'error -> shows the generic error alert and does not navigate'."
+    },
+    {
+      "id": "share-handle-externally-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (getALMConfig().handleShareExternally) {\n      return almTrainingShareInTeams();\n    }",
+      "replace": "if (!getALMConfig().handleShareExternally) {\n      return almTrainingShareInTeams();\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — shareHandler's handleShareExternally branch (Teams postMessage vs local menu toggle) was entirely UNCOVERED. Closed by the 'Share menu' describe block's two shareHandler tests."
+    },
+    {
+      "id": "share-copy-url-success-alert-type",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "id: 'alm.copyUrlSuccess',\n          defaultMessage: 'URL copied successfully',\n        }),\n        AlertType.success",
+      "replace": "id: 'alm.copyUrlSuccess',\n          defaultMessage: 'URL copied successfully',\n        }),\n        AlertType.error",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — copyURL's showCopiedUrlMsg effect / success alert was UNCOVERED. Closed by 'copyURL -> writes the link to the clipboard, closes the menu, and shows a success alert'."
+    },
+    {
+      "id": "share-send-email-mailto-scheme",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "window.location.href = `mailto:?subject=",
+      "replace": "window.location.href = `mailtox:?subject=",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — sendEmail's mailto: link construction was UNCOVERED. Closed by 'sendEmail -> sets a mailto: link and closes the menu'."
+    },
+    {
+      "id": "unenroll-pricing-confirmation-copy",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (isPricingEnabled) {\n      return (\n        <div\n          dangerouslySetInnerHTML={{\n            __html: formatMessage({\n              id: 'alm.overview.unenroll.confirmationWithRefundInfo',",
+      "replace": "if (!isPricingEnabled) {\n      return (\n        <div\n          dangerouslySetInnerHTML={{\n            __html: formatMessage({\n              id: 'alm.overview.unenroll.confirmationWithRefundInfo',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll confirmation — getUnenrollmentConfirmationString's isPricingEnabled (refund-info) branch was UNCOVERED. Closed by 'unenrolling a priced course (isPricingEnabled) -> uses the refund-info confirmation copy'."
+    },
+    {
+      "id": "unenroll-success-message-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "showUnenrollmentSuccessMessage();\n      removeOfflineContentAfterUnenroll();",
+      "replace": "showUnenrollmentErrorMessage();\n      removeOfflineContentAfterUnenroll();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll confirmation — unEnrollmentClickHandler's success dispatch (showUnenrollmentSuccessMessage + removeOfflineContentAfterUnenroll) was UNCOVERED. Closed by 'confirming -> calls unEnrollmentHandler, shows the success alert, and cleans up offline content'."
+    },
+    {
+      "id": "handle-enrollment-instance-switch-vs-multi-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (isInstanceSwitchEnabled) {\n        instanceSwitchConfirmationClickHandler();\n      } else if (isMultiEnrollmentEnabled) {",
+      "replace": "} else if (!isInstanceSwitchEnabled) {\n        instanceSwitchConfirmationClickHandler();\n      } else if (isMultiEnrollmentEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: instance-switch/multi-enrollment confirmation dispatch — handleEnrollment's isInstanceSwitchEnabled branch (vs isMultiEnrollmentEnabled) was entirely UNCOVERED. Closed by the 'Enroll click -> instance-switch / multi-enrollment confirmation' describe block's two tests."
+    },
+    {
+      "id": "completion-status-mandatory-modules-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const showMandatoryModulesCount = mandatoryModulesCount > 0;",
+      "replace": "const showMandatoryModulesCount = mandatoryModulesCount >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showMandatoryModulesCount's >0 boundary was UNCOVERED. Closed by the 'mandatoryModulesCount === 0' hidden test in the 'Completion status' describe block."
+    },
+    {
+      "id": "completion-status-show-core-content-enrolled-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath)",
+      "replace": "!isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showCoreContent's isEnrolled gate was entirely UNCOVERED. Closed by the enrolled-course-shows / not-enrolled-hides pair in the 'Completion status' describe block."
+    },
+    {
+      "id": "completion-status-show-core-content-lp-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isCourse ? coreContentModules : isLP || isPersonalizedPath",
+      "replace": "isCourse ? coreContentModules : isPersonalizedPath",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showCoreContent's isLP disjunct (as opposed to isPersonalizedPath) was UNCOVERED. Closed by 'learning program with completed sub-LOs -> shows the completion-status count'."
+    },
+    {
+      "id": "completion-status-alternate-completed-account-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (!isEnrolled || !(isLP || isPersonalizedPath) || !isAccAltCompletionEnabled(user?.account)) {",
+      "replace": "if (!isEnrolled || !(isLP || isPersonalizedPath) || isAccAltCompletionEnabled(user?.account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — alternateCompletedCount's isAccAltCompletionEnabled account-flag gate was entirely UNCOVERED (useUserContext was a static mock with no alternateCompletionEnabled field at all). Closed by 'learning program with an alternate-completed sub-LO -> shows the alternate-completed count'."
+    },
+    {
+      "id": "flexlp-confirmation-title-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "formatMessage({\n        id: primaryEnrollment ? 'alm.text.update' : 'alm.overview.button.enroll',\n      }),",
+      "replace": "formatMessage({\n        id: primaryEnrollment ? 'alm.overview.button.enroll' : 'alm.text.update',\n      }),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — flexLpEnrollmentConfirmationClickHandler's primaryEnrollment-based confirm-label branch was entirely UNCOVERED (the whole flex-LP machinery had zero tests). Closed by 'click enroll on a flex-LP -> opens the flex-LP confirmation with flexLpEnrollmentHandler as the primary action'."
+    },
+    {
+      "id": "flexlp-update-empty-request-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (emptyRequest) {\n          await enrollmentHandler(payload);\n        } else {",
+      "replace": "if (!emptyRequest) {\n          await enrollmentHandler(payload);\n        } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — updateOrEnrollFlexLP's emptyRequest branch (direct enrollmentHandler call vs flexLpEnrollHandler) was UNCOVERED. Closed by 'confirming with an empty courseInstanceMapping -> enrolls directly via enrollmentHandler'."
+    },
+    {
+      "id": "flexlp-instance-switch-not-allowed-push",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (!isSwitchAllowed) {\n          // instance switch not allowed if no seats available or enrollment deadline is passed\n          flexLpCourseListUpdated.unenrolledCourses.push(courseObj);",
+      "replace": "} else if (isSwitchAllowed) {\n          // instance switch not allowed if no seats available or enrollment deadline is passed\n          flexLpCourseListUpdated.unenrolledCourses.push(courseObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — getFlexLpPayload's unenrolledCourses.push guard (!isSwitchAllowed) was UNCOVERED. Closed by 'confirming when a mapped course disallows an instance switch -> shows the flex-LP enrollment-failed alert'."
+    },
+    {
+      "id": "job-aids-for-course-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const jobAidsForCourse = isCourse && supplementaryLOs?.length;",
+      "replace": "const jobAidsForCourse = !isCourse && supplementaryLOs?.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations/job-aids sections — jobAidsForCourse's isCourse gate was entirely UNCOVERED (fixtures always left supplementaryLOs empty). Closed by 'course with supplementary LOs -> shows the job-aids section'."
+    },
+    {
+      "id": "job-aids-for-lp-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const jobAidsForLp =\n    (isLP || isPersonalizedPath) &&",
+      "replace": "const jobAidsForLp =\n    !(isLP || isPersonalizedPath) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations/job-aids sections — jobAidsForLp's isLP/isPersonalizedPath gate was UNCOVERED. Closed by 'learning program with a sub-LO that has its own supplementaryLOs -> shows the job-aids section'."
+    },
+    {
+      "id": "show-resource-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const showResource = training.supplementaryResources?.length || subLoHasResources(training);",
+      "replace": "const showResource = !training.supplementaryResources?.length || subLoHasResources(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations sections — showResource's render-gate (as opposed to the resources it renders, already covered by 'Supplementary resources') was UNCOVERED — no test ever checked the section is absent when empty. Closed by 'no supplementary resources -> hides the resources section entirely'."
+    },
+    {
+      "id": "show-alternate-languages-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "alternativesLangAvailable.length > 0 && (",
+      "replace": "alternativesLangAvailable.length >= 0 && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: alternate-languages section — showAlternateLanguages' >0 boundary was entirely UNCOVERED (alternateLanguages prop always resolved empty in fixtures). Closed by the 'Alternate languages' describe block's shown/hidden pair."
+    },
+    {
+      "id": "show-native-extensions-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "overviewExtension && (\n        <div className={styles.paddingSeperator}>\n          <div className={styles.headerContainer}>\n            <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>",
+      "replace": "!overviewExtension && (\n        <div className={styles.paddingSeperator}>\n          <div className={styles.headerContainer}>\n            <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: native-extensions section — showNativeExtensions' overviewExtension guard was entirely UNCOVERED. getExtension/isExtensionAllowed were statically mocked to always return null/false (isExtensionAllowed's real impl also silently short-circuits since window.ALM had no isExtensionAllowed method), making this section permanently unreachable — both were converted to jest.fn()/given a mock method. Closed by 'an allowed overview extension is available -> shows its label'."
+    },
+    {
+      "id": "show-instance-configuration-multi-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "hasMultipleInstances &&\n        isCourse && (",
+      "replace": "hasMultipleInstances &&\n        !isCourse && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: instance-configuration section — showInstanceConfiguration's hasMultipleInstances && isCourse gate was entirely UNCOVERED (hasSingleActiveInstance was never overridden to false). Closed by the 'Instance configuration' describe block's shown/hidden pair."
+    },
+    {
+      "id": "disable-start-for-lp-or-cert-single-subLO",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "// Check single subLO\n    return disableStartForLo(subLOs?.[0]);",
+      "replace": "// Check single subLO\n    return !disableStartForLo(subLOs?.[0]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse|LP|Lo gating — disableStartForLPOrCert (the LP/cert dispatch, as opposed to disableStartForCourse) was entirely UNCOVERED. Closed by the 'Start button disable logic — LP/cert dispatch' describe block's launchable/not-launchable pair."
+    },
+    {
+      "id": "should-disable-revisit-and",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "!isReattemptAllowed(lastPlayedloResource, filteredResourceGrades[0]) &&\n        !isRevisitAllowed(lastPlayedloResource, filteredResourceGrades[0])",
+      "replace": "!isReattemptAllowed(lastPlayedloResource, filteredResourceGrades[0]) ||\n        !isRevisitAllowed(lastPlayedloResource, filteredResourceGrades[0])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse|LP|Lo gating — shouldDisableRevisit was entirely UNCOVERED (isReattemptAllowed/isRevisitAllowed were static mocks always returning true). Closed by the 'Revisit button disable logic' describe block; the AND-vs-OR distinction is specifically caught by the 'revisit still allowed' test (reattempt=false, revisit=true)."
     }
   ]
 }

@@ -226,48 +226,72 @@ export function getBrowserLocale(): string {
   return language || ENGLISH_LOCALE;
 }
 
-const EXPERIENCE_LEAGUE_BASE = 'https://experienceleague.adobe.com';
+const ADOBE_GO_URL_BASE = 'https://www.adobe.com/go';
 
 /**
- * UI locale -> experienceleague.adobe.com locale-directory segment. Note these differ from the
- * adobe.com/go short codes (see `getGoUrl`) — e.g. `ja` here vs `jp` there, and Chinese splits
- * into `zh-hans` / `zh-hant`. Only locales whose ExperienceLeague `/{segment}/docs/learning-manager`
- * directory actually exists are listed; the rest (hi-IN, ru-RU, pl-PL, tr-TR, nb-NO, id-ID, zz-ZZ)
- * 404 site-wide for ALM docs and fall back to `en`. nl-NL and sv-SE resolve (their directories
- * exist) but currently serve English content — kept here so the link stays valid and auto-upgrades
- * if/when those pages are translated.
+ * UI locale -> adobe.com/go short code. Mirrors AdminInterface/clientCommon helplinks.ts
+ * (`localeShortForm`) — note several codes differ from the ISO language code (ja->jp, ko->kr,
+ * zh->cn, nb->no, sv->se, fr-CA->ca).
  */
-const EXPERIENCE_LEAGUE_LOCALE_CODES: Record<string, string> = {
+const GO_URL_LOCALE_SHORT_FORM: Record<string, string> = {
   'en-US': 'en',
   'fr-FR': 'fr',
-  'fr-CA': 'fr',
   'de-DE': 'de',
+  'zh-CN': 'cn',
   'es-ES': 'es',
   'it-IT': 'it',
-  'pt-BR': 'pt-br',
-  'ja-JP': 'ja',
-  'ko-KR': 'ko',
-  'zh-CN': 'zh-hans',
-  'zh-TW': 'zh-hant',
+  'pt-BR': 'pt',
+  'ja-JP': 'jp',
+  'ru-RU': 'ru',
+  'ko-KR': 'kr',
   'nl-NL': 'nl',
-  'sv-SE': 'sv',
+  'tr-TR': 'tr',
+  'pl-PL': 'pl',
+  'nb-NO': 'no',
+  'id-ID': 'id',
+  'sv-SE': 'se',
+  'hi-IN': 'hi',
+  'fr-CA': 'ca',
 };
 
 /**
- * Builds a locale-aware `experienceleague.adobe.com/<locale>/docs/<articlePath>` link for the
- * current UI locale, falling back to `en` for any locale without an ExperienceLeague directory.
- * `articlePath` is everything after `/docs/`, e.g.
- * `'learning-manager/using/learner/alm-learner-gradebook'`.
+ * Short codes that have a published adobe.com/go page — mirrors AdminInterface/clientCommon
+ * helplinks.ts `HELPX_LOCALES`. Any code not in this allowlist (including en, hi, id, ca, zz)
+ * falls back to `en`, exactly as `getGoUrlFromLocale` does there.
  */
-export function getExperienceLeagueUrl(articlePath: string): string {
-  // Mirror how the UI text itself resolves its locale (see computeUserLocale in i18n/i18n.ts):
-  // config locale, then browser locale, then English. Embedded/widget hosts legitimately ship
-  // without a config locale, and there the tooltip renders in the browser locale — the link must
-  // follow it, not fall straight to /en/. getBrowserLocale returns langMap-canonical values
-  // (e.g. ja-JP) that key directly into the map.
+const GO_URL_HELPX_LOCALES = new Set([
+  'fr',
+  'de',
+  'es',
+  'cn',
+  'it',
+  'pt',
+  'jp',
+  'ru',
+  'kr',
+  'nl',
+  'tr',
+  'pl',
+  'no',
+  'se',
+]);
+
+/**
+ * Builds a locale-aware `adobe.com/go/<goUrl>_<code>` short link for the current UI locale,
+ * matching AdminInterface/clientCommon helplinks.ts `getGoUrlFromLocale` (`baseGoURL + goUrl +
+ * '_' + shortLocale`): map the locale to a short code, and fall back to `en` when that code has
+ * no published page. The adobe.com/go redirect (locale short code -> live doc) is maintained
+ * server-side by the docs team, so URL upkeep stays out of the client. `goUrl` is the goUrlLinks
+ * slug including its leading slash, e.g. `'/alm_learner_gradebook'`.
+ */
+export function getGoUrl(goUrl: string): string {
+  // Mirror how the UI text resolves its locale (computeUserLocale in i18n/i18n.ts): config
+  // locale, then browser locale, then English — so the link follows the same locale as the text
+  // in embedded/widget hosts that ship without a config locale.
   const locale = (getALMConfig().locale || getBrowserLocale() || ENGLISH_LOCALE).replace('_', '-');
-  const localeSegment = EXPERIENCE_LEAGUE_LOCALE_CODES[locale] || 'en';
-  return `${EXPERIENCE_LEAGUE_BASE}/${localeSegment}/docs/${articlePath}`;
+  const shortLocale = GO_URL_LOCALE_SHORT_FORM[locale];
+  const resolved = shortLocale && GO_URL_HELPX_LOCALES.has(shortLocale) ? shortLocale : 'en';
+  return `${ADOBE_GO_URL_BASE}${goUrl}_${resolved}`;
 }
 
 export function SetupAccountTerminologies(

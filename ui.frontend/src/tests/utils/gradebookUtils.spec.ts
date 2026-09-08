@@ -73,21 +73,19 @@ describe('gradebookUtils', () => {
       jest.restoreAllMocks();
     });
 
-    // The full locale->segment mapping and fallback behavior live in the shared
-    // getExperienceLeagueUrl (covered in translationService.spec.ts). Here we only confirm this
-    // wrapper wires the gradebook article path through it for a localized and the fallback case.
-    it('builds the localized gradebook ExperienceLeague link for a supported locale', () => {
+    // The full locale->code mapping and fallback behavior live in the shared getGoUrl (covered in
+    // translationService.spec.ts). Here we only confirm this wrapper wires the gradebook slug
+    // through it for a localized and the fallback case.
+    it('builds the localized gradebook goUrl for a supported locale', () => {
       jest.spyOn(globalUtils, 'getALMConfig').mockReturnValue({ locale: 'ja-JP' } as any);
       expect(getGradebookLearnMoreUrl()).toBe(
-        'https://experienceleague.adobe.com/ja/docs/learning-manager/using/learner/alm-learner-gradebook'
+        'https://www.adobe.com/go/alm_learner_gradebook_jp'
       );
     });
 
-    it('falls back to the English gradebook article for an unsupported locale', () => {
-      jest.spyOn(globalUtils, 'getALMConfig').mockReturnValue({ locale: 'ru-RU' } as any);
-      expect(getGradebookLearnMoreUrl()).toBe(
-        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/alm-learner-gradebook'
-      );
+    it('falls back to the English gradebook goUrl for an unsupported locale', () => {
+      jest.spyOn(globalUtils, 'getALMConfig').mockReturnValue({ locale: 'hi-IN' } as any);
+      expect(getGradebookLearnMoreUrl()).toBe('https://www.adobe.com/go/alm_learner_gradebook_en');
     });
   });
 

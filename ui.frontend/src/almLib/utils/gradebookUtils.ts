@@ -17,12 +17,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
-import {
-  GetTranslation,
-  GetTranslationsReplaced,
-  formatMap,
-  getExperienceLeagueUrl,
-} from './translationService';
+import { GetTranslation, GetTranslationsReplaced, formatMap, getGoUrl } from './translationService';
 import {
   ACTIVITY,
   CHECKLIST,
@@ -37,11 +32,12 @@ import {
   CALCULATED_PERCENT_DECIMALS,
 } from './constants';
 
-const GRADEBOOK_LEARN_MORE_ARTICLE_PATH = 'learning-manager/using/learner/alm-learner-gradebook';
+// goUrlLinks-style slug (leading slash), matching AdminInterface/clientCommon helplinks.ts.
+const GRADEBOOK_LEARN_MORE_GO_URL = '/alm_learner_gradebook';
 
-/** Locale-aware ExperienceLeague "Learn more" link for the gradebook aggregate-score tooltip. */
+/** Locale-aware "Learn more" goUrl for the gradebook aggregate-score tooltip. */
 export function getGradebookLearnMoreUrl(): string {
-  return getExperienceLeagueUrl(GRADEBOOK_LEARN_MORE_ARTICLE_PATH);
+  return getGoUrl(GRADEBOOK_LEARN_MORE_GO_URL);
 }
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */

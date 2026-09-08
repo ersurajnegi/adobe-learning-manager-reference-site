@@ -24,13 +24,12 @@ jest.mock('@utils/translationService', () => ({
       .join(',');
     return paramStr ? `${key}[${paramStr}]` : key;
   },
-  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->path mapping itself is
+  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->code mapping itself is
   // exhaustively covered in translationService.spec.ts / gradebookUtils.spec.ts; this file only
-  // needs to confirm the article path is wired through correctly, so a plain fake is enough — no
+  // needs to confirm the goUrl slug is wired through correctly, so a plain fake is enough — no
   // jest.fn() needed (jest.config.js's resetMocks would otherwise wipe a jest.fn()'s
   // implementation before every test).
-  getExperienceLeagueUrl: (articlePath: string) =>
-    `https://experienceleague.adobe.com/en/docs/${articlePath}`,
+  getGoUrl: (goUrl: string) => `https://www.adobe.com/go${goUrl}_en`,
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
@@ -223,16 +222,14 @@ describe('PrimeTrainingGradebookSummary', () => {
       jest.useRealTimers();
     });
 
-    it('renders the Learn more link using the shared getExperienceLeagueUrl helper with the gradebook article path', () => {
+    it('renders the Learn more link using the shared getGoUrl helper with the gradebook slug', () => {
       const { container } = renderSummary('NOT_STARTED');
       const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
       fireEvent.mouseEnter(btn);
       const popover = document.getElementById('gradebook-aggregate-popover')!;
       const link = popover.querySelector('a');
       expect(link).not.toBeNull();
-      expect(link!.getAttribute('href')).toBe(
-        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/alm-learner-gradebook'
-      );
+      expect(link!.getAttribute('href')).toBe('https://www.adobe.com/go/alm_learner_gradebook_en');
     });
 
     it('Learn more link opens in a new tab (target=_blank)', () => {

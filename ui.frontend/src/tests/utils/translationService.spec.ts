@@ -34,7 +34,7 @@ import {
   setupCustomPageTranslations,
   langMap,
   availableLanguages,
-  getExperienceLeagueUrl,
+  getGoUrl,
 } from '@utils/translationService';
 import { PrimeAccountTerminology, PrimePage } from '@models/PrimeModels';
 import { CustomPageConfig } from '../../models';
@@ -1115,46 +1115,48 @@ describe('translationService', () => {
     });
   });
 
-  describe('getExperienceLeagueUrl', () => {
+  describe('getGoUrl', () => {
     const mockGetALMConfig = require('@utils/global').getALMConfig;
 
     afterEach(() => {
       mockGetALMConfig.mockReturnValue({ locale: 'en-US' });
     });
 
-    // UI locale -> ExperienceLeague locale-directory segment. These differ from adobe.com/go's
-    // short codes (ja not jp, zh-hans/zh-hant not cn); each directory was confirmed to exist for
-    // ALM docs on experienceleague.adobe.com.
+    // UI locale -> adobe.com/go short code, mirroring AdminInterface/clientCommon helplinks.ts
+    // (localeShortForm + HELPX_LOCALES). Codes differ from ISO (ja->jp, ko->kr, zh->cn, nb->no,
+    // sv->se) and only allowlisted codes produce a localized link.
     it.each([
       ['fr-FR', 'fr'],
-      ['fr-CA', 'fr'],
       ['de-DE', 'de'],
       ['es-ES', 'es'],
       ['it-IT', 'it'],
-      ['pt-BR', 'pt-br'],
-      ['ja-JP', 'ja'],
-      ['ko-KR', 'ko'],
-      ['zh-CN', 'zh-hans'],
-      ['zh-TW', 'zh-hant'],
+      ['pt-BR', 'pt'],
+      ['ja-JP', 'jp'],
+      ['ko-KR', 'kr'],
+      ['zh-CN', 'cn'],
+      ['ru-RU', 'ru'],
       ['nl-NL', 'nl'],
-      ['sv-SE', 'sv'],
-    ])('maps %s to the ExperienceLeague segment %s', (locale, segment) => {
+      ['tr-TR', 'tr'],
+      ['pl-PL', 'pl'],
+      ['nb-NO', 'no'],
+      ['sv-SE', 'se'],
+    ])('maps %s to the adobe.com/go short code %s', (locale, code) => {
       mockGetALMConfig.mockReturnValue({ locale });
-      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
-        `https://experienceleague.adobe.com/${segment}/docs/learning-manager/using/learner/badges`
+      expect(getGoUrl('/alm_learner_gradebook')).toBe(
+        `https://www.adobe.com/go/alm_learner_gradebook_${code}`
       );
     });
 
-    it('is generic across article paths, not tied to one article', () => {
+    it('is generic across goUrl slugs, not tied to one link', () => {
       mockGetALMConfig.mockReturnValue({ locale: 'de-DE' });
-      expect(getExperienceLeagueUrl('learning-manager/using/admin/settings')).toBe(
-        'https://experienceleague.adobe.com/de/docs/learning-manager/using/admin/settings'
+      expect(getGoUrl('/alm_admin_gradebook')).toBe(
+        'https://www.adobe.com/go/alm_admin_gradebook_de'
       );
     });
 
     it('falls back to the browser locale when no config locale is set (embedded/widget hosts)', () => {
       // The config locale is legitimately absent in embedded/widget hosts; there the UI text
-      // renders in the browser locale, so the link must follow it rather than dropping to /en/.
+      // renders in the browser locale, so the link must follow it rather than dropping to _en.
       mockGetALMConfig.mockReturnValue({ locale: '' });
       const originalNavigator = window.navigator;
       Object.defineProperty(window, 'navigator', {
@@ -1162,8 +1164,8 @@ describe('translationService', () => {
         writable: true,
         configurable: true,
       });
-      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
-        'https://experienceleague.adobe.com/de/docs/learning-manager/using/learner/badges'
+      expect(getGoUrl('/alm_learner_gradebook')).toBe(
+        'https://www.adobe.com/go/alm_learner_gradebook_de'
       );
       Object.defineProperty(window, 'navigator', {
         value: originalNavigator,
@@ -1180,8 +1182,8 @@ describe('translationService', () => {
         writable: true,
         configurable: true,
       });
-      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
-        'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges'
+      expect(getGoUrl('/alm_learner_gradebook')).toBe(
+        'https://www.adobe.com/go/alm_learner_gradebook_en'
       );
       Object.defineProperty(window, 'navigator', {
         value: originalNavigator,
@@ -1192,19 +1194,20 @@ describe('translationService', () => {
 
     it('handles underscore-delimited locales (e.g. fr_FR)', () => {
       mockGetALMConfig.mockReturnValue({ locale: 'fr_FR' });
-      expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
-        'https://experienceleague.adobe.com/fr/docs/learning-manager/using/learner/badges'
+      expect(getGoUrl('/alm_learner_gradebook')).toBe(
+        'https://www.adobe.com/go/alm_learner_gradebook_fr'
       );
     });
 
-    // These locales have no ExperienceLeague directory for ALM docs (confirmed 404 site-wide) and
-    // fall back to English.
-    it.each(['hi-IN', 'ru-RU', 'pl-PL', 'tr-TR', 'nb-NO', 'id-ID', 'zz-ZZ', 'xx-XX'])(
-      'falls back to English for the unsupported locale %s',
+    // en-US, hi-IN, id-ID, fr-CA and zz-ZZ map to short codes that are not in the HELPX_LOCALES
+    // allowlist (en/hi/id/ca have no published localized page), so they fall back to _en — exactly
+    // as getGoUrlFromLocale does in helplinks.ts.
+    it.each(['en-US', 'hi-IN', 'id-ID', 'fr-CA', 'zz-ZZ', 'xx-XX'])(
+      'falls back to English (_en) for %s',
       locale => {
         mockGetALMConfig.mockReturnValue({ locale });
-        expect(getExperienceLeagueUrl('learning-manager/using/learner/badges')).toBe(
-          'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges'
+        expect(getGoUrl('/alm_learner_gradebook')).toBe(
+          'https://www.adobe.com/go/alm_learner_gradebook_en'
         );
       }
     );

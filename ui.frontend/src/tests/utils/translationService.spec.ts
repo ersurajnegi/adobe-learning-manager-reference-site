@@ -34,8 +34,8 @@ import {
   setupCustomPageTranslations,
   langMap,
   availableLanguages,
-  getGoUrl,
 } from '@utils/translationService';
+import { getGoUrl } from '@utils/helplink';
 import { PrimeAccountTerminology, PrimePage } from '@models/PrimeModels';
 import { CustomPageConfig } from '../../models';
 

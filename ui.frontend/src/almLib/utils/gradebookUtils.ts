@@ -17,7 +17,8 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
-import { GetTranslation, GetTranslationsReplaced, formatMap, getGoUrl } from './translationService';
+import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
+import { getGoUrl } from './helplink';
 import {
   ACTIVITY,
   CHECKLIST,

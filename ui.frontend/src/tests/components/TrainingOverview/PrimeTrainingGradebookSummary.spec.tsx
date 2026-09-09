@@ -24,6 +24,9 @@ jest.mock('@utils/translationService', () => ({
       .join(',');
     return paramStr ? `${key}[${paramStr}]` : key;
   },
+}));
+
+jest.mock('@utils/helplink', () => ({
   // getGradebookLearnMoreUrl delegates to this shared helper. The locale->code mapping itself is
   // exhaustively covered in translationService.spec.ts / gradebookUtils.spec.ts; this file only
   // needs to confirm the goUrl slug is wired through correctly, so a plain fake is enough — no

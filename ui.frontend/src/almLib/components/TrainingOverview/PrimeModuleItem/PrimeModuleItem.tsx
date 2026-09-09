@@ -119,6 +119,7 @@ import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uplo
 import styles from './PrimeModuleItem.module.css';
 import Refresh from '@spectrum-icons/workflow/Refresh';
 import { ALMTooltip } from '../../Common/ALMTooltip';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
@@ -574,6 +575,8 @@ const PrimeModuleItem: React.FC<{
   };
 
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
+
+  const previewAnalysisLaunchUrl = loResource.analysisLaunchUrl;
 
   const formatLabel =
     resource.contentType === CONTENT_TYPES.AI_COACH
@@ -1393,6 +1396,18 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
+                  {resource.contentType === CONTENT_TYPES.AI_COACH &&
+                    previewAnalysisLaunchUrl &&
+                    enrollment && (
+                      <>
+                        {getSeparatorDot()}
+                        <ALMSessionAnalysisLink
+                          analysisLaunchUrl={previewAnalysisLaunchUrl}
+                          heading={name}
+                          className={styles.sessionAnalysisLink}
+                        />
+                      </>
+                    )}
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

@@ -88,6 +88,15 @@ jest.mock('@utils/inline_svg', () => ({
   ALTERNATE_COMPLETION_ICON: () => <svg data-testid="alternate-completion-icon" />,
   STANDARD_COMPLETION_ICON: () => <svg data-testid="standard-completion-icon" />,
 }));
+jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({
+  ALMSessionAnalysisLink: (props: any) => (
+    <div
+      data-testid="session-analysis-link"
+      data-analysis-launch-url={props.analysisLaunchUrl}
+      data-heading={props.heading}
+    />
+  ),
+}));
 
 const mockAccount: PrimeAccount = {
   id: 'account1',
@@ -488,6 +497,67 @@ describe('PrimeTrainingList', () => {
       });
       renderComponent();
       expect(screen.getAllByText('alm.not.applicable').length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Session Analysis Link', () => {
+    it('jobAidWithAnalysisLaunchUrlAndEnrolled_rendersLinkWithUrlAndNameAsHeading', () => {
+      const enrollment = { state: 'STARTED', loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+        enrollment,
+      });
+      renderComponent({
+        loType: 'jobAid',
+        enrollment: enrollment as any,
+        analysisLaunchUrl: 'https://example.com/analysis/abc',
+      } as any);
+
+      const link = screen.getByTestId('session-analysis-link');
+      expect(link.getAttribute('data-analysis-launch-url')).toBe(
+        'https://example.com/analysis/abc'
+      );
+      expect(link.getAttribute('data-heading')).toBe('Test Training');
+    });
+
+    it('jobAidWithoutAnalysisLaunchUrlButEnrolled_doesNotRenderLink', () => {
+      const enrollment = { state: 'STARTED', loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'jobAid',
+        enrollment,
+      });
+      renderComponent({
+        loType: 'jobAid',
+        enrollment: enrollment as any,
+        analysisLaunchUrl: undefined,
+      } as any);
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('jobAidWithAnalysisLaunchUrlButNotEnrolled_doesNotRenderLink', () => {
+      // defaultTrainingCardReturn().enrollment is null — link must not render until enrolled.
+      renderComponent({
+        loType: 'jobAid',
+        analysisLaunchUrl: 'https://example.com/analysis/abc',
+      } as any);
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('nonJobAidWithAnalysisLaunchUrlAndEnrolled_doesNotRenderLink', () => {
+      const enrollment = { state: 'STARTED', loInstance: { id: 'instance1' } };
+      (useTrainingCard as jest.Mock).mockReturnValue({
+        ...defaultTrainingCardReturn(),
+        type: 'course',
+        enrollment,
+      });
+      renderComponent({
+        loType: 'course',
+        enrollment: enrollment as any,
+        analysisLaunchUrl: 'https://example.com/analysis/abc',
+      } as any);
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
   });
 });

@@ -48,6 +48,7 @@ import {
   ALTERNATE_COMPLETION_ICON,
   STANDARD_COMPLETION_ICON,
 } from '../../../utils/inline_svg';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { useAlert } from '../../../common/Alert/useAlert';
@@ -160,6 +161,7 @@ const PrimeTrainingList: React.FC<{
     removeTrainingFromListById
   );
   const { formatMessage, locale } = useIntl();
+  const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
   const [almAlert] = useAlert();
@@ -657,6 +659,9 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
+          {training.loType === JOBAID && enrollment && previewAnalysisLaunchUrl && (
+            <ALMSessionAnalysisLink analysisLaunchUrl={previewAnalysisLaunchUrl} heading={name} />
+          )}
           <div className={styles.scoreContainer}>
             {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}

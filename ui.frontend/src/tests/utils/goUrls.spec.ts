@@ -63,8 +63,8 @@ describe('goUrls', () => {
     expect(getGoUrl('cp_prime_classroom')).toBe('https://www.adobe.com/go/cp_prime_classroom_en');
   });
 
-  // Config locale -> adobe.com/go suffix. Several codes differ from the ISO language code
-  // (ja->jp, ko->kr, zh->cn, nb->no, sv->se).
+  // Config locale -> adobe.com/go suffix for the locales with a published page. Several codes
+  // differ from the ISO language code (ja->jp, ko->kr, zh->cn).
   it.each([
     ['fr-FR', 'fr'],
     ['de-DE', 'de'],
@@ -74,12 +74,6 @@ describe('goUrls', () => {
     ['ja-JP', 'jp'],
     ['ko-KR', 'kr'],
     ['zh-CN', 'cn'],
-    ['ru-RU', 'ru'],
-    ['nl-NL', 'nl'],
-    ['tr-TR', 'tr'],
-    ['pl-PL', 'pl'],
-    ['nb-NO', 'no'],
-    ['sv-SE', 'se'],
   ])('maps config locale %s to the adobe.com/go suffix %s', (locale, code) => {
     (getALMConfig as jest.Mock).mockReturnValue({ locale });
     expect(getGoUrl('alm_learner_gradebook')).toBe(
@@ -134,11 +128,23 @@ describe('goUrls', () => {
     });
   });
 
-  // en-US, hi-IN, id-ID, zz-ZZ and unknown tags have no localized go page, so they fall back to
-  // _en. fr-CA is intentionally NOT here — it now resolves to _fr above.
-  it.each(['en-US', 'hi-IN', 'id-ID', 'zz-ZZ', 'xx-XX'])(
-    'falls back to English (_en) for %s',
-    locale => {
+  // Locales with no published go page are uncovered and fall back to _en: en-US itself, the
+  // unmapped tags (hi-IN, id-ID, zz-ZZ, unknown), and ru/nl/tr/pl/no/se — whose pages are not
+  // confirmed published, so they are intentionally left out of the suffix map. fr-CA is NOT here —
+  // it resolves to _fr above.
+  it.each([
+    'en-US',
+    'hi-IN',
+    'id-ID',
+    'zz-ZZ',
+    'xx-XX',
+    'ru-RU',
+    'nl-NL',
+    'tr-TR',
+    'pl-PL',
+    'nb-NO',
+    'sv-SE',
+  ])('falls back to English (_en) for %s', locale => {
       (getALMConfig as jest.Mock).mockReturnValue({ locale });
       expect(getGoUrl('alm_learner_gradebook')).toBe(
         'https://www.adobe.com/go/alm_learner_gradebook_en'

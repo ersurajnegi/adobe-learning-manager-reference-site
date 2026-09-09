@@ -15,10 +15,10 @@ import { getBrowserLocale } from './translationService';
 
 const BASE_GO_URL = 'https://www.adobe.com/go';
 
-// adobe.com/go/<key>_<suffix> only has locale variants for this fixed set of suffixes —
-// an external contract of Adobe's go-link redirect service, not something either app owns.
-// Any locale not listed here falls back to the English variant. fr-CA has no separate go page,
-// so Canadian French points at the French (_fr) doc rather than dropping to English.
+// adobe.com/go/<key>_<suffix> only has published pages for this fixed set of locales — an external
+// contract of Adobe's go-link redirect service, not something either app owns. Any locale not
+// listed here is uncovered and falls back to the English (_en) page. fr-CA has no separate go
+// page, so Canadian French points at the French (_fr) doc rather than dropping to English.
 const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
   'en-US': 'en',
   'fr-FR': 'fr',
@@ -30,13 +30,7 @@ const GO_URL_LOCALE_SUFFIX_MAP: Record<string, string> = {
   'it-IT': 'it',
   'pt-BR': 'pt',
   'ja-JP': 'jp',
-  'ru-RU': 'ru',
   'ko-KR': 'kr',
-  'nl-NL': 'nl',
-  'tr-TR': 'tr',
-  'pl-PL': 'pl',
-  'nb-NO': 'no',
-  'sv-SE': 'se',
 };
 
 // The app's locale pipeline (getLocale/langMap) collapses every Chinese tag to zh-CN, so a

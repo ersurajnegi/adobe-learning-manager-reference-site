@@ -35,7 +35,6 @@ import {
   langMap,
   availableLanguages,
 } from '@utils/translationService';
-import { getGoUrl } from '@utils/helplink';
 import { PrimeAccountTerminology, PrimePage } from '@models/PrimeModels';
 import { CustomPageConfig } from '../../models';
 
@@ -1113,103 +1112,5 @@ describe('translationService', () => {
       });
       expect(result).toBe('${nested} value');
     });
-  });
-
-  describe('getGoUrl', () => {
-    const mockGetALMConfig = require('@utils/global').getALMConfig;
-
-    afterEach(() => {
-      mockGetALMConfig.mockReturnValue({ locale: 'en-US' });
-    });
-
-    // UI locale -> adobe.com/go short code, mirroring AdminInterface/clientCommon helplinks.ts
-    // (localeShortForm + HELPX_LOCALES). Codes differ from ISO (ja->jp, ko->kr, zh->cn, nb->no,
-    // sv->se) and only allowlisted codes produce a localized link.
-    it.each([
-      ['fr-FR', 'fr'],
-      ['de-DE', 'de'],
-      ['es-ES', 'es'],
-      ['it-IT', 'it'],
-      ['pt-BR', 'pt'],
-      ['ja-JP', 'jp'],
-      ['ko-KR', 'kr'],
-      ['zh-CN', 'cn'],
-      ['ru-RU', 'ru'],
-      ['nl-NL', 'nl'],
-      ['tr-TR', 'tr'],
-      ['pl-PL', 'pl'],
-      ['nb-NO', 'no'],
-      ['sv-SE', 'se'],
-    ])('maps %s to the adobe.com/go short code %s', (locale, code) => {
-      mockGetALMConfig.mockReturnValue({ locale });
-      expect(getGoUrl('/alm_learner_gradebook')).toBe(
-        `https://www.adobe.com/go/alm_learner_gradebook_${code}`
-      );
-    });
-
-    it('is generic across goUrl slugs, not tied to one link', () => {
-      mockGetALMConfig.mockReturnValue({ locale: 'de-DE' });
-      expect(getGoUrl('/alm_admin_gradebook')).toBe(
-        'https://www.adobe.com/go/alm_admin_gradebook_de'
-      );
-    });
-
-    it('falls back to the browser locale when no config locale is set (embedded/widget hosts)', () => {
-      // The config locale is legitimately absent in embedded/widget hosts; there the UI text
-      // renders in the browser locale, so the link must follow it rather than dropping to _en.
-      mockGetALMConfig.mockReturnValue({ locale: '' });
-      const originalNavigator = window.navigator;
-      Object.defineProperty(window, 'navigator', {
-        value: { languages: ['de-DE'] },
-        writable: true,
-        configurable: true,
-      });
-      expect(getGoUrl('/alm_learner_gradebook')).toBe(
-        'https://www.adobe.com/go/alm_learner_gradebook_de'
-      );
-      Object.defineProperty(window, 'navigator', {
-        value: originalNavigator,
-        writable: true,
-        configurable: true,
-      });
-    });
-
-    it('falls back to English when neither config nor browser locale is available', () => {
-      mockGetALMConfig.mockReturnValue({ locale: '' });
-      const originalNavigator = window.navigator;
-      Object.defineProperty(window, 'navigator', {
-        value: { languages: [] },
-        writable: true,
-        configurable: true,
-      });
-      expect(getGoUrl('/alm_learner_gradebook')).toBe(
-        'https://www.adobe.com/go/alm_learner_gradebook_en'
-      );
-      Object.defineProperty(window, 'navigator', {
-        value: originalNavigator,
-        writable: true,
-        configurable: true,
-      });
-    });
-
-    it('handles underscore-delimited locales (e.g. fr_FR)', () => {
-      mockGetALMConfig.mockReturnValue({ locale: 'fr_FR' });
-      expect(getGoUrl('/alm_learner_gradebook')).toBe(
-        'https://www.adobe.com/go/alm_learner_gradebook_fr'
-      );
-    });
-
-    // en-US, hi-IN, id-ID, fr-CA and zz-ZZ map to short codes that are not in the HELPX_LOCALES
-    // allowlist (en/hi/id/ca have no published localized page), so they fall back to _en — exactly
-    // as getGoUrlFromLocale does in helplinks.ts.
-    it.each(['en-US', 'hi-IN', 'id-ID', 'fr-CA', 'zz-ZZ', 'xx-XX'])(
-      'falls back to English (_en) for %s',
-      locale => {
-        mockGetALMConfig.mockReturnValue({ locale });
-        expect(getGoUrl('/alm_learner_gradebook')).toBe(
-          'https://www.adobe.com/go/alm_learner_gradebook_en'
-        );
-      }
-    );
   });
 });

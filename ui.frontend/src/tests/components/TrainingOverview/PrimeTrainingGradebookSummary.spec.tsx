@@ -26,13 +26,12 @@ jest.mock('@utils/translationService', () => ({
   },
 }));
 
-jest.mock('@utils/helplink', () => ({
-  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->code mapping itself is
-  // exhaustively covered in translationService.spec.ts / gradebookUtils.spec.ts; this file only
-  // needs to confirm the goUrl slug is wired through correctly, so a plain fake is enough — no
-  // jest.fn() needed (jest.config.js's resetMocks would otherwise wipe a jest.fn()'s
-  // implementation before every test).
-  getGoUrl: (goUrl: string) => `https://www.adobe.com/go${goUrl}_en`,
+jest.mock('@utils/goUrls', () => ({
+  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->suffix mapping itself is
+  // exhaustively covered in goUrls.spec.ts; this file only needs to confirm the goUrl key is wired
+  // through correctly, so a plain fake is enough — no jest.fn() needed (jest.config.js's
+  // resetMocks would otherwise wipe a jest.fn()'s implementation before every test).
+  getGoUrl: (key: string) => `https://www.adobe.com/go/${key}_en`,
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({

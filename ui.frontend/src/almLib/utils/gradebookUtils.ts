@@ -18,7 +18,7 @@ import {
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
-import { getGoUrl } from './helplink';
+import { getGoUrl } from './goUrls';
 import {
   ACTIVITY,
   CHECKLIST,
@@ -33,8 +33,8 @@ import {
   CALCULATED_PERCENT_DECIMALS,
 } from './constants';
 
-// goUrlLinks-style slug (leading slash), matching AdminInterface/clientCommon helplinks.ts.
-const GRADEBOOK_LEARN_MORE_GO_URL = '/alm_learner_gradebook';
+// adobe.com/go key (no leading slash; getGoUrl adds the separator) for the gradebook doc.
+const GRADEBOOK_LEARN_MORE_GO_URL = 'alm_learner_gradebook';
 
 /** Locale-aware "Learn more" goUrl for the gradebook aggregate-score tooltip. */
 export function getGradebookLearnMoreUrl(): string {

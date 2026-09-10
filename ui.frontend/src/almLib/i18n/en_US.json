@@ -375,6 +375,8 @@
   "alm.overview.certUploadNote": "<b>Note:</b> Only one document can be uploaded as a proof.",
   "alm.overview.certUploadSupportedFormats": "Supported file types: pdf, doc, docx, png, jpeg, jpg and gif.",
   "alm.training.overview.enrollmentDeadline.passed": "Enrollment deadline has passed",
+  "alm.training.overview.enrollmentOpensOn": "Enrollment opens on {x}",
+  "alm.training.overview.enrollmentOpensOn.reservedGroup": "Your group's enrollment opens on {x}",
   "alm.community.board.confirmationRequired": "Confirmation Required",
   "alm.community.board.reportBoardMessage": "Are you sure you want to report this board? A notification will be sent to the board administrator and moderators.",
   "alm.overview.added.to.cart.error": "Item already added to cart",

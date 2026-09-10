@@ -597,7 +597,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     trainingInstance.completionDeadline ||
     trainingInstance.enrollment?.completionDeadline ||
     enrollment?.completionDeadline;
-  const { unenrollmentDeadline, enrollmentDeadline } = trainingInstance;
+  const {
+    unenrollmentDeadline,
+    enrollmentDeadline,
+    enrollmentOpenDateForAll,
+    enrollmentOpenDateForGroups,
+  } = trainingInstance;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;
@@ -613,6 +618,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
+  // Reserved-group learners open earlier - fall back to the general open-for-all date when
+  // no group-specific date is set (or the learner isn't in a reserved group).
+  const inReservedGroup = instanceSummary?.inReservedGroup;
+  const effectiveOpenDate = inReservedGroup
+    ? (enrollmentOpenDateForGroups ?? enrollmentOpenDateForAll)
+    : enrollmentOpenDateForAll;
+  const hasEnrollmentWindowNotOpen = effectiveOpenDate
+    ? new Date(effectiveOpenDate) > new Date()
+    : false;
+
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
   const hasCompletedPrimaryEnrollment =
     primaryEnrollment?.state === COMPLETED || primaryEnrollment?.progressPercent === 100;
@@ -621,6 +636,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
+    hasEnrollmentWindowNotOpen ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
     (!isInstanceSwitchEnabled &&
       !isMultiEnrollmentEnabled &&
@@ -657,41 +673,45 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   }, []);
-  const seatsAvailableText = trainingInstance.seatLimit ? (
-    seatLimit && seatsAvailable > 0 ? (
-      <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
-        {formatMessage(
-          {
-            id: `alm.overview.seatsAvailable`,
-          },
-          { x: seatsAvailable }
-        )}
-      </p>
-    ) : (
-      seatLimit &&
-      seatsAvailable <= 0 && (
-        <>
-          <p
-            className={`${styles.errorText} ${styles.centerAlign}`}
-            data-automationid="seats-unavailable"
-          >
-            {formatMessage({
-              id: `alm.overview.no.seats.available`,
-            })}
-          </p>
-          {!isEnrollButtonDisabled && (
-            <p className={styles.centerAlign} data-automationid="waitlisted">
+  // UI-L04: personal seat count must stay hidden while the enrollment window is blocked
+  // (open-date message + disabled Enroll already cover that state) - not gating this created a
+  // contradictory "opens on {x}" + "Seats Available : N" pair shown together.
+  const seatsAvailableText =
+    trainingInstance.seatLimit && !hasEnrollmentWindowNotOpen ? (
+      seatLimit && seatsAvailable > 0 ? (
+        <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
+          {formatMessage(
+            {
+              id: `alm.overview.seatsAvailable`,
+            },
+            { x: seatsAvailable }
+          )}
+        </p>
+      ) : (
+        seatLimit &&
+        seatsAvailable <= 0 && (
+          <>
+            <p
+              className={`${styles.errorText} ${styles.centerAlign}`}
+              data-automationid="seats-unavailable"
+            >
               {formatMessage({
-                id: `alm.overview.to.be.waitlisted`,
+                id: `alm.overview.no.seats.available`,
               })}
             </p>
-          )}
-        </>
+            {!isEnrollButtonDisabled && (
+              <p className={styles.centerAlign} data-automationid="waitlisted">
+                {formatMessage({
+                  id: `alm.overview.to.be.waitlisted`,
+                })}
+              </p>
+            )}
+          </>
+        )
       )
-    )
-  ) : (
-    ''
-  );
+    ) : (
+      ''
+    );
 
   const waitListText =
     enrollment && enrollment.state === WAITING ? (
@@ -1849,6 +1869,22 @@ const PrimeTrainingPageMetaData: React.FC<{
       ''
     );
 
+  const enrollmentWindowNotOpenText =
+    !isInstanceRetired && hasEnrollmentWindowNotOpen && !hasEnrollmentDeadlinePassed ? (
+      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+        {formatMessage(
+          {
+            id: inReservedGroup
+              ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
+              : 'alm.training.overview.enrollmentOpensOn',
+          },
+          { x: modifyTime(effectiveOpenDate!, locale) }
+        )}
+      </p>
+    ) : (
+      ''
+    );
+
   const showInstanceContainerDetail = () => {
     const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`, true);
 
@@ -2096,6 +2132,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           ) : (
             <>
               {enrollmentDeadlinePassedText}
+              {enrollmentWindowNotOpenText}
               {seatsAvailableText}
             </>
           )}

@@ -324,7 +324,6 @@
         "dataSource": "lo",
         "emptyText": "Add manually (up to 25)",
         "multiSelect": true,
-        "draggable": false,
         "mandatory": false
       },
       {
@@ -335,6 +334,7 @@
         "dataSource": "loType",
         "emptyText": "All types",
         "multiSelect": true,
+        "draggable": false,
         "mandatory": false
       }
     ]

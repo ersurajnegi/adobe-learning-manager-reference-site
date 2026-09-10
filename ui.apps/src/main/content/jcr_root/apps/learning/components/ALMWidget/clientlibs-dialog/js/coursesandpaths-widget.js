@@ -123,19 +123,22 @@ governing permissions and limitations under the License.
         const $sourceWrapper = $sourceDropdown.closest('.coral-Form-fieldwrapper');
         const $sourceDetailsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').closest('.coral-Form-fieldwrapper');
         const $loIdsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').closest('.coral-Form-fieldwrapper');
-        
+        const $loTypesWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loTypes"]').closest('.coral-Form-fieldwrapper');
+
         // Check radio selection
         const isSourceSelected = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"]:checked').val();
-        
+
         if (isSourceSelected === 'true') {
-            // Show source and sourceDetails, hide loIds
+            // Show source, sourceDetails and loTypes; hide loIds
             $sourceWrapper.removeAttr('hidden');
             $sourceDetailsWrapper.removeAttr('hidden');
+            $loTypesWrapper.removeAttr('hidden');
             $loIdsWrapper.attr('hidden', '');
         } else {
-            // Hide source and sourceDetails, show loIds
+            // Hide source, sourceDetails and loTypes; show loIds
             $sourceWrapper.attr('hidden', '');
             $sourceDetailsWrapper.attr('hidden', '');
+            $loTypesWrapper.attr('hidden', '');
             $loIdsWrapper.removeAttr('hidden');
         }
         validateFields();
@@ -236,6 +239,24 @@ governing permissions and limitations under the License.
     }
 
     /**
+     * Clear loTypes field
+     * @private
+     */
+    function clearLoTypes() {
+        const $loTypesField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loTypes"]');
+        const el = $loTypesField[0];
+
+        if (el && typeof el.clear === 'function') {
+            // Coral.Select exposes a clear() method that deselects all items
+            el.clear();
+        } else if (el) {
+            // Fallback: deselect every item directly
+            $(el).find('coral-select-item[selected]').removeAttr('selected');
+        }
+        $loTypesField.trigger('change');
+    }
+
+    /**
      * Reset Courses & Paths fields when switching away
      * @public
      */
@@ -243,7 +264,8 @@ governing permissions and limitations under the License.
         // Clear both autocomplete fields
         clearSourceDetails();
         clearLoIds();
-        
+        clearLoTypes();
+
         $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"][value="true"]').prop('checked', true);
         $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"][value="false"]').prop('checked', false);
         
@@ -329,11 +351,12 @@ governing permissions and limitations under the License.
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
                 const isSourceSelected = $(this).val();
-                // Clear the field that's being hidden
+                // Clear the field(s) that are being hidden
                 if (isSourceSelected === 'true') {
                     clearLoIds();
                 } else {
                     clearSourceDetails();
+                    clearLoTypes();
                 }
                 handleUI();
             }

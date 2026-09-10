@@ -26,6 +26,14 @@ jest.mock('@utils/translationService', () => ({
   },
 }));
 
+jest.mock('@utils/goUrls', () => ({
+  // getGradebookLearnMoreUrl delegates to this shared helper. The locale->suffix mapping itself is
+  // exhaustively covered in goUrls.spec.ts; this file only needs to confirm the goUrl key is wired
+  // through correctly, so a plain fake is enough — no jest.fn() needed (jest.config.js's
+  // resetMocks would otherwise wipe a jest.fn()'s implementation before every test).
+  getGoUrl: (key: string) => `https://www.adobe.com/go/${key}_en`,
+}));
+
 jest.mock('@adobe/react-spectrum', () => ({
   Link: ({ children, href, target }: any) => <a href={href} target={target}>{children}</a>,
 }));
@@ -216,7 +224,7 @@ describe('PrimeTrainingGradebookSummary', () => {
       jest.useRealTimers();
     });
 
-    it('renders the Learn more link with the correct go-URL href when the popover is open', () => {
+    it('renders the Learn more link using the shared getGoUrl helper with the gradebook slug', () => {
       const { container } = renderSummary('NOT_STARTED');
       const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
       fireEvent.mouseEnter(btn);

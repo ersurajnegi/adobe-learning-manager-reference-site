@@ -9,7 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ENGLISH_LOCALE } from './constants';
 import { getALMConfig } from './global';
 import { getBrowserLocale } from './translationService';
 
@@ -41,9 +40,10 @@ export const getGoUrl = (key: string): string => {
   // Resolve the locale the same way the surrounding UI text does -- translationService layers
   // translations as page-default -> browser -> config -- so on hosts that ship no config locale the
   // link follows the browser locale instead of dropping to English (the CPRIME-120196 symptom for
-  // mobile/immersive/widget users). Config locales can also arrive underscore-delimited (zh_TW,
-  // fr_FR) while the map is dash-keyed, so normalize before the lookup.
-  const locale = (getALMConfig()?.locale || getBrowserLocale() || ENGLISH_LOCALE).replace('_', '-');
+  // mobile/immersive/widget users). getBrowserLocale already falls back to English, so no extra
+  // fallback is needed here. Config locales can also arrive underscore-delimited (zh_TW, fr_FR)
+  // while the map is dash-keyed, so normalize before the lookup.
+  const locale = (getALMConfig()?.locale || getBrowserLocale()).replace('_', '-');
   const suffix = GO_URL_LOCALE_SUFFIX_MAP[locale] || 'en';
   return `${BASE_GO_URL}/${key}_${suffix}`;
 };

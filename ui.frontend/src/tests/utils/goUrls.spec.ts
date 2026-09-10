@@ -12,22 +12,36 @@ governing permissions and limitations under the License.
 jest.mock('@almLib/utils/global', () => ({
   getALMConfig: jest.fn(),
 }));
-jest.mock('@almLib/utils/translationService', () => ({
-  getBrowserLocale: jest.fn(),
-}));
 
 import { getGoUrl } from '@almLib/utils/goUrls';
 import { getALMConfig } from '@almLib/utils/global';
-import { getBrowserLocale } from '@almLib/utils/translationService';
+
+// When there is no config locale, getGoUrl falls back to the real getBrowserLocale
+// (translationService), which reads window.navigator.languages. These helpers drive that raw signal
+// and always restore the original navigator, so the browser-path assertions exercise the real
+// getLocale/langMap resolution rather than a stubbed value.
+function withNavigatorLanguages(languages: string[], run: () => void) {
+  const originalNavigator = window.navigator;
+  Object.defineProperty(window, 'navigator', {
+    value: { languages },
+    writable: true,
+    configurable: true,
+  });
+  try {
+    run();
+  } finally {
+    Object.defineProperty(window, 'navigator', {
+      value: originalNavigator,
+      writable: true,
+      configurable: true,
+    });
+  }
+}
 
 describe('goUrls', () => {
   beforeEach(() => {
     (getALMConfig as jest.Mock).mockReset();
     (getALMConfig as jest.Mock).mockReturnValue({ locale: 'en-US' });
-    // getBrowserLocale only matters when there is no config locale; default it to English so the
-    // config-locale cases below are unaffected.
-    (getBrowserLocale as jest.Mock).mockReset();
-    (getBrowserLocale as jest.Mock).mockReturnValue('en-US');
   });
 
   it('getGoUrl_supportedLocale_appendsMappedSuffix', () => {
@@ -112,36 +126,45 @@ describe('goUrls', () => {
   });
 
   // Embedded/immersive/widget hosts ship no config locale; there the UI text renders in the browser
-  // locale (translationService layers page-default -> browser -> config), so the link must follow
-  // the browser locale rather than dropping to English.
+  // locale (translationService layers page-default -> browser -> config), so the link follows the
+  // real getBrowserLocale. getBrowserLocale runs each navigator tag through getLocale/langMap, which
+  // collapses every zh* tag to zh-CN and always returns a dash-form value (or English), so these
+  // assertions reflect what production actually produces -- not a stubbed locale.
   describe('no config locale -> browser locale fallback', () => {
     it.each([{ locale: '' }, { locale: undefined }, {}])(
       'follows the browser locale when the config locale is missing (%p)',
       config => {
         (getALMConfig as jest.Mock).mockReturnValue(config);
-        (getBrowserLocale as jest.Mock).mockReturnValue('de-DE');
-        expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_de');
+        withNavigatorLanguages(['de-DE'], () => {
+          expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_de');
+        });
       }
     );
 
-    it('normalizes an underscore-delimited browser locale (zh_TW -> _tw)', () => {
+    // Known limitation: getLocale collapses zh-TW/zh-Hant/zh-HK/zh-MO to zh-CN, so a Traditional-
+    // Chinese browser locale reaches the Simplified (_cn) doc. zh-TW -> _tw is served only via an
+    // explicit zh-TW config locale (covered above), not via browser detection.
+    it('routes a Traditional-Chinese browser locale to the Simplified _cn doc', () => {
       (getALMConfig as jest.Mock).mockReturnValue({ locale: '' });
-      (getBrowserLocale as jest.Mock).mockReturnValue('zh_TW');
-      expect(getGoUrl('alm_learner_gradebook')).toBe(
-        'https://www.adobe.com/go/alm_learner_gradebook_tw'
-      );
+      withNavigatorLanguages(['zh-TW', 'en-US'], () => {
+        expect(getGoUrl('alm_learner_gradebook')).toBe(
+          'https://www.adobe.com/go/alm_learner_gradebook_cn'
+        );
+      });
     });
 
-    it('falls back to English when neither config nor browser locale is usable', () => {
+    it('falls back to English when the browser lists no resolvable locale', () => {
       (getALMConfig as jest.Mock).mockReturnValue({ locale: '' });
-      (getBrowserLocale as jest.Mock).mockReturnValue('');
-      expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_en');
+      withNavigatorLanguages([], () => {
+        expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_en');
+      });
     });
 
     it('prefers the config locale over the browser locale when both are present', () => {
       (getALMConfig as jest.Mock).mockReturnValue({ locale: 'ja-JP' });
-      (getBrowserLocale as jest.Mock).mockReturnValue('de-DE');
-      expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_jp');
+      withNavigatorLanguages(['de-DE'], () => {
+        expect(getGoUrl('alm_tms')).toBe('https://www.adobe.com/go/alm_tms_jp');
+      });
     });
   });
 });

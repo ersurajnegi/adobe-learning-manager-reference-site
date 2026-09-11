@@ -1,8 +1,8 @@
 # Test Audit Progress
 
 **Scope** `ui.frontend/src`  ·  **Tests** `ui.frontend/src/tests`  ·  **Runner** jest + RTL 9.5 + @testing-library/user-event v7.2.1 (synchronous)
-**Progress** 43 / 251 spec files  ·  **Mapping** import-based (name-matched SUT); full map in `ui.frontend/.test-audit/spec-area-mapping.md`
-**Last updated** 2026-09-04
+**Progress** 75 / 251 spec files  ·  **Mapping** import-based (name-matched SUT); full map in `ui.frontend/.test-audit/spec-area-mapping.md`
+**Last updated** 2026-09-11
 
 > Read discipline: only files opened this session are judged. Flakiness assessed statically (no suspects found in the audited subset → no suite run performed).
 
@@ -37,6 +37,15 @@ _If the tooling is ever missing, you can also just edit this markdown directly: 
 | almLib/components/ALMLpLeaderBoard | **2 / 2 ✓** | ~80% | Item component EXEMPLARY; parent's 3-way display-mode state machine (NONE/ALL_LEARNERS/TOP_LEARNERS) thoroughly covered incl. both empty-leaderboard sub-conditions; tie-rank separator styling, empty-`gamificationRules` branch, and a leaked `getWidgetConfig` mock (test-hygiene risk) are gaps |
 | almLib/components/ALMPopup | **1 / 1 ✓** | ~45% | Click-outside handling EXEMPLARY (7 tests, every guard sub-condition); the entire trigger-relative positioning effect (`getPositionStyles` — direction/top-bottom/left-right-center math) is completely untested despite a `getBoundingClientRect` mock set up for exactly that purpose; the no-`direction` fallback references CSS classes (`almDialogCenter`/`almDialogBottom`) that look like a copy-paste bug from `ALMDialog` and would never be caught since no test omits `direction` |
 | almLib/components/ALMRatings | **1 / 1 ✓** | ~95%\* | STRONG on everything actually rendered (interactive 5-star mode, avg-display, i18n, a11y all thoroughly tested) — but the entire half-star/full-star `numFullStars`/`numHalfStars`/`numEmptyStars`/`template` computation (the `decimalRating > 0.8`/`> 0.2` branching) is dead code, never referenced by any render path, so no test could ever meaningfully protect it |
+| almLib/components/ALMSkills | **3 / 3 ✓** | ~38% | `ALMSkillComponent.utils.ts` EXEMPLARY (every function + branch hit); `ALMSkillComponent.tsx` ADEQUATE — mode/tab structure well covered but the entire tooltip-formatting cluster (`getSkillLevelName`/`getFormattedSourceString`/`getCreditsPercent`/`populateUserSkillInterestLevelData`) is dead in every test, plus deselect/ADD-mode-save/PRL-empty-items paths; `ExternalSkillGraphComponent.tsx` WEAK — only mount/structure asserted, the entire interactive 3D graph (canvas click/hover selection, search+typeahead, keyboard nav, account-toggle refetch, node add/remove) is unexercised |
+| almLib/components/ActiveFields | **1 / 1 ✓** | ~33% | `ActiveFieldsContainter.tsx` itself ADEQUATE (14 tests: init-map both branches, field-update merge, switch on/off, save gating); but its child `ALMActiveFields.tsx` — the component that actually renders the text/dropdown/multi-value-switch fields — is entirely mocked away and has **no spec of its own anywhere in the repo**, so 100% of its render logic (showTextField/showDropdown/isMultiValuedTextField/hasPredefinedMultiValues branching, `dropDownValue()`) is unprotected |
+| almLib/components/Author | **1 / 1 ✓** | ~60% | `PrimeAuthorPage.spec.tsx` (21 tests) covers authorType derivation, avatar/name for both internal/external authors, list-vs-tile rendering, empty/loading states, sort picker (desktop) vs sort icon (mobile), view-toggle, back button, and the feedback wrapper — but the entire mobile sort-dialog `ListBox` subsystem (open-on-click, both `onSelectionChange` branches), the `containsSubstr`-true authorId query-string-split path, and the `navigateToLOPage`/`handleLoEnrollment` card-callback wiring are all unexercised |
+| almLib/components/Badges | **3 / 3 ✓** | ~65% | `BadgeList`/`Badges` (BadgesPage) STRONG→EXEMPLARY — mobile-visibility, URL construction, download-count aria/text swap, and the loading/list/empty three-way branch (incl. `rerender` transitions) all solidly covered; `BadgeElement` ADEQUATE — good branch breadth (achieved/in-progress, mobile-checkbox-hidden, course-vs-skill navigation, num increment/decrement) but 7 of 22 tests wrap their key assertion in `if (element) {...}`, silently no-op-ing rather than failing if the target ever isn't found, and the split-based `renderBadgeTypeText` sentence assembly is never meaningfully verified against a realistic (non-identity) translation string; `Badgr.tsx` has no spec but appears unused/orphaned (not imported anywhere outside its own directory, marked "Please Do not use this Component") |
+| almLib/components/CategoryBrowser | **1 / 1 ✓** | ~40% | Navigation/query-string building (`navigateToCatalog`'s catalog/skill/tag filter joining, incl. empty and multi-value cases) is thoroughly tested (5 of 9 tests) — but the carousel's entire scroll mechanic (`scroll()`'s left/right index tracking, `disableLeftScroll`/`disableRightScroll` toggling, `getScrollOffset()` DOM measurement) is never exercised, and the fixture's 2-category list never exceeds `ELEMENTS_IN_VIEW` (hardcoded to the `carouselWidth≥900` value of 3 via a fixed `offsetWidth:1000` mock), so the "there's more to scroll" (`disableRightScroll=false`) branch — the main real-world case for this component — never triggers in any test |
+| almLib/components/Catalog | **13 / 13 ✓** | ~65% | Small/mid filter components (`PrimeCheckBox`, `PrimeSelectedFiltersList`, `PrimeCatalogFilterListItem`) EXEMPLARY (each also has a **duplicate spec file in two different test directories** testing the exact same production component); `PrimeCatalogFilters`/`Mobile`/`Search`, `PrimeTrainingCard`, `PrimeTrainingList`, `PrimeTrainingsContainer`, `PrimeCatalogContainer` all STRONG on structure; ~~`PrimeTrainingCardV2.helper.ts` (326 lines, 19 exported functions incl. `canStart`, `handleRedirectionForLoggedIn`, `getActiveInstance`) has no spec anywhere and is wholesale-mocked by the card's own spec — zero real coverage~~ — **FIXED**: new `PrimeTrainingCardV2.helper.spec.ts` (81 tests) covers all 19 functions un-mocked, incl. `canStart`'s 5-condition gate and `handleRedirectionForLoggedIn`'s per-loType routing; 9/9 mutation claims agree (`Validate_audit/claims-trainingcardv2-helper.json`); `PrimeTrainingCardV2.tsx` itself now STRONG (65 tests, 2 skipped — click-handler dispatch closed and mutation-validated via `fixing-react-test-gaps`; the 2 skipped rows are blocked on real production bugs, not test gaps: `actionText`'s useMemo missing `isEnrollExtensionPresent` in its deps, and the extra-actions outside-click effect's stale-ref deps); `PrimeCatalogContainer`'s own ~90-line `getSelectedFilters` filter-chip-building logic is 100% dark because `getQueryParamsFromUrl` is mocked to `{}` in every one of its 44 tests; `PrimeCatalogFiltersMobile.tsx` has a confirmed ~60-line dead-code `useMemo` (`selectedFiltersForDialog`) that's computed but never rendered |
+| almLib/components/Common | **8 / 8 ✓** | ~72% | All 8 spec'd components (`ALMBackButton`, `ALMLoader`, `ALMImage`, `ALMTooltip`, `ALMErrorBoundary`, `ALMEffectivenessDialog`, `ALMCustomPicker`, `AlmModalDialog`) are CLEAN→EXEMPLARY — every meaningful branch (incl. tricky ones like the floor-percentage math in `ALMEffectivenessDialog` and the no-op-on-no-match guard in `ALMCustomPicker`) is directly asserted. The area's one real gap is structural: **`ALMExtensionIframeDialog.tsx` (134 lines — `postMessage` JWT-token handling, invoke-point/enroll-result branching, mobile-vs-desktop iframe sizing) is actively used by `ALMFooter`, `PrimeInstancePage`, and `PrimeTrainingPage`, but has no spec anywhere.** `StickyActionBar.tsx` (8-line style wrapper, no branches) also has no spec but is too trivial to matter |
+| almLib/components/Channels | **1 / 1 ✓** | ~75% | `RecordingDetailView.spec.tsx` (27 tests) thoroughly covers breadcrumb nav, hero banner (pattern precedence/accent/watched badge), watch/like/stats, and the full comment thread (post/Enter/paginate/loading/empty/unavailable/error) — gaps are the `canLike:false` term in isolation, the `resolvedPostId` 3-way fallback's middle case (`recording.postId` used when `stats.postId` is absent), and `isPosting`-disables-the-comment-UI |
+| almLib/components/CalendarWidget | **1 / 1 ✓** | ~10% | **Weakest suite audited this session.** 1484-line component (month grid generation, keyboard nav, filtering, per-session detail view, multi-day session date-splitting) has only 20 tests, and roughly half of them are near-duplicate stubs whose names promise behavior they never exercise — all 6 "Filter Functionality" tests, both "Links Disabled" tests, and the "Custom Page Mode" tests never click/toggle anything they claim to and instead re-assert that the (always-rendered) filter button / `nextMonth` button / `role="complementary"` element exists; `isCustomPage` defaults to `false` module-wide and is never forced `true`, so the entire custom-page header branch is untested despite a describe block naming it; the 4 "Month Navigation" tests only assert `getCPrimeCalendarData` `toHaveBeenCalled()` — which is already true from the initial-mount fetch before any click — so they would pass even if the next/prev buttons were completely disconnected. Real protection exists only in "Component Rendering" (5 tests, incl. one genuinely strong `it.each` ARIA-grid-parity check) |
 
 _Estimate = MEANINGFULLY-PROTECTED ÷ (all meaningful branches − cannot-determine), by reading not instrumentation._
 
@@ -748,6 +757,535 @@ _Covered:_ avg-rating text (`5/5`) and icon presence; "No Rating" text when `avg
 | `numFullStars`/`numHalfStars`/`numEmptyStars`/`template` computation, incl. `decimalRating > 0.8` (round up to next full star) and `> 0.2` (half star) branches | note | DEAD CODE | `template` (built by the second `useEffect`) is never read by any render path — `avgRatingRender()` only shows the single `AVG_RATING_STAR` icon + "`X/5`" text, never the computed full/half/empty star array. No `avgRating` value (e.g. 4.9 to hit the `>0.8` branch) could ever make a test observe a difference here without the component itself being fixed to render `template` |
 | `avgRatingStars()`'s `avgRating !== undefined && avgRating !== null` guard | branch | DEAD BRANCH | only ever called from `avgRatingRender()`, which is only reached when `displayRating()` has already confirmed `avgRating` is truthy — the guard's false path is unreachable from any caller |
 
+## almLib/components/ALMSkills
+
+**3/3 spec files audited (AREA COMPLETE) · ~38% protected-branch (estimate) · Verdict: ADEQUATE overall — EXEMPLARY utils, ADEQUATE container, WEAK 3D graph.** Zero confirmed flakiness across all 3 files (no `jest.useFakeTimers` misuse observed; `ExternalSkillGraphComponent.spec.tsx` correctly fakes timers/rAF for its 3D loop). One static **risk** flag: `ALMSkillComponent.spec.tsx`'s `selectingExternalTab_loadsExternalSkillFrame_rendersExternalSkillGraph` test relies on a real (unmocked) 300ms `setTimeout` inside `updateFrameLoaded` completing within `waitFor`'s polling window rather than advancing fake timers — reliable today but a real-timer dependency, not a deterministic wait. Zero removable tests found. The area's shape is bimodal: `ALMSkillComponent.utils.ts` (pure DOM/string helpers) is thoroughly tested including every branch of `getCssFromParentFrame` and all 4 combinations of `sendSkillsSkipLinks`; `ALMSkillComponent.tsx` (the 900-line container) has solid mode/tab/save/remove/search structural coverage but an entire cluster of tooltip-formatting functions (`getSkillLevelName`, `getFormattedSourceString`, `getCreditsPercent`, `populateUserSkillInterestLevelData`) is dead in every test because the only fixture (`DEFAULT_ITEMS`) has `source: 'USER_SELECTED'` (the one value that suppresses the source label) and `userSkills: []` (which makes the level/credits loop a no-op); **biggest risk in the whole area**: `ExternalSkillGraphComponent.tsx` (~1,370 lines of three.js graph interaction logic) has only 13 tests, all checking initial render structure and the two mount-time API calls — every interactive path (canvas click/hover node selection, search+typeahead with keyboard nav, account-specific-checkbox refetch, node add/remove + reset-graph, the thundering-effect interval) is completely unexercised.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ALMSkillComponent.utils](#almskillcomponentutils) | EXEMPLARY | 33 | 0 | 0 | every helper + branch combination covered, incl. all 4 `sendSkillsSkipLinks` combos |
+| [ALMSkillComponent](#almskillcomponent) | ADEQUATE | 25 | 0 (1 real-timer risk) | 0 | mode/tab/save/search structure well covered; tooltip-formatting cluster entirely dead; deselect/ADD-save/PRL-empty untested |
+| [ExternalSkillGraphComponent](#externalskillgraphcomponent) | WEAK | 13 | 0 | 0 | only mount/structure asserted; the entire interactive 3D graph is unexercised |
+
+### Per-file detail
+
+#### ALMSkillComponent.utils — EXEMPLARY
+33 tests · flaky 0 · removable 0
+
+_Covered:_ `getCssFromParentFrame` (first-match / append-join / multi-match-join / no-match empty / STYLE-vs-LINK ownerNode filter / empty stylesheets); `getExternalSkillFrameCss` template content (class names, hover states, media query, checkbox styling, keyframes); `getAttrStyle` (present / null); `addBodyStyles` (copies styles / empty / multiple props); `addExternalFontLink` (link found+copied incl. all attributes / no link found → no-op); `addExternalSkillFrameCss` (style element created with generated CSS); `copyStyleSheetsToChildFrame` (copies N links / no links → no-op / correct selector query); `sendSkillsSkipLinks` (all 4 combinations of `isPrlEnabled`×`hasItems`, correct label per PRL state, correct event type + emit-links target).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMSkillComponent — ADEQUATE
+25 tests · flaky 0 (1 real-timer risk) · removable 0
+
+_Covered:_ VIEW-mode structure (heading, skill-interest item id/role, name, Go-to-Home, Add-Interest shown/hidden by PRL+exploreSkills, empty-state icon, View-more-when-hasMoreItems, tab-menu shown when `enableExternalSkills`); external-tab iframe mount (`ExternalSkillGraphComponent` rendered inside the iframe's own `contentDocument`); PRL-enabled hides standard header; ADD-mode-from-URL heading; Add-Interest→update-mode transition (calls `fetchSkills`, shows search input); Back→VIEW-mode (calls `fetchUserSkillInterest`); Add/save (empty-selection error message + no save call, vs. selecting a skill → `saveUserSkillInterest(['1'])`); Remove-skill-interest (calls `removeUserSkillInterest` with id); search Enter-with-term→`searchSkill` / Enter-empty→`fetchSkills`; View-more→`loadMoreUserSkillInterest`; Go-to-Home→`SendLinkEvent`; a11y skip-link target attribute.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| tooltip-formatting cluster: `getSkillLevelName` (1/2/3/default switch), `getFormattedSourceString` (ADMIN_ASSIGN/LO_ENROLL/USER_SELECTED/default switch), `getCreditsPercent`, `populateUserSkillInterestLevelData` | branch | UNCOVERED (whole cluster dead) | `getSkillToolTip` only calls `getFormattedSourceString` when `skillInterest.source !== 'USER_SELECTED'`, and only iterates `populateUserSkillInterestLevelData` output when `userSkillInterest.userSkills` is non-empty — the only fixture (`DEFAULT_ITEMS`) has `source:'USER_SELECTED'` and `userSkills:[]`, so all 4 functions are dead in every test; swap the switch's return strings, invert the `!==` guard, or break the `id.split('_')[2]` level-parsing and nothing fails |
+| `toggleSkillSelection` deselect path (`skillIndex > -1` → splice + `removeHighlight`) | branch | UNCOVERED | the "Add button (save)" test only selects a skill once; no test clicks the same skill twice to exercise deselection |
+| `highlightSelectedSkill`/`removeHighlight`/`highlightAllSelectedSkills` DOM mutations (className, `ariaPressed`, `children[1].style.display`) | branch | UNCOVERED | `selectedInterest` never becomes non-empty at the point `highlightAllSelectedSkills` runs in any test, so the visual-selection side effects are never asserted |
+| `saveSkillInterest`'s `isAddMode() ? goToHomeHandler() : loadDefaultState()` — ADD-mode branch | branch | UNCOVERED | every save test reaches update mode via "Add Interest" (mode=`update`); no test saves while in ADD mode (`?mode=add` from URL) to verify it navigates home instead of resetting to view |
+| `getAccount` effect's `prlCriteria.enabled \|\| recommendationAccountType===CPENEW/CPE` short-circuit forcing `shouldShowTabs=false` | branch | UNCOVERED | the "PRL enabled" test never asserts tab-menu absence, and `CPENEW`/`CPE` recommendation-type values are never used in any fixture |
+| `noSkillInterestPresent`'s single-GENERAL-item branch; `getViewModeSection`'s GENERAL-name filter; `noSkillPresent`/`getNoSkillSection('...noSkill')` (all-filtered-out skills) | branch | UNCOVERED | `DEFAULT_ITEMS`/`DEFAULT_SKILLS` never include a `GENERAL`-named or non-`ACTIVE`-state entry, and `hasMoreSkills` is always `false`, so the "Explore more" button and the no-skill empty state are never rendered |
+| `landingPage` useMemo (`getALMObject()?.getLandingPageFromMenu` truthy+function branch) | branch | UNCOVERED | the mock's `getLandingPageFromMenu` is always `null` (not a function), so `showHomePageLink`'s false path and `goToHomeHandler`'s `navigateToCustomPage` branch never run |
+| `selectingExternalTab_loadsExternalSkillFrame_rendersExternalSkillGraph` relies on the real 300ms `updateFrameLoaded` timeout resolving inside `waitFor` | test | Flaky (risk) | real-timer dependency for an async UI transition; reliable locally but not a deterministic wait — converting to `jest.useFakeTimers()` + `act(() => jest.advanceTimersByTime(300))` would remove the risk |
+
+#### ExternalSkillGraphComponent — WEAK
+13 tests · flaky 0 · removable 0
+
+_Covered:_ initial render structure (search input type, graph-area element, account-specific checkbox, selected-skills heading, search role+aria-label); `learnerMobileApp` config toggling the `displayNone` class on the graph area; `stopThreeJS` imperative handle (cancels animation frame, disconnects the `ResizeObserver`); `fetchGraphData` on mount (calls `/cc/init_external_skill_graph`, omits `account_id` when `ALL_ACCOUNTS` default); `selectedExternalInterest` pre-population (fetches `/cc/get_node_meta` for a pre-selected id not yet in the graph, skips the fetch when the prop is empty).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `handleClickOnCanvas` (node select/deselect via raycaster intersection, camera move, edge redraw, `hideNonRelatedNodes`) | branch | UNCOVERED | the entire click-to-select-a-node flow — arguably this component's core interaction — has no test; break the select-vs-deselect branch (`selectedNodes.indexOf(nodeId) > -1`) and nothing fails |
+| `handleMouseOverOnCanvas` (hover label add/remove) | branch | UNCOVERED | no test simulates a `mousemove` on the canvas |
+| `handleAccountSpecificCheckboxClick` (stops timers, clears graph, toggles `ALL_ACCOUNTS`, refetches) | branch | UNCOVERED | no test clicks the account-specific checkbox to verify the graph is cleared and refetched with `account_id` |
+| search + typeahead (`handleSkillInput`'s min-character guard, `search()`'s API call + result-count capping, `handleKeydown`'s arrow-up/down/enter navigation, `handleClickOutsideTypeahead`) | branch | UNCOVERED | no test types into the skill-input, so the entire typeahead subsystem (including the `MAX_SEARCH_OPTIONS_TO_SHOW` cap and the no-results branch) is unexercised |
+| `handleClickOnSkillsArea` (remove-via-close-button vs. select-via-node-chip, `getNodeId`'s parent-tag branching) | branch | UNCOVERED | no test clicks inside the selected-skills chip area |
+| `handleResetButtonClick`/`showResetGraphIcon`/`showAllHiddenNodes` (reset-graph icon shown once, restores all hidden nodes) | branch | UNCOVERED | no test drives `hideNonRelatedNodes` far enough to make the reset icon appear or click it |
+| `getAllNodesBelongingToNearbyClusters` (paginated cluster-loading on camera movement) | branch | CANNOT-DETERMINE (untestable without simulated camera movement + `isPaginated` fixture) | `startIntervalTimer`'s 750ms poll never fires in any test (fake timers not advanced), so this pagination path is unreachable as currently structured |
+
+_Rewrite sketch for the highest-value gap (canvas node selection) — the raycaster path can be driven deterministically by mocking `Raycaster.intersectObjects` to return a fixed object, then firing a real `click` on the rendered `<canvas>`:_
+
+```tsx
+(Raycaster as unknown as jest.Mock).mockImplementation(() => ({
+  setFromCamera: jest.fn(),
+  intersectObjects: jest.fn(() => [{ object: { name: 101, material: { color: { setHex: jest.fn() } } } }]),
+}));
+// ...render with a node already present in `nodes` (via fetchGraphData mock returning nodes_data for id 101)...
+const canvas = mockCanvas; // the WebGLRenderer.domElement mock, appended to GRAPH_AREA
+fireEvent.click(canvas);
+expect(props.setSelectedExternalInterest).toHaveBeenCalledWith([101]);
+```
+
+## almLib/components/ActiveFields
+
+**1/1 spec file audited (AREA COMPLETE) · ~33% protected-branch (estimate) · Verdict: ADEQUATE container, but the area as a whole is WEAK because its render-logic-heavy child has zero coverage.** Zero flakiness (all 14 tests are synchronous `fireEvent` + one `waitFor` on a resolved promise). Zero removable tests — every assertion checks a concrete outcome. `ActiveFieldsContainter.spec.tsx` mocks `ALMActiveFields` completely (`jest.mock('@components/ActiveFields/ALMActiveFields', ...)`), which is the right call *for testing the container in isolation*, but there is no companion spec anywhere in the repo that renders the real `ALMActiveFields.tsx` — confirmed via a repo-wide grep for the name. That file (~200 lines) contains all of the field-type-dispatch logic (plain text vs. dropdown vs. multi-value text vs. predefined-multi-value switches) and is 100% unprotected. Within the container itself, one asymmetry is worth flagging: `onSwitchValueUpdate`'s "switch turned on" branch mutates `fields[fieldName]` in place but **never calls `setUserFieldData`** (only the "switch off" branch does) — the suite's own `onSwitchValueUpdate_valueSelected_noDataUpdate` test explicitly asserts this *is* the current behavior, which locks in the asymmetry as "expected" rather than flagging it as a state-management smell (the on-path only "works" because the mutated array object is shared by reference with whatever `useProfile()` returns, so it surfaces on the next unrelated re-render rather than being explicitly committed).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ActiveFieldsContainter](#activefieldscontainter) | ADEQUATE | 14 | 0 | 0 | container logic well covered; its child `ALMActiveFields.tsx` has no test at all |
+
+### Per-file detail
+
+#### ActiveFieldsContainter — ADEQUATE
+14 tests · flaky 0 · removable 0
+
+_Covered:_ two-section render with config-driven titles; save button shown when fields exist / hidden when the fields array is empty; `getConfigurableAttributes` called with the config's CSS selector; `predefinedMultiValues` map init — null `user.fields` → all entries `false`, existing `user.fields` → matching allowed values `true`, values not in `allowedValues` excluded from the map; `onActiveFieldUpdate` merges a new field and preserves existing ones; `onSwitchValueUpdate` deselect removes the attr from the array (incl. when the array is `undefined`); `updateSelectedMultiValues` updates the map only (no `setUserFieldData` call); save-button click calls `updateAccountActiveFields` with the current fields + user id.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `ALMActiveFields.tsx` — entire component (showTextField/showDropdown/isMultiValuedTextField/hasPredefinedMultiValues branch selection, `dropDownValue()`'s option-list building, the multi-value label text, per-allowed-value `Switch`/bold-vs-normal styling) | note | NO SPEC EXISTS | `ActiveFieldsContainter.spec.tsx` mocks this component away entirely and no other spec file in the repo renders it (confirmed via repo-wide search); every one of its render branches is unprotected — break `showDropdown`'s `allowedValuesPresent && !isMultiValue` condition, or the `dropDownValue()` option builder, and nothing fails |
+| `onSwitchValueUpdate`'s attrValue-truthy ("switch on") branch never calling `setUserFieldData` | branch | UNCOVERED (asymmetry only asserted as absence, not verified correct) | the suite proves the call is skipped but never verifies the resulting `fields` mutation is actually visible to a subsequent save — e.g. via a follow-up save-button click after a "switch on" — so a fix that made this path *also* forget to mutate `fields` correctly would not be caught |
+| useEffect's else-branch `multiValues` variable reused across `accountActiveFields.fields.forEach` iterations (declared outside the loop, never reset per-field) | branch | UNCOVERED — latent bug | only one active field exists in every fixture; with 2+ multi-value fields where the first has a `userFields` entry and the second doesn't, the second would incorrectly inherit the first's filtered `multiValues` array (the `if (userFields[activeField.name])` guard only reassigns `multiValues`, never clears it) |
+| `showActiveFieldButton = accountActiveFields?.fields \|\| user?.fields` OR-fallback (falling through to `user?.fields` when `accountActiveFields.fields` is nullish, as opposed to just empty) | branch | UNCOVERED | `renders_noSaveButton_whenNoFields` uses `accountActiveFields.fields: []` (truthy, just empty) — the button hides because `.length > 0` is false, not because the OR actually fell back to `user?.fields`; no fixture ever makes `accountActiveFields.fields` itself `undefined`/`null` |
+| `getActiveFieldAttributes`'s `getConfigurableAttributes(cssSelector) || {}` fallback | branch | UNCOVERED | the mock always returns a populated object; no test makes `getConfigurableAttributes` return a falsy value to confirm the `{}` default prevents a destructure crash |
+
+## almLib/components/Author
+
+**1/1 spec file audited (AREA COMPLETE) · ~60% protected-branch (estimate) · Verdict: ADEQUATE.** Zero flakiness (`userEvent.click` used directly without explicit `act()` wrapping, consistent with this repo's synchronous user-event v7 — no timers, no unresolved promises left dangling). Zero removable tests — all 21 tests assert a concrete, specific outcome (text content, `aria-label`, presence/absence of a testid, or a mock's call args). The component's structural surface (author-type derivation from props vs. URL, avatar/name for both author types, list-vs-tile rendering, empty/loading states, desktop-vs-mobile sort controls, view-toggle, back button, feedback wrapper) is thoroughly exercised. The biggest gap is that the entire **mobile sort dialog** — `ALMDialog`/`ListBox` rendered when `isOpen('alm-sort-dialog')` is true, plus its `onSelectionChange` handler's two branches (empty selection → close-only, vs. a real selection → `handleOptionSelected` + close) — is never reached, because `useDialog`'s `isOpen` mock always returns `false` and no test ever clicks the mobile sort-icon button to open it.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [PrimeAuthorPage](#primeauthorpage) | ADEQUATE | 21 | 0 | 0 | structural coverage strong; mobile sort-dialog subsystem and card-callback wiring untested |
+
+### Per-file detail
+
+#### PrimeAuthorPage — ADEQUATE
+21 tests · flaky 0 · removable 0
+
+_Covered:_ `useAuthor` called with external type from props / internal type derived from URL params when props absent; external author → default-avatar span (not `<img>`) + `authorName` prop text with correct `aria-label`; internal author → `<img>` with hook's `avatarUrl` + hook's `authorDetails.name` with correct `aria-label`; list view renders `PrimeTrainingList` not `PrimeTrainingCardV2` and vice versa for tile view; "no results" shown only when empty + not loading; loader shown when `isLoading` or `hasMoreItems`, hidden otherwise; desktop shows the sort picker (hides the sort icon) and non-desktop the reverse; sort-option click calls `fetchTrainings` with the option id; both view-toggle buttons call `setTrainingsLayout` with the correct view + a setter function; back button calls `window.history.back`; feedback wrapper shown/hidden by `shouldLaunchFeedback`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| mobile sort dialog: opening (`openDialog('alm-sort-dialog')` on sort-icon click), `ALMDialog`/`ListBox` rendering when `isOpen(...)` is true, and `onSelectionChange`'s two branches (`selectedSort.length===0` → close-only vs. a real selection → `handleOptionSelected` + close) | branch | UNCOVERED (whole subsystem) | `useDialog().isOpen` is mocked to always return `false` and no test clicks the sort-icon button; break the empty-selection guard, or make selecting a sort option forget to call `closeDialog`, and nothing fails |
+| `containsSubstr(pathParams[AUTHOR_ID_STR], '?')` true branch (`authorId.split('?')[0]`) | branch | UNCOVERED | `containsSubstr` is mocked to always return `false`; no test supplies a `pathParams.author` value containing `?` to verify the trailing query string is stripped |
+| `navigateToLOPage`/`handleLoNameClick` and `handleLoEnrollment`/`enrollmentHandler &&` guard, passed into `PrimeTrainingCardV2` | branch | UNCOVERED | the `PrimeTrainingCardV2` mock only renders `training.id`/`.name` and never invokes the callback props it receives, so neither the navigation wiring nor the `enrollmentHandler` truthy-guard (what happens if the hook ever returns a falsy handler) is exercised |
+| `useUserContext() || {}` null-context fallback | branch | UNCOVERED | the mock always returns `{ user: {...} }`; no test renders with `useUserContext` returning `null`/`undefined` to confirm the destructure doesn't throw |
+| partial props / URL-param mix (`if (!(authorId && authorName && isLegacyAuthor))` guard, when only *some* of the three props are supplied) | branch | UNCOVERED | both tests supply either all three props or none; a call with e.g. only `authorId` set (forcing `authorName`/`isLegacyAuthor` to still be pulled from the URL) is not exercised |
+
+## almLib/components/Badges
+
+**3/3 spec files audited (AREA COMPLETE) · ~65% protected-branch (estimate) · Verdict: STRONG→EXEMPLARY on `BadgeList`/`Badges`, ADEQUATE on `BadgeElement`.** Zero confirmed flakiness (all synchronous `fireEvent`/`userEvent.click`, no timers). Zero fully-removable tests, but a real structural risk in `BadgeElement.spec.tsx`: 7 of its 22 tests wrap the assertion in `if (element) { fireEvent.click(element); expect(...) }` — since `element` is always found today, these currently do protect what they claim to, but the pattern means a future change that makes the target *stop rendering* (e.g. a translation-key/text change breaking the `find(a => a.textContent === ...)` lookup) would make the guard false and the test pass vacuously instead of failing loudly. `BadgeList.spec.tsx` (11 tests) and `Badges.spec.tsx` (7 tests) are both excellent for their size: every visibility branch, URL-substitution, count-driven aria-label/text swap, and the loading/populated/empty three-way branch (including `rerender`-driven transitions between all three) are covered with direct, unconditional assertions. `Badgr.tsx` (a Badgr-integration dialog, also marked "Please Do not use this Component") has no spec anywhere in the repo, but a repo-wide search found no import of it outside its own directory — it appears to be dead/orphaned code rather than an active gap, so it's excluded from the effectiveness estimate rather than counted as UNCOVERED.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [BadgeElement](#badgeelement) | ADEQUATE | 22 | 0 | 0 | good branch breadth; brittle `if (element)`-guarded assertions in 7 tests; split-based sentence assembly not meaningfully verified |
+| [BadgeList](#badgelist) | STRONG | 11 | 0 | 0 | mobile-visibility, URL construction, count-driven text/aria-label swap, list rendering all covered |
+| [Badges (BadgesPage)](#badges-badgespage) | EXEMPLARY | 7 | 0 | 0 | loading/list/empty three-way branch + `rerender` transitions + useLoadMore wiring all asserted |
+
+### Per-file detail
+
+#### BadgeElement — ADEQUATE
+22 tests · flaky 0 · removable 0
+
+_Covered:_ badge image render; achieved-vs-in-progress status text; PDF/Badge download link click → handler call (and no-op when unachieved); download-link `tabIndex` 0 (achieved) vs -1 (unachieved); checkbox disabled-when-unachieved / enabled-when-achieved / hidden entirely in `learnerMobileApp`; `handleSelect` increments/decrements `num` via `setNum` (incl. a non-zero starting `num`); course-loType → `navigateToTrainingOverviewPage(loDetails)` vs skill-type → `navigateToMyLearningPage({skillName})`; `SKILL_LEVEL` type renders `skill.name`, other types render `localizedMetadata.name`; aria-label/aria-hidden on download links and the checkbox.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "should call handleDownloadPdfClick...", "...handleDownloadImgClick...", "...not call download handlers...", "should increment num...", "should decrement num...", "should navigate to training overview...", "should navigate to my learning..." (7 tests) | test | BRITTLE (`if (element) {...}` guard) | each wraps its `fireEvent.click` + `expect` inside an `if (foundElement) {...}` with no `else`/fail branch; today the element is always found so the assertion does run, but if a future change (translation-key rename, restructured DOM) made the `find()` lookup fail, the test would pass with zero assertions executed instead of failing — `expect.hasAssertions()` in `beforeEach`, or asserting via `getByText`/`getByRole` (which throw when not found) instead of `find()`, would close this |
+| `renderBadgeTypeText`'s split-based sentence assembly (`completedText.split(badgeAquiredForType)` / `notCompletedText.split(...)`, then re-interpolating `parts[0]` + text + link + `parts[1]`) | branch | EXEC-ONLY (not meaningfully verified) | the spec's `GetTranslationsReplaced` mock does a literal `{token}` substring replace, but the *key itself* (e.g. `'alm.badge.type.completed'`) contains no such tokens, so the mocked "translated" string never actually contains `badgeAquiredForType` — `.split(...)` finds no match and always returns a single-element array, silently making `parts[1]` `undefined` in every test; a real translation string (which legitimately embeds the type name mid-sentence) would exercise a 2-element split whose ordering is never checked here |
+| `badgeName = badge?.name \|\| ''` fallback | branch | UNCOVERED | no test supplies a `badge` without a `name` |
+| `uiLocale = user?.uiLocale \|\| ENGLISH_LOCALE` fallback | branch | UNCOVERED | the mocked `useUserContext` always returns `uiLocale: 'en-US'` |
+| `useUserContext() || {}` null-context fallback | branch | UNCOVERED | the mock never returns `null`/`undefined` |
+
+#### BadgeList — STRONG
+11 tests · flaky 0 · removable 0
+
+_Covered:_ download section shown/hidden by `learnerMobileApp`; PDF/img link `href` correctly substitutes `accountId`/`userId`; header text switches from "downloadAll" to a count once a badge is selected (via the mocked `BadgeElement`'s `setNum`); PDF link's aria-label/text switch from the "all" variant to the count variant on selection; one `BadgeElement` rendered per badge with the correct id, and zero when `badges` is `null`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| img-link's count-driven aria-label/text swap (`alm.badge.downloadNumImg` / `alm.text.badgeNum`) | branch | UNCOVERED | only the PDF link's post-selection aria-label/text is asserted in `downloadLinks_showCountAriaLabel_andLinkText_whenBadgeSelected`; the img link's symmetric branch is inferred, not checked |
+| `handleDownloadPdfClick`/`handleDownloadImgClick` passthrough to `BadgeElement` | branch | EXEC-ONLY | the mocked `BadgeElement` never reads these props, so the wiring itself is unverified |
+
+#### Badges (BadgesPage) — EXEMPLARY
+7 tests · flaky 0 · removable 0
+
+_Covered:_ loading branch shows the loader and hides both list and empty-state; populated branch shows `BadgeList` with the correct count and hides the other two; empty branch shows the empty-state icon/link and hides the other two; empty-state link's `href`/`target`/`rel`; `useLoadMore` called with `{items, callback, containerId:'badges', elementRef}`; `rerender`-driven transitions from loading→populated and loading→empty both verified end-to-end.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+## almLib/components/CalendarWidget
+
+**1/1 spec file audited (AREA COMPLETE) · ~10% protected-branch (estimate) · Verdict: WEAK — the weakest suite found so far.** Zero confirmed flakiness in the traditional sense (no dangling timers — the December/January rollover tests correctly use `jest.useFakeTimers()`/`jest.setSystemTime()` and restore real timers), but the suite has a much more serious problem than flakiness: roughly half its 20 tests are **confidence theater** — specifically named, plausible-sounding tests whose body never exercises the behavior the name promises, and instead re-asserts that an always-present element (the filter button, the `nextMonth` button, or the outer `role="complementary"` section) exists. This is worse than a missing test, because it makes 1484 lines of month-grid generation, keyboard navigation, session filtering, multi-day date-splitting, and per-session detail rendering *look* covered in a summary table without actually being protected. Nothing here is a removable/redundant test in the classic sense (each has a distinct name and passes), so none are marked `Rm` below — but nearly all of them should be rewritten, and that's called out per-row.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [CalendarWidget](#calendarwidget) | WEAK | 20 | 0 | 0 | ~11 of 20 tests are misleadingly-named stubs that assert only "the filter/nav button exists"; keyboard nav, filtering, and detail-view rendering are entirely unprotected |
+
+### Per-file detail
+
+#### CalendarWidget — WEAK
+20 tests · flaky 0 · removable 0
+
+_Covered:_ calendar header renders with a translated month/year title; filter button present; single-card vs. double-card layout renders a `role="grid"`; a genuinely valuable `it.each([1,2])` check that the rendered grid is a valid ARIA grid for *both* layouts — exactly 7 `columnheader`s, every body row has exactly 7 `gridcell`s (padding verified), and every day button has a unique id.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| all 6 "Filter Functionality" tests ("should open filter view...", "...toggle enrolled sessions filter", "...display locations in filter view", "...toggle city selection", "...apply filters when apply button is clicked", "...show filter indicator when filters are applied") | test | WEAK-ASSERTION / misleadingly named → rewrite | none of the 6 ever clicks the filter button, a city checkbox, the "view enrolled only" checkbox, or the apply button; each just re-asserts the filter button (or, for "display locations", that `getCities` was called on mount — unconditional, not gated by opening the filter view) is present. The entire `renderFilterView()` output (city checkboxes, `toggleCitySelection`, `viewEnrolledSessionChange`, `handleApplyFilterClick`, the filter-applied `styles.dot` indicator) and `applyFilters()`'s 3 branches (no filter, city-filter, enrolled-only-filter) are completely unexercised — break any of them and nothing fails |
+| both "Links Disabled" tests ("should not navigate when links are disabled", "...respect disableLinks prop") | test | WEAK-ASSERTION / misleadingly named → rewrite | neither test ever clicks a session/course-name link inside the detail view; both just assert `role="complementary"` or the `nextMonth` button exists, which is true regardless of `disableLinks`. `isCalendarLinkDisabled()`'s guard (`config?.disableLinks \|\| disableLinks`) and `handleClickOnSessions`'s early-return are unprotected — remove the guard entirely and no test fails |
+| both "Custom Page Mode" tests ("should render widget header in custom page mode", "...standard header in non-custom page mode") | test | WEAK-ASSERTION / test doesn't isolate the branch it names → rewrite | `getIsCustomPage()` reads a module-level `let _isCustomPage = false` (in `utils/widgets/utils.ts`) that is never set to `true` anywhere in this spec (no `setIsCustomPage` import/call, no mock) — so **every test in the entire file**, not just these two, renders the `!isCustomPage` branch only; the custom-page branch (`<ALMStripWidgetHeader>` + conditional `<ALMWidgetInspectMode>`) is never rendered once. Compounding this, the first test's assertion (`role="complementary"`) is on the *outer* section that renders identically regardless of `isCustomPage`, so even if the branch were exercised this assertion wouldn't distinguish it |
+| "should show empty state when no sessions for selected date" | test | WEAK-ASSERTION / test doesn't check what it names → rewrite | asserts only that `role="grid"` (the month grid, always present) exists; never asserts the empty-state message (`emptyCalendar()` / `cw.empty.detail.message` / `calendarEmptyBody`) that `generateDetailView` renders when `entriesForDate` is empty — the empty-detail-view branch is unverified |
+| 4 "Month Navigation" tests (next/prev month, December→next-year rollover, January→previous-year rollback) | branch | WEAK-ASSERTION (initial-mount call satisfies the assertion) | each only asserts `getCPrimeCalendarData` `toHaveBeenCalled()` after the click — but the component's own mount-time `useEffect` already calls `fetchAndRenderCalendar(year, month)` → `getCPrimeCalendarData` once before any click happens; the assertion doesn't check a call *count increase* or the *args* of the post-click call, so completely disconnecting the next/prev button's `onClick` would not be caught. The December/January year-rollover tests are explicitly weaker still: the comment says "year rollover is internal logic" and doesn't attempt to verify `year`/`month` state actually changed |
+| keyboard navigation (`keydown` handler: Escape, Shift+Tab / Tab focus-trap at the detail-view boundary, ArrowUp/Down/Left/Right via `handleArrowKeys`, including the `generateNextMonth`/`generatePreviousMonth` rollover from `handleArrowKeys`) | branch | UNCOVERED (whole subsystem, ~8 branches) | no test dispatches a `keydown` event anywhere; this is a fully separate, sizeable piece of logic (its own `useCallback` with a 6-way `if/else if` chain) with zero coverage |
+| `DetailView` sub-component (enrolled/pending/waitlisted status badges, VC-vs-CR session-type label + `TransformToUpperCase`, image-vs-`GetTileImageFromId`-fallback thumbnail, room/city location string, `formatTimeRangeWithTimezone` composition) | branch | UNCOVERED | no test ever reaches a populated detail view (no test clicks a day-with-sessions or asserts detail-view content); every conditional inside `DetailView` is dead in this suite |
+| `getLoViewRefLink`'s 5-way `switch` (course incl. the enrolled/course-instance/no-instance sub-branches, learningProgram, certification, jobAid→`null`, default→`null`) | branch | UNCOVERED | `handleClickOnSessions`/`SendLinkEvent` is never reached, so none of these 5 URL-construction branches are exercised |
+| `processCalendarData`'s multi-day session splitting (the `diffBetweenDays > 0` loop, `DAYS_IN_A_YEAR` cap, `isAfter` break, and the `try/catch` error fallback) | branch | UNCOVERED | the single fixture session is a same-day (1-hour) session; the multi-day-spanning loop, its year cap, and the catch-block's `[]` fallback are never exercised |
+| day-button `tabIndex` nested ternary (session-present → `0`; else today+in-view-month → `0`; else `focusDates && day===1` → `0`; else `-1`) for both the `noOfCards===2` and `noOfCards===1` button templates | branch | UNCOVERED (not asserted) | the `it.each` grid test checks *structure* (7 gridcells, unique ids) but never reads `tabIndex` values, so this 3-way priority ternary (duplicated once per layout) is unprotected |
+
+_Rewrite sketch for the highest-value fix (Filter Functionality) — actually drive the UI instead of re-checking the button exists:_
+
+```tsx
+it('toggles a city selection and reflects it as checked', async () => {
+  mockUseCalendarReturn.getCities.mockResolvedValue(['New York']);
+  const { container } = render(<TestWrapper><CalendarWidget widget={mockWidget} doRefresh={false} /></TestWrapper>);
+  await waitFor(() => expect(container.querySelector('#calendar-filter-sessions')).not.toBeNull());
+
+  userEvent.click(container.querySelector('#calendar-filter-sessions')!); // open filter view
+  await waitFor(() => expect(screen.getByText('New York')).toBeInTheDocument());
+
+  const cityCheckbox = container.querySelector('#New York') as HTMLInputElement;
+  userEvent.click(cityCheckbox);
+  expect(cityCheckbox.checked).toBe(true); // toggleCitySelection actually ran
+});
+```
+
+## almLib/components/Catalog
+
+**13/13 spec files audited (AREA COMPLETE) · ~65% protected-branch (estimate) · Verdict: STRONG overall — EXEMPLARY on the small filter components, ADEQUATE on the two largest orchestrators (`PrimeTrainingCardV2`, `PrimeCatalogContainer`).** Zero confirmed flakiness across all 13 files (synchronous `userEvent`/`fireEvent`, no dangling timers). Two structural findings stand out. First, **`PrimeCheckBox` and `PrimeSelectedFiltersList` each have two separate spec files** — one under `tests/components/Catalog/`, one under `tests/components/PrimeCatalogFilters/` — that both exhaustively (and almost identically) test the same production component; neither is wrong, but one of each pair is pure duplication and could be deleted with zero loss of protection. Second, and far more consequential: **`PrimeTrainingCardV2.helper.ts`** — a 326-line, 19-function module holding the card's core business logic (`canStart`'s 5-condition eligibility gate, `handleRedirectionForLoggedIn`'s per-loType routing, `getActiveInstance`'s deadline-checking loop, `getLoViewRefLink`'s 4-way switch, `isExtensionAllowed`, `launchPlayerHandler`) — had no spec file anywhere in the repo and was wholesale-mocked (`jest.mock(...PrimeTrainingCardV2.helper...)`) by the one spec that imports it — **FIXED**: `PrimeTrainingCardV2.helper.spec.ts` now exercises all 19 functions for real (see per-file detail below). Within the two large orchestrators, both follow the same shape: extensive, well-built coverage of *what renders*, but the *interactive* layer (click-driven enrollment/download/extra-actions flows in the card; the container's own `getSelectedFilters` filter-chip builder, fed a permanently-empty query-params mock) goes untested. One more dead-code finding, smaller in scope: `PrimeCatalogFiltersMobile.tsx`'s `selectedFiltersForDialog` `useMemo` (~60 lines building CATALOGS/PRICE_RANGE/generic filter chips) is computed every render but never actually passed to anything — the component renders `getSelectedFilters(filterState)` (a prop function) instead.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [PrimeCheckBox (Catalog/)](#primecheckbox-catalog) | EXEMPLARY | 9 | 0 | 0 | every branch covered; duplicate of the PrimeCatalogFilters/ spec below |
+| [PrimeCheckBox (PrimeCatalogFilters/)](#primecheckbox-primecatalogfilters) | EXEMPLARY | 9 | 0 | 0 | near-identical duplicate of the Catalog/ spec above |
+| [PrimeSelectedFiltersList (Catalog/)](#primeselectedfilterslist-catalog) | EXEMPLARY | 9 | 0 | 0 | every branch incl. show-more/less boundary + 3-way removeFilter dispatch |
+| [PrimeSelectedFiltersList (PrimeCatalogFilters/)](#primeselectedfilterslist-primecatalogfilters) | EXEMPLARY | 9 | 0 | 0 | near-identical duplicate of the Catalog/ spec above |
+| [PrimeCatalogFilterListItem](#primecatalogfilterlistitem) | EXEMPLARY | 20 | 0 | 0 | store-vs-list checked-state precedence, device/store visibility matrix all covered |
+| [PrimeCatalogFilters](#primecatalogfilters) | STRONG | 25 | 0 | 0 | all visibility-gating branches covered; interactive price-range slider/NumberField math untested |
+| [PrimeCatalogFiltersMobile](#primecatalogfiltersmobile) | STRONG | 16 | 0 | 0 | dialog/labels/buttons/cleanup all covered; ~60-line `selectedFiltersForDialog` memo is dead code |
+| [PrimeCatalogSearch](#primecatalogsearch) | STRONG | 25 | 0 | 0 | exhaustive on the 1/2/3-char + 200-char-truncation input thresholds; "Search In" checkbox interaction untested |
+| [PrimeTrainingCard](#primetrainingcard) | STRONG | 24 | 0 | 0 | exhaustive job-aid/price/progress/hover matrix; `completionDeadline`'s `loInstance` fallback untested |
+| [PrimeTrainingCardV2](#primetrainingcardv2) | STRONG | 65 (2 skipped) | 0 | 0 | click-handler dispatch (enroll, card/job-aid click, extra-actions, bookmark-undo, player-close) now closed and mutation-validated; 2 rows blocked on real production bugs found while writing their tests; helper module still has zero coverage |
+| [PrimeTrainingList](#primetraininglist) | STRONG | 33 | 0 | 0 | best interactive-click coverage in the group (guest/error paths tested); ctrlKey-new-tab + closeModal+RAF branches untested |
+| [PrimeTrainingsContainer](#primetrainingscontainer) | STRONG | 17 | 0 | 0 | list/card dispatch, feedback wrapper, nav callbacks all covered; `trainings===null` (vs. `[]`) edge case untested |
+| [PrimeCatalogContainer](#primecatalogcontainer) | STRONG | 44 | 0 | 0 | very thorough structural/layout coverage; its own `getSelectedFilters` logic never runs (query params always mocked to `{}`) |
+
+### Per-file detail
+
+#### PrimeCheckBox (Catalog/) — EXEMPLARY
+9 tests · flaky 0 · removable 0
+
+_Covered:_ translated vs. raw (`isListDynamic`) label; checked true/false; `changeHandler` called with `{filterType, checked, label}` on both check and uncheck; `automationId` present/absent.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; duplicated (not contradicted) by the PrimeCatalogFilters/ spec below |
+
+#### PrimeCheckBox (PrimeCatalogFilters/) — EXEMPLARY
+9 tests · flaky 0 · removable 0 (whole file arguably removable as a duplicate)
+
+_Covered:_ identical surface to the Catalog/ spec above, via a different render helper (`withProviders`) and `getByRole('checkbox')` instead of a custom checkbox mock.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| entire file | test | DUPLICATE of `tests/components/Catalog/PrimeCheckBox.spec.tsx` | both files exercise the same component with the same branch coverage; keeping both provides no additional regression protection over keeping one — safe to delete either (recommend keeping whichever convention — `withProviders` vs. custom Checkbox mock — the rest of the suite favors) |
+
+#### PrimeSelectedFiltersList (Catalog/) — EXEMPLARY
+9 tests · flaky 0 · removable 0
+
+_Covered:_ ≤5 filters shows all with no toggle; >5 shows first 5 + Show More; click Show More reveals all + Show Less; click Show Less collapses back; `null` `selectedFilters` renders without crashing; `removeFilter`'s 3-way dispatch (standard → `updateFilters({checked:false})`; `PRICE_RANGE` → `updatePriceRangeFilter` with start/end reset to 0; `CATALOGS` with `data.id` → `updateFilters({label:data.id})`; `CATALOGS` without `data.id` → falls through to standard).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; duplicated (not contradicted) by the PrimeCatalogFilters/ spec below |
+
+#### PrimeSelectedFiltersList (PrimeCatalogFilters/) — EXEMPLARY
+9 tests · flaky 0 · removable 0 (whole file arguably removable as a duplicate)
+
+_Covered:_ identical branch surface to the Catalog/ spec above (same 3-way `removeFilter` dispatch, same show-more/less boundary), via a `withProviders` render helper and a `getRemoveButtons()` aria-label filter instead of `getByRole('button', {name})`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| entire file | test | DUPLICATE of `tests/components/Catalog/PrimeSelectedFiltersList.spec.tsx` | same branch coverage as its sibling; no additional protection from keeping both |
+
+#### PrimeCatalogFilterListItem — EXEMPLARY
+20 tests · flaky 0 · removable 0
+
+_Covered:_ `null` filter → renders nothing; aria-labelledby/levels-class structural branches; checkbox rendering + checked-state from filter list; `isListDynamic` skips translation; `showNoResultsFound` message replaces checkboxes; `isLoading` on a searched filter type shows the loader; the `SEARCHED_FILTER_TYPES.has(filterType)` precedence switch — list-state wins for searched types, Redux-store state wins for non-searched types (both directions explicitly distinguished); checkbox click → `updateFilters`; search input → `searchFilters`; clear → `clearFilterSearch`; search-field shown/hidden by `canSearch`; the full device×store visibility matrix (desktop always shows; mobile+`ALL` shows; mobile+matching-type shows; mobile+different-type hides).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### PrimeCatalogFilters — STRONG
+25 tests · flaky 0 · removable 0
+
+_Covered:_ `filterState.isLoading` → loader only; `areFiltersLoading` (desktop) → skeleton, hides filter items; desktop heading + enabled-filter-item rendering; mobile/tablet dialog open→`PrimeCatalogFiltersMobile` / closed→nothing; "Clear All" button — active query-param match shows it, no match hides it, catalogs-disabled-attribute skips catalogs and hides it, click→`resetFilters`; catalog-attribute-false hides an item; empty list hides a non-searchable filter but still shows `SKILL_NAME`/`CATALOGS`/`TAG_NAME` (their "no results" branch); Levels visibility (products-can-show / roles-can-show / neither→hidden); Learner-state visibility by login; Price visibility; Price-range visibility (all 4 gating conditions: attribute, `maxPrice`, `canShowPriceFilter`, each isolated); the levels-reset `useEffect` (reset-true→calls `resetFilterList`+dispatches, reset-false→no-op, `prlCriteria` disabled→no-op).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `changeTrainingPriceHandle`'s START/END min/max clamping (`Math.max(0, Math.min(...))` / `Math.min(maxPrice, Math.max(...))`) and `inputEnterKeyHandler`'s comma-stripping Enter-key parse | branch | UNCOVERED | no test interacts with the real `RangeSlider`/`NumberField` inputs (only the price-range *label*'s presence/absence is asserted); break the clamp math or the comma-replace and nothing fails |
+| `priceRange` sync `useEffect`'s `list[1].value \|\| priceRange.maxPrice` fallback | branch | UNCOVERED | the fixture's `priceRange.list[1].value` is always truthy (100); the maxPrice-fallback branch never runs |
+| mobile/tablet `PRICE_RANGE` branch (`isMobileOrTablet ? (showPriceRangeFilter(filter) ? filter.type : null) : ...`) and `getEnabledFilters()`'s null-filtering | branch | UNCOVERED | the mobile layout test only asserts `PrimeCatalogFiltersMobile` renders, not that its `filterOrder` prop is built correctly |
+
+#### PrimeCatalogFiltersMobile — STRONG
+16 tests · flaky 0 · removable 0
+
+_Covered:_ dialog id/overlayClose/stickyPosition static attrs; mobile→height 80/top-radius vs. tablet→height 60/all-radius; left-pane label list (one per `filterOrder` entry, empty-non-searchable hidden, empty-searchable shown, missing-filterState-entry skipped); chevron shown only for the selected filter; label click dispatches `updateShowFilterLists(type)`; right pane — non-price shows `PrimeCatalogFilterListItem` with the selected filter, price-range calls `renderPriceRangeFilter(selectedFilter)`; selected-filters-list passthrough; Cancel resets to the captured initial filters + closes; Apply calls `updateFilterList` + closes; unmount calls `clearFilterSearch` for both `SKILL_NAME` and `TAG_NAME`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `selectedFiltersForDialog` `useMemo` (CATALOGS-name resolution, PRICE_RANGE chip building, static-vs-dynamic label translation — ~60 lines) | note | DEAD CODE | the memo is computed on every `filterState` change but its result is never passed to `<PrimeSelectedFiltersList>` — the component instead passes `getSelectedFilters(filterState)` (a prop function). No test could ever meaningfully protect this memo without the component being fixed to actually use it |
+
+#### PrimeCatalogSearch — STRONG
+25 tests · flaky 0 · removable 0
+
+_Covered:_ Enter-key search with both `autoCorrectMode` values; search-icon click with non-empty/empty input; `query` prop rerender syncs the input; `openSuggestionList`'s full branch set — 1–2 chars → close+skip-fetch, 3+ chars → fetch+dispatch, >200 chars → truncated to 200, empty input → fetches `''`, guest user → no fetch at all; autocomplete rendering (user-history-only, popular-only, both-with-divider, one-without-divider, both-empty, autocomplete-disabled, guest-user — all distinct); suggestion click/Enter-key selection; "Search In" filter button visibility by login + click-to-open; 4 end-to-end typing-progression tests (threshold-exactly-3, latest-value-wins, per-query dispatch payloads, full pipeline through to rendered suggestions); click-outside dispatches close + listener registered with the capture flag.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "Search In" dropdown's `Checkbox onChange={checked => updateSnippet(checked, item)}` | branch | UNCOVERED | no test opens the filter dropdown and toggles a checkbox; `updateSnippet` is never asserted to be called |
+| `handleClickOutside`'s second condition (`searchFilterDropdownRef` contains-check → `setShowSearchInDropdown(false)`) | branch | UNCOVERED | only the first condition (closing the *autocomplete* dropdown) is exercised by the click-outside test; closing the *filter* dropdown via an outside click is not |
+
+#### PrimeTrainingCard — STRONG
+24 tests · flaky 0 · removable 0
+
+_Covered:_ card click → `cardClickHandler`; price shown/hidden by commerce-enabled × null-price; rating shown/hidden by `useCanShowRating`; skills value shown/hidden; progress-percent vs. "Complete" vs. nothing (3-way, by enrollment/hasPassed); due-date shown/hidden; hover add/remove class on mouse enter/leave; the full job-aid matrix (view/add/remove buttons + their clicks, no-instances hides download, `contentType==='OTHER'` hides download vs. other types show it, course-type hides all job-aid UI, `hasPassed`+jobAid suppresses "Complete").
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `completionDeadline` memo's `loInstance?.completionDeadline` fallback (used when `enrollment.completionDeadline` itself is falsy) | branch | UNCOVERED | only the direct `enrollment.completionDeadline` case is exercised |
+| `descriptionHtml`/`imageUrl`-truthy backdrop branches | branch | UNCOVERED | neither the description paragraph's presence/absence nor the image backdrop div is directly asserted |
+| the "extra" header's exclusivity (`hasCompletedTrainingHtml \|\| (skillsAsString ? ... : extraIconHtml)` — an in-progress enrollment's progress bar suppresses the skills-icon header entirely) | branch | EXEC-ONLY | no test confirms that an enrolled-but-not-passed card hides the skills/three-dots row in favor of the progress bar there |
+
+#### PrimeTrainingCardV2 — STRONG (6 of 8 findings FIXED and mutation-validated; 2 BLOCKED on real production bugs)
+65 tests, 2 skipped (was 47) · flaky 0 · removable 0 · plus a new `PrimeTrainingCardV2.helper.spec.ts` (81 tests, see its own row below) closing the "no spec exists" finding for the helper module
+
+_Covered:_ title (anchor vs. button for job aids, `tabIndex`/`href` under `disableLinks`); description shown/hidden; job-aid action-button text (View vs. AI-Coach "Start"); format label + virtual-coach icon; progress bar shown/hidden; enrolled tag; duration badge shown/hidden by `showDurationInfo`×duration; due-vs-published date id; price shown/hidden; completion status (standard/alternate icon + text); skills (shown/hidden, and both PRL-recommendation branches — CPENEW-skill vs. heart-in-circle-product); rating/effectiveness (shown/hidden, `effectivenessIndex===0` hidden); job-aid add/remove icons (as real `<button>`s with a discernible name — a regression pin for a prior a11y fix); bookmark save/unsave rendering **and** click → `handleAddBookmark`/`handleRemoveBookmark` with the training id; action-button text (`text.start` / hidden / `lo.strip.view` for `PERSONALIZED_PATH_STRIP`); author info shown/hidden by `isAuthorPage`; downloadable-training extra-options button + its aria-label's non-doubled-space construction; **`actionClickHandler`'s full dispatch** (PERSONALIZED_PATH_STRIP navigate, not-logged-in redirect, enrolled-and-startable direct launch, unenrolled-and-startable checkConflictingSessions→enroll→launch chain, canStart-false redirect); **`cardClickHandler`'s full dispatch** (widget.attributes.disableLinks early-return, not-logged-in redirect, jobAid enroll-then-open, non-jobAid redirect); **`jobAidActionHandler`/`handleClickForJobAidDownload`** (guest redirect, enroll-then-open, enroll-then-download from the extra-actions menu, catch→almAlert error); **the extra-actions menu's open state and its block/undo/unblock recommendation flow**; **`removeBookmarkHandler`'s undo flow** (BOOKMARKS-widget removeItemFromList+toast vs. auto-clearing undo banner, via fake timers); **`handlePlayerClose`** (ignores other trainings' events, updates+focuses without launching feedback below 100%, launches L1 feedback at 100%).
+
+Fixed via the `fixing-react-test-gaps` skill; all 6 mutation claims agree (`Validate_audit/claims-trainingcardv2.json`, 6/6 killed as predicted). Two ledger rows below are **BLOCKED**, not fixed: writing their named tests surfaced real production bugs (not test gaps) — per the skill's scope, those are left for a separate fix; the two tests are `it.skip()`ed in the spec with comments explaining exactly what's broken and why, rather than deleted or silently forced to pass.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `PrimeTrainingCardV2.helper.ts` — all 19 exported functions (`canStart`, `handleRedirectionForLoggedIn`/`ForNonLoggedIn`, `getActiveInstance`, `hasSingleActiveInstance`, `getLoViewRefLink`, `isExtensionAllowed`, `launchPlayerHandler`, `checkIfRecoOrCPENEWDiscoveryStrip`, `getAuthorName`, `openJobAid`, `showToast`, etc.) | note | FIXED | closed by a new `PrimeTrainingCardV2.helper.spec.ts` (81 tests, un-mocked, one describe block per function); mutation claims sampling `canStart`'s 5-condition gate + flexible-instance guard, `handleRedirectionForLoggedIn`'s per-loType routing (4 branches), `isExtensionAllowed`, `getActiveInstance`'s last-match loop, `ratingFormatter`'s threshold, and `showToast`'s default timeout — 9/9 agree (`Validate_audit/claims-trainingcardv2-helper.json`) |
+| `actionClickHandler` (PERSONALIZED_PATH_STRIP→navigate / not-logged-in→redirect / `canStart`→launch-or-enroll-then-launch / else→redirect-for-logged-in, incl. the `checkConflictingSessions`→`handleEnroll` chain) | branch | FIXED | closed by the `actionClickHandler (action button click)` describe block (5 tests); mutation (`canStart(...)` →`!canStart(...)`) validated killed |
+| `cardClickHandler` (`widget.attributes.disableLinks` early-return, not-logged-in redirect, jobAid-enroll-then-open vs. `handleRedirectionForLoggedIn`) | branch | FIXED | closed by the `cardClickHandler (title/thumbnail click)` describe block (4 tests); mutation (`training.loType === JOBAID` →`!==`) validated killed |
+| `jobAidActionHandler`/`handleClickForJobAidDownload` (enroll-then-open / enroll-then-download, guest redirect, catch→`almAlert` error) | branch | FIXED | closed by the `job aid action button` describe block (4 tests, incl. the download-from-menu flow and the fetchJobAidResource-rejects→almAlert error path); mutation (login guard inverted) validated killed |
+| `toggleExtraActions` + outside-click-closes-menu, `blockLORecommendationHandler`/`unblockLORecommendationHandler`, the download/dontRecommend extra-action buttons | branch | PARTIALLY FIXED | menu-open and the block→undo→unblock-recommendation flow closed by the `extra actions menu` describe block; mutation (`setUndoContainerType(UNDO_ACTIONS.dontRecommend)` → `''`) validated killed. **Outside-click-to-close is BLOCKED**: the effect at `PrimeTrainingCardV2.tsx:407` depends on `[extraActionsContainerRef?.current, showExtraActions]`; empirically the `mousedown` listener is never attached the *first* time the menu opens (0 registrations observed) — only from the second open onward (1 registration after a close+reopen cycle). A stale-ref-in-deps bug, not a test gap; the written test is `it.skip()`ed with this explanation pending a source fix |
+| `removeBookmarkHandler`'s undo flow (`UNDO_ACTIONS.unSaved`, the 3-second `setTimeout` → `removeItemFromList` when `widget.type===BOOKMARKS` vs. auto-clearing the undo banner otherwise) | branch | FIXED | closed by the `bookmark removal undo flow` describe block (2 tests, fake timers + `advanceTimersByTime`); mutation (`widget?.type === WidgetTypeNew.BOOKMARKS` →`!==`) validated killed |
+| `handlePlayerClose` (`PrimeEvent.PLAYER_CLOSE` document listener → `updateLearningObject` → 100%-progress check → `handleL1FeedbackLaunch`) | branch | FIXED | closed by the `handlePlayerClose` describe block (3 tests: ignores other trainings, <100% no-feedback, 100%→feedback launched); mutation (`HUNDERED_PERCENT !== ...` →`===`) validated killed |
+| `isEnrollExtensionPresent`/`isLinkedinLO` branches feeding `actionText` | branch | BLOCKED | the `isLinkedinLO` half is now covered (closed alongside this row). The `isEnrollExtensionPresent` half is **blocked on a real bug**: `actionText`'s `useMemo` at `PrimeTrainingCardV2.tsx:313` depends on `[training, enrollment, widget]`, omitting `isEnrollExtensionPresent` (and `account`). The effect that flips `isEnrollExtensionPresent` to `true` runs *after* the first render, but since none of the memo's actual deps change as a result, React never recomputes it — confirmed empirically (`actionText` stays `"text.start"` even with the extension mocked present). The written test is `it.skip()`ed with this explanation pending a source fix |
+
+#### PrimeTrainingList — STRONG
+33 tests · flaky 0 · removable 0
+
+_Covered:_ completion-status icon (standard/started-hides/alternate/jobAid-always-hides); price shown/hidden; rating/effectiveness shown/hidden + click-open/click-close the effectiveness dialog; state-button label (Explore for jobAid, Visit for enrolled, Explore otherwise); job-aid metadata actions (guest hides both, not-enrolled shows add, enrolled shows remove, downloadable content-type shows download icon, `OTHER` type hides it); job-aid click handlers — `exploreClick` guest→`redirectToLoginAndAbort`, non-guest→enroll-then-`handleJobAidClick`, `addToMyList` success→success alert, error→error alert; progress bar shown/hidden by enrollment; snippets-vs-description mutual exclusivity; published-date source (LP uses `dateUpdated`, course uses `datePublished`); title/thumbnail anchor-vs-button for job aids incl. click→enroll+`handleJobAidClick` (not `cardClickHandler`); skills value / "not applicable" fallback.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `redirectActionHandler`'s ctrl/meta-key "open in new tab" branch (`getALMObject().getTrainingUrl && (event.ctrlKey \|\| event.metaKey)` → let default happen) | branch | UNCOVERED | no test simulates a ctrl/meta-modified click |
+| `redirectActionHandler`'s `closeModal` branch (`closeModal()` + `requestAnimationFrame(...)` deferred click) | branch | UNCOVERED | no test supplies a `closeModal` prop |
+| `downloadClickHandler` (not-enrolled→enroll-then-alert, then `downloadFile(jobAidDownloadUrl)`) | branch | UNCOVERED | the download icon's *presence* is tested, not a click on it |
+| `getMetaDataHtml`'s device-based due-date visibility (`(isMobile && dueDate.value) \|\| isTablet \|\| isDesktop`) | branch | UNCOVERED | no test varies `useDeviceTypeContext` for this component |
+| `dueDate` memo's `loInstance?.completionDeadline` fallback | branch | UNCOVERED | same gap as `PrimeTrainingCard`'s equivalent memo — only the direct `enrollment.completionDeadline` path is exercised |
+
+#### PrimeTrainingsContainer — STRONG
+17 tests · flaky 0 · removable 0
+
+_Covered:_ list-view renders the list container + one item per training (not the card container); tile-view renders the card container + one card per training (not the list) with the correct per-`li` width style and per-training `showProgressBar` (enrollment-driven); empty-state message shown only when not loading; `useLoadMore` called with `{items, callback, elementRef}`; feedback wrapper shown/hidden by `shouldLaunchFeedback`; `handleActionClick`→`navigateToLo`, `handleLoNameClick` jobAid→`openJobAid` vs. course→`navigateToLo` (both directions, each asserting the other wasn't called); `showRating`/`showEffectivenessIndex` called per training with the account.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `trainings === null` (as opposed to `trainings === []`) | branch | UNCOVERED | the empty-state test only uses `[]`; with `null`, `trainings?.length === 0` is `false` (since `undefined !== 0`), so the code falls through to `getListViewHtml()`/`getCardViewHtml()`, which then safely no-op via `trainings?.map(...)` — the "no results" message is silently skipped for `null` rather than shown; no test catches this inconsistency |
+
+#### PrimeCatalogContainer — STRONG
+44 tests · flaky 0 · removable 0
+
+_Covered:_ page heading (props heading / default-translated / search-results text / query-in-quotes / corrected-query-in-quotes); description shown only without an active query; search component shown/hidden by `showSearch` attribute and by `hideSearchInput` config; clear-search click→`resetSearch`; social-learning link click→`navigateToSocial`, hidden when `learnerMobileApp`; autocorrect "search instead for" link→`handleSearch(original, false)`; filters panel shown/hidden by `showFilters`; selected-filters-list shown on desktop, hidden on mobile; trainings container shown only when `user` present; loader shown/hidden by `isLoading`; view-toggle buttons (initial `aria-pressed`, click→`setTrainingsLayout` both directions); sort widget (desktop picker vs. mobile button); mobile dialogs (sort/filter buttons call `openDialog`, sort-dialog content renders when open); mount effects (`hydrateSelectedCatalogs` called, default sort dispatched, invalid-stored-sort reset to context default); focus handler dispatches `closeSuggestionsList`; DOM-position assertions proving the sort picker and view toggles live inside `catalogTrainingsContainer` on desktop but not inside `catalogDescription`; description HTML rendering (tags vs. plain text) via `dangerouslySetInnerHTML`; external-learning button placement (desktop shown+positioned correctly, click→`navigateToExternalLearningPage`, hidden on mobile in the desktop-only slot).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getSelectedFilters`'s entire ~90-line implementation (canSearch mobile-vs-desktop selection-state merge, `CATALOGS` persisted-name resolution, `PRICE_RANGE` chip parsing, generic per-filter-array chip building) | branch | UNCOVERED (whole function body) | `getQueryParamsFromUrl` is mocked to return `{}` in every one of this file's 44 tests, so the `for (let qp in queryParams)` loop never executes even once — every one of the 4 filter-type branches inside is dead in this spec; the "renders selected-filters-list on desktop" test only checks that the (mocked) child component renders, not what it's given |
+| `handleJobAidParam` / the `PrimeEvent.ALM_TRAININGS_LOADED` listener (only registered when `params[JOB_AID_ID]` is present and the user is logged in) | branch | UNCOVERED | no test supplies a `JOB_AID_ID` query param |
+| mobile sort dialog's `ListBox onSelectionChange` (`selectedSort.length===0`→close-only vs. a real selection→`handleSelectedOption`+close) | branch | UNCOVERED | "renders sort dialog content when open" only checks presence; no test selects an option from the mobile `ListBox` |
+| desktop `ALMCustomPicker`'s `onOptionSelected`→`handleSelectedOption` (dispatch + `updateURLParams`) | branch | UNCOVERED | the desktop sort test only asserts the picker renders, not that selecting an option dispatches/updates the URL |
+
+## almLib/components/CategoryBrowser
+
+**1/1 spec file audited (AREA COMPLETE) · ~40% protected-branch (estimate) · Verdict: ADEQUATE.** Zero flakiness (all synchronous `fireEvent`, no timers). Zero removable tests. The component has two halves with very different treatment: `navigateToCatalog`'s query-string building (`getFormatedData`'s comma-joining, the `?`/`&` separator logic for catalog/skill/tag filters) is thoroughly exercised — all-filters, no-filters, catalog-only, and multi-value-per-filter are each their own test, plus a same-behavior check for the image click vs. the Explore-button click. The carousel-scrolling half (`scroll()`, `getScrollOffset()`, the `disableLeftScroll`/`disableRightScroll`/index state machine) has no interaction tests at all — only the *static initial* disabled state of the left arrow is checked. Compounding this, every test's `#carousel` mock returns a fixed `offsetWidth:1000`, so `ELEMENTS_IN_VIEW` is always 3; since the fixture never supplies more than 2 categories, `initCategoryIndex`'s "more categories than fit" branch (which would enable the right-arrow) never fires in any test — the right arrow is *always* rendered disabled in this suite, which is a plausible but unverified assumption about the component's real-world default state.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ALMCategoryBrowser](#almcategorybrowser) | ADEQUATE | 9 | 0 | 0 | navigation/query-building thoroughly tested; the entire scroll mechanic is untested and never even reaches its "more to scroll" state |
+
+### Per-file detail
+
+#### ALMCategoryBrowser — ADEQUATE
+9 tests · flaky 0 · removable 0
+
+_Covered:_ heading + category titles render; Explore-button navigation with all 3 filter types, with all filters empty (`search:'?'`), with only a catalog filter, and with multiple values per filter (comma-joined); clicking the category image navigates with the same params as Explore; left arrow starts disabled; `categoryBrowsers===undefined` renders the section without crashing.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `scroll(1)`/`scroll(-1)` (index tracking, `getScrollOffset()`'s DOM-width measurement, `categoryList.scrollLeft` mutation) | branch | UNCOVERED (whole function) | no test clicks either carousel arrow; the entire left/right scrolling behavior — this component's core interaction — is unprotected |
+| `disableLeftScroll`/`disableRightScroll` state transitions as the user scrolls (enabling the opposite arrow, re-disabling at the ends) | branch | UNCOVERED | only the initial static state is checked; no test scrolls forward then back to verify the arrows re-enable/re-disable correctly |
+| `initCategoryIndex`'s "categories.length > ELEMENTS_IN_VIEW" branch (→ `disableRightScroll=false`, the "there's more to scroll" state) | branch | UNCOVERED | every test's fixture has exactly 2 categories against a hardcoded `ELEMENTS_IN_VIEW=3` (from the fixed `offsetWidth:1000` carousel mock); this branch — arguably the component's most common real-world state, since carousels typically hold more items than fit — never fires |
+| `ELEMENTS_IN_VIEW`'s `<500`/`<900` breakpoints | branch | UNCOVERED | the carousel mock always returns `offsetWidth:1000`, so only the `≥900→3` branch is ever computed |
+| `getHeadingElement(DESCRIPTION)` | branch | EXEC-ONLY | the heading *title* text is asserted; the description text is rendered but never checked |
+
+## almLib/components/Channels
+
+**1/1 spec file audited (AREA COMPLETE) · ~75% protected-branch (estimate) · Verdict: STRONG.** Zero flakiness (synchronous `fireEvent`, one `await Promise.resolve()` microtask flush for an `onPress` async handler — a standard, not risky, pattern). Zero removable tests. This is a thorough spec (27 tests) for a fairly complex component: breadcrumb navigation, hero banner (pattern-image precedence, accent color, watched badge), watch/like/stats interactions, and a full comment thread (post, Enter-to-submit, pagination, loading/empty/unavailable/error states) are all covered with concrete assertions. `useRecordingSocial`/`useRecordingComments`/`useRecordingView` are mocked wholesale here — their own internals are deferred to `almLib/hooks/channels` (not yet audited).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [RecordingDetailView](#recordingdetailview) | STRONG | 27 | 0 | 0 | breadcrumb/hero/like/comments thoroughly covered; `canLike`-false and the `resolvedPostId` mid-fallback are the notable gaps |
+
+### Per-file detail
+
+#### RecordingDetailView — STRONG
+27 tests · flaky 0 · removable 0
+
+_Covered:_ renders without throwing; title/speaker/tag/duration/date; breadcrumb `onBackToList` vs. `onBack` (each asserting the other wasn't called); watch-video opens a safe URL in a new tab, and does *not* open a `javascript:` URL (`safeHttpUrl` gating); deleted recording shows the unavailable button; watched badge shown when `viewedAtMs` provided; hero pattern — none when both `patternUrl`/`thumbUrl` are empty, falls back to `thumbUrl`, prefers `patternUrl` over `thumbUrl`; hero accent color from `titleBg`; stats view/like counts shown, hidden entirely when `stats` is `null`; like toggle calls `toggleLike` + `onLikeToggled`; unlike label when already liked; like button disabled while `isLiking`; comment submit via button and via Enter key (+ `onChange` wiring); comments list renders author/text; load-more reveals the 6th (page-size-exceeding) comment; loading spinner while comments load; empty-comments message; "unavailable, no post id" message hides the comment input; comment error alert; singular comment-count label.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `isDisabled={isLiking \|\| !canLike}`'s `!canLike` term in isolation | branch | UNCOVERED | only `isLiking=true` is tested for disabling the like button; no test sets `canLike:false` (with `isLiking:false`) to verify that term alone disables it |
+| `resolvedPostId = stats?.postId \|\| recording.postId \|\| null` — the middle fallback (`stats.postId` falsy, `recording.postId` truthy) | branch | UNCOVERED | the one "no post id" test sets *both* `stats.postId` and `recording.postId` to `null` together, jumping straight to the final `null` case; the case where `recording.postId` alone supplies a valid id is never exercised |
+| `isPosting`-disables-UI (`TextField`/`ActionButton` `isDisabled={isPosting}` / `isPosting \|\| !commentText.trim()`) | branch | UNCOVERED | no test sets `mockComments.isPosting = true` to verify the input/post-button disable while a comment is in flight |
+| `trackView()` call on watch-video press | branch | EXEC-ONLY | the "opens watch video" test asserts `window.open` was called but never asserts `mockView.trackView` was called, even though the handler calls it first |
+| plural comment-count label (`evc.learner.comments.count.plural`) | branch | EXEC-ONLY | the 6-comment load-more test exercises this branch (count≠1) but never asserts the label text itself — only the singular case (count===1) is directly checked |
+| comment `initials`-missing→`'U'` fallback and `dateCreated`-missing→no-date-span branch | branch | EXEC-ONLY | the load-more fixture sets `initials:''`/`dateCreated:null` for all 6 synthetic comments (exercising both fallbacks) but the test never queries for the `'U'` placeholder or asserts the date span is absent |
+| `useRecordingSocial`/`useRecordingComments`/`useRecordingView` internals | note | CANNOT-DETERMINE | fully mocked here; their own branch maps belong to `almLib/hooks/channels` (not yet audited) |
+
+## almLib/components/Common
+
+**8/8 spec files audited (AREA COMPLETE) · ~72% protected-branch (estimate) · Verdict: EXEMPLARY across every spec'd component.** Zero flakiness (the one timer-dependent case, `ALMEffectivenessDialog`'s `hideDialog` setTimeout, correctly uses `jest.useFakeTimers()`/`act()`). Zero removable tests. This is the strongest area in the whole audit so far in relative terms: all 8 small, focused components have every meaningful branch directly asserted, including easy-to-miss ones — `ALMEffectivenessDialog`'s floor-percentage math (100%/50%/32%-floored/0-completions-falls-back), `ALMCustomPicker`'s no-op-on-unmatched-selection-key guard, `ALMErrorBoundary`'s logged-in-vs-guest error-logging branch and the loadOldUI-true-vs-false distinction (retry-button click sends the reload message; the initial auto-retry from `componentDidCatch` does not), and `AlmModalDialog`'s mount-effect-fires-once-not-on-rerender guard. The one real structural gap in this area: **`ALMExtensionIframeDialog.tsx`** — a 134-line component handling `postMessage`-based JWT extension-token validation, invoke-point/enroll-result branching, and mobile-vs-desktop iframe sizing, actively imported by `ALMFooter`, `PrimeInstancePage`, and `PrimeTrainingPage` — **has no spec file anywhere in the repo.** `StickyActionBar.tsx` also has no spec, but at 8 lines with zero branches (a pure className wrapper) it isn't a meaningful gap.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ALMBackButton](#almbackbutton) | EXEMPLARY | 3 | 0 | 0 | click→history.back, translated label, default-message fallback all covered |
+| [ALMLoader](#almloader) | EXEMPLARY | 5 | 0 | 0 | custom/null/empty loader image, classes prop, alt text all covered |
+| [ALMImage](#almimage) | EXEMPLARY | 4 | 0 | 0 | className, onError fallback (present/absent/empty) all covered |
+| [ALMTooltip](#almtooltip) | EXEMPLARY | 8 | 0 | 0 | a11y wiring (role/tabindex/aria-describedby resolving to real text), unique per-instance ids, click-stopPropagation all covered |
+| [ALMErrorBoundary](#almerrorboundary) | EXEMPLARY | 8 | 0 | 0 | catch→error UI, retry logged-in/guest/API-error, retry-button vs. auto-retry loadOldUI distinction all covered |
+| [ALMEffectivenessDialog](#almeffectivenessdialog) | EXEMPLARY | 18 | 0 | 0 | full helperText branch matrix (no-data/no-L1/100%/50%/floored-32%/zero-completions), toggle expand/collapse, hideDialog timer flow all covered |
+| [ALMCustomPicker](#almcustompicker) | EXEMPLARY | 16 | 0 | 0 | selection, no-match guard, rerender-driven aria-label update, empty/single/duplicate-name option lists all covered |
+| [AlmModalDialog](#almmodaldialog) | EXEMPLARY | 18 | 0 | 0 | both buttons' show/hide/click, mount-once effect, a11y, edge cases (empty title, missing handler) all covered |
+| [ALMExtensionIframeDialog (no spec)](#almextensioniframedialog-no-spec-file) | — (no spec) | 0 | — | — | JWT-token `postMessage` handling + iframe sizing, actively used by 3 consumers, zero coverage |
+
+### Per-file detail
+
+#### ALMBackButton — EXEMPLARY
+3 tests · flaky 0 · removable 0
+
+_Covered:_ click calls `window.history.back()`; localized label rendered; missing translation falls back to the default message.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMLoader — EXEMPLARY
+5 tests · flaky 0 · removable 0
+
+_Covered:_ `customLoaderImage` provided → used as `src`; absent (`null`) and empty-string → both fall back to the bundled default image; `classes` prop appended to the container; alt text from `formatMessage`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMImage — EXEMPLARY
+4 tests · flaky 0 · removable 0
+
+_Covered:_ `UNSAFE_className` applied; `onError` with `defaultImageSrc` swaps the `src`; `onError` with no `defaultImageSrc` leaves `src` unchanged; `onError` with an empty-string `defaultImageSrc` also leaves `src` unchanged (the falsy-string case, distinct from `undefined`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMTooltip — EXEMPLARY
+8 tests · flaky 0 · removable 0
+
+_Covered:_ message text rendered; empty message doesn't crash; icon rendered via `ALM_TOOLTIP()`; prop-change rerender swaps the text; full a11y wiring (`role="img"`, `tabindex=0`, `aria-label`, and — going beyond attribute-presence — resolving `aria-describedby` to a real element that actually carries the tooltip text); two instances get distinct `aria-describedby` ids (protects the module-level `tooltipIdCounter`); click on the trigger does not bubble to a clickable ancestor.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMErrorBoundary — EXEMPLARY
+8 tests · flaky 0 · removable 0
+
+_Covered:_ no error → renders children; child throws → shows error UI, hides children; `retryHandler` (auto-invoked from `componentDidCatch`) when logged-in calls the log-error API with the correct account/user ids; when not logged-in, skips the API call entirely; when the API call itself rejects, logs to console without crashing and still shows the error UI; clicking the visible Retry button (which passes `loadOldUI=true`) calls `SendMessageToParent`; the initial automatic retry from `componentDidCatch` (`loadOldUI` defaulting `false`) does **not** call `SendMessageToParent` — both sides of that boolean distinction are explicitly asserted.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `userResponse?.user?.account \|\| {}` / `userResponse?.user \|\| {}` optional-chaining fallbacks | branch | UNCOVERED | every test's `getALMUser` mock resolves a full `{user:{id, account:{id}}}` shape; a response missing `user` or `account` (producing `accountId=undefined`/`userId=undefined` in the logged URL) is never exercised |
+
+#### ALMEffectivenessDialog — EXEMPLARY
+18 tests · flaky 0 · removable 0
+
+_Covered:_ mount disables nav controls; the `showAlert` button is auto-clicked exactly once on mount, not again on rerender (protects the `showDialog` ref guard); effectiveness index displayed when truthy, "not rated" for both `null` and `0`; loType-driven translation keys for `course` and `learningProgram`; `helperText`'s full branch set — no `effectivenessData` → meaning-only, `effectivenessData` present but no `L1` → meaning-only, 100%-of-completions gave feedback, a partial 50%, a non-round percentage explicitly floored (25/77→32, not 33), and the zero-completions/zero-percent case correctly falling back to meaning-only rather than showing "0%"; toggle link expands (chevron swap + description/pie-chart section appears) and collapses on a second click; `hideDialog` (via the dialog's `onDismiss`) enables nav controls and calls `onClose` after the fake-timer-flushed `setTimeout(0)`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `typeof onClose === 'function'` guard | branch | UNCOVERED | every test supplies a real function; the defensive no-throw-when-missing path is untested (low value — the prop is typed as required) |
+
+#### ALMCustomPicker — EXEMPLARY
+16 tests · flaky 0 · removable 0
+
+_Covered:_ renders all option items with automation ids; default-selected key passed to `Picker`; aria-label seeded from the default selection via `GetTranslationsReplaced` (exact key + replacement args asserted); selection change calls `onOptionSelected` with the new id and updates the aria-label; selecting a key with **no matching option is a no-op** (`selectedOption && onOptionSelected(...)` guard); rapid sequential selection changes fire in order; no call on initial render; aria-label updates correctly when `options`/`defaultSelectedOptionId` change via rerender; empty/single-option/duplicate-name option lists all render correctly.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### AlmModalDialog — EXEMPLARY
+18 tests · flaky 0 · removable 0
+
+_Covered:_ body content rendered; cross button shown/hidden by `showCrossButton` + click→`closeDialog`; close (OK) button shown/hidden by `showCloseButton` + click→`closeDialog`, translation call for its label; mount sends `MODAL_DIALOG_LAUNCHED` exactly once, not again on rerender; a11y (overlay `tabIndex=-1`, title text); edge cases (empty title, missing `closeDialog` doesn't crash, both buttons hidden simultaneously); rerender updates the title text.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | all meaningful branches protected; no removable tests |
+
+#### ALMExtensionIframeDialog (no spec file)
+0 tests · flaky — · removable —
+
+_Covered:_ nothing. `ALMExtensionIframeDialog.tsx` (134 lines) is production code actively imported by `ALMFooter.tsx`, `PrimeInstancePage.tsx`, and `PrimeTrainingPage.tsx`, but has no dedicated spec anywhere in the 251-file suite (confirmed via repo-wide search — none of those consumers' specs render it un-mocked either).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `handleMessageFromIframe`'s `postMessage` handler — JWT-token parsing (`getParsedJwt`), `invokePoint===LEARNER_ENROLL` gate, `extResult===1` success-vs-error branching | branch | UNCOVERED (whole handler) | this is the security/correctness-critical path — a malformed or wrong-invoke-point token, or an inverted `extResult` check, would never be caught; nothing calls `window.postMessage` in any test |
+| mobile-vs-desktop iframe sizing (`isScreenBelowDesktop()` → 90% width/height override vs. the `width`/`height` props) | branch | UNCOVERED | no test exercises either device context |
+| `themeData`-driven background color (`getModalBackgroundColor(themeData.name)`) | branch | UNCOVERED | no test supplies `themeData` |
+| `extension` falsy → renders nothing (`{extension && (...)}`) and the `extensionLocalizedMetadata` memo's `!extension` early-return | branch | UNCOVERED | no test omits the `extension` prop |
+| `hideDialog`'s `loadOldUI`-equivalent message parameter (`message` passed through to `onClose`) | branch | UNCOVERED | neither the null-message nor the `tokenObject.extError`-message path is exercised |
+
 ---
 
 ## Resume checklist (all areas)
@@ -792,55 +1330,55 @@ _Compact status only. Resume = first unchecked box. Findings for completed areas
 ### almLib/components/ALMRatings  ·  done
 - [x] ALMStarRating.spec.tsx
 
-### almLib/components/ALMSkills  ·  pending (3 specs)
-- [ ] ALMSkillComponent.spec.tsx
-- [ ] ALMSkillComponent.utils.spec.ts
-- [ ] ExternalSkillGraphComponent.spec.tsx
+### almLib/components/ALMSkills  ·  done (3 specs)
+- [x] ALMSkillComponent.spec.tsx
+- [x] ALMSkillComponent.utils.spec.ts
+- [x] ExternalSkillGraphComponent.spec.tsx
 
-### almLib/components/ActiveFields  ·  pending
-- [ ] ActiveFieldsContainter.spec.tsx
+### almLib/components/ActiveFields  ·  done
+- [x] ActiveFieldsContainter.spec.tsx
 
-### almLib/components/Author  ·  pending
-- [ ] PrimeAuthorPage.spec.tsx
+### almLib/components/Author  ·  done
+- [x] PrimeAuthorPage.spec.tsx
 
-### almLib/components/Badges  ·  pending (3 specs)
-- [ ] BadgeElement.spec.tsx
-- [ ] BadgeList.spec.tsx
-- [ ] Badges.spec.tsx
+### almLib/components/Badges  ·  done (3 specs)
+- [x] BadgeElement.spec.tsx
+- [x] BadgeList.spec.tsx
+- [x] Badges.spec.tsx
 
-### almLib/components/CalendarWidget  ·  pending
-- [ ] CalendarWidget.spec.tsx
+### almLib/components/CalendarWidget  ·  done
+- [x] CalendarWidget.spec.tsx
 
-### almLib/components/Catalog  ·  pending (13 specs)
-- [ ] PrimeCheckBox.spec.tsx
-- [ ] PrimeSelectedFiltersList.spec.tsx
-- [ ] PrimeTrainingCardV2.spec.tsx
-- [ ] PrimeCatalogContainer.spec.tsx
-- [ ] PrimeCatalogFilterListItem.spec.tsx
-- [ ] PrimeCatalogFilters.spec.tsx
-- [ ] PrimeCatalogFiltersMobile.spec.tsx
-- [ ] PrimeCheckBox.spec.tsx
-- [ ] PrimeSelectedFiltersList.spec.tsx
-- [ ] PrimeCatalogSearch.spec.tsx
-- [ ] PrimeTrainingCard.spec.tsx
-- [ ] PrimeTrainingList.spec.tsx
-- [ ] PrimeTrainingsContainer.spec.tsx
+### almLib/components/Catalog  ·  done (13 specs)
+- [x] PrimeCheckBox.spec.tsx
+- [x] PrimeSelectedFiltersList.spec.tsx
+- [x] PrimeTrainingCardV2.spec.tsx
+- [x] PrimeCatalogContainer.spec.tsx
+- [x] PrimeCatalogFilterListItem.spec.tsx
+- [x] PrimeCatalogFilters.spec.tsx
+- [x] PrimeCatalogFiltersMobile.spec.tsx
+- [x] PrimeCheckBox.spec.tsx
+- [x] PrimeSelectedFiltersList.spec.tsx
+- [x] PrimeCatalogSearch.spec.tsx
+- [x] PrimeTrainingCard.spec.tsx
+- [x] PrimeTrainingList.spec.tsx
+- [x] PrimeTrainingsContainer.spec.tsx
 
-### almLib/components/CategoryBrowser  ·  pending
-- [ ] ALMCategoryBrowser.spec.tsx
+### almLib/components/CategoryBrowser  ·  done
+- [x] ALMCategoryBrowser.spec.tsx
 
-### almLib/components/Channels  ·  pending
-- [ ] RecordingDetailView.spec.tsx
+### almLib/components/Channels  ·  done
+- [x] RecordingDetailView.spec.tsx
 
-### almLib/components/Common  ·  pending (8 specs)
-- [ ] ALMBackButton.spec.tsx
-- [ ] ALMEffectivenessDialog.spec.tsx
-- [ ] ALMErrorBoundary.spec.tsx
-- [ ] ALMImage.spec.tsx
-- [ ] ALMLoader.spec.tsx
-- [ ] ALMTooltip.spec.tsx
-- [ ] ALMCustomPicker.spec.tsx
-- [ ] AlmModalDialog.spec.tsx
+### almLib/components/Common  ·  done (8 specs)
+- [x] ALMBackButton.spec.tsx
+- [x] ALMEffectivenessDialog.spec.tsx
+- [x] ALMErrorBoundary.spec.tsx
+- [x] ALMImage.spec.tsx
+- [x] ALMLoader.spec.tsx
+- [x] ALMTooltip.spec.tsx
+- [x] ALMCustomPicker.spec.tsx
+- [x] AlmModalDialog.spec.tsx
 
 ### almLib/components/Community  ·  pending (29 specs)
 - [ ] PrimeAlertDialog.spec.tsx

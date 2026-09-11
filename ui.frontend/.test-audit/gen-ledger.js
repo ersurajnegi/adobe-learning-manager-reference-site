@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const d = require('./mapping2.json');
-const OUT = '/Users/sunegi/Desktop/Adobe/adobe-learning-manager-components/ui.frontend/src/test-audit-progress.md';
+const OUT = path.resolve(__dirname, '../src/test-audit-progress.md');
 
 const DONE = new Set([
   'PrimeNoteItem', 'PrimeNoteList', 'PrimeDiscussionItem', 'PrimeDiscussionList',

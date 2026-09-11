@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 
-const ROOT = '/Users/sunegi/Desktop/Adobe/adobe-learning-manager-components/ui.frontend';
+const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const TESTS = path.join(SRC, 'tests');
 const ALM = path.join(SRC, 'almLib');

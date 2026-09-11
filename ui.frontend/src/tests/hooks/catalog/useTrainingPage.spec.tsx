@@ -112,6 +112,7 @@ import * as hooksUtils from '@utils/hooks';
 import * as globalUtils from '@utils/global';
 import { useAlert } from '@common/Alert/useAlert';
 import { useUserContext } from '@contextProviders/userContextProvider';
+import { getBreadcrumbPath, popFromBreadcrumbPath } from '@utils/breadcrumbUtils';
 import { PERSONALIZED_PATH, COURSE } from '@utils/constants';
 
 const mockGetTraining = APIServiceInstance.getTraining as jest.MockedFunction<
@@ -160,6 +161,10 @@ const mockIsAccAltCompletionEnabled =
   >;
 const mockUseAlert = useAlert as jest.MockedFunction<typeof useAlert>;
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
+const mockGetBreadcrumbPath = getBreadcrumbPath as jest.MockedFunction<typeof getBreadcrumbPath>;
+const mockPopFromBreadcrumbPath = popFromBreadcrumbPath as jest.MockedFunction<
+  typeof popFromBreadcrumbPath
+>;
 
 function createStoreWithState() {
   return createStore(() => ({
@@ -243,6 +248,7 @@ describe('useTrainingPage', () => {
     } as any);
 
     mockGetTrainingInstanceSummary.mockResolvedValue(null as any);
+    mockGetBreadcrumbPath.mockReturnValue({ parentPath: [], currentTrainingId: '' } as any);
   });
 
   describe('getTraining error handling', () => {
@@ -305,6 +311,42 @@ describe('useTrainingPage', () => {
       expect(mockAlmAlert).not.toHaveBeenCalled();
       expect(almObject.navigateToHomePage).not.toHaveBeenCalled();
       expect(almObject.navigateToCatalogPage).not.toHaveBeenCalled();
+
+      unmount();
+    });
+  });
+
+  describe('breadcrumb cleanup on overview load', () => {
+    it('cleans up the breadcrumb stack for a personalized path even though its instance has no id', async () => {
+      mockGetTraining.mockResolvedValue({
+        id: 'personalizedPath:123',
+        loType: PERSONALIZED_PATH,
+      } as any);
+
+      const { unmount } = renderTrainingPageHook('personalizedPath:123');
+
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockPopFromBreadcrumbPath).toHaveBeenCalledWith('personalizedPath:123');
+
+      unmount();
+    });
+
+    it('skips breadcrumb cleanup while the training instance is still unresolved', async () => {
+      mockDetermineLoType.mockReturnValue(COURSE as any);
+      mockGetTraining.mockRejectedValue({ status: 500 });
+
+      const { unmount } = renderTrainingPageHook('course:123');
+
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockPopFromBreadcrumbPath).not.toHaveBeenCalled();
 
       unmount();
     });

@@ -1184,7 +1184,7 @@ export const useTrainingPage = (
 
   // Removing current LO data from parent path stack
   useEffect(() => {
-    // Personalized paths carry no instance id (trainingInstance = { learningObject }),
+    // Personalized paths carry no instance id,
     // so gate the cleanup on the LO id for them too - otherwise the path's own crumb is
     // never popped and duplicates on repeat child visits.
     if (trainingInstance?.id || (training?.loType === PERSONALIZED_PATH && training?.id)) {

@@ -120,8 +120,8 @@ jest.mock('@utils/timezoneUtils', () => ({
   formatTimeRangeWithTimezone: () => ({ timeRange: '10:00 AM - 11:00 AM', timezoneDisplay: 'PST' }),
   getUserTimezoneInfo: jest.fn(),
   getFormattedTimezoneDisplay: jest.fn(),
-  formatDateWithTimezone: (date: string) => date || '2024-01-01',
-  isSameDayInTimezone: () => true,
+  formatDateWithTimezone: jest.fn((date: string) => date || '2024-01-01'),
+  isSameDayInTimezone: jest.fn(() => true),
 }));
 
 jest.mock('../../../store/APIStore', () => ({
@@ -304,6 +304,9 @@ describe('PrimeModuleItem', () => {
     mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: false });
     mockGetEnrollment.mockReturnValue({ state: 'ACTIVE', loResourceGrades: [] });
     mockCheckIsEnrolled.mockReturnValue(true);
+    const timezoneUtils = require('@utils/timezoneUtils');
+    timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
+    timezoneUtils.formatDateWithTimezone.mockImplementation((date: string) => date || '2024-01-01');
     mockGetEnrolledInstancesCount.mockReturnValue(1);
     mockArePrereqsEnforcedAndCompleted.mockReturnValue(true);
     mockShouldResetAttempt.mockReturnValue(false);
@@ -566,6 +569,57 @@ describe('PrimeModuleItem', () => {
       fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter', code: 'Enter' });
 
       expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('resourceClickHandler — isParentFlexLP / LP-unenrolled formula', () => {
+    // isNotEnrolled = isCourse ? !isEnrolled : (!isParentFlexLP && !isRootLOEnrolled).
+    // Every other test in this file leaves isParentFlexLP at its default (false), so the
+    // LP-specific formula was never distinguished from the course formula (!isEnrolled) —
+    // with isEnrolled defaulting true, both formulas happened to agree in every prior case.
+    it('partOfLP_rootNotEnrolled_notFlexLP_enrollOnModuleClickCalled', () => {
+      // isEnrolled (checkIsEnrolled) stays true by default — deliberately irrelevant here,
+      // since isCourse=false means the LP formula, not !isEnrolled, decides isNotEnrolled.
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isRootLOEnrolled={false}
+          isParentFlexLP={false}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'resource-1',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: false,
+        skipPlayerLaunch: false,
+      });
+    });
+
+    it('partOfLP_rootNotEnrolled_isFlexLP_enrollOnModuleClickNotCalled', () => {
+      // Same isRootLOEnrolled=false as above, but isParentFlexLP=true now flips
+      // isNotEnrolled back to false — enrollment must not be triggered.
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isRootLOEnrolled={false}
+          isParentFlexLP={true}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
     });
   });
 
@@ -918,6 +972,42 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Submission Approved')).toBeInTheDocument();
     });
 
+    it('getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/1234567890123456789.pdf',
+          }}
+        />
+      );
+
+      // fileNameWithExtension = "1234567890123456789.pdf" (23 chars, >15) so it
+      // truncates: first 15 chars of the name + "..." + (last-name-char + extension).
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
+      ).toBe('123456789012345...9.pdf');
+    });
+
+    it('getSubmissionFileName_15CharsOrFewer_returnsFileNameUnchanged', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/short.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
+      ).toBe('short.pdf');
+    });
+
     it('submissionPending_showsPendingLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
@@ -927,6 +1017,75 @@ describe('PrimeModuleItem', () => {
       );
 
       expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+    });
+
+    it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
+      // resetMocks:true wipes the jest.mock(...) factory's inline mockResolvedValue
+      // before every test, so restore it here rather than relying on the module default.
+      const uploadUtils = require('@utils/uploadUtils');
+      uploadUtils.getUploadInfo.mockResolvedValue({});
+      uploadUtils.uploadFile.mockResolvedValue('https://example.com/file.pdf');
+      const updateFileSubmissionUrl = jest.fn().mockResolvedValue('https://example.com/file.pdf');
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+          updateFileSubmissionUrl={updateFileSubmissionUrl}
+        />
+      );
+
+      const input = document.querySelector(
+        '[data-automationid="Test Module-upload-file-input"]'
+      ) as HTMLInputElement;
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' });
+      // jsdom's fireEvent doesn't build a real FileList (with .item()) from
+      // `target: { files: [...] }` — the component reads files via .item(0), so
+      // stub a minimal FileList-shaped object instead.
+      Object.defineProperty(input, 'files', {
+        value: { 0: file, length: 1, item: () => file },
+      });
+
+      await act(async () => {
+        fireEvent.change(input);
+      });
+
+      expect(updateFileSubmissionUrl).toHaveBeenCalledWith(
+        'https://example.com/file.pdf',
+        'training-1',
+        'instance-1',
+        'resource-1'
+      );
+      // setSubmissionState('PENDING_APPROVAL') should now drive the status label.
+      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+    });
+
+    it('fileSelected_updateFileSubmissionUrlReturnsEmpty_leavesStatePending', async () => {
+      const updateFileSubmissionUrl = jest.fn().mockResolvedValue('');
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+          updateFileSubmissionUrl={updateFileSubmissionUrl}
+        />
+      );
+
+      const input = document.querySelector(
+        '[data-automationid="Test Module-upload-file-input"]'
+      ) as HTMLInputElement;
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' });
+      // jsdom's fireEvent doesn't build a real FileList (with .item()) from
+      // `target: { files: [...] }` — the component reads files via .item(0), so
+      // stub a minimal FileList-shaped object instead.
+      Object.defineProperty(input, 'files', {
+        value: { 0: file, length: 1, item: () => file },
+      });
+
+      await act(async () => {
+        fireEvent.change(input);
+      });
+
+      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
     });
   });
 
@@ -1149,6 +1308,33 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Unlimited')).toBeInTheDocument();
     });
 
+    it('multipleAttempt_hasQuiz_infinite_startedWithAttemptInfo_showsReattemptButtonViaShowReattemptButton', () => {
+      // attemptDescription's `infiniteAttempts && dateStarted` branch takes a further
+      // ternary on loResource.learnerAttemptInfo: truthy -> showReattemptButton(), falsy ->
+      // displayNoLimitAttempt(). Every other infinite-attempt test above leaves dateStarted
+      // unset, so it never reaches this branch at all — showReattemptButton() was fully
+      // dead code as far as this suite could tell.
+      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...multipleAttemptLoResource({ infiniteAttempts: true }),
+            learnerAttemptInfo: { attemptsFinishedCount: 1, currentAttemptNumber: 1 },
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.mqa.reattempt')).toBeInTheDocument();
+    });
+
     it('multipleAttempt_hasQuiz_gradePassed_stopOnComplete_showsModuleCompletedText', () => {
       mockGetTranslation.mockImplementation((key: string) => {
         if (key === 'alm.mqa.moduleCompletes') return 'Module Completed';
@@ -1244,6 +1430,78 @@ describe('PrimeModuleItem', () => {
 
       expect(mockAlmAlert).not.toHaveBeenCalled();
       expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('calculateAttemptsLeft / attemptDescription — attempts-exhausted branches', () => {
+    const baseAttemptLoResource = (overrides: any) => {
+      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
+      });
+      return {
+        ...mockLoResource,
+        multipleAttemptEnabled: true,
+        hasContentDrivenAttemptTracking: false,
+        ...overrides,
+      };
+    };
+
+    it('PLAYER_CLOSE criteria with attempts over the max → 1 attempt left, reattempt button shown (not locked out)', () => {
+      // remainingCount = maxAttemptCount(2) - currentAttemptNumber(5) = -3 (< 0), so
+      // calculateAttemptsLeft falls through to the PLAYER_CLOSE branch and returns 1
+      // (not the final `return 0` fallback) — the branch the audit named as UNCOVERED.
+      const loResource = baseAttemptLoResource({
+        multipleAttempt: {
+          maxAttemptCount: 2,
+          infiniteAttempts: false,
+          attemptEndCriteria: 'PLAYER_CLOSE',
+          stopAttemptOnSuccessfulComplete: false,
+          attemptDuration: 0,
+        },
+        learnerAttemptInfo: {
+          attemptsFinishedCount: 0,
+          currentAttemptNumber: 5,
+          currentAttemptStartTime: '2024-01-01T09:00:00Z',
+          currentAttemptEndTime: '2024-01-01T10:00:00Z',
+        },
+      });
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={loResource} />);
+
+      expect(document.querySelector('.noAttemptLeft')).toBeNull();
+      expect(screen.getByText('alm.mqa.reattempt')).toBeInTheDocument();
+      expect(screen.getByText('alm.mqa.attemptsLeft: 1')).toBeInTheDocument();
+    });
+
+    it('non-PLAYER_CLOSE criteria with attempts exhausted exactly → shows the no-attempts-left label', () => {
+      // remainingCount = maxAttemptCount(1) - attemptsFinished(1) = 0 (>= 0), so this
+      // returns 0 directly without ever reaching the PLAYER_CLOSE branch above —
+      // attemptsLeft<=0 then drives attemptDescription's noAttemptLeft branch, which
+      // the audit flagged as EXEC-ONLY (reached by other tests but never asserted).
+      const loResource = baseAttemptLoResource({
+        multipleAttempt: {
+          maxAttemptCount: 1,
+          infiniteAttempts: false,
+          attemptEndCriteria: 'COMPLETION',
+          stopAttemptOnSuccessfulComplete: false,
+          attemptDuration: 0,
+        },
+        learnerAttemptInfo: {
+          attemptsFinishedCount: 1,
+          currentAttemptNumber: 1,
+          currentAttemptStartTime: '2024-01-01T09:00:00Z',
+          currentAttemptEndTime: '2024-01-01T10:00:00Z',
+        },
+      });
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={loResource} />);
+
+      expect(document.querySelector('.noAttemptLeft')?.textContent).toBe('alm.mqa.noAttemptLeft');
+      expect(screen.queryByText('alm.mqa.reattempt')).not.toBeInTheDocument();
     });
   });
 
@@ -1799,6 +2057,121 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('VC session link — completion-deadline guard (handleVcUrlClick)', () => {
+    // isConnectorTypeModule && isSessionPassed gates whether clicking the session link
+    // shows a "session completed" confirmation instead of opening the meeting location.
+    const connectorResource = (completionDeadline: string) => ({
+      ...mockResource,
+      contentType: 'Virtual Classroom',
+      dateStart: '2024-01-01T10:00:00Z', // in the past, so canStartVcModule() stays true
+      completionDeadline,
+      location: 'https://vc.example.com/session',
+    });
+    const connectorLoResource = {
+      ...mockLoResource,
+      resourceType: 'Virtual Classroom',
+      vcHostingSystem: 'CONNECTOR',
+    };
+
+    it('session past its completion deadline → shows the session-completed confirmation, does not open the window', () => {
+      const confirmationFn = jest.fn();
+      mockUseConfirmationAlert.mockReturnValue([confirmationFn]);
+      mockUseResource.mockReturnValue(connectorResource('2000-01-01T00:00:00Z'));
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={connectorLoResource} />);
+      fireEvent.click(document.querySelector('[data-automationid="Test Module-url"]')!);
+
+      expect(confirmationFn).toHaveBeenCalledWith('Information', 'alm.vc.url.sessionCompleted', 'Ok');
+      expect(windowOpenSpy).not.toHaveBeenCalled();
+      windowOpenSpy.mockRestore();
+    });
+
+    it('session before its completion deadline → opens the session location, shows no confirmation', () => {
+      const confirmationFn = jest.fn();
+      mockUseConfirmationAlert.mockReturnValue([confirmationFn]);
+      mockUseResource.mockReturnValue(connectorResource('2999-01-01T00:00:00Z'));
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={connectorLoResource} />);
+      fireEvent.click(document.querySelector('[data-automationid="Test Module-url"]')!);
+
+      expect(confirmationFn).not.toHaveBeenCalled();
+      expect(windowOpenSpy).toHaveBeenCalledWith(
+        'https://vc.example.com/session',
+        '_blank',
+        'noreferrer'
+      );
+      windowOpenSpy.mockRestore();
+    });
+  });
+
+  describe('VC session recordings', () => {
+    // The recordings block is gated by isVC && (isEnrolled || isParentFlexLP) &&
+    // sessionRecordingInfo?.length > 0, and the component's own sessionRecordingInfo
+    // useMemo filters out entries with isHidden. No test in this file has ever set
+    // loResource.sessionRecordingInfo, so this whole block — including the isHidden
+    // filter and the real buildRecordingLaunchUrl/isALMVC helpers — was untested.
+    const vcResourceWithSession = {
+      ...mockResource,
+      contentType: 'Virtual Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+    };
+    const vcLoResource = { ...mockLoResource, resourceType: 'Virtual Classroom' };
+
+    it('enrolledVCWithRecordings_showsVisibleRecording_hidesHiddenRecording', () => {
+      mockUseResource.mockReturnValue(vcResourceWithSession);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...vcLoResource,
+            sessionRecordingInfo: [
+              { name: 'Session 1 Recording', url: 'https://rec.example.com/1', isHidden: false },
+              { name: 'Hidden Recording', url: 'https://rec.example.com/2', isHidden: true },
+            ],
+          }}
+        />
+      );
+
+      expect(screen.getByText('Session 1 Recording')).toBeInTheDocument();
+      expect(screen.queryByText('Hidden Recording')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('getTimeInfo — same-day vs multi-day date formatting', () => {
+    const sessionResource = () => ({
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-03-10T09:00:00Z',
+      completionDeadline: '2024-03-12T17:00:00Z',
+    });
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+
+    it('same day → shows only the single formatted start date, not a range', () => {
+      const timezoneUtils = require('@utils/timezoneUtils');
+      timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
+      mockUseResource.mockReturnValue(sessionResource());
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      const dateSpan = document.querySelector('[data-automationid="Test Module-dateAndTime"]');
+      expect(dateSpan?.textContent).toContain('2024-03-10T09:00:00Z');
+      expect(dateSpan?.textContent).not.toContain('2024-03-12T17:00:00Z');
+    });
+
+    it('spans multiple days → shows the start/end date-range message instead', () => {
+      const timezoneUtils = require('@utils/timezoneUtils');
+      timezoneUtils.isSameDayInTimezone.mockReturnValue(false);
+      mockUseResource.mockReturnValue(sessionResource());
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      const dateSpan = document.querySelector('[data-automationid="Test Module-dateAndTime"]');
+      expect(dateSpan?.textContent).toContain('alm.overview.vc.date');
+    });
+  });
+
   describe('Credit duration', () => {
     // Credit duration is gated by the account-level enableCreditDuration flag.
     // For a classroom/VC module with session details it renders inside the sessions
@@ -1934,6 +2307,50 @@ describe('PrimeModuleItem', () => {
           document.querySelector('[data-automationid="Test Module-creditDuration"]')
         ).toBeNull();
       });
+    });
+  });
+
+  describe('Seat limit', () => {
+    // showSeatLimit = resource.seatLimit >= 0 — 0 means "0 seats left", which is meaningfully
+    // different from a negative/unset seatLimit ("no limit configured"). The boundary at
+    // exactly 0 is the case a >=0 -> >0 typo would silently break.
+    // Rendering this metadata block at all requires isClassroomOrVC && hasSessionDetails
+    // (dateStart + completionDeadline both set), same fixture shape as the
+    // "Session location geography" describe above.
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+    const sessionResource = (seatLimit: number) => ({
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+      seatLimit,
+    });
+
+    it('shows the numeric seat limit when seatLimit is a positive number', () => {
+      mockUseResource.mockReturnValue(sessionResource(20));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('20');
+    });
+
+    it('shows the numeric seat limit, not "no limit" text, when seatLimit is exactly 0', () => {
+      mockUseResource.mockReturnValue(sessionResource(0));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('0');
+    });
+
+    it('shows "no seat limit" text when seatLimit is negative', () => {
+      mockUseResource.mockReturnValue(sessionResource(-1));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('alm.overview.no.seat.limit');
     });
   });
 });

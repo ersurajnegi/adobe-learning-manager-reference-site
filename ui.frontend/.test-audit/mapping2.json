@@ -1,0 +1,4648 @@
+{
+  "groups": {
+    "almLib/common": [
+      {
+        "file": "tests/common/ALMCustomHooks.spec.tsx",
+        "base": "ALMCustomHooks",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/AkamaiCustomHooks.spec.tsx",
+        "base": "AkamaiCustomHooks",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/Alert/AlertDialog.spec.tsx",
+        "base": "AlertDialog",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/common",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/Alert/useAlert.spec.tsx",
+        "base": "useAlert",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/common",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/Alert/useConfirmationAlert.spec.tsx",
+        "base": "useConfirmationAlert",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/common",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/CommerceCustomHooks.spec.tsx",
+        "base": "CommerceCustomHooks",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/common/ESCustomHooks.spec.tsx",
+        "base": "ESCustomHooks",
+        "primary": "almLib/common",
+        "sutArea": "almLib/common",
+        "dirArea": "almLib/common",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Common": [
+      {
+        "file": "tests/components/ALMBackButton/ALMBackButton.spec.tsx",
+        "base": "ALMBackButton",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMBackButton",
+        "importArea": "almLib/components/Common",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/ALMEffectivenessDialog/ALMEffectivenessDialog.spec.tsx",
+        "base": "ALMEffectivenessDialog",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMEffectivenessDialog",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/ALMErrorBoundary/ALMErrorBoundary.spec.tsx",
+        "base": "ALMErrorBoundary",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMErrorBoundary",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/ALMImage/ALMImage.spec.tsx",
+        "base": "ALMImage",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMImage",
+        "importArea": "almLib/components/Common",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/ALMLoader/ALMLoader.spec.tsx",
+        "base": "ALMLoader",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMLoader",
+        "importArea": "almLib/components/Common",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/ALMTooltip/ALMTooltip.spec.tsx",
+        "base": "ALMTooltip",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/ALMTooltip",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/Common/ALMCustomPicker.spec.tsx",
+        "base": "ALMCustomPicker",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/Common",
+        "importArea": "almLib/components/Common",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Common/AlmModalDialog.spec.tsx",
+        "base": "AlmModalDialog",
+        "primary": "almLib/components/Common",
+        "sutArea": "almLib/components/Common",
+        "dirArea": "almLib/components/Common",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/CategoryBrowser": [
+      {
+        "file": "tests/components/ALMCategoryBrowser/ALMCategoryBrowser.spec.tsx",
+        "base": "ALMCategoryBrowser",
+        "primary": "almLib/components/CategoryBrowser",
+        "sutArea": "almLib/components/CategoryBrowser",
+        "dirArea": "almLib/components/ALMCategoryBrowser",
+        "importArea": "almLib/components/CategoryBrowser",
+        "diverge": true
+      }
+    ],
+    "almLib/components/ALMDialog": [
+      {
+        "file": "tests/components/ALMDialog/ALMDialog.spec.tsx",
+        "base": "ALMDialog",
+        "primary": "almLib/components/ALMDialog",
+        "sutArea": "almLib/components/ALMDialog",
+        "dirArea": "almLib/components/ALMDialog",
+        "importArea": "almLib/components/ALMDialog",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ALMFeedback": [
+      {
+        "file": "tests/components/ALMFeedback/FeedbackUtil.spec.ts",
+        "base": "FeedbackUtil",
+        "primary": "almLib/components/ALMFeedback",
+        "sutArea": "almLib/components/ALMFeedback",
+        "dirArea": "almLib/components/ALMFeedback",
+        "importArea": "almLib/models",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedback/PrimeFeedbackDialog.spec.tsx",
+        "base": "PrimeFeedbackDialog",
+        "primary": "almLib/components/ALMFeedback",
+        "sutArea": "almLib/components/ALMFeedback",
+        "dirArea": "almLib/components/ALMFeedback",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedback/PrimeFeedbackForm.spec.tsx",
+        "base": "PrimeFeedbackForm",
+        "primary": "almLib/components/ALMFeedback",
+        "sutArea": "almLib/components/ALMFeedback",
+        "dirArea": "almLib/components/ALMFeedback",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ALMFeedbackV2": [
+      {
+        "file": "tests/components/ALMFeedbackV2/FormRenderer.spec.tsx",
+        "base": "FormRenderer",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": null,
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": null
+      },
+      {
+        "file": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.spec.tsx",
+        "base": "ALMCourseEffectivenessQuestion",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": "almLib/components/ALMFeedbackV2",
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedbackV2/components/ALMLikertQuestion.spec.tsx",
+        "base": "ALMLikertQuestion",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": "almLib/components/ALMFeedbackV2",
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedbackV2/components/ALMNPSQuestion.spec.tsx",
+        "base": "ALMNPSQuestion",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": "almLib/components/ALMFeedbackV2",
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedbackV2/components/ALMQuestionRenderer.spec.tsx",
+        "base": "ALMQuestionRenderer",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": "almLib/components/ALMFeedbackV2",
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMFeedbackV2/components/ALMTextQuestion.spec.tsx",
+        "base": "ALMTextQuestion",
+        "primary": "almLib/components/ALMFeedbackV2",
+        "sutArea": "almLib/components/ALMFeedbackV2",
+        "dirArea": "almLib/components/ALMFeedbackV2",
+        "importArea": "almLib/components/ALMFeedbackV2",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Footer": [
+      {
+        "file": "tests/components/ALMFooter/ALMFooter.spec.tsx",
+        "base": "ALMFooter",
+        "primary": "almLib/components/Footer",
+        "sutArea": "almLib/components/Footer",
+        "dirArea": "almLib/components/ALMFooter",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/components/ALMGoToTop": [
+      {
+        "file": "tests/components/ALMGoToTop/ALMGoToTop.spec.tsx",
+        "base": "ALMGoToTop",
+        "primary": "almLib/components/ALMGoToTop",
+        "sutArea": "almLib/components/ALMGoToTop",
+        "dirArea": "almLib/components/ALMGoToTop",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ALMLpLeaderBoard": [
+      {
+        "file": "tests/components/ALMLpLeaderBoard/ALMLpLeaderBoard.spec.tsx",
+        "base": "ALMLpLeaderBoard",
+        "primary": "almLib/components/ALMLpLeaderBoard",
+        "sutArea": "almLib/components/ALMLpLeaderBoard",
+        "dirArea": "almLib/components/ALMLpLeaderBoard",
+        "importArea": "almLib/hooks/lpLeaderBoard",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMLpLeaderBoard/ALMLpLeaderBoardItem.spec.tsx",
+        "base": "ALMLpLeaderBoardItem",
+        "primary": "almLib/components/ALMLpLeaderBoard",
+        "sutArea": "almLib/components/ALMLpLeaderBoard",
+        "dirArea": "almLib/components/ALMLpLeaderBoard",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Masthead": [
+      {
+        "file": "tests/components/ALMMasthead/ALMMasthead.spec.tsx",
+        "base": "ALMMasthead",
+        "primary": "almLib/components/Masthead",
+        "sutArea": "almLib/components/Masthead",
+        "dirArea": "almLib/components/ALMMasthead",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/components/NavigationBar": [
+      {
+        "file": "tests/components/ALMNavigationBar/ALMNavigationBar.spec.tsx",
+        "base": "ALMNavigationBar",
+        "primary": "almLib/components/NavigationBar",
+        "sutArea": "almLib/components/NavigationBar",
+        "dirArea": "almLib/components/ALMNavigationBar",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/components/ALMPopup": [
+      {
+        "file": "tests/components/ALMPopup/ALMPopup.spec.tsx",
+        "base": "ALMPopup",
+        "primary": "almLib/components/ALMPopup",
+        "sutArea": "almLib/components/ALMPopup",
+        "dirArea": "almLib/components/ALMPopup",
+        "importArea": "almLib/components/ALMPopup",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ALMRatings": [
+      {
+        "file": "tests/components/ALMRatings/ALMStarRating.spec.tsx",
+        "base": "ALMStarRating",
+        "primary": "almLib/components/ALMRatings",
+        "sutArea": "almLib/components/ALMRatings",
+        "dirArea": "almLib/components/ALMRatings",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ALMSkills": [
+      {
+        "file": "tests/components/ALMSkills/ALMSkillComponent.spec.tsx",
+        "base": "ALMSkillComponent",
+        "primary": "almLib/components/ALMSkills",
+        "sutArea": "almLib/components/ALMSkills",
+        "dirArea": "almLib/components/ALMSkills",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMSkills/ALMSkillComponent.utils.spec.ts",
+        "base": "ALMSkillComponent.utils",
+        "primary": "almLib/components/ALMSkills",
+        "sutArea": "almLib/components/ALMSkills",
+        "dirArea": "almLib/components/ALMSkills",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.spec.tsx",
+        "base": "ExternalSkillGraphComponent",
+        "primary": "almLib/components/ALMSkills",
+        "sutArea": "almLib/components/ALMSkills",
+        "dirArea": "almLib/components/ALMSkills",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ActiveFields": [
+      {
+        "file": "tests/components/ActiveFields/ActiveFieldsContainter.spec.tsx",
+        "base": "ActiveFieldsContainter",
+        "primary": "almLib/components/ActiveFields",
+        "sutArea": "almLib/components/ActiveFields",
+        "dirArea": "almLib/components/ActiveFields",
+        "importArea": "almLib/components/ActiveFields",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Author": [
+      {
+        "file": "tests/components/Author/PrimeAuthorPage.spec.tsx",
+        "base": "PrimeAuthorPage",
+        "primary": "almLib/components/Author",
+        "sutArea": "almLib/components/Author",
+        "dirArea": "almLib/components/Author",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Badges": [
+      {
+        "file": "tests/components/BadgeElement/BadgeElement.spec.tsx",
+        "base": "BadgeElement",
+        "primary": "almLib/components/Badges",
+        "sutArea": "almLib/components/Badges",
+        "dirArea": "almLib/components/BadgeElement",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/BadgeList/BadgeList.spec.tsx",
+        "base": "BadgeList",
+        "primary": "almLib/components/Badges",
+        "sutArea": "almLib/components/Badges",
+        "dirArea": "almLib/components/BadgeList",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/BadgesPage/Badges.spec.tsx",
+        "base": "Badges",
+        "primary": "almLib/components/Badges",
+        "sutArea": "almLib/components/Badges",
+        "dirArea": "almLib/components/BadgesPage",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/components/CalendarWidget": [
+      {
+        "file": "tests/components/CalendarWidget/CalendarWidget.spec.tsx",
+        "base": "CalendarWidget",
+        "primary": "almLib/components/CalendarWidget",
+        "sutArea": "almLib/components/CalendarWidget",
+        "dirArea": "almLib/components/CalendarWidget",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Catalog": [
+      {
+        "file": "tests/components/Catalog/PrimeCheckBox.spec.tsx",
+        "base": "PrimeCheckBox",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/Catalog",
+        "importArea": "almLib/components/Catalog",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Catalog/PrimeSelectedFiltersList.spec.tsx",
+        "base": "PrimeSelectedFiltersList",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/Catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Catalog/PrimeTrainingCardV2.spec.tsx",
+        "base": "PrimeTrainingCardV2",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/Catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/PrimeCatalogContainer/PrimeCatalogContainer.spec.tsx",
+        "base": "PrimeCatalogContainer",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogContainer",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFilterListItem.spec.tsx",
+        "base": "PrimeCatalogFilterListItem",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogFilters",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFilters.spec.tsx",
+        "base": "PrimeCatalogFilters",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogFilters",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFiltersMobile.spec.tsx",
+        "base": "PrimeCatalogFiltersMobile",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogFilters",
+        "importArea": "almLib/components/Catalog",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogFilters/PrimeCheckBox.spec.tsx",
+        "base": "PrimeCheckBox",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogFilters",
+        "importArea": "almLib/components/Catalog",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList.spec.tsx",
+        "base": "PrimeSelectedFiltersList",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogFilters",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeCatalogSearch/PrimeCatalogSearch.spec.tsx",
+        "base": "PrimeCatalogSearch",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeCatalogSearch",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeTrainingCard/PrimeTrainingCard.spec.tsx",
+        "base": "PrimeTrainingCard",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeTrainingCard",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeTrainingList/PrimeTrainingList.spec.tsx",
+        "base": "PrimeTrainingList",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeTrainingList",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeTrainingsContainer/PrimeTrainingsContainer.spec.tsx",
+        "base": "PrimeTrainingsContainer",
+        "primary": "almLib/components/Catalog",
+        "sutArea": "almLib/components/Catalog",
+        "dirArea": "almLib/components/PrimeTrainingsContainer",
+        "importArea": "almLib/components/Catalog",
+        "diverge": true
+      }
+    ],
+    "almLib/components/Channels": [
+      {
+        "file": "tests/components/Channels/RecordingDetailView/RecordingDetailView.spec.tsx",
+        "base": "RecordingDetailView",
+        "primary": "almLib/components/Channels",
+        "sutArea": "almLib/components/Channels",
+        "dirArea": "almLib/components/Channels",
+        "importArea": "almLib/hooks/channels",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Community": [
+      {
+        "file": "tests/components/Community/PrimeAlertDialog.spec.tsx",
+        "base": "PrimeAlertDialog",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityAddPost.spec.tsx",
+        "base": "PrimeCommunityAddPost",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityAddPostButton.spec.tsx",
+        "base": "PrimeCommunityAddPostButton",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityAddPostDialogTrigger.spec.tsx",
+        "base": "PrimeCommunityAddPostDialogTrigger",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoard.spec.tsx",
+        "base": "PrimeCommunityBoard",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoardFilters.spec.tsx",
+        "base": "PrimeCommunityBoardFilters",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoardList.spec.tsx",
+        "base": "PrimeCommunityBoardList",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoardOptions.spec.tsx",
+        "base": "PrimeCommunityBoardOptions",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoardPage.spec.tsx",
+        "base": "PrimeCommunityBoardPage",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityBoardsContainer.spec.tsx",
+        "base": "PrimeCommunityBoardsContainer",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityComment.spec.tsx",
+        "base": "PrimeCommunityComment",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityComments.spec.tsx",
+        "base": "PrimeCommunityComments",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityLinkPreview.spec.tsx",
+        "base": "PrimeCommunityLinkPreview",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityMobileBackBanner.spec.tsx",
+        "base": "PrimeCommunityMobileBackBanner",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityMobileScrollToTop.spec.tsx",
+        "base": "PrimeCommunityMobileScrollToTop",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityObjectActions.spec.tsx",
+        "base": "PrimeCommunityObjectActions",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityObjectBody.spec.tsx",
+        "base": "PrimeCommunityObjectBody",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityObjectHeader.spec.tsx",
+        "base": "PrimeCommunityObjectHeader",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityObjectInput.spec.tsx",
+        "base": "PrimeCommunityObjectInput",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityObjectOptions.spec.tsx",
+        "base": "PrimeCommunityObjectOptions",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityPoll.spec.tsx",
+        "base": "PrimeCommunityPoll",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityPost.spec.tsx",
+        "base": "PrimeCommunityPost",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityPostFilters.spec.tsx",
+        "base": "PrimeCommunityPostFilters",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityPosts.spec.tsx",
+        "base": "PrimeCommunityPosts",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityPostsContainer.spec.tsx",
+        "base": "PrimeCommunityPostsContainer",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityReplies.spec.tsx",
+        "base": "PrimeCommunityReplies",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunityReply.spec.tsx",
+        "base": "PrimeCommunityReply",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/components/Community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeCommunitySearch.spec.tsx",
+        "base": "PrimeCommunitySearch",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/hooks/community",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Community/PrimeDropdown.spec.tsx",
+        "base": "PrimeDropdown",
+        "primary": "almLib/components/Community",
+        "sutArea": "almLib/components/Community",
+        "dirArea": "almLib/components/Community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/CustomPages": [
+      {
+        "file": "tests/components/CustomPages/ALMCategoryCard.spec.tsx",
+        "base": "ALMCategoryCard",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMCategoryWidget.spec.tsx",
+        "base": "ALMCategoryWidget",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMCoursePathWidget.spec.tsx",
+        "base": "ALMCoursePathWidget",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMCustomPage.spec.tsx",
+        "base": "ALMCustomPage",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMIframeWidget.spec.tsx",
+        "base": "ALMIframeWidget",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMStripWidgetHeader.spec.tsx",
+        "base": "ALMStripWidgetHeader",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/ALMWidgetEmptyState.spec.tsx",
+        "base": "ALMWidgetEmptyState",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/components/CustomPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/CustomPages/widgetRegistry.spec.ts",
+        "base": "widgetRegistry",
+        "primary": "almLib/components/CustomPages",
+        "sutArea": "almLib/components/CustomPages",
+        "dirArea": "almLib/components/CustomPages",
+        "importArea": "almLib/components/CustomPages",
+        "diverge": false
+      }
+    ],
+    "almLib/components/ExternalLearning": [
+      {
+        "file": "tests/components/ExternalLearning/ExternalLearningBreadcrumb.spec.tsx",
+        "base": "ExternalLearningBreadcrumb",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ExternalLearning/ExternalLearningFormFields.spec.tsx",
+        "base": "ExternalLearningFormFields",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ExternalLearning/PrimeExternalLearningAddForm.spec.tsx",
+        "base": "PrimeExternalLearningAddForm",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ExternalLearning/PrimeExternalLearningDetailContainer.spec.tsx",
+        "base": "PrimeExternalLearningDetailContainer",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ExternalLearning/externalLearningConstants.spec.ts",
+        "base": "externalLearningConstants",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/ExternalLearning/externalLearningDetailUtils.spec.tsx",
+        "base": "externalLearningDetailUtils",
+        "primary": "almLib/components/ExternalLearning",
+        "sutArea": "almLib/components/ExternalLearning",
+        "dirArea": "almLib/components/ExternalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/GamificationModal": [
+      {
+        "file": "tests/components/GamificationModal/GamificationModal.spec.tsx",
+        "base": "GamificationModal",
+        "primary": "almLib/components/GamificationModal",
+        "sutArea": "almLib/components/GamificationModal",
+        "dirArea": "almLib/components/GamificationModal",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Header": [
+      {
+        "file": "tests/components/Header/ALMHeader.spec.tsx",
+        "base": "ALMHeader",
+        "primary": "almLib/components/Header",
+        "sutArea": "almLib/components/Header",
+        "dirArea": "almLib/components/Header",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Instance": [
+      {
+        "file": "tests/components/Instance/PrimeInstancePage.spec.tsx",
+        "base": "PrimeInstancePage",
+        "primary": "almLib/components/Instance",
+        "sutArea": "almLib/components/Instance",
+        "dirArea": "almLib/components/Instance",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/PrimeInstanceCard/PrimeInstanceCard.spec.tsx",
+        "base": "PrimeInstanceCard",
+        "primary": "almLib/components/Instance",
+        "sutArea": "almLib/components/Instance",
+        "dirArea": "almLib/components/PrimeInstanceCard",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeInstanceCardMobile/PrimeInstanceCardMobile.spec.tsx",
+        "base": "PrimeInstanceCardMobile",
+        "primary": "almLib/components/Instance",
+        "sutArea": "almLib/components/Instance",
+        "dirArea": "almLib/components/PrimeInstanceCardMobile",
+        "importArea": "almLib/utils",
+        "diverge": true
+      },
+      {
+        "file": "tests/components/PrimeInstanceItem/PrimeInstanceItem.spec.tsx",
+        "base": "PrimeInstanceItem",
+        "primary": "almLib/components/Instance",
+        "sutArea": "almLib/components/Instance",
+        "dirArea": "almLib/components/PrimeInstanceItem",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/components/NavMenu": [
+      {
+        "file": "tests/components/NavMenu/ALMNavMenu.spec.tsx",
+        "base": "ALMNavMenu",
+        "primary": "almLib/components/NavMenu",
+        "sutArea": "almLib/components/NavMenu",
+        "dirArea": "almLib/components/NavMenu",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Notifications": [
+      {
+        "file": "tests/components/Notifications/PrimeAnnouncementContainer.spec.tsx",
+        "base": "PrimeAnnouncementContainer",
+        "primary": "almLib/components/Notifications",
+        "sutArea": "almLib/components/Notifications",
+        "dirArea": "almLib/components/Notifications",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Notifications/PrimeNotificationContainer.spec.tsx",
+        "base": "PrimeNotificationContainer",
+        "primary": "almLib/components/Notifications",
+        "sutArea": "almLib/components/Notifications",
+        "dirArea": "almLib/components/Notifications",
+        "importArea": "almLib/components/Notifications",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Notifications/PrimeNotificationItem.spec.tsx",
+        "base": "PrimeNotificationItem",
+        "primary": "almLib/components/Notifications",
+        "sutArea": "almLib/components/Notifications",
+        "dirArea": "almLib/components/Notifications",
+        "importArea": "almLib/components/Notifications",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Notifications/PrimeNotificationList.spec.tsx",
+        "base": "PrimeNotificationList",
+        "primary": "almLib/components/Notifications",
+        "sutArea": "almLib/components/Notifications",
+        "dirArea": "almLib/components/Notifications",
+        "importArea": "almLib/components/Notifications",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Notifications/PrimeNotificationText.spec.tsx",
+        "base": "PrimeNotificationText",
+        "primary": "almLib/components/Notifications",
+        "sutArea": "almLib/components/Notifications",
+        "dirArea": "almLib/components/Notifications",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/PrlPreferenceSection": [
+      {
+        "file": "tests/components/PrlPreferenceSection/PrlChips.spec.tsx",
+        "base": "PrlChips",
+        "primary": "almLib/components/PrlPreferenceSection",
+        "sutArea": "almLib/components/PrlPreferenceSection",
+        "dirArea": "almLib/components/PrlPreferenceSection",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/PrlPreferenceSection/PrlLevelSelector.spec.tsx",
+        "base": "PrlLevelSelector",
+        "primary": "almLib/components/PrlPreferenceSection",
+        "sutArea": "almLib/components/PrlPreferenceSection",
+        "dirArea": "almLib/components/PrlPreferenceSection",
+        "importArea": "almLib/components/PrlPreferenceSection",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/PrlPreferenceSection/PrlPreference.spec.tsx",
+        "base": "PrlPreference",
+        "primary": "almLib/components/PrlPreferenceSection",
+        "sutArea": "almLib/components/PrlPreferenceSection",
+        "dirArea": "almLib/components/PrlPreferenceSection",
+        "importArea": "almLib/components/PrlPreferenceSection",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/PrlPreferenceSection/PrlPreferenceSection.spec.tsx",
+        "base": "PrlPreferenceSection",
+        "primary": "almLib/components/PrlPreferenceSection",
+        "sutArea": "almLib/components/PrlPreferenceSection",
+        "dirArea": "almLib/components/PrlPreferenceSection",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/PrlWizard": [
+      {
+        "file": "tests/components/PrlWizard/PrlWizard.spec.tsx",
+        "base": "PrlWizard",
+        "primary": "almLib/components/PrlWizard",
+        "sutArea": "almLib/components/PrlWizard",
+        "dirArea": "almLib/components/PrlWizard",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/SessionConflict": [
+      {
+        "file": "tests/components/SessionConflict/SessionConflictDialog.spec.tsx",
+        "base": "SessionConflictDialog",
+        "primary": "almLib/components/SessionConflict",
+        "sutArea": "almLib/components/SessionConflict",
+        "dirArea": "almLib/components/SessionConflict",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Sidebar": [
+      {
+        "file": "tests/components/Sidebar/ALMSidebar.spec.tsx",
+        "base": "ALMSidebar",
+        "primary": "almLib/components/Sidebar",
+        "sutArea": "almLib/components/Sidebar",
+        "dirArea": "almLib/components/Sidebar",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Social": [
+      {
+        "file": "tests/components/Social/LeftSideBar.spec.tsx",
+        "base": "LeftSideBar",
+        "primary": "almLib/components/Social",
+        "sutArea": "almLib/components/Social",
+        "dirArea": "almLib/components/Social",
+        "importArea": "almLib/components/Social",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Social/RightSideBar.spec.tsx",
+        "base": "RightSideBar",
+        "primary": "almLib/components/Social",
+        "sutArea": "almLib/components/Social",
+        "dirArea": "almLib/components/Social",
+        "importArea": "almLib/components/Social",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Social/SectionLine.spec.tsx",
+        "base": "SectionLine",
+        "primary": "almLib/components/Social",
+        "sutArea": "almLib/components/Social",
+        "dirArea": "almLib/components/Social",
+        "importArea": "almLib/components/Social",
+        "diverge": false
+      }
+    ],
+    "almLib/components/StarRatingSubmitDialog": [
+      {
+        "file": "tests/components/StarRatingSubmitDialog/StarRatingSubmitDialog.spec.tsx",
+        "base": "StarRatingSubmitDialog",
+        "primary": "almLib/components/StarRatingSubmitDialog",
+        "sutArea": "almLib/components/StarRatingSubmitDialog",
+        "dirArea": "almLib/components/StarRatingSubmitDialog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/TrainingOverview": [
+      {
+        "file": "tests/components/TrainingOverview/PrimeCourseItemContainer.spec.tsx",
+        "base": "PrimeCourseItemContainer",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeCourseOverview.spec.tsx",
+        "base": "PrimeCourseOverview",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeDiscussionItem.spec.tsx",
+        "base": "PrimeDiscussionItem",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/contextProviders/userContextProvider",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeDiscussionList.spec.tsx",
+        "base": "PrimeDiscussionList",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeGradebook.spec.tsx",
+        "base": "PrimeGradebook",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeGradebookModuleTable.spec.tsx",
+        "base": "PrimeGradebookModuleTable",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeLPItemContainer.spec.tsx",
+        "base": "PrimeLPItemContainer",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeModuleItem.spec.tsx",
+        "base": "PrimeModuleItem",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeModuleList.spec.tsx",
+        "base": "PrimeModuleList",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeNoteItem.spec.tsx",
+        "base": "PrimeNoteItem",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeNoteList.spec.tsx",
+        "base": "PrimeNoteList",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingGradebookBanner.spec.tsx",
+        "base": "PrimeTrainingGradebookBanner",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingGradebookSummary.spec.tsx",
+        "base": "PrimeTrainingGradebookSummary",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingItemContainerHeader.spec.tsx",
+        "base": "PrimeTrainingItemContainerHeader",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingOverview.spec.tsx",
+        "base": "PrimeTrainingOverview",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingOverviewHeader.spec.tsx",
+        "base": "PrimeTrainingOverviewHeader",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingPage.spec.tsx",
+        "base": "PrimeTrainingPage",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingPageExtraDetailsJobAids.spec.tsx",
+        "base": "PrimeTrainingPageExtraDetailsJobAids",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/hooks/useJobAids",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingPageMetadata.spec.tsx",
+        "base": "PrimeTrainingPageMetadata",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": null,
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": null
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingRelatedLO.spec.tsx",
+        "base": "PrimeTrainingRelatedLO",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/TrainingOverview/PrimeTrainingRelatedLoList.spec.tsx",
+        "base": "PrimeTrainingRelatedLoList",
+        "primary": "almLib/components/TrainingOverview",
+        "sutArea": "almLib/components/TrainingOverview",
+        "dirArea": "almLib/components/TrainingOverview",
+        "importArea": "almLib/components/TrainingOverview",
+        "diverge": false
+      }
+    ],
+    "almLib/components/UserProfile": [
+      {
+        "file": "tests/components/UserProfile/ALMUserProfile.spec.tsx",
+        "base": "ALMUserProfile",
+        "primary": "almLib/components/UserProfile",
+        "sutArea": "almLib/components/UserProfile",
+        "dirArea": "almLib/components/UserProfile",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/components/Widgets": [
+      {
+        "file": "tests/components/Widgets/ALMBrowseCatalog.spec.tsx",
+        "base": "ALMBrowseCatalog",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMCompliance.spec.tsx",
+        "base": "ALMCompliance",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMCustomContentBox.spec.tsx",
+        "base": "ALMCustomContentBox",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMLeaderboard.spec.tsx",
+        "base": "ALMLeaderboard",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMPrimeRecommendations.spec.tsx",
+        "base": "ALMPrimeRecommendations",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMPrimeStrip.helper.spec.ts",
+        "base": "ALMPrimeStrip.helper",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/components/Widgets",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMPrimeStrip.spec.tsx",
+        "base": "ALMPrimeStrip",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMPrimeWidgets.spec.tsx",
+        "base": "ALMPrimeWidgets",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMSimpleRowLayoutEngine.spec.tsx",
+        "base": "ALMSimpleRowLayoutEngine",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/components/Widgets",
+        "diverge": false
+      },
+      {
+        "file": "tests/components/Widgets/ALMSocialLearning.spec.tsx",
+        "base": "ALMSocialLearning",
+        "primary": "almLib/components/Widgets",
+        "sutArea": "almLib/components/Widgets",
+        "dirArea": "almLib/components/Widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/contextProviders/CommerceApolloProvider": [
+      {
+        "file": "tests/contextProviders/CommerceApolloProvider.spec.tsx",
+        "base": "CommerceApolloProvider",
+        "primary": "almLib/contextProviders/CommerceApolloProvider",
+        "sutArea": "almLib/contextProviders/CommerceApolloProvider",
+        "dirArea": "almLib/contextProviders",
+        "importArea": "almLib/contextProviders/CommerceApolloProvider",
+        "diverge": true
+      }
+    ],
+    "almLib/contextProviders/CommerceContextProviders": [
+      {
+        "file": "tests/contextProviders/CommerceContextProviders.spec.tsx",
+        "base": "CommerceContextProviders",
+        "primary": "almLib/contextProviders/CommerceContextProviders",
+        "sutArea": "almLib/contextProviders/CommerceContextProviders",
+        "dirArea": "almLib/contextProviders",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/hooks/account": [
+      {
+        "file": "tests/hooks/account/useAccount.spec.tsx",
+        "base": "useAccount",
+        "primary": "almLib/hooks/account",
+        "sutArea": "almLib/hooks/account",
+        "dirArea": "almLib/hooks/account",
+        "importArea": "almLib/hooks/account",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/author": [
+      {
+        "file": "tests/hooks/author/useAuthor.spec.tsx",
+        "base": "useAuthor",
+        "primary": "almLib/hooks/author",
+        "sutArea": "almLib/hooks/author",
+        "dirArea": "almLib/hooks/author",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/badges": [
+      {
+        "file": "tests/hooks/badges/useBadges.spec.tsx",
+        "base": "useBadges",
+        "primary": "almLib/hooks/badges",
+        "sutArea": "almLib/hooks/badges",
+        "dirArea": "almLib/hooks/badges",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/catalog": [
+      {
+        "file": "tests/hooks/catalog/useCatalog.spec.tsx",
+        "base": "useCatalog",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/catalog/useFilter.spec.tsx",
+        "base": "useFilter",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/catalog/useSearch.spec.tsx",
+        "base": "useSearch",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/catalog/useTrainingCard.spec.tsx",
+        "base": "useTrainingCard",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/catalog/useTrainingPage.spec.tsx",
+        "base": "useTrainingPage",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/catalog/useTrainingPageHelper.spec.ts",
+        "base": "useTrainingPageHelper",
+        "primary": "almLib/hooks/catalog",
+        "sutArea": "almLib/hooks/catalog",
+        "dirArea": "almLib/hooks/catalog",
+        "importArea": "almLib/hooks/catalog",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/channels": [
+      {
+        "file": "tests/hooks/channels/useChannels.spec.tsx",
+        "base": "useChannels",
+        "primary": "almLib/hooks/channels",
+        "sutArea": "almLib/hooks/channels",
+        "dirArea": "almLib/hooks/channels",
+        "importArea": "almLib/hooks/channels",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/channels/useChannelsApi.spec.ts",
+        "base": "useChannelsApi",
+        "primary": "almLib/hooks/channels",
+        "sutArea": "almLib/hooks/channels",
+        "dirArea": "almLib/hooks/channels",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/channels/useRecordingComments.spec.tsx",
+        "base": "useRecordingComments",
+        "primary": "almLib/hooks/channels",
+        "sutArea": "almLib/hooks/channels",
+        "dirArea": "almLib/hooks/channels",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/channels/useRecordingSocial.spec.tsx",
+        "base": "useRecordingSocial",
+        "primary": "almLib/hooks/channels",
+        "sutArea": "almLib/hooks/channels",
+        "dirArea": "almLib/hooks/channels",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/community": [
+      {
+        "file": "tests/hooks/community/hooks-community.spec.tsx",
+        "base": "hooks-community",
+        "primary": "almLib/hooks/community",
+        "sutArea": null,
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": null
+      },
+      {
+        "file": "tests/hooks/community/useBoard.spec.tsx",
+        "base": "useBoard",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useBoardOptions.spec.tsx",
+        "base": "useBoardOptions",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/store/actions",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useBoards.spec.tsx",
+        "base": "useBoards",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useComment.spec.tsx",
+        "base": "useComment",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useComments.spec.tsx",
+        "base": "useComments",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useCommunityObjectOptions.spec.tsx",
+        "base": "useCommunityObjectOptions",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/store/actions",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/usePost.spec.tsx",
+        "base": "usePost",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/usePosts.spec.tsx",
+        "base": "usePosts",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useReplies.spec.tsx",
+        "base": "useReplies",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/community/useReply.spec.tsx",
+        "base": "useReply",
+        "primary": "almLib/hooks/community",
+        "sutArea": "almLib/hooks/community",
+        "dirArea": "almLib/hooks/community",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/compliance": [
+      {
+        "file": "tests/hooks/compliance/useCompliance.spec.tsx",
+        "base": "useCompliance",
+        "primary": "almLib/hooks/compliance",
+        "sutArea": "almLib/hooks/compliance",
+        "dirArea": "almLib/hooks/compliance",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/customPages": [
+      {
+        "file": "tests/hooks/customPages/useALMCategoryWidget.spec.ts",
+        "base": "useALMCategoryWidget",
+        "primary": "almLib/hooks/customPages",
+        "sutArea": "almLib/hooks/customPages",
+        "dirArea": "almLib/hooks/customPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/customPages/useALMCoursePathWidget.spec.ts",
+        "base": "useALMCoursePathWidget",
+        "primary": "almLib/hooks/customPages",
+        "sutArea": "almLib/hooks/customPages",
+        "dirArea": "almLib/hooks/customPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/customPages/useALMInspectMode.spec.ts",
+        "base": "useALMInspectMode",
+        "primary": "almLib/hooks/customPages",
+        "sutArea": "almLib/hooks/customPages",
+        "dirArea": "almLib/hooks/customPages",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/customPages/useCategoryCard.spec.tsx",
+        "base": "useCategoryCard",
+        "primary": "almLib/hooks/customPages",
+        "sutArea": "almLib/hooks/customPages",
+        "dirArea": "almLib/hooks/customPages",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/customPages/useStripScroll.spec.ts",
+        "base": "useStripScroll",
+        "primary": "almLib/hooks/customPages",
+        "sutArea": "almLib/hooks/customPages",
+        "dirArea": "almLib/hooks/customPages",
+        "importArea": "almLib/hooks/customPages",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/externalLearning": [
+      {
+        "file": "tests/hooks/externalLearning/useExternalLearning.spec.tsx",
+        "base": "useExternalLearning",
+        "primary": "almLib/hooks/externalLearning",
+        "sutArea": null,
+        "dirArea": "almLib/hooks/externalLearning",
+        "importArea": "almLib/utils",
+        "diverge": null
+      },
+      {
+        "file": "tests/hooks/externalLearning/useExternalLearningAddForm.spec.tsx",
+        "base": "useExternalLearningAddForm",
+        "primary": "almLib/hooks/externalLearning",
+        "sutArea": null,
+        "dirArea": "almLib/hooks/externalLearning",
+        "importArea": "almLib/utils",
+        "diverge": null
+      },
+      {
+        "file": "tests/hooks/externalLearning/useExternalLearningDetail.spec.tsx",
+        "base": "useExternalLearningDetail",
+        "primary": "almLib/hooks/externalLearning",
+        "sutArea": null,
+        "dirArea": "almLib/hooks/externalLearning",
+        "importArea": "almLib/utils",
+        "diverge": null
+      },
+      {
+        "file": "tests/hooks/externalLearning/useExternalLearningForm.spec.tsx",
+        "base": "useExternalLearningForm",
+        "primary": "almLib/hooks/externalLearning",
+        "sutArea": "almLib/hooks/externalLearning",
+        "dirArea": "almLib/hooks/externalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/externalLearning/useExternalLearningSettings.spec.tsx",
+        "base": "useExternalLearningSettings",
+        "primary": "almLib/hooks/externalLearning",
+        "sutArea": "almLib/hooks/externalLearning",
+        "dirArea": "almLib/hooks/externalLearning",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/feedback": [
+      {
+        "file": "tests/hooks/feedback/useFeedback.spec.tsx",
+        "base": "useFeedback",
+        "primary": "almLib/hooks/feedback",
+        "sutArea": "almLib/hooks/feedback",
+        "dirArea": "almLib/hooks/feedback",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/footer": [
+      {
+        "file": "tests/hooks/footer/useFooter.spec.tsx",
+        "base": "useFooter",
+        "primary": "almLib/hooks/footer",
+        "sutArea": "almLib/hooks/footer",
+        "dirArea": "almLib/hooks/footer",
+        "importArea": "almLib/hooks/footer",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/instance": [
+      {
+        "file": "tests/hooks/instance/useInstancePage.spec.tsx",
+        "base": "useInstancePage",
+        "primary": "almLib/hooks/instance",
+        "sutArea": "almLib/hooks/instance",
+        "dirArea": "almLib/hooks/instance",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/loadMore": [
+      {
+        "file": "tests/hooks/loadMore/useLoadMore.spec.tsx",
+        "base": "useLoadMore",
+        "primary": "almLib/hooks/loadMore",
+        "sutArea": "almLib/hooks/loadMore",
+        "dirArea": "almLib/hooks/loadMore",
+        "importArea": "almLib/hooks/loadMore",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/lpLeaderBoard": [
+      {
+        "file": "tests/hooks/lpLeaderBoard/useLeaderBoard.spec.tsx",
+        "base": "useLeaderBoard",
+        "primary": "almLib/hooks/lpLeaderBoard",
+        "sutArea": "almLib/hooks/lpLeaderBoard",
+        "dirArea": "almLib/hooks/lpLeaderBoard",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/notifications": [
+      {
+        "file": "tests/hooks/notifications/useNotifications.spec.tsx",
+        "base": "useNotifications",
+        "primary": "almLib/hooks/notifications",
+        "sutArea": "almLib/hooks/notifications",
+        "dirArea": "almLib/hooks/notifications",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/profile": [
+      {
+        "file": "tests/hooks/profile/hooks-profile.spec.tsx",
+        "base": "hooks-profile",
+        "primary": "almLib/hooks/profile",
+        "sutArea": null,
+        "dirArea": "almLib/hooks/profile",
+        "importArea": "almLib/utils",
+        "diverge": null
+      }
+    ],
+    "almLib/hooks/social": [
+      {
+        "file": "tests/hooks/social/useSocial.spec.tsx",
+        "base": "useSocial",
+        "primary": "almLib/hooks/social",
+        "sutArea": "almLib/hooks/social",
+        "dirArea": "almLib/hooks/social",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/training": [
+      {
+        "file": "tests/hooks/training/useCourseGradebook.spec.ts",
+        "base": "useCourseGradebook",
+        "primary": "almLib/hooks/training",
+        "sutArea": "almLib/hooks/training",
+        "dirArea": "almLib/hooks/training",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/training/usePrimeGradebookDerivedMetrics.spec.ts",
+        "base": "usePrimeGradebookDerivedMetrics",
+        "primary": "almLib/hooks/training",
+        "sutArea": "almLib/hooks/training",
+        "dirArea": "almLib/hooks/training",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/hooks/useFocusTrap": [
+      {
+        "file": "tests/hooks/useFocusTrap.spec.tsx",
+        "base": "useFocusTrap",
+        "primary": "almLib/hooks/useFocusTrap",
+        "sutArea": "almLib/hooks/useFocusTrap",
+        "dirArea": "almLib/hooks",
+        "importArea": "almLib/hooks/useFocusTrap",
+        "diverge": true
+      }
+    ],
+    "almLib/hooks/useJobAids": [
+      {
+        "file": "tests/hooks/useJobAids.spec.tsx",
+        "base": "useJobAids",
+        "primary": "almLib/hooks/useJobAids",
+        "sutArea": "almLib/hooks/useJobAids",
+        "dirArea": "almLib/hooks",
+        "importArea": "almLib/utils",
+        "diverge": true
+      }
+    ],
+    "almLib/hooks/widgets": [
+      {
+        "file": "tests/hooks/widgets/calendar/useCalendar.spec.tsx",
+        "base": "useCalendar",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/leaderboard/useLeaderboard.spec.tsx",
+        "base": "useLeaderboard",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/masthead/useMasthead.spec.tsx",
+        "base": "useMasthead",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/assets",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/socialLearning/useSocialLearning.spec.tsx",
+        "base": "useSocialLearning",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/useALMPrimeWidgets.spec.tsx",
+        "base": "useALMPrimeWidgets",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/hooks/widgets",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/usePrimeStrip.spec.tsx",
+        "base": "usePrimeStrip",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/useScriptExecution.spec.ts",
+        "base": "useScriptExecution",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/hooks/widgets",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/useStyleInjection.spec.ts",
+        "base": "useStyleInjection",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/hooks/widgets",
+        "diverge": false
+      },
+      {
+        "file": "tests/hooks/widgets/useWidgetLayout.spec.ts",
+        "base": "useWidgetLayout",
+        "primary": "almLib/hooks/widgets",
+        "sutArea": "almLib/hooks/widgets",
+        "dirArea": "almLib/hooks/widgets",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ],
+    "almLib/store/reducers": [
+      {
+        "file": "tests/store/reducers/catalog.spec.ts",
+        "base": "catalog",
+        "primary": "almLib/store/reducers",
+        "sutArea": "almLib/store/reducers",
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/store/reducers/channels.spec.ts",
+        "base": "channels",
+        "primary": "almLib/store/reducers",
+        "sutArea": "almLib/store/reducers",
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/store/reducers",
+        "diverge": false
+      },
+      {
+        "file": "tests/store/reducers/notification.spec.ts",
+        "base": "notification",
+        "primary": "almLib/store/reducers",
+        "sutArea": "almLib/store/reducers",
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/store/reducers",
+        "diverge": false
+      },
+      {
+        "file": "tests/store/reducers/post.spec.ts",
+        "base": "post",
+        "primary": "almLib/store/reducers",
+        "sutArea": "almLib/store/reducers",
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/store/reducers",
+        "diverge": false
+      },
+      {
+        "file": "tests/store/reducers/small-reducers.spec.ts",
+        "base": "small-reducers",
+        "primary": "almLib/store/reducers",
+        "sutArea": null,
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/store/reducers",
+        "diverge": null
+      },
+      {
+        "file": "tests/store/reducers/social.spec.ts",
+        "base": "social",
+        "primary": "almLib/store/reducers",
+        "sutArea": "almLib/store/reducers",
+        "dirArea": "almLib/store/reducers",
+        "importArea": "almLib/store/reducers",
+        "diverge": false
+      }
+    ],
+    "almLib/utils": [
+      {
+        "file": "tests/utils/almvc-recording-utils.spec.ts",
+        "base": "almvc-recording-utils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/breadcrumbUtils.spec.ts",
+        "base": "breadcrumbUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/catalog.spec.ts",
+        "base": "catalog",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/dateTime.spec.ts",
+        "base": "dateTime",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/externalLearning.spec.ts",
+        "base": "externalLearning",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/common",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/filters.spec.ts",
+        "base": "filters",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/fontLoading.spec.ts",
+        "base": "fontLoading",
+        "primary": "almLib/utils",
+        "sutArea": null,
+        "dirArea": "almLib/utils",
+        "importArea": null,
+        "diverge": null
+      },
+      {
+        "file": "tests/utils/global.spec.ts",
+        "base": "global",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/gradebookUtils.spec.ts",
+        "base": "gradebookUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/hooks.spec.tsx",
+        "base": "hooks",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/instance.spec.ts",
+        "base": "instance",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/jsonAPIAdapter.spec.ts",
+        "base": "jsonAPIAdapter",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/lo-utils.spec.ts",
+        "base": "lo-utils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/locationCompound.spec.ts",
+        "base": "locationCompound",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/mobileAppUtils/downloadUtils.spec.ts",
+        "base": "downloadUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/native-extensibility.spec.ts",
+        "base": "native-extensibility",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/overview.spec.ts",
+        "base": "overview",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/playback-utils.spec.ts",
+        "base": "playback-utils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/price.spec.ts",
+        "base": "price",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/prlWizardUtils.spec.ts",
+        "base": "prlWizardUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/restAdapter.spec.ts",
+        "base": "restAdapter",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/social-utils.spec.ts",
+        "base": "social-utils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/sort.spec.ts",
+        "base": "sort",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/swipeDetector.spec.ts",
+        "base": "swipeDetector",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/timezoneUtils.spec.ts",
+        "base": "timezoneUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/translationService.spec.ts",
+        "base": "translationService",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/uploadUtils.spec.ts",
+        "base": "uploadUtils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/urlConv.spec.tsx",
+        "base": "urlConv",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/widgetHelperALM.spec.ts",
+        "base": "widgetHelperALM",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/widgets/EventHandlingBase.spec.ts",
+        "base": "EventHandlingBase",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/widgets/dates.spec.ts",
+        "base": "dates",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      },
+      {
+        "file": "tests/utils/widgets/utils.spec.ts",
+        "base": "utils",
+        "primary": "almLib/utils",
+        "sutArea": "almLib/utils",
+        "dirArea": "almLib/utils",
+        "importArea": "almLib/utils",
+        "diverge": false
+      }
+    ]
+  },
+  "rows": [
+    {
+      "file": "tests/common/ALMCustomHooks.spec.tsx",
+      "base": "ALMCustomHooks",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/AkamaiCustomHooks.spec.tsx",
+      "base": "AkamaiCustomHooks",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/Alert/AlertDialog.spec.tsx",
+      "base": "AlertDialog",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/common",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/Alert/useAlert.spec.tsx",
+      "base": "useAlert",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/common",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/Alert/useConfirmationAlert.spec.tsx",
+      "base": "useConfirmationAlert",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/common",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/CommerceCustomHooks.spec.tsx",
+      "base": "CommerceCustomHooks",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/common/ESCustomHooks.spec.tsx",
+      "base": "ESCustomHooks",
+      "primary": "almLib/common",
+      "sutArea": "almLib/common",
+      "dirArea": "almLib/common",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMBackButton/ALMBackButton.spec.tsx",
+      "base": "ALMBackButton",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMBackButton",
+      "importArea": "almLib/components/Common",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMCategoryBrowser/ALMCategoryBrowser.spec.tsx",
+      "base": "ALMCategoryBrowser",
+      "primary": "almLib/components/CategoryBrowser",
+      "sutArea": "almLib/components/CategoryBrowser",
+      "dirArea": "almLib/components/ALMCategoryBrowser",
+      "importArea": "almLib/components/CategoryBrowser",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMDialog/ALMDialog.spec.tsx",
+      "base": "ALMDialog",
+      "primary": "almLib/components/ALMDialog",
+      "sutArea": "almLib/components/ALMDialog",
+      "dirArea": "almLib/components/ALMDialog",
+      "importArea": "almLib/components/ALMDialog",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMEffectivenessDialog/ALMEffectivenessDialog.spec.tsx",
+      "base": "ALMEffectivenessDialog",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMEffectivenessDialog",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMErrorBoundary/ALMErrorBoundary.spec.tsx",
+      "base": "ALMErrorBoundary",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMErrorBoundary",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMFeedback/FeedbackUtil.spec.ts",
+      "base": "FeedbackUtil",
+      "primary": "almLib/components/ALMFeedback",
+      "sutArea": "almLib/components/ALMFeedback",
+      "dirArea": "almLib/components/ALMFeedback",
+      "importArea": "almLib/models",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedback/PrimeFeedbackDialog.spec.tsx",
+      "base": "PrimeFeedbackDialog",
+      "primary": "almLib/components/ALMFeedback",
+      "sutArea": "almLib/components/ALMFeedback",
+      "dirArea": "almLib/components/ALMFeedback",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedback/PrimeFeedbackForm.spec.tsx",
+      "base": "PrimeFeedbackForm",
+      "primary": "almLib/components/ALMFeedback",
+      "sutArea": "almLib/components/ALMFeedback",
+      "dirArea": "almLib/components/ALMFeedback",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/FormRenderer.spec.tsx",
+      "base": "FormRenderer",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": null,
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": null
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.spec.tsx",
+      "base": "ALMCourseEffectivenessQuestion",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": "almLib/components/ALMFeedbackV2",
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/components/ALMLikertQuestion.spec.tsx",
+      "base": "ALMLikertQuestion",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": "almLib/components/ALMFeedbackV2",
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/components/ALMNPSQuestion.spec.tsx",
+      "base": "ALMNPSQuestion",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": "almLib/components/ALMFeedbackV2",
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/components/ALMQuestionRenderer.spec.tsx",
+      "base": "ALMQuestionRenderer",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": "almLib/components/ALMFeedbackV2",
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFeedbackV2/components/ALMTextQuestion.spec.tsx",
+      "base": "ALMTextQuestion",
+      "primary": "almLib/components/ALMFeedbackV2",
+      "sutArea": "almLib/components/ALMFeedbackV2",
+      "dirArea": "almLib/components/ALMFeedbackV2",
+      "importArea": "almLib/components/ALMFeedbackV2",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMFooter/ALMFooter.spec.tsx",
+      "base": "ALMFooter",
+      "primary": "almLib/components/Footer",
+      "sutArea": "almLib/components/Footer",
+      "dirArea": "almLib/components/ALMFooter",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMGoToTop/ALMGoToTop.spec.tsx",
+      "base": "ALMGoToTop",
+      "primary": "almLib/components/ALMGoToTop",
+      "sutArea": "almLib/components/ALMGoToTop",
+      "dirArea": "almLib/components/ALMGoToTop",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMImage/ALMImage.spec.tsx",
+      "base": "ALMImage",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMImage",
+      "importArea": "almLib/components/Common",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMLoader/ALMLoader.spec.tsx",
+      "base": "ALMLoader",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMLoader",
+      "importArea": "almLib/components/Common",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMLpLeaderBoard/ALMLpLeaderBoard.spec.tsx",
+      "base": "ALMLpLeaderBoard",
+      "primary": "almLib/components/ALMLpLeaderBoard",
+      "sutArea": "almLib/components/ALMLpLeaderBoard",
+      "dirArea": "almLib/components/ALMLpLeaderBoard",
+      "importArea": "almLib/hooks/lpLeaderBoard",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMLpLeaderBoard/ALMLpLeaderBoardItem.spec.tsx",
+      "base": "ALMLpLeaderBoardItem",
+      "primary": "almLib/components/ALMLpLeaderBoard",
+      "sutArea": "almLib/components/ALMLpLeaderBoard",
+      "dirArea": "almLib/components/ALMLpLeaderBoard",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMMasthead/ALMMasthead.spec.tsx",
+      "base": "ALMMasthead",
+      "primary": "almLib/components/Masthead",
+      "sutArea": "almLib/components/Masthead",
+      "dirArea": "almLib/components/ALMMasthead",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMNavigationBar/ALMNavigationBar.spec.tsx",
+      "base": "ALMNavigationBar",
+      "primary": "almLib/components/NavigationBar",
+      "sutArea": "almLib/components/NavigationBar",
+      "dirArea": "almLib/components/ALMNavigationBar",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ALMPopup/ALMPopup.spec.tsx",
+      "base": "ALMPopup",
+      "primary": "almLib/components/ALMPopup",
+      "sutArea": "almLib/components/ALMPopup",
+      "dirArea": "almLib/components/ALMPopup",
+      "importArea": "almLib/components/ALMPopup",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMRatings/ALMStarRating.spec.tsx",
+      "base": "ALMStarRating",
+      "primary": "almLib/components/ALMRatings",
+      "sutArea": "almLib/components/ALMRatings",
+      "dirArea": "almLib/components/ALMRatings",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMSkills/ALMSkillComponent.spec.tsx",
+      "base": "ALMSkillComponent",
+      "primary": "almLib/components/ALMSkills",
+      "sutArea": "almLib/components/ALMSkills",
+      "dirArea": "almLib/components/ALMSkills",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMSkills/ALMSkillComponent.utils.spec.ts",
+      "base": "ALMSkillComponent.utils",
+      "primary": "almLib/components/ALMSkills",
+      "sutArea": "almLib/components/ALMSkills",
+      "dirArea": "almLib/components/ALMSkills",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.spec.tsx",
+      "base": "ExternalSkillGraphComponent",
+      "primary": "almLib/components/ALMSkills",
+      "sutArea": "almLib/components/ALMSkills",
+      "dirArea": "almLib/components/ALMSkills",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ALMTooltip/ALMTooltip.spec.tsx",
+      "base": "ALMTooltip",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/ALMTooltip",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/ActiveFields/ActiveFieldsContainter.spec.tsx",
+      "base": "ActiveFieldsContainter",
+      "primary": "almLib/components/ActiveFields",
+      "sutArea": "almLib/components/ActiveFields",
+      "dirArea": "almLib/components/ActiveFields",
+      "importArea": "almLib/components/ActiveFields",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Author/PrimeAuthorPage.spec.tsx",
+      "base": "PrimeAuthorPage",
+      "primary": "almLib/components/Author",
+      "sutArea": "almLib/components/Author",
+      "dirArea": "almLib/components/Author",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/BadgeElement/BadgeElement.spec.tsx",
+      "base": "BadgeElement",
+      "primary": "almLib/components/Badges",
+      "sutArea": "almLib/components/Badges",
+      "dirArea": "almLib/components/BadgeElement",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/BadgeList/BadgeList.spec.tsx",
+      "base": "BadgeList",
+      "primary": "almLib/components/Badges",
+      "sutArea": "almLib/components/Badges",
+      "dirArea": "almLib/components/BadgeList",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/BadgesPage/Badges.spec.tsx",
+      "base": "Badges",
+      "primary": "almLib/components/Badges",
+      "sutArea": "almLib/components/Badges",
+      "dirArea": "almLib/components/BadgesPage",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/CalendarWidget/CalendarWidget.spec.tsx",
+      "base": "CalendarWidget",
+      "primary": "almLib/components/CalendarWidget",
+      "sutArea": "almLib/components/CalendarWidget",
+      "dirArea": "almLib/components/CalendarWidget",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Catalog/PrimeCheckBox.spec.tsx",
+      "base": "PrimeCheckBox",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/Catalog",
+      "importArea": "almLib/components/Catalog",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Catalog/PrimeSelectedFiltersList.spec.tsx",
+      "base": "PrimeSelectedFiltersList",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/Catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Catalog/PrimeTrainingCardV2.spec.tsx",
+      "base": "PrimeTrainingCardV2",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/Catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Channels/RecordingDetailView/RecordingDetailView.spec.tsx",
+      "base": "RecordingDetailView",
+      "primary": "almLib/components/Channels",
+      "sutArea": "almLib/components/Channels",
+      "dirArea": "almLib/components/Channels",
+      "importArea": "almLib/hooks/channels",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Common/ALMCustomPicker.spec.tsx",
+      "base": "ALMCustomPicker",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/Common",
+      "importArea": "almLib/components/Common",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Common/AlmModalDialog.spec.tsx",
+      "base": "AlmModalDialog",
+      "primary": "almLib/components/Common",
+      "sutArea": "almLib/components/Common",
+      "dirArea": "almLib/components/Common",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeAlertDialog.spec.tsx",
+      "base": "PrimeAlertDialog",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityAddPost.spec.tsx",
+      "base": "PrimeCommunityAddPost",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityAddPostButton.spec.tsx",
+      "base": "PrimeCommunityAddPostButton",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityAddPostDialogTrigger.spec.tsx",
+      "base": "PrimeCommunityAddPostDialogTrigger",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoard.spec.tsx",
+      "base": "PrimeCommunityBoard",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoardFilters.spec.tsx",
+      "base": "PrimeCommunityBoardFilters",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoardList.spec.tsx",
+      "base": "PrimeCommunityBoardList",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoardOptions.spec.tsx",
+      "base": "PrimeCommunityBoardOptions",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoardPage.spec.tsx",
+      "base": "PrimeCommunityBoardPage",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityBoardsContainer.spec.tsx",
+      "base": "PrimeCommunityBoardsContainer",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityComment.spec.tsx",
+      "base": "PrimeCommunityComment",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityComments.spec.tsx",
+      "base": "PrimeCommunityComments",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityLinkPreview.spec.tsx",
+      "base": "PrimeCommunityLinkPreview",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityMobileBackBanner.spec.tsx",
+      "base": "PrimeCommunityMobileBackBanner",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityMobileScrollToTop.spec.tsx",
+      "base": "PrimeCommunityMobileScrollToTop",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityObjectActions.spec.tsx",
+      "base": "PrimeCommunityObjectActions",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityObjectBody.spec.tsx",
+      "base": "PrimeCommunityObjectBody",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityObjectHeader.spec.tsx",
+      "base": "PrimeCommunityObjectHeader",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityObjectInput.spec.tsx",
+      "base": "PrimeCommunityObjectInput",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityObjectOptions.spec.tsx",
+      "base": "PrimeCommunityObjectOptions",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityPoll.spec.tsx",
+      "base": "PrimeCommunityPoll",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityPost.spec.tsx",
+      "base": "PrimeCommunityPost",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityPostFilters.spec.tsx",
+      "base": "PrimeCommunityPostFilters",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityPosts.spec.tsx",
+      "base": "PrimeCommunityPosts",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityPostsContainer.spec.tsx",
+      "base": "PrimeCommunityPostsContainer",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityReplies.spec.tsx",
+      "base": "PrimeCommunityReplies",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunityReply.spec.tsx",
+      "base": "PrimeCommunityReply",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/components/Community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeCommunitySearch.spec.tsx",
+      "base": "PrimeCommunitySearch",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/hooks/community",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Community/PrimeDropdown.spec.tsx",
+      "base": "PrimeDropdown",
+      "primary": "almLib/components/Community",
+      "sutArea": "almLib/components/Community",
+      "dirArea": "almLib/components/Community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMCategoryCard.spec.tsx",
+      "base": "ALMCategoryCard",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMCategoryWidget.spec.tsx",
+      "base": "ALMCategoryWidget",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMCoursePathWidget.spec.tsx",
+      "base": "ALMCoursePathWidget",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMCustomPage.spec.tsx",
+      "base": "ALMCustomPage",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMIframeWidget.spec.tsx",
+      "base": "ALMIframeWidget",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMStripWidgetHeader.spec.tsx",
+      "base": "ALMStripWidgetHeader",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/ALMWidgetEmptyState.spec.tsx",
+      "base": "ALMWidgetEmptyState",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/components/CustomPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/CustomPages/widgetRegistry.spec.ts",
+      "base": "widgetRegistry",
+      "primary": "almLib/components/CustomPages",
+      "sutArea": "almLib/components/CustomPages",
+      "dirArea": "almLib/components/CustomPages",
+      "importArea": "almLib/components/CustomPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/ExternalLearningBreadcrumb.spec.tsx",
+      "base": "ExternalLearningBreadcrumb",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/ExternalLearningFormFields.spec.tsx",
+      "base": "ExternalLearningFormFields",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/PrimeExternalLearningAddForm.spec.tsx",
+      "base": "PrimeExternalLearningAddForm",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/PrimeExternalLearningDetailContainer.spec.tsx",
+      "base": "PrimeExternalLearningDetailContainer",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/externalLearningConstants.spec.ts",
+      "base": "externalLearningConstants",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/ExternalLearning/externalLearningDetailUtils.spec.tsx",
+      "base": "externalLearningDetailUtils",
+      "primary": "almLib/components/ExternalLearning",
+      "sutArea": "almLib/components/ExternalLearning",
+      "dirArea": "almLib/components/ExternalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/GamificationModal/GamificationModal.spec.tsx",
+      "base": "GamificationModal",
+      "primary": "almLib/components/GamificationModal",
+      "sutArea": "almLib/components/GamificationModal",
+      "dirArea": "almLib/components/GamificationModal",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Header/ALMHeader.spec.tsx",
+      "base": "ALMHeader",
+      "primary": "almLib/components/Header",
+      "sutArea": "almLib/components/Header",
+      "dirArea": "almLib/components/Header",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Instance/PrimeInstancePage.spec.tsx",
+      "base": "PrimeInstancePage",
+      "primary": "almLib/components/Instance",
+      "sutArea": "almLib/components/Instance",
+      "dirArea": "almLib/components/Instance",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/NavMenu/ALMNavMenu.spec.tsx",
+      "base": "ALMNavMenu",
+      "primary": "almLib/components/NavMenu",
+      "sutArea": "almLib/components/NavMenu",
+      "dirArea": "almLib/components/NavMenu",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Notifications/PrimeAnnouncementContainer.spec.tsx",
+      "base": "PrimeAnnouncementContainer",
+      "primary": "almLib/components/Notifications",
+      "sutArea": "almLib/components/Notifications",
+      "dirArea": "almLib/components/Notifications",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Notifications/PrimeNotificationContainer.spec.tsx",
+      "base": "PrimeNotificationContainer",
+      "primary": "almLib/components/Notifications",
+      "sutArea": "almLib/components/Notifications",
+      "dirArea": "almLib/components/Notifications",
+      "importArea": "almLib/components/Notifications",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Notifications/PrimeNotificationItem.spec.tsx",
+      "base": "PrimeNotificationItem",
+      "primary": "almLib/components/Notifications",
+      "sutArea": "almLib/components/Notifications",
+      "dirArea": "almLib/components/Notifications",
+      "importArea": "almLib/components/Notifications",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Notifications/PrimeNotificationList.spec.tsx",
+      "base": "PrimeNotificationList",
+      "primary": "almLib/components/Notifications",
+      "sutArea": "almLib/components/Notifications",
+      "dirArea": "almLib/components/Notifications",
+      "importArea": "almLib/components/Notifications",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Notifications/PrimeNotificationText.spec.tsx",
+      "base": "PrimeNotificationText",
+      "primary": "almLib/components/Notifications",
+      "sutArea": "almLib/components/Notifications",
+      "dirArea": "almLib/components/Notifications",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/PrimeCatalogContainer/PrimeCatalogContainer.spec.tsx",
+      "base": "PrimeCatalogContainer",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogContainer",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFilterListItem.spec.tsx",
+      "base": "PrimeCatalogFilterListItem",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogFilters",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFilters.spec.tsx",
+      "base": "PrimeCatalogFilters",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogFilters",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogFilters/PrimeCatalogFiltersMobile.spec.tsx",
+      "base": "PrimeCatalogFiltersMobile",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogFilters",
+      "importArea": "almLib/components/Catalog",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogFilters/PrimeCheckBox.spec.tsx",
+      "base": "PrimeCheckBox",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogFilters",
+      "importArea": "almLib/components/Catalog",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList.spec.tsx",
+      "base": "PrimeSelectedFiltersList",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogFilters",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeCatalogSearch/PrimeCatalogSearch.spec.tsx",
+      "base": "PrimeCatalogSearch",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeCatalogSearch",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeInstanceCard/PrimeInstanceCard.spec.tsx",
+      "base": "PrimeInstanceCard",
+      "primary": "almLib/components/Instance",
+      "sutArea": "almLib/components/Instance",
+      "dirArea": "almLib/components/PrimeInstanceCard",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeInstanceCardMobile/PrimeInstanceCardMobile.spec.tsx",
+      "base": "PrimeInstanceCardMobile",
+      "primary": "almLib/components/Instance",
+      "sutArea": "almLib/components/Instance",
+      "dirArea": "almLib/components/PrimeInstanceCardMobile",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeInstanceItem/PrimeInstanceItem.spec.tsx",
+      "base": "PrimeInstanceItem",
+      "primary": "almLib/components/Instance",
+      "sutArea": "almLib/components/Instance",
+      "dirArea": "almLib/components/PrimeInstanceItem",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeTrainingCard/PrimeTrainingCard.spec.tsx",
+      "base": "PrimeTrainingCard",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeTrainingCard",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeTrainingList/PrimeTrainingList.spec.tsx",
+      "base": "PrimeTrainingList",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeTrainingList",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrimeTrainingsContainer/PrimeTrainingsContainer.spec.tsx",
+      "base": "PrimeTrainingsContainer",
+      "primary": "almLib/components/Catalog",
+      "sutArea": "almLib/components/Catalog",
+      "dirArea": "almLib/components/PrimeTrainingsContainer",
+      "importArea": "almLib/components/Catalog",
+      "diverge": true
+    },
+    {
+      "file": "tests/components/PrlPreferenceSection/PrlChips.spec.tsx",
+      "base": "PrlChips",
+      "primary": "almLib/components/PrlPreferenceSection",
+      "sutArea": "almLib/components/PrlPreferenceSection",
+      "dirArea": "almLib/components/PrlPreferenceSection",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/PrlPreferenceSection/PrlLevelSelector.spec.tsx",
+      "base": "PrlLevelSelector",
+      "primary": "almLib/components/PrlPreferenceSection",
+      "sutArea": "almLib/components/PrlPreferenceSection",
+      "dirArea": "almLib/components/PrlPreferenceSection",
+      "importArea": "almLib/components/PrlPreferenceSection",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/PrlPreferenceSection/PrlPreference.spec.tsx",
+      "base": "PrlPreference",
+      "primary": "almLib/components/PrlPreferenceSection",
+      "sutArea": "almLib/components/PrlPreferenceSection",
+      "dirArea": "almLib/components/PrlPreferenceSection",
+      "importArea": "almLib/components/PrlPreferenceSection",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/PrlPreferenceSection/PrlPreferenceSection.spec.tsx",
+      "base": "PrlPreferenceSection",
+      "primary": "almLib/components/PrlPreferenceSection",
+      "sutArea": "almLib/components/PrlPreferenceSection",
+      "dirArea": "almLib/components/PrlPreferenceSection",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/PrlWizard/PrlWizard.spec.tsx",
+      "base": "PrlWizard",
+      "primary": "almLib/components/PrlWizard",
+      "sutArea": "almLib/components/PrlWizard",
+      "dirArea": "almLib/components/PrlWizard",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/SessionConflict/SessionConflictDialog.spec.tsx",
+      "base": "SessionConflictDialog",
+      "primary": "almLib/components/SessionConflict",
+      "sutArea": "almLib/components/SessionConflict",
+      "dirArea": "almLib/components/SessionConflict",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Sidebar/ALMSidebar.spec.tsx",
+      "base": "ALMSidebar",
+      "primary": "almLib/components/Sidebar",
+      "sutArea": "almLib/components/Sidebar",
+      "dirArea": "almLib/components/Sidebar",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Social/LeftSideBar.spec.tsx",
+      "base": "LeftSideBar",
+      "primary": "almLib/components/Social",
+      "sutArea": "almLib/components/Social",
+      "dirArea": "almLib/components/Social",
+      "importArea": "almLib/components/Social",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Social/RightSideBar.spec.tsx",
+      "base": "RightSideBar",
+      "primary": "almLib/components/Social",
+      "sutArea": "almLib/components/Social",
+      "dirArea": "almLib/components/Social",
+      "importArea": "almLib/components/Social",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Social/SectionLine.spec.tsx",
+      "base": "SectionLine",
+      "primary": "almLib/components/Social",
+      "sutArea": "almLib/components/Social",
+      "dirArea": "almLib/components/Social",
+      "importArea": "almLib/components/Social",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/StarRatingSubmitDialog/StarRatingSubmitDialog.spec.tsx",
+      "base": "StarRatingSubmitDialog",
+      "primary": "almLib/components/StarRatingSubmitDialog",
+      "sutArea": "almLib/components/StarRatingSubmitDialog",
+      "dirArea": "almLib/components/StarRatingSubmitDialog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeCourseItemContainer.spec.tsx",
+      "base": "PrimeCourseItemContainer",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeCourseOverview.spec.tsx",
+      "base": "PrimeCourseOverview",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeDiscussionItem.spec.tsx",
+      "base": "PrimeDiscussionItem",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/contextProviders/userContextProvider",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeDiscussionList.spec.tsx",
+      "base": "PrimeDiscussionList",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeGradebook.spec.tsx",
+      "base": "PrimeGradebook",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeGradebookModuleTable.spec.tsx",
+      "base": "PrimeGradebookModuleTable",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeLPItemContainer.spec.tsx",
+      "base": "PrimeLPItemContainer",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeModuleItem.spec.tsx",
+      "base": "PrimeModuleItem",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeModuleList.spec.tsx",
+      "base": "PrimeModuleList",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeNoteItem.spec.tsx",
+      "base": "PrimeNoteItem",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeNoteList.spec.tsx",
+      "base": "PrimeNoteList",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingGradebookBanner.spec.tsx",
+      "base": "PrimeTrainingGradebookBanner",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingGradebookSummary.spec.tsx",
+      "base": "PrimeTrainingGradebookSummary",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingItemContainerHeader.spec.tsx",
+      "base": "PrimeTrainingItemContainerHeader",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingOverview.spec.tsx",
+      "base": "PrimeTrainingOverview",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingOverviewHeader.spec.tsx",
+      "base": "PrimeTrainingOverviewHeader",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingPage.spec.tsx",
+      "base": "PrimeTrainingPage",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingPageExtraDetailsJobAids.spec.tsx",
+      "base": "PrimeTrainingPageExtraDetailsJobAids",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/hooks/useJobAids",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingPageMetadata.spec.tsx",
+      "base": "PrimeTrainingPageMetadata",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": null,
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingRelatedLO.spec.tsx",
+      "base": "PrimeTrainingRelatedLO",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/TrainingOverview/PrimeTrainingRelatedLoList.spec.tsx",
+      "base": "PrimeTrainingRelatedLoList",
+      "primary": "almLib/components/TrainingOverview",
+      "sutArea": "almLib/components/TrainingOverview",
+      "dirArea": "almLib/components/TrainingOverview",
+      "importArea": "almLib/components/TrainingOverview",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/UserProfile/ALMUserProfile.spec.tsx",
+      "base": "ALMUserProfile",
+      "primary": "almLib/components/UserProfile",
+      "sutArea": "almLib/components/UserProfile",
+      "dirArea": "almLib/components/UserProfile",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMBrowseCatalog.spec.tsx",
+      "base": "ALMBrowseCatalog",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMCompliance.spec.tsx",
+      "base": "ALMCompliance",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMCustomContentBox.spec.tsx",
+      "base": "ALMCustomContentBox",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMLeaderboard.spec.tsx",
+      "base": "ALMLeaderboard",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMPrimeRecommendations.spec.tsx",
+      "base": "ALMPrimeRecommendations",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMPrimeStrip.helper.spec.ts",
+      "base": "ALMPrimeStrip.helper",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/components/Widgets",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMPrimeStrip.spec.tsx",
+      "base": "ALMPrimeStrip",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMPrimeWidgets.spec.tsx",
+      "base": "ALMPrimeWidgets",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMSimpleRowLayoutEngine.spec.tsx",
+      "base": "ALMSimpleRowLayoutEngine",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/components/Widgets",
+      "diverge": false
+    },
+    {
+      "file": "tests/components/Widgets/ALMSocialLearning.spec.tsx",
+      "base": "ALMSocialLearning",
+      "primary": "almLib/components/Widgets",
+      "sutArea": "almLib/components/Widgets",
+      "dirArea": "almLib/components/Widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/contextProviders/CommerceApolloProvider.spec.tsx",
+      "base": "CommerceApolloProvider",
+      "primary": "almLib/contextProviders/CommerceApolloProvider",
+      "sutArea": "almLib/contextProviders/CommerceApolloProvider",
+      "dirArea": "almLib/contextProviders",
+      "importArea": "almLib/contextProviders/CommerceApolloProvider",
+      "diverge": true
+    },
+    {
+      "file": "tests/contextProviders/CommerceContextProviders.spec.tsx",
+      "base": "CommerceContextProviders",
+      "primary": "almLib/contextProviders/CommerceContextProviders",
+      "sutArea": "almLib/contextProviders/CommerceContextProviders",
+      "dirArea": "almLib/contextProviders",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/hooks/account/useAccount.spec.tsx",
+      "base": "useAccount",
+      "primary": "almLib/hooks/account",
+      "sutArea": "almLib/hooks/account",
+      "dirArea": "almLib/hooks/account",
+      "importArea": "almLib/hooks/account",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/author/useAuthor.spec.tsx",
+      "base": "useAuthor",
+      "primary": "almLib/hooks/author",
+      "sutArea": "almLib/hooks/author",
+      "dirArea": "almLib/hooks/author",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/badges/useBadges.spec.tsx",
+      "base": "useBadges",
+      "primary": "almLib/hooks/badges",
+      "sutArea": "almLib/hooks/badges",
+      "dirArea": "almLib/hooks/badges",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useCatalog.spec.tsx",
+      "base": "useCatalog",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useFilter.spec.tsx",
+      "base": "useFilter",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useSearch.spec.tsx",
+      "base": "useSearch",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useTrainingCard.spec.tsx",
+      "base": "useTrainingCard",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useTrainingPage.spec.tsx",
+      "base": "useTrainingPage",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/catalog/useTrainingPageHelper.spec.ts",
+      "base": "useTrainingPageHelper",
+      "primary": "almLib/hooks/catalog",
+      "sutArea": "almLib/hooks/catalog",
+      "dirArea": "almLib/hooks/catalog",
+      "importArea": "almLib/hooks/catalog",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/channels/useChannels.spec.tsx",
+      "base": "useChannels",
+      "primary": "almLib/hooks/channels",
+      "sutArea": "almLib/hooks/channels",
+      "dirArea": "almLib/hooks/channels",
+      "importArea": "almLib/hooks/channels",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/channels/useChannelsApi.spec.ts",
+      "base": "useChannelsApi",
+      "primary": "almLib/hooks/channels",
+      "sutArea": "almLib/hooks/channels",
+      "dirArea": "almLib/hooks/channels",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/channels/useRecordingComments.spec.tsx",
+      "base": "useRecordingComments",
+      "primary": "almLib/hooks/channels",
+      "sutArea": "almLib/hooks/channels",
+      "dirArea": "almLib/hooks/channels",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/channels/useRecordingSocial.spec.tsx",
+      "base": "useRecordingSocial",
+      "primary": "almLib/hooks/channels",
+      "sutArea": "almLib/hooks/channels",
+      "dirArea": "almLib/hooks/channels",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/hooks-community.spec.tsx",
+      "base": "hooks-community",
+      "primary": "almLib/hooks/community",
+      "sutArea": null,
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/hooks/community/useBoard.spec.tsx",
+      "base": "useBoard",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useBoardOptions.spec.tsx",
+      "base": "useBoardOptions",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/store/actions",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useBoards.spec.tsx",
+      "base": "useBoards",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useComment.spec.tsx",
+      "base": "useComment",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useComments.spec.tsx",
+      "base": "useComments",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useCommunityObjectOptions.spec.tsx",
+      "base": "useCommunityObjectOptions",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/store/actions",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/usePost.spec.tsx",
+      "base": "usePost",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/usePosts.spec.tsx",
+      "base": "usePosts",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useReplies.spec.tsx",
+      "base": "useReplies",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/community/useReply.spec.tsx",
+      "base": "useReply",
+      "primary": "almLib/hooks/community",
+      "sutArea": "almLib/hooks/community",
+      "dirArea": "almLib/hooks/community",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/compliance/useCompliance.spec.tsx",
+      "base": "useCompliance",
+      "primary": "almLib/hooks/compliance",
+      "sutArea": "almLib/hooks/compliance",
+      "dirArea": "almLib/hooks/compliance",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/customPages/useALMCategoryWidget.spec.ts",
+      "base": "useALMCategoryWidget",
+      "primary": "almLib/hooks/customPages",
+      "sutArea": "almLib/hooks/customPages",
+      "dirArea": "almLib/hooks/customPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/customPages/useALMCoursePathWidget.spec.ts",
+      "base": "useALMCoursePathWidget",
+      "primary": "almLib/hooks/customPages",
+      "sutArea": "almLib/hooks/customPages",
+      "dirArea": "almLib/hooks/customPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/customPages/useALMInspectMode.spec.ts",
+      "base": "useALMInspectMode",
+      "primary": "almLib/hooks/customPages",
+      "sutArea": "almLib/hooks/customPages",
+      "dirArea": "almLib/hooks/customPages",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/customPages/useCategoryCard.spec.tsx",
+      "base": "useCategoryCard",
+      "primary": "almLib/hooks/customPages",
+      "sutArea": "almLib/hooks/customPages",
+      "dirArea": "almLib/hooks/customPages",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/customPages/useStripScroll.spec.ts",
+      "base": "useStripScroll",
+      "primary": "almLib/hooks/customPages",
+      "sutArea": "almLib/hooks/customPages",
+      "dirArea": "almLib/hooks/customPages",
+      "importArea": "almLib/hooks/customPages",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/externalLearning/useExternalLearning.spec.tsx",
+      "base": "useExternalLearning",
+      "primary": "almLib/hooks/externalLearning",
+      "sutArea": null,
+      "dirArea": "almLib/hooks/externalLearning",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/hooks/externalLearning/useExternalLearningAddForm.spec.tsx",
+      "base": "useExternalLearningAddForm",
+      "primary": "almLib/hooks/externalLearning",
+      "sutArea": null,
+      "dirArea": "almLib/hooks/externalLearning",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/hooks/externalLearning/useExternalLearningDetail.spec.tsx",
+      "base": "useExternalLearningDetail",
+      "primary": "almLib/hooks/externalLearning",
+      "sutArea": null,
+      "dirArea": "almLib/hooks/externalLearning",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/hooks/externalLearning/useExternalLearningForm.spec.tsx",
+      "base": "useExternalLearningForm",
+      "primary": "almLib/hooks/externalLearning",
+      "sutArea": "almLib/hooks/externalLearning",
+      "dirArea": "almLib/hooks/externalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/externalLearning/useExternalLearningSettings.spec.tsx",
+      "base": "useExternalLearningSettings",
+      "primary": "almLib/hooks/externalLearning",
+      "sutArea": "almLib/hooks/externalLearning",
+      "dirArea": "almLib/hooks/externalLearning",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/feedback/useFeedback.spec.tsx",
+      "base": "useFeedback",
+      "primary": "almLib/hooks/feedback",
+      "sutArea": "almLib/hooks/feedback",
+      "dirArea": "almLib/hooks/feedback",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/footer/useFooter.spec.tsx",
+      "base": "useFooter",
+      "primary": "almLib/hooks/footer",
+      "sutArea": "almLib/hooks/footer",
+      "dirArea": "almLib/hooks/footer",
+      "importArea": "almLib/hooks/footer",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/instance/useInstancePage.spec.tsx",
+      "base": "useInstancePage",
+      "primary": "almLib/hooks/instance",
+      "sutArea": "almLib/hooks/instance",
+      "dirArea": "almLib/hooks/instance",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/loadMore/useLoadMore.spec.tsx",
+      "base": "useLoadMore",
+      "primary": "almLib/hooks/loadMore",
+      "sutArea": "almLib/hooks/loadMore",
+      "dirArea": "almLib/hooks/loadMore",
+      "importArea": "almLib/hooks/loadMore",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/lpLeaderBoard/useLeaderBoard.spec.tsx",
+      "base": "useLeaderBoard",
+      "primary": "almLib/hooks/lpLeaderBoard",
+      "sutArea": "almLib/hooks/lpLeaderBoard",
+      "dirArea": "almLib/hooks/lpLeaderBoard",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/notifications/useNotifications.spec.tsx",
+      "base": "useNotifications",
+      "primary": "almLib/hooks/notifications",
+      "sutArea": "almLib/hooks/notifications",
+      "dirArea": "almLib/hooks/notifications",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/profile/hooks-profile.spec.tsx",
+      "base": "hooks-profile",
+      "primary": "almLib/hooks/profile",
+      "sutArea": null,
+      "dirArea": "almLib/hooks/profile",
+      "importArea": "almLib/utils",
+      "diverge": null
+    },
+    {
+      "file": "tests/hooks/social/useSocial.spec.tsx",
+      "base": "useSocial",
+      "primary": "almLib/hooks/social",
+      "sutArea": "almLib/hooks/social",
+      "dirArea": "almLib/hooks/social",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/training/useCourseGradebook.spec.ts",
+      "base": "useCourseGradebook",
+      "primary": "almLib/hooks/training",
+      "sutArea": "almLib/hooks/training",
+      "dirArea": "almLib/hooks/training",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/training/usePrimeGradebookDerivedMetrics.spec.ts",
+      "base": "usePrimeGradebookDerivedMetrics",
+      "primary": "almLib/hooks/training",
+      "sutArea": "almLib/hooks/training",
+      "dirArea": "almLib/hooks/training",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/useFocusTrap.spec.tsx",
+      "base": "useFocusTrap",
+      "primary": "almLib/hooks/useFocusTrap",
+      "sutArea": "almLib/hooks/useFocusTrap",
+      "dirArea": "almLib/hooks",
+      "importArea": "almLib/hooks/useFocusTrap",
+      "diverge": true
+    },
+    {
+      "file": "tests/hooks/useJobAids.spec.tsx",
+      "base": "useJobAids",
+      "primary": "almLib/hooks/useJobAids",
+      "sutArea": "almLib/hooks/useJobAids",
+      "dirArea": "almLib/hooks",
+      "importArea": "almLib/utils",
+      "diverge": true
+    },
+    {
+      "file": "tests/hooks/widgets/calendar/useCalendar.spec.tsx",
+      "base": "useCalendar",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/leaderboard/useLeaderboard.spec.tsx",
+      "base": "useLeaderboard",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/masthead/useMasthead.spec.tsx",
+      "base": "useMasthead",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/assets",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/socialLearning/useSocialLearning.spec.tsx",
+      "base": "useSocialLearning",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/useALMPrimeWidgets.spec.tsx",
+      "base": "useALMPrimeWidgets",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/hooks/widgets",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/usePrimeStrip.spec.tsx",
+      "base": "usePrimeStrip",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/useScriptExecution.spec.ts",
+      "base": "useScriptExecution",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/hooks/widgets",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/useStyleInjection.spec.ts",
+      "base": "useStyleInjection",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/hooks/widgets",
+      "diverge": false
+    },
+    {
+      "file": "tests/hooks/widgets/useWidgetLayout.spec.ts",
+      "base": "useWidgetLayout",
+      "primary": "almLib/hooks/widgets",
+      "sutArea": "almLib/hooks/widgets",
+      "dirArea": "almLib/hooks/widgets",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/store/reducers/catalog.spec.ts",
+      "base": "catalog",
+      "primary": "almLib/store/reducers",
+      "sutArea": "almLib/store/reducers",
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/store/reducers/channels.spec.ts",
+      "base": "channels",
+      "primary": "almLib/store/reducers",
+      "sutArea": "almLib/store/reducers",
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/store/reducers",
+      "diverge": false
+    },
+    {
+      "file": "tests/store/reducers/notification.spec.ts",
+      "base": "notification",
+      "primary": "almLib/store/reducers",
+      "sutArea": "almLib/store/reducers",
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/store/reducers",
+      "diverge": false
+    },
+    {
+      "file": "tests/store/reducers/post.spec.ts",
+      "base": "post",
+      "primary": "almLib/store/reducers",
+      "sutArea": "almLib/store/reducers",
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/store/reducers",
+      "diverge": false
+    },
+    {
+      "file": "tests/store/reducers/small-reducers.spec.ts",
+      "base": "small-reducers",
+      "primary": "almLib/store/reducers",
+      "sutArea": null,
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/store/reducers",
+      "diverge": null
+    },
+    {
+      "file": "tests/store/reducers/social.spec.ts",
+      "base": "social",
+      "primary": "almLib/store/reducers",
+      "sutArea": "almLib/store/reducers",
+      "dirArea": "almLib/store/reducers",
+      "importArea": "almLib/store/reducers",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/almvc-recording-utils.spec.ts",
+      "base": "almvc-recording-utils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/breadcrumbUtils.spec.ts",
+      "base": "breadcrumbUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/catalog.spec.ts",
+      "base": "catalog",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/dateTime.spec.ts",
+      "base": "dateTime",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/externalLearning.spec.ts",
+      "base": "externalLearning",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/common",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/filters.spec.ts",
+      "base": "filters",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/fontLoading.spec.ts",
+      "base": "fontLoading",
+      "primary": "almLib/utils",
+      "sutArea": null,
+      "dirArea": "almLib/utils",
+      "importArea": null,
+      "diverge": null
+    },
+    {
+      "file": "tests/utils/global.spec.ts",
+      "base": "global",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/gradebookUtils.spec.ts",
+      "base": "gradebookUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/hooks.spec.tsx",
+      "base": "hooks",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/instance.spec.ts",
+      "base": "instance",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/jsonAPIAdapter.spec.ts",
+      "base": "jsonAPIAdapter",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/lo-utils.spec.ts",
+      "base": "lo-utils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/locationCompound.spec.ts",
+      "base": "locationCompound",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/mobileAppUtils/downloadUtils.spec.ts",
+      "base": "downloadUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/native-extensibility.spec.ts",
+      "base": "native-extensibility",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/overview.spec.ts",
+      "base": "overview",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/playback-utils.spec.ts",
+      "base": "playback-utils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/price.spec.ts",
+      "base": "price",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/prlWizardUtils.spec.ts",
+      "base": "prlWizardUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/restAdapter.spec.ts",
+      "base": "restAdapter",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/social-utils.spec.ts",
+      "base": "social-utils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/sort.spec.ts",
+      "base": "sort",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/swipeDetector.spec.ts",
+      "base": "swipeDetector",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/timezoneUtils.spec.ts",
+      "base": "timezoneUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/translationService.spec.ts",
+      "base": "translationService",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/uploadUtils.spec.ts",
+      "base": "uploadUtils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/urlConv.spec.tsx",
+      "base": "urlConv",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/widgetHelperALM.spec.ts",
+      "base": "widgetHelperALM",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/widgets/EventHandlingBase.spec.ts",
+      "base": "EventHandlingBase",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/widgets/dates.spec.ts",
+      "base": "dates",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    },
+    {
+      "file": "tests/utils/widgets/utils.spec.ts",
+      "base": "utils",
+      "primary": "almLib/utils",
+      "sutArea": "almLib/utils",
+      "dirArea": "almLib/utils",
+      "importArea": "almLib/utils",
+      "diverge": false
+    }
+  ]
+}

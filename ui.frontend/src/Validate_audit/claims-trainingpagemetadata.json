@@ -1,0 +1,768 @@
+{
+  "//": "Claims for PrimeTrainingPageMetadata, from ui.frontend/src/test-audit-progress.md (PrimeTrainingPageMetadata detail table). Filled in as gaps are closed via the fixing-react-test-gaps skill.",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "delete-path-success-message",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "GetTranslation('alm.personalizedPath.delete.success', true)",
+      "replace": "GetTranslation('alm.personalizedPath.delete.error', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: delete-personalized-path flow (handleDeletePath + navigateToHomePage) — was MISSING (dead setup): mockNavigateToHomePage was wired but no test used it. Closed by the 'Delete personalized path' describe block. predictSurvives=false => expect a test to now FAIL on this mutation."
+    },
+    {
+      "id": "action-memo-start-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "trainingProgressPercent === 0 && enrollment.state !== COMPLETED",
+      "replace": "trainingProgressPercent === 1 && enrollment.state !== COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — START via the progress-based branch was UNCOVERED. Closed by 'enrollment.state=ENROLLED (not started), progress=0 -> shows the start button'."
+    },
+    {
+      "id": "action-memo-revisit-completed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "trainingProgressPercent === 100 || enrollment.state === COMPLETED",
+      "replace": "trainingProgressPercent === 100 || enrollment.state === 'COMPLETED_X'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — REVISIT was UNCOVERED. Closed by 'enrollment.state=COMPLETED -> shows the revisit button'."
+    },
+    {
+      "id": "action-memo-register-interest-negation",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isInstanceRetired && !isRegisterInterestEnabled",
+      "replace": "isInstanceRetired && isRegisterInterestEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states — REGISTER_INTEREST was UNCOVERED. Closed by 'retired instance, register-interest disabled -> shows the register-interest button' (and its unregister-interest sibling, which would newly fail as a false-positive if this negation broke silently)."
+    },
+    {
+      "id": "disable-start-for-course-length-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (coreContentOfTheCourse?.length > 1) {",
+      "replace": "if (coreContentOfTheCourse?.length > 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse gating — CR/VC first-module + order-enforced logic was UNCOVERED. Closed by 'Start button disable logic' describe block; the off-by-one here would route a 2-module course fixture into the wrong branch."
+    },
+    {
+      "id": "disable-start-for-course-cr-vc-return",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return true; // Disable start for the course",
+      "replace": "return false; // Disable start for the course",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse gating — the CR/VC-first-module-disabled early return was UNCOVERED. Closed by 'order-enforced course, CR/VC first module, disableStart(firstModule)=true -> Start button disabled'."
+    },
+    {
+      "id": "cart-add-to-cart-web-login-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (isPrimeUserLoggedIn) {\n        if (error && error.length) {",
+      "replace": "if (!isPrimeUserLoggedIn) {\n        if (error && error.length) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart (web/ADOBE_COMMERCE) was entirely UNCOVERED. Closed by the 'Cart actions' > 'addToCart (web checkout, ADOBE_COMMERCE)' describe block (success + both error variants)."
+    },
+    {
+      "id": "cart-add-to-cart-web-success-alert-type",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "getALMObject().updateCart(totalQuantity);\n          almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "replace": "getALMObject().updateCart(totalQuantity);\n          almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.error);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart's success alert type was UNCOVERED. Closed by 'success -> updates the cart badge and shows the success alert'."
+    },
+    {
+      "id": "cart-add-to-cart-web-maxqty-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (item && item.message && item.message?.includes('exceeds the maximum qty allowed')) {\n              errorKey = 'alm.overview.added.to.cart.error';",
+      "replace": "if (item && item.message && item.message?.includes('exceeds the maximum qty allowed')) {\n              errorKey = 'alm.addToCart.general.error';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCart's max-qty-specific error key was UNCOVERED. Closed by 'error mentioning \"exceeds the maximum qty allowed\" -> shows the qty-specific error alert'."
+    },
+    {
+      "id": "cart-add-to-cart-native-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (item && item === ERROR_ALREADY_ADDED) {\n            errorKey = 'alm.overview.added.to.cart.error';",
+      "replace": "if (item && item === ERROR_ALREADY_ADDED) {\n            errorKey = 'alm.addToCart.general.error';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCartNative's already-added-specific error key was UNCOVERED. Closed by 'error matching the already-added sentinel -> shows the qty-specific error alert'."
+    },
+    {
+      "id": "cart-add-to-cart-native-success-event",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "sendEvent(ALM_FETCH_CART);\n        almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "replace": "almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — addToCartNative's success path (sendEvent(ALM_FETCH_CART)) was UNCOVERED. Closed by 'success -> fetches the cart and shows the success alert'."
+    },
+    {
+      "id": "cart-buy-now-native-redirect-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (redirectionUrl && window.parent) {",
+      "replace": "if (redirectionUrl && !window.parent) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — buyNowNative's redirect-via-window.parent path was UNCOVERED. Closed by 'success with a redirection URL -> navigates window.parent to it'."
+    },
+    {
+      "id": "cart-buy-now-native-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const errorKey = 'alm.addToCart.general.error';\n        almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);\n      } else {\n        if (redirectionUrl && window.parent)",
+      "replace": "const errorKey = 'alm.addToCart.general.error';\n        almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.success);\n      } else {\n        if (redirectionUrl && window.parent)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions — buyNowNative's error alert type was UNCOVERED. Closed by 'error -> shows the generic error alert and does not navigate'."
+    },
+    {
+      "id": "share-handle-externally-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (getALMConfig().handleShareExternally) {\n      return almTrainingShareInTeams();\n    }",
+      "replace": "if (!getALMConfig().handleShareExternally) {\n      return almTrainingShareInTeams();\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — shareHandler's handleShareExternally branch (Teams postMessage vs local menu toggle) was entirely UNCOVERED. Closed by the 'Share menu' describe block's two shareHandler tests."
+    },
+    {
+      "id": "share-copy-url-success-alert-type",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "id: 'alm.copyUrlSuccess',\n          defaultMessage: 'URL copied successfully',\n        }),\n        AlertType.success",
+      "replace": "id: 'alm.copyUrlSuccess',\n          defaultMessage: 'URL copied successfully',\n        }),\n        AlertType.error",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — copyURL's showCopiedUrlMsg effect / success alert was UNCOVERED. Closed by 'copyURL -> writes the link to the clipboard, closes the menu, and shows a success alert'."
+    },
+    {
+      "id": "share-send-email-mailto-scheme",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "window.location.href = `mailto:?subject=",
+      "replace": "window.location.href = `mailtox:?subject=",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu — sendEmail's mailto: link construction was UNCOVERED. Closed by 'sendEmail -> sets a mailto: link and closes the menu'."
+    },
+    {
+      "id": "unenroll-pricing-confirmation-copy",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (isPricingEnabled) {\n      return (\n        <div\n          dangerouslySetInnerHTML={{\n            __html: formatMessage({\n              id: 'alm.overview.unenroll.confirmationWithRefundInfo',",
+      "replace": "if (!isPricingEnabled) {\n      return (\n        <div\n          dangerouslySetInnerHTML={{\n            __html: formatMessage({\n              id: 'alm.overview.unenroll.confirmationWithRefundInfo',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll confirmation — getUnenrollmentConfirmationString's isPricingEnabled (refund-info) branch was UNCOVERED. Closed by 'unenrolling a priced course (isPricingEnabled) -> uses the refund-info confirmation copy'."
+    },
+    {
+      "id": "unenroll-success-message-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "showUnenrollmentSuccessMessage();\n      removeOfflineContentAfterUnenroll();",
+      "replace": "showUnenrollmentErrorMessage();\n      removeOfflineContentAfterUnenroll();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll confirmation — unEnrollmentClickHandler's success dispatch (showUnenrollmentSuccessMessage + removeOfflineContentAfterUnenroll) was UNCOVERED. Closed by 'confirming -> calls unEnrollmentHandler, shows the success alert, and cleans up offline content'."
+    },
+    {
+      "id": "handle-enrollment-instance-switch-vs-multi-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (isInstanceSwitchEnabled) {\n        instanceSwitchConfirmationClickHandler();\n      } else if (isMultiEnrollmentEnabled) {",
+      "replace": "} else if (!isInstanceSwitchEnabled) {\n        instanceSwitchConfirmationClickHandler();\n      } else if (isMultiEnrollmentEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: instance-switch/multi-enrollment confirmation dispatch — handleEnrollment's isInstanceSwitchEnabled branch (vs isMultiEnrollmentEnabled) was entirely UNCOVERED. Closed by the 'Enroll click -> instance-switch / multi-enrollment confirmation' describe block's two tests."
+    },
+    {
+      "id": "completion-status-mandatory-modules-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const showMandatoryModulesCount = mandatoryModulesCount > 0;",
+      "replace": "const showMandatoryModulesCount = mandatoryModulesCount >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showMandatoryModulesCount's >0 boundary was UNCOVERED. Closed by the 'mandatoryModulesCount === 0' hidden test in the 'Completion status' describe block."
+    },
+    {
+      "id": "completion-status-show-core-content-enrolled-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath)",
+      "replace": "!isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showCoreContent's isEnrolled gate was entirely UNCOVERED. Closed by the enrolled-course-shows / not-enrolled-hides pair in the 'Completion status' describe block."
+    },
+    {
+      "id": "completion-status-show-core-content-lp-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isCourse ? coreContentModules : isLP || isPersonalizedPath",
+      "replace": "isCourse ? coreContentModules : isPersonalizedPath",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — showCoreContent's isLP disjunct (as opposed to isPersonalizedPath) was UNCOVERED. Closed by 'learning program with completed sub-LOs -> shows the completion-status count'."
+    },
+    {
+      "id": "completion-status-alternate-completed-account-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (!isEnrolled || !(isLP || isPersonalizedPath) || !isAccAltCompletionEnabled(user?.account)) {",
+      "replace": "if (!isEnrolled || !(isLP || isPersonalizedPath) || isAccAltCompletionEnabled(user?.account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status — alternateCompletedCount's isAccAltCompletionEnabled account-flag gate was entirely UNCOVERED (useUserContext was a static mock with no alternateCompletionEnabled field at all). Closed by 'learning program with an alternate-completed sub-LO -> shows the alternate-completed count'."
+    },
+    {
+      "id": "flexlp-confirmation-title-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "formatMessage({\n        id: primaryEnrollment ? 'alm.text.update' : 'alm.overview.button.enroll',\n      }),",
+      "replace": "formatMessage({\n        id: primaryEnrollment ? 'alm.overview.button.enroll' : 'alm.text.update',\n      }),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — flexLpEnrollmentConfirmationClickHandler's primaryEnrollment-based confirm-label branch was entirely UNCOVERED (the whole flex-LP machinery had zero tests). Closed by 'click enroll on a flex-LP -> opens the flex-LP confirmation with flexLpEnrollmentHandler as the primary action'."
+    },
+    {
+      "id": "flexlp-update-empty-request-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (emptyRequest) {\n          await enrollmentHandler(payload);\n        } else {",
+      "replace": "if (!emptyRequest) {\n          await enrollmentHandler(payload);\n        } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — updateOrEnrollFlexLP's emptyRequest branch (direct enrollmentHandler call vs flexLpEnrollHandler) was UNCOVERED. Closed by 'confirming with an empty courseInstanceMapping -> enrolls directly via enrollmentHandler'."
+    },
+    {
+      "id": "flexlp-instance-switch-not-allowed-push",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (!isSwitchAllowed) {\n          // instance switch not allowed if no seats available or enrollment deadline is passed\n          flexLpCourseListUpdated.unenrolledCourses.push(courseObj);",
+      "replace": "} else if (isSwitchAllowed) {\n          // instance switch not allowed if no seats available or enrollment deadline is passed\n          flexLpCourseListUpdated.unenrolledCourses.push(courseObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — getFlexLpPayload's unenrolledCourses.push guard (!isSwitchAllowed) was UNCOVERED. Closed by 'confirming when a mapped course disallows an instance switch -> shows the flex-LP enrollment-failed alert'."
+    },
+    {
+      "id": "job-aids-for-course-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const jobAidsForCourse = isCourse && supplementaryLOs?.length;",
+      "replace": "const jobAidsForCourse = !isCourse && supplementaryLOs?.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations/job-aids sections — jobAidsForCourse's isCourse gate was entirely UNCOVERED (fixtures always left supplementaryLOs empty). Closed by 'course with supplementary LOs -> shows the job-aids section'."
+    },
+    {
+      "id": "job-aids-for-lp-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const jobAidsForLp =\n    (isLP || isPersonalizedPath) &&",
+      "replace": "const jobAidsForLp =\n    !(isLP || isPersonalizedPath) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations/job-aids sections — jobAidsForLp's isLP/isPersonalizedPath gate was UNCOVERED. Closed by 'learning program with a sub-LO that has its own supplementaryLOs -> shows the job-aids section'."
+    },
+    {
+      "id": "show-resource-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const showResource = training.supplementaryResources?.length || subLoHasResources(training);",
+      "replace": "const showResource = !training.supplementaryResources?.length || subLoHasResources(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations sections — showResource's render-gate (as opposed to the resources it renders, already covered by 'Supplementary resources') was UNCOVERED — no test ever checked the section is absent when empty. Closed by 'no supplementary resources -> hides the resources section entirely'."
+    },
+    {
+      "id": "show-alternate-languages-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "alternativesLangAvailable.length > 0 && (",
+      "replace": "alternativesLangAvailable.length >= 0 && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: alternate-languages section — showAlternateLanguages' >0 boundary was entirely UNCOVERED (alternateLanguages prop always resolved empty in fixtures). Closed by the 'Alternate languages' describe block's shown/hidden pair."
+    },
+    {
+      "id": "show-native-extensions-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "overviewExtension && (\n        <div className={styles.paddingSeperator}>\n          <div className={styles.headerContainer}>\n            <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>",
+      "replace": "!overviewExtension && (\n        <div className={styles.paddingSeperator}>\n          <div className={styles.headerContainer}>\n            <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: native-extensions section — showNativeExtensions' overviewExtension guard was entirely UNCOVERED. getExtension/isExtensionAllowed were statically mocked to always return null/false (isExtensionAllowed's real impl also silently short-circuits since window.ALM had no isExtensionAllowed method), making this section permanently unreachable — both were converted to jest.fn()/given a mock method. Closed by 'an allowed overview extension is available -> shows its label'."
+    },
+    {
+      "id": "show-instance-configuration-multi-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "hasMultipleInstances &&\n        isCourse && (",
+      "replace": "hasMultipleInstances &&\n        !isCourse && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: instance-configuration section — showInstanceConfiguration's hasMultipleInstances && isCourse gate was entirely UNCOVERED (hasSingleActiveInstance was never overridden to false). Closed by the 'Instance configuration' describe block's shown/hidden pair."
+    },
+    {
+      "id": "disable-start-for-lp-or-cert-single-subLO",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "// Check single subLO\n    return disableStartForLo(subLOs?.[0]);",
+      "replace": "// Check single subLO\n    return !disableStartForLo(subLOs?.[0]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse|LP|Lo gating — disableStartForLPOrCert (the LP/cert dispatch, as opposed to disableStartForCourse) was entirely UNCOVERED. Closed by the 'Start button disable logic — LP/cert dispatch' describe block's launchable/not-launchable pair."
+    },
+    {
+      "id": "should-disable-revisit-and",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "!isReattemptAllowed(lastPlayedloResource, filteredResourceGrades[0]) &&\n        !isRevisitAllowed(lastPlayedloResource, filteredResourceGrades[0])",
+      "replace": "!isReattemptAllowed(lastPlayedloResource, filteredResourceGrades[0]) ||\n        !isRevisitAllowed(lastPlayedloResource, filteredResourceGrades[0])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled/disableStartForCourse|LP|Lo gating — shouldDisableRevisit was entirely UNCOVERED (isReattemptAllowed/isRevisitAllowed were static mocks always returning true). Closed by the 'Revisit button disable logic' describe block; the AND-vs-OR distinction is specifically caught by the 'revisit still allowed' test (reattempt=false, revisit=true)."
+    },
+    {
+      "id": "core-content-completed-course-and",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (item.completed && item.loResource.loResourceType === CONTENT) {",
+      "replace": "if (item.completed || item.loResource.loResourceType === CONTENT) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status count arithmetic — coreContentCompleted's course .forEach body was only render-gate tested (GetTranslationsReplaced's mock stripped its params, so the count itself was unassertable). Fixed by upgrading the GetTranslationsReplaced mock to echo its params object, then asserting the exact rendered 'alm.modules.required::{\"x\":1,\"y\":0}' text in 'enrolled course with a completed core-content grade'."
+    },
+    {
+      "id": "core-content-completed-lp-or",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100) {",
+      "replace": "if (subLO.enrollment?.state === COMPLETED && subLO.enrollment?.progressPercent === 100) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status count arithmetic — coreContentCompleted's LP subLOs .forEach body (OR of state===COMPLETED / progressPercent===100) was unassertable for the same reason. Closed by 'learning program with completed sub-LOs' asserting the exact count text 'alm.modules.completed::{\"x\":1,\"y\":2}'."
+    },
+    {
+      "id": "alternate-completed-count-filter",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED",
+      "replace": "subLO => subLO.isAlternateComplete || subLO.enrollment?.state !== COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status count arithmetic — alternateCompletedCount's .filter body was unassertable for the same reason. Closed by the 3-sub-LO 'alternate-completed sub-LO' test asserting both the alternate count (1) and the distinct core-content count (2) by exact rendered text."
+    },
+    {
+      "id": "is-recommendation-available-or",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const isRecommendationAvailable = training.products || training.roles;",
+      "replace": "const isRecommendationAvailable = training.products && training.roles;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations sections — isRecommendationAvailable/showRecomendations (products/roles cards) was entirely UNCOVERED; every fixture's default products:[]/roles:[] are both truthy so this branch was never distinguished. Closed by the 'Recommendations' describe block; 'products present with a level' sets roles:undefined so OR-vs-AND is specifically caught (products truthy && roles undefined -> falsy under AND)."
+    },
+    {
+      "id": "product-or-role-level-intermediate-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "defaultMessage = 'Intermediate';",
+      "replace": "defaultMessage = 'Advanced';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations sections — getProductOrRoleLevel's INTERMEDIATE case was UNCOVERED. Closed by 'products present with a level' asserting the rendered '(Intermediate)' text (react-intl's no-messages-loaded fallback renders defaultMessage, not the id, per this file's established pattern)."
+    },
+    {
+      "id": "product-or-role-level-default-beginner",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "let defaultMessage = 'Beginner';",
+      "replace": "let defaultMessage = 'Advanced';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations sections — getProductOrRoleLevel's default (unrecognized level) branch was UNCOVERED. Closed by 'an unrecognized level value falls back to the Beginner label' asserting '(Beginner)'."
+    },
+    {
+      "id": "get-instance-language-content-locales-lookup",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return <>{instanceLocale?.name || ''}</>;",
+      "replace": "return <>{'' || ''}</>;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: instance-configuration section — getInstanceLanguage's account.contentLocales lookup was entirely UNCOVERED (account.contentLocales was always the default []). Closed by 'instance has a locale -> getInstanceLanguage resolves the name via account.contentLocales', which sets a matching contentLocales entry via mockGetALMAccount and asserts the resolved 'French' text."
+    },
+    {
+      "id": "flexlp-instance-confirmation-message-selected-instance",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "instanceName = selectedInstanceDetails.instanceName;",
+      "replace": "instanceName = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — flexLPInstanceConfirmationMessage's per-section/per-course rendering was only ever exercised with empty `sections` (never asserted). Closed by 'flex-LP confirmation dialog lists each section's courses with their selected instance name': restores getCourseInstanceMapping/checkIfEntityIsValid to real (pure lookups over the courseInstanceMapping prop) and renders the message element almConfirmationAlert was called with directly (that mock never mounts its own args), asserting the real selected-instance-name text."
+    },
+    {
+      "id": "update-or-enroll-flexible-sub-los-nested-recursion",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (subLO.loType === LEARNING_PROGRAM && subLO.instances[0].isFlexible) {",
+      "replace": "if (false && subLO.loType === LEARNING_PROGRAM && subLO.instances[0].isFlexible) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — updateOrEnrollFlexibleSubLOs's nested-flex-LP-within-flex-LP recursion branch was entirely UNCOVERED (no fixture ever nested a LEARNING_PROGRAM sub-LO with instances[0].isFlexible). Closed by 'confirming with a nested flex-LP sub-LO -> recurses and enrolls the nested LP via flexLpEnrollHandler', which asserts the nested LP's own flexLpEnrollHandler dispatch distinct from the root's enrollmentHandler dispatch."
+    },
+    {
+      "id": "flex-lp-enrollment-handler-extension-redirect",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (extension && isExtensionAllowed(extension)) {\n          getALMObject().storage.setItem(FLEX_LP_COURSE_INFO, courseInstanceMapping, 1800);\n          setActiveExtension(extension);\n          return;\n        }",
+      "replace": "if (extension && isExtensionAllowed(extension)) {\n          getALMObject().storage.setItem(FLEX_LP_COURSE_INFO, courseInstanceMapping, 1800);\n          return;\n        }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — flexLpEnrollmentHandler's extension-redirect branch (isExtensionAllowedForLO + getExtension + isExtensionAllowed all truthy -> setActiveExtension + early return, skipping the normal enroll dispatch) was entirely UNCOVERED (isExtensionAllowedForLO was a static mock always false). Closed by 'an enroll-time extension is allowed for this LO -> redirects to the extension instead of enrolling', asserting setActiveExtension fires and enrollmentHandler does not."
+    },
+    {
+      "id": "update-or-enroll-flex-lp-update-enrollment-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "await updateEnrollmentHandler({\n      enrollmentId: training.enrollment.id,",
+      "replace": "await updateEnrollmentHandler({\n      enrollmentId: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine — updateOrEnrollFlexLP's non-ENROLL_ACTION (UPDATE_ENROLLMENT_ACTION), non-empty-request dispatch to updateEnrollmentHandler was entirely UNCOVERED (only the ENROLL_ACTION path and the empty-request early-return were tested). Closed by 'primaryEnrollment is waitlisted (UPDATE_ENROLLMENT_ACTION) -> confirming dispatches updateEnrollmentHandler with the non-empty request', which sets courseInstanceMapping's isInstanceUpdated explicitly (getFlexLpPayload's isInstanceUpdated = action===ENROLL_ACTION || course.isInstanceUpdated — the first operand is false here) and asserts the exact enrollmentId/instanceEnrollList/isFlexLp payload."
+    },
+    {
+      "id": "enrollment-click-handler-waitlist-full",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {",
+      "replace": "if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (enrollmentClickHandler's own error branches, deferred from that row) — the ERROR_ENROLLMENT_WAITLIST_FULL catch branch was entirely UNCOVERED. Closed by 'enrollmentHandler rejects with ERROR_ENROLLMENT_WAITLIST_FULL -> shows the waitlist-limit confirmation'."
+    },
+    {
+      "id": "enrollment-click-handler-course-limit",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {",
+      "replace": "} else if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (enrollmentClickHandler's own error branches) — the ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT catch branch was entirely UNCOVERED. Closed by 'enrollmentHandler rejects with ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT -> shows the course-limit error alert'."
+    },
+    {
+      "id": "enrollment-click-handler-generic-error",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);\n    }\n  };\n\n  // Need to update this later",
+      "replace": "almAlert(true, GetTranslation('alm.enrollment.error.MUTATED'), AlertType.error);\n    }\n  };\n\n  // Need to update this later",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (enrollmentClickHandler's own error branches) — the fallthrough generic-error alert was entirely UNCOVERED. Closed by 'enrollmentHandler rejects with an unrecognized error -> shows the generic enrollment-error alert'."
+    },
+    {
+      "id": "enrollment-click-handler-prerequisites-block",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "        if (hasPrerequisites) {",
+      "replace": "        if (false && hasPrerequisites) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (enrollmentClickHandler's own internal branches) — the post-enrollment hasPrerequisites early-return (blocking the player launch with an alert) was entirely UNCOVERED. Closed by 'training has pending prerequisites -> blocks the player launch with the unmet-prerequisite alert', which converts doesFirstTrainingHavePrerequisites to a jest.fn() and restores checkIsEnrolled to real so the post-enrollment success path is actually reached."
+    },
+    {
+      "id": "enrollment-click-handler-linkedin-redirect",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "checkIfLinkedInLearningCourse(training) &&\n          getALMConfig().handleLinkedInContentExternally\n        ) {\n          return launchContentUrlInNewWindow(training, coreContentModules[0]);",
+      "replace": "checkIfLinkedInLearningCourse(training) &&\n          getALMConfig().handleLinkedInContentExternally\n        ) {\n          return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (enrollmentClickHandler's own internal branches) — the LinkedIn-course external-redirect branch was entirely UNCOVERED. Closed by 'a LinkedIn Learning course with handleLinkedInContentExternally enabled -> opens the external content URL instead of the player', which mocks @utils/restAdapter's RestAdapter.ajax (the real I/O boundary launchContentUrlInNewWindow calls) so the real redirect logic runs end-to-end, and spies on window.open."
+    },
+    {
+      "id": "personalized-path-enrollment-handler-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "await personalizedPathEnrollmentHandler(training.id);",
+      "replace": "await personalizedPathEnrollmentHandler('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch (personalizedPathEnrollmentHandler dispatch) — handleEnrollment's isPersonalizedPath branch was entirely UNCOVERED. Closed by 'a personalized-path training dispatches personalizedPathEnrollmentHandler with the training id', asserting the exact training.id argument."
+    },
+    {
+      "id": "is-button-disabled-prerequisites-not-enforced",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "(!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||\n          hasPrerequisites ||\n          disableStartForLo(training))) ||",
+      "replace": "(false ||\n          hasPrerequisites ||\n          disableStartForLo(training))) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): isButtonDisabled()'s own !arePrerequisitesEnforcedAndCompleted(...) term was UNCOVERED — every prior 'Start button disable logic' test held it at its static-mock default (true). Closed by 'prerequisites not enforced/completed -> Start button disabled even though otherwise launchable', which converts the mock to jest.fn() and overrides it to false against an otherwise-launchable fixture."
+    },
+    {
+      "id": "is-button-disabled-has-prerequisites-direct",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||\n          hasPrerequisites ||\n          disableStartForLo(training))) ||",
+      "replace": "!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||\n          false ||\n          disableStartForLo(training))) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): isButtonDisabled()'s hasPrerequisites term was UNCOVERED as a direct Start-button disable (the only prior test of hasPrerequisites exercised a different code path — enrollmentClickHandler's post-click alert). Closed by 'hasPrerequisites (doesFirstTrainingHavePrerequisites) -> Start button disabled even though otherwise launchable'."
+    },
+    {
+      "id": "is-button-disabled-course-instance-not-selected",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "disableStartForLo(training))) ||\n      courseInstanceNotSelected ||",
+      "replace": "disableStartForLo(training))) ||\n      false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): isButtonDisabled()'s courseInstanceNotSelected disjunct was UNCOVERED. Closed by 'courseInstanceNotSelected (primary enrollment with no loInstance) -> Start button disabled even though otherwise launchable'."
+    },
+    {
+      "id": "is-button-disabled-flex-lp-instance-not-selected",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "(primaryEnrollment && isFlexLPOrContainsFlexLP && !courseInstanceInsideFlexLPSelected) ||",
+      "replace": "(primaryEnrollment && isFlexLPOrContainsFlexLP && courseInstanceInsideFlexLPSelected) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): isButtonDisabled()'s flex-LP courseInstanceInsideFlexLPSelected disjunct was UNCOVERED. Closed by 'flex-LP with an unselected course instance -> Start button disabled even though otherwise launchable', relying on getAllCoursesOfTraining's default empty-array mock (so courseInstanceInsideFlexLPSelected is false)."
+    },
+    {
+      "id": "is-button-disabled-time-between-attempt",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "!courseInstanceInsideFlexLPSelected) ||\n      timeBetweenAttemptEnabled",
+      "replace": "!courseInstanceInsideFlexLPSelected) ||\n      false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): isButtonDisabled()'s timeBetweenAttemptEnabled disjunct was UNCOVERED (the prop is false in every other test in the file). Closed by 'timeBetweenAttemptEnabled -> Start button disabled even though otherwise launchable'."
+    },
+    {
+      "id": "should-disable-revisit-no-last-played-resource",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (!lastPlayedloResource) {\n      return false;\n    }",
+      "replace": "if (!lastPlayedloResource) {\n      return true;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): shouldDisableRevisit()'s !lastPlayedloResource early-return was UNCOVERED — both prior tests always resolved a lastPlayedloResource. Closed by 'no last-played module resolved (empty loResources) -> Revisit button enabled regardless of reattempt/revisit flags'."
+    },
+    {
+      "id": "should-disable-revisit-guard-false-fallthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "lastPlayedloResource.multipleAttemptEnabled &&\n      filteredResourceGrades[0].dateStarted &&\n      lastPlayedloResource.multipleAttempt",
+      "replace": "true &&\n      filteredResourceGrades[0].dateStarted &&\n      lastPlayedloResource.multipleAttempt",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): shouldDisableRevisit()'s compound-guard-false fallthrough (falls through to `return false` at the end) was UNCOVERED — both prior tests kept multipleAttemptEnabled/dateStarted/multipleAttempt all truthy. Closed by 'last-played module does not have multipleAttemptEnabled -> Revisit button enabled regardless of reattempt/revisit flags'."
+    },
+    {
+      "id": "show-enrollment-info-text-course-instance-not-selected",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return <>{instanceNotSelectedInfoText}</>;",
+      "replace": "return <></>;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText() (whole function, PrimeTrainingPageMetaData.tsx:2058-2113) was entirely UNCOVERED — rendered on nearly every non-certification desktop view but never referenced by name or by any of its output strings anywhere in the spec. Closed by the new 'Enrollment info text (showEnrollmentInfoText)' describe (8 tests, one per branch). This claim targets the courseInstanceNotSelected branch specifically."
+    },
+    {
+      "id": "show-enrollment-info-text-pending-approval-diff-instance",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "isPendingApproval && enrollment?.state !== PENDING_APPROVAL",
+      "replace": "isPendingApproval && enrollment?.state === PENDING_APPROVAL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText()'s pending-approval-on-a-different-instance branch was UNCOVERED. Closed by 'primaryEnrollment pending manager approval, viewing a different (non-pending) instance -> shows pending-approval text + navigate-to-enrolled-instance link'."
+    },
+    {
+      "id": "show-enrollment-info-text-waiting-enrolled-vs-not",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return enrollment?.state === WAITING ? (",
+      "replace": "return enrollment?.state !== WAITING ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText()'s WAITING enrolled-on-this-instance-vs-not ternary was UNCOVERED. Closed by the 2 'primaryEnrollment on waiting list...' tests, which distinguish the waitListText output from the enrollmentDisabledInfoText output."
+    },
+    {
+      "id": "show-enrollment-info-text-manager-approval",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (!primaryEnrollment && requireManagerApproval) {",
+      "replace": "} else if (!primaryEnrollment && !requireManagerApproval) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText()'s manager-approval-required branch was UNCOVERED. Closed by 'no primary enrollment, manager-approval enrollment type -> shows the manager-approval request text'."
+    },
+    {
+      "id": "show-enrollment-info-text-switch-disabled-vs-deadline",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "{isSwitchToOtherInstanceDisabled ? (",
+      "replace": "{!isSwitchToOtherInstanceDisabled ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText()'s isSwitchToOtherInstanceDisabled ternary (inside the !primaryEnrollment-or-instance-switch branch) was UNCOVERED. Closed by 'no primary enrollment, enrollment deadline already passed...' (false path) and 'primaryEnrollment already completed on another instance, instance-switch enabled...' (true path)."
+    },
+    {
+      "id": "show-enrollment-info-text-enrolled-elsewhere-fallback",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} else if (primaryEnrollment && enrollment === undefined) {",
+      "replace": "} else if (primaryEnrollment && enrollment !== undefined) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): showEnrollmentInfoText()'s final primaryEnrollment-but-undefined-enrollment fallback branch was UNCOVERED. Closed by 'primaryEnrollment on another instance, instance-switch and multi-enrollment both disabled -> shows the enrolled-elsewhere text'."
+    },
+    {
+      "id": "navigate-to-author-page-is-external-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const navigateToAuthorPage = (author: any) => {\n    if (isAuthorExternal(author)) {",
+      "replace": "const navigateToAuthorPage = (author: any) => {\n    if (!isAuthorExternal(author)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): renderAuthorDetails' 'new-style' author-object path (training.authorDetails/training.authors, getAuthorDetails, navigateToAuthorPage, isAuthorExternal) was entirely UNCOVERED — the 3 pre-existing 'Author Section' tests only ever set training.authorNames (plain strings), exercising just the legacyAuthorNames/getAuthorDetailElement fallback. Closed by 'training.authorDetails with an external author -> renders via getAuthorDetails(author, true)...', asserting the 3-arg navigateToAuthorPage call."
+    },
+    {
+      "id": "get-author-details-legacy-vs-new-name",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const authorName = isLegacy ? author.authorName : author.name;",
+      "replace": "const authorName = author.authorName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): getAuthorDetails' isLegacy ternary for the new-style training.authors path (author.name, not author.authorName) was UNCOVERED. Closed by 'training.authors (new-style, avatar image) -> renders via getAuthorDetails(author, false)...'."
+    },
+    {
+      "id": "render-author-details-only-external-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (shouldShowOnlyExternalAuthor(training)) {\n      return externalAuthorDetails;\n    }",
+      "replace": "if (false) {\n      return externalAuthorDetails;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): renderAuthorDetails' shouldShowOnlyExternalAuthor(training) gate was UNCOVERED (static mock, always false). Closed by 'shouldShowOnlyExternalAuthor=true -> shows only the external-author placeholder card', converting the mock to jest.fn()."
+    },
+    {
+      "id": "register-interest-post-request-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "handleRegisterInterest(\n                POST_REQUEST,\n                GetTranslation('learner.registerInterestSuccessMessage', true),",
+      "replace": "handleRegisterInterest(\n                DELETE_REQUEST,\n                GetTranslation('learner.registerInterestSuccessMessage', true),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): handleRegisterInterest's dispatch was only ever tested for button presence, never clicked. Closed by 'clicking register-interest -> calls registerInterestHandler(POST) and shows the success alert', asserting the exact POST method."
+    },
+    {
+      "id": "register-interest-error-alert-message",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "} catch (error) {\n      almAlert(true, errorMessage, AlertType.error);\n    }",
+      "replace": "} catch (error) {\n      almAlert(true, successMessage, AlertType.error);\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): handleRegisterInterest's catch-block error alert was UNCOVERED. Closed by 'clicking register-interest, handler rejects -> shows the error alert'."
+    },
+    {
+      "id": "unregister-interest-delete-request-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "handleRegisterInterest(\n                DELETE_REQUEST,\n                GetTranslation('learner.unregisterInterestSuccessMessage', true),",
+      "replace": "handleRegisterInterest(\n                POST_REQUEST,\n                GetTranslation('learner.unregisterInterestSuccessMessage', true),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): the UNREGISTER_INTEREST button's DELETE dispatch was UNCOVERED. Closed by 'clicking unregister-interest -> calls registerInterestHandler(DELETE) and shows the success alert'."
+    },
+    {
+      "id": "enroll-button-not-available-text-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const enrollButtonNotAvailableText =\n    !enrollment && isEnrollExtensionAllowed",
+      "replace": "const enrollButtonNotAvailableText =\n    false && isEnrollExtensionAllowed",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): enrollButtonNotAvailableText's extension-blocked-enrollment takeover branch was entirely UNCOVERED (enrollExtension was never set to a truthy value in any prior test). Closed by 'an enroll-time extension exists but is not directly launchable...', asserting the takeover text replaces the enroll button."
+    },
+    {
+      "id": "guest-mode-bookmark-hidden",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "!guest && !isCourseNotEnrollable\n      ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)",
+      "replace": "!isCourseNotEnrollable\n      ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): `guest` was false in every test in the file; the whole guest-mode surface was UNCOVERED. Closed by 'guest=true -> bookmark and preview buttons are hidden'."
+    },
+    {
+      "id": "guest-mode-enroll-click-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}",
+      "replace": "onClick={checkConflictingSessions}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): the guest-mode enroll-click dispatch to navigateToLoggedInLO (instead of checkConflictingSessions) was UNCOVERED. Closed by 'guest=true, click enroll -> dispatches navigateToLoggedInLO instead of enrolling', adding window.ALM.handleLogIn to the mock (navigateToLoggedInLO's real implementation calls it and would otherwise throw)."
+    },
+    {
+      "id": "preview-button-all-instances-selected-disable",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "disabled={!areAllInstancesSelected()}",
+      "replace": "disabled={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): the Preview button's areAllInstancesSelected()-driven disable was UNCOVERED (static mock always true). Closed by 'areAllInstancesSelected()=false -> Preview button disabled'."
+    },
+    {
+      "id": "handle-offline-download-control-click-completed-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (isButtonDisabled) {\n      return;\n    }\n    if (downloadCompleted) {\n      almConfirmationAlert(",
+      "replace": "if (isButtonDisabled) {\n      return;\n    }\n    if (false) {\n      almConfirmationAlert(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): handleOfflineDownloadControlClick's downloadCompleted=true branch (delete-confirmation dialog) was UNCOVERED — the existing 'Download alert gating' tests never clicked the button while already completed. Closed by 'clicking the download button when the download is already completed -> shows the delete-confirmation dialog'."
+    },
+    {
+      "id": "confirm-and-delete-completed-download-dispatch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const confirmAndDeleteCompletedDownload = (): void => {\n    const instanceId = enrollment?.loInstance?.id ?? '';\n    deleteDownloadedContentForTraining(training, instanceId, user).catch(() => {});",
+      "replace": "const confirmAndDeleteCompletedDownload = (): void => {\n    const instanceId = enrollment?.loInstance?.id ?? '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Re-audit finding (2026-09-07): confirmAndDeleteCompletedDownload's dispatch was UNCOVERED (only reachable via the delete-confirmation dialog above, which was itself never opened). Closed by 'confirming the delete-download dialog -> calls deleteDownloadedContentForTraining'."
+    }
+  ]
+}

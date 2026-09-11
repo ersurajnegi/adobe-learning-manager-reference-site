@@ -1,0 +1,98 @@
+{
+  "//": "Coverage rows for PrimeTrainingCardV2.helper.ts, from ui.frontend/src/test-audit-progress.md (PrimeTrainingCardV2 detail table: 'PrimeTrainingCardV2.helper.ts ... NO SPEC EXISTS (whole module)'). Closed by a new spec file (PrimeTrainingCardV2.helper.spec.ts, 80 tests) via the fixing-react-test-gaps skill. These claims sample across most of the module's exported functions, prioritizing the two named examples (canStart's 5-condition gate, handleRedirectionForLoggedIn's per-loType routing) with multiple mutations each.",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "can-start-guest-gate",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "getALMConfig()?.guest ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "canStart's named 5-condition gate: guest check. Closed by 'returns false for a guest account'."
+    },
+    {
+      "id": "can-start-flexible-instance-gate",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "isSingleActiveInstance && !getActiveInstance(training)?.isFlexible;",
+      "replace": "isSingleActiveInstance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "canStart: the flexible-active-instance guard after the 5-condition gate. Closed by 'returns false when enrolled but the active instance is flexible'."
+    },
+    {
+      "id": "handle-redirection-personalized-path",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "if (loType === PERSONALIZED_PATH) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "handleRedirectionForLoggedIn's named per-loType routing: the PERSONALIZED_PATH short-circuit. Closed by 'navigates to the overview page for a personalized path'."
+    },
+    {
+      "id": "handle-redirection-course-multi-instance-not-auto",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "if (enrollmentCount !== 1 && hasMultipleInstances && !isAutoInstanceEnrolled) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "handleRedirectionForLoggedIn: enrolled-course multi-instance-not-auto-enrolled branch. Closed by 'navigates to the instance page for an enrolled course with multiple instances not auto-enrolled'."
+    },
+    {
+      "id": "handle-redirection-default-instance-fallback",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "instanceId = getDefaultIntsance(training)[0]?.id;",
+      "replace": "instanceId = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "handleRedirectionForLoggedIn: zero-active-instances default-instance fallback. Closed by 'falls back to the default instance when unenrolled with zero active instances on a course'."
+    },
+    {
+      "id": "is-extension-allowed-course-self-enroll",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "(lo.loType === COURSE && lo.enrollmentType !== SELF_ENROLL) ||",
+      "replace": "(lo.loType === COURSE && lo.enrollmentType === SELF_ENROLL) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "isExtensionAllowed: course self-enroll condition inverted. Closed by the 'isExtensionAllowed' describe block's course rows."
+    },
+    {
+      "id": "get-active-instance-last-match",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "activeInstance = instance;",
+      "replace": "if (!activeInstance) activeInstance = instance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "getActiveInstance: loop keeps overwriting to the LAST matching instance; this mutation switches it to keep the FIRST. Closed by 'returns the last matching instance when several are active'."
+    },
+    {
+      "id": "rating-formatter-threshold",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "return num > 999",
+      "replace": "return num >= 999",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "ratingFormatter's >999 threshold. Closed by 'returns numbers of 999 or fewer as a plain string' (999 stays a plain string under the real code, but would flip to the thousands format under >=)."
+    },
+    {
+      "id": "show-toast-default-timeout",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper.ts",
+      "find": "timeout = 2000",
+      "replace": "timeout = 4000",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2\\.helper",
+      "//comment": "showToast's default timeout value. Closed by 'uses the default 2000ms timeout when none is provided'."
+    }
+  ]
+}

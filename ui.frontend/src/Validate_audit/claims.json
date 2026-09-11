@@ -1,0 +1,86 @@
+{
+  "//": "Branch rows for PrimeTrainingPageMetadata, from ui.frontend/src/test-audit-progress.md lines 303-311. All rows are UNCOVERED -> predictSurvives=true. The 'delete-personalized-path flow' row (kind: test, MISSING dead setup) is excluded \u2014 not a branch row.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "action-memo-other-states",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "return WAITING_ACTION;",
+      "replace": "return CONTINUE;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: action memo other states (CONTINUE/REVISIT/START/WAITING/PENDING_APPROVAL/PENDING_ACCEPTANCE/UPDATE_ENROLLMENT/ADD_TO_CART*/BUY_NOW/REGISTER_INTEREST) \u2014 only ENROLL and \"\" actions tested."
+    },
+    {
+      "id": "flex-lp-enrollment-engine",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "const isInstanceUpdated = action === ENROLL_ACTION || course.isInstanceUpdated;",
+      "replace": "const isInstanceUpdated = action !== ENROLL_ACTION || course.isInstanceUpdated;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: flex-LP enrollment engine (getFlexLpPayload / updateOrEnrollFlexibleSubLOs / updateOrEnrollFlexLP / showFlexLpEnrollmentAlert / flexLPInstanceConfirmationMessage) \u2014 isFlexLPOrContainsFlexLP false in fixtures."
+    },
+    {
+      "id": "cart-actions",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "if (redirectionUrl && window.parent) {",
+      "replace": "if (redirectionUrl && !window.parent) {",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: cart actions (addToCart / addToCartNative / buyNowNative) + error handling \u2014 pricing disabled in fixtures."
+    },
+    {
+      "id": "share-menu",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "setShowShareMenu(prevState => !prevState);",
+      "replace": "setShowShareMenu(prevState => prevState);",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: share menu (shareHandler / copyURL clipboard+timeout / sendEmail / almTrainingShareInTeams / copied-url alert) \u2014 share button/menu never opened in tests."
+    },
+    {
+      "id": "unenroll-instance-switch-multi-enroll-confirmation",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "          x: primaryEnrollment?.loInstance.localizedMetadata[0].name,\n          y: trainingInstance.localizedMetadata[0].name,",
+      "replace": "          x: trainingInstance.localizedMetadata[0].name,\n          y: primaryEnrollment?.loInstance.localizedMetadata[0].name,",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: unenroll + instance-switch/multi-enroll confirmation handlers \u2014 unenroll button shown but click\u2192confirmation and switch/multi-enroll dialogs untested. Mutation swaps the instance-switch confirmation message's x/y instance names."
+    },
+    {
+      "id": "completion-status",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "  const mandatoryModulesCount = hasOptionalLoResources\n    ? getMandatoryModulesCount\n    : training.loResourceCompletionCount;",
+      "replace": "  const mandatoryModulesCount = hasOptionalLoResources\n    ? training.loResourceCompletionCount\n    : getMandatoryModulesCount;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: completion status (showCompletionStatus / coreContentCompleted / mandatoryModulesCount / alternateCompletedCount) \u2014 completion-requirement section and per-loType counts never exercised."
+    },
+    {
+      "id": "recommendations-jobaids-altlang-instanceconfig-nativeext",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "    if (!productsForLo && !rolesForLo) {\n      return null;\n    }",
+      "replace": "    if (productsForLo && rolesForLo) {\n      return null;\n    }",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: recommendations / job-aids / alternate-languages / instance-configuration / native-extensions sections \u2014 fixtures leave products/roles/jobAids/langs/extensions empty so these sections never render. Mutation flips showRecomendations' null-guard."
+    },
+    {
+      "id": "button-disable-gating",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData.tsx",
+      "find": "    if (!lastPlayedloResource) {\n      return false;\n    }",
+      "replace": "    if (!lastPlayedloResource) {\n      return true;\n    }",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPageMetadata",
+      "//comment": "Audit row: isButtonDisabled / disableStartForCourse|LP|Lo / shouldDisableRevisit gating \u2014 start/revisit disable logic never exercised. Mutation flips shouldDisableRevisit's early-return guard."
+    }
+  ]
+}

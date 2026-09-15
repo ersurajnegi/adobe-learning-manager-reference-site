@@ -121,8 +121,8 @@ describe('useCompliance', () => {
   const mockUser = {
     user: {
       id: 'user-123',
+      account: mockAccount,
     },
-    account: mockAccount,
   };
 
   const mockConfig = {
@@ -528,6 +528,56 @@ describe('useCompliance', () => {
           url: 'https://api.example.com/primeapi/v2/enrollments',
         })
       );
+    });
+  });
+
+  describe('Multi-instance enrollments param', () => {
+    // Returns the params of the first listing call (the compliance /enrollments
+    // GET), ignoring any later per-id hydration calls.
+    const getListingCallParams = () => {
+      const call = mockRestAdapterGet.mock.calls.find(
+        ([arg]: any[]) => arg?.url === 'https://api.example.com/primeapi/v2/enrollments'
+      );
+      return call?.[0]?.params;
+    };
+
+    it('should omit includeMultiInstanceEnrollments when account flag is false', async () => {
+      mockUseUserContext.mockReturnValue({
+        user: { id: 'user-123', account: { ...mockAccount, multienrollmentEnabled: false } },
+      });
+
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBeUndefined();
+    });
+
+    it('should omit includeMultiInstanceEnrollments when account flag is undefined', async () => {
+      // Default mockUser.account has no multienrollmentEnabled property.
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBeUndefined();
+    });
+
+    it('should add includeMultiInstanceEnrollments=true when account flag is enabled', async () => {
+      mockUseUserContext.mockReturnValue({
+        user: { id: 'user-123', account: { ...mockAccount, multienrollmentEnabled: true } },
+      });
+
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBe(true);
     });
   });
 

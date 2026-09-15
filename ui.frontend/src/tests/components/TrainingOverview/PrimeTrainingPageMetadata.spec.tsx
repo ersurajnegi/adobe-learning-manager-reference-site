@@ -458,6 +458,146 @@ describe('PrimeTrainingPageMetaData', () => {
     });
   });
 
+  describe('Enrollment Window (reserved-group open date)', () => {
+    // modifyTime is mocked to a constant; formatMessage falls back to the message
+    // id (IntlProvider has no messages), so we assert on the id strings emitted by
+    // the enrollmentOpensOn / .reservedGroup branches.
+    const OPENS_ON = 'alm.training.overview.enrollmentOpensOn';
+    const OPENS_ON_GROUP = 'alm.training.overview.enrollmentOpensOn.reservedGroup';
+    const DEADLINE_PASSED = 'alm.training.overview.enrollmentDeadline.passed';
+
+    const FUTURE_DATE = new Date(Date.now() + 30 * 86400000).toISOString();
+    const PAST_DATE = new Date(Date.now() - 30 * 86400000).toISOString();
+
+    const enrollButton = (container: HTMLElement) =>
+      container.querySelector('[data-automationid="alm.overview.button.enroll"]');
+
+    it('openForAllInFuture_notInReservedGroup_showsGenericOpensOnMessage', () => {
+      renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: FUTURE_DATE }),
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+    });
+
+    it('openForAllInFuture_enrollButtonDisabled', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: FUTURE_DATE }),
+      });
+      expect(enrollButton(container)).toBeDisabled();
+    });
+
+    it('openForAllInPast_noMessage_enrollButtonEnabled', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: PAST_DATE }),
+      });
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('noOpenDates_noMessage_enrollButtonEnabled', () => {
+      const { container } = renderComponent();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('inReservedGroup_groupDateInFuture_showsReservedGroupMessage', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: FUTURE_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.getByText(OPENS_ON_GROUP)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+    });
+
+    it('inReservedGroup_noGroupDate_fallsBackToOpenForAll_stillReservedGroupLabel', () => {
+      // Group learner with no group-specific date falls back to the open-for-all
+      // date, but the label still reflects reserved-group membership.
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: undefined,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.getByText(OPENS_ON_GROUP)).toBeInTheDocument();
+    });
+
+    it('inReservedGroup_groupOpensEarlier_windowOpen_noMessage_enrollEnabled', () => {
+      // Reserved-group date already passed while open-for-all is still in the
+      // future: the group learner can enroll now.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('notInReservedGroup_groupDateIgnored_usesOpenForAll_windowNotOpen', () => {
+      // Non-group learner: the (past) group date is ignored; only the (future)
+      // open-for-all date applies, so the window is still closed.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: false },
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(enrollButton(container)).toBeDisabled();
+    });
+
+    it('windowNotOpen_seatCountHidden_UIL04', () => {
+      // UI-L04: personal seat count must not appear alongside the "opens on" message.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10, enrollmentOpenDateForAll: FUTURE_DATE }),
+        instanceSummary: { enrollmentCount: 2, seatLimit: 10 },
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="seats-available"]')).toBeNull();
+    });
+
+    it('windowOpen_seatCountShown', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10, enrollmentOpenDateForAll: PAST_DATE }),
+        instanceSummary: { enrollmentCount: 2, seatLimit: 10 },
+      });
+      expect(container.querySelector('[data-automationid="seats-available"]')).toBeInTheDocument();
+    });
+
+    it('instanceRetired_windowMessageHidden', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          state: 'Retired',
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+      });
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+    });
+
+    it('enrollmentDeadlinePassed_takesPrecedenceOverWindowMessage', () => {
+      // When both the enrollment deadline has passed and the window has not opened,
+      // only the deadline-passed message is shown.
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentDeadline: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+      });
+      expect(screen.getByText(DEADLINE_PASSED)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+    });
+  });
+
   describe('Preview Button', () => {
     it('previewEnabled_hasPreview_notEnrolled_previewButtonShown', () => {
       const { container } = renderComponent({

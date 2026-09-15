@@ -247,6 +247,12 @@ export const useCompliance = (
       params['sort'] = 'dueDate';
       params['page[limit]'] = 100;
       params['includeHierarchicalEnrollments'] = true;
+      // Only for multi-instance-enabled accounts: also count the learner's multi-instance course
+      // enrollments (enrollment_multi), which the server unions into this same call. Omitted
+      // otherwise, so behavior is unchanged for accounts without multi-instance enrollment.
+      if (account?.multienrollmentEnabled) {
+        params['includeMultiInstanceEnrollments'] = true;
+      }
 
       let response: any = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/enrollments`,

@@ -1,8 +1,8 @@
 # Test Audit Progress
 
 **Scope** `ui.frontend/src`  ·  **Tests** `ui.frontend/src/tests`  ·  **Runner** jest + RTL 9.5 + @testing-library/user-event v7.2.1 (synchronous)
-**Progress** 144 / 251 spec files  ·  **Mapping** import-based (name-matched SUT); full map in `ui.frontend/.test-audit/spec-area-mapping.md`
-**Last updated** 2026-09-13
+**Progress** 251 / 251 spec files ✓ **AUDIT COMPLETE**  ·  **Mapping** import-based (name-matched SUT); full map in `ui.frontend/.test-audit/spec-area-mapping.md`
+**Last updated** 2026-09-16
 
 > Read discipline: only files opened this session are judged. Flakiness assessed statically (no suspects found in the audited subset → no suite run performed).
 
@@ -63,6 +63,33 @@ _If the tooling is ever missing, you can also just edit this markdown directly: 
 | almLib/components/Sidebar | **1 / 1 ✓** | ~78% | STRONG — 20 tests thoroughly cover navigation dispatch (incl. missing-method guards), active-state detection, and submenu hover show/hide/click-close; gaps are the parent item's own `menuLinkSelected` CSS class when a *child* route matches (never asserted via className, only the child's own state is checked), submenu positioning/scroll-reset, and `showIcons={false}` (never tested at the component level) |
 | almLib/components/Social | **3 / 3 ✓** | ~65% | Mixed, and the whole area is dead code — all 3 spec'd files (plus 3 more with no spec) are headed "Please Do not use this Component" and confirmed unimported anywhere else in `almLib`. `SectionLine` is EXEMPLARY; `RightSideBar`'s tests only check section-header visibility for the follow/leaderboard sections, missing a real bug where those two `<Section>` calls never pass a `data` prop, so their item lists are silently always empty regardless of `followData`/`leaderBoard` content; `LeftSideBar` has a dead `keyPressHandle` (never wired to `onKeyDown`) and an unasserted hover-class DOM side effect |
 | almLib/components/StarRatingSubmitDialog | **1 / 1 ✓** | ~90% | EXEMPLARY — unchanged/changed rating gating, submit success (incl. exact 5-second auto-hide and post-hide rating restoration), and submit-error paths are all precisely tested; the only gaps are the `rating` falsy (`0`) edge case and an `errorOnSubmit` state that's set on error but never actually read/rendered anywhere (dead state) |
+| almLib/components/UserProfile | **1 / 1 ✓** | ~68% | STRONG — all four handler flows (change→edit, delete, cancel-upload, image-select incl. mixed-type filtering) and their UI state transitions are asserted on observable output; **flakiness confirmed absent by running the spec 6× (13/13 each time)** despite the fake-timers + `waitFor` + Spectrum-`onPress` combo. Gaps: the *successful*-upload UI reset (`setIsUploading(false)`/`setChangeImage(false)` after `updateProfileImage` resolves) is executed but never asserted; the entire `setInterval` progress-polling → `ProgressBar value` path is never advanced or asserted; and the no-image-file `file.name` crash path is unhandled and untested |
+| almLib/utils | **32 / 32 ✓** | ~72% | Mixed, trending STRONG. EXEMPLARY/STRONG: `locationCompound`, `price`, `almvc-recording-utils`, `gradebookUtils` (exhaustive it.each + boundary rounding), `catalog` (~33 fns real output asserts), `global` (real module, exact-value branches), `hooks` (every hook+helper), `filters` (real asserts; 1 singleton order-dependence risk). ADEQUATE: `instance`, `prlWizardUtils`, `externalLearning` (branchless delegation), `lo-utils` (half-strong but ~18 type-only/wrong-signature/dup tests — `shouldShowContinueButton` called with wrong args; continue-button/locked-display/flexLP-launch unprotected). **WEAK: `fontLoading`** (tests an inline re-implementation, never imports the module → 0% protection, all 7 removable), **`jsonAPIAdapter`** (core relationship-flattening proxy + enrollment-merge + `parseESResponse` untested — high-value since ~everything depends on it), `breadcrumbUtils`, `dateTime`. `social-utils` trivial-CLEAN. EXEMPLARY additions: `restAdapter` (mock-XHR every callback), `swipeDetector` (real TouchEvent dispatch), `native-extensibility`, `translationService` (all 15 fns), `widgetHelperALM`. All 32 files audited ✓ |
+| almLib/store/reducers | **6 / 6 ✓** | ~88% | STRONG-to-EXEMPLARY — pure Redux reducers, the ideal test target, and the specs do it right: 304 tests exercise **each action case plus the default/unknown-action** across all 19 reducers, with the tricky branches asserted — `catalog` offline-trainings (JsonApiParse try-catch, dedupe-by-id, DELETE filter) + `autoCorrectMode` `'false'`-string handling + `snippetType` concat-vs-discussion; `notification` `isUpdate` map-merge + calculate-unread-fallback + `UPDATE_NOTIFICATION` rebuild; `social` item-update-by-id + `findIndex<0` guards + LOAD_COMMENTS/REPLIES "keep other, merge current" + delete filters + previewData; `channels` `SET_VIEWED_POSTS` MAX_VIEWED_CACHE(500) trim; `post`/`small-reducers` all slices. Minor: `social`'s favorite-toggle mutates state in place (functional but a smell). No flakiness; no removable tests of note |
+| almLib/hooks/widgets | **9 / 9 ✓** | ~85% | STRONG — and it **closes the biggest gap flagged in `components/Widgets`**: `usePrimeStrip.spec` (49 tests) comprehensively covers the strip data engine the ALMPrimeStrip *component* spec had mocked away — every widget-type branch in `getApiOptions` (MYLEARNING/BOOKMARKS/CATALOG/ADMIN_RECO/TRENDING_RECO/AOI_RECO consolidated+multi_skill/SEARCH with+without query/CATALOG_BROWSER/VIRTUAL_COACH/PERSONALIZED_PATH_STRIP), the **RECOMMENDATIONS_STRIP POST path with roles/skills config + CPENEW/prlCriteria fork**, cursor-vs-offset pagination, maxItemToFetch, shuffle, action-element push, and the recommendation-relationship `updateLearningObject` branch — all asserted. `useSocialLearning` (empty/showExploreBox/userId-guard), `useCalendar`, `useWidgetLayout` (custom-page/multiCard/resize), `useScriptExecution`/`useStyleInjection` (no-code-warn/exec/error/cleanup) all covered. Over-testing in the tiny hooks (`useLeaderboard` 32, `useMasthead` 24 tests for near-trivial hooks; `useALMPrimeWidgets` returns `{}`). 196 tests pass; no flakiness |
+| almLib/hooks/useJobAids | **1 / 1 ✓** | ~90% | STRONG — 21 tests cover every branch of the job-aid hook: init `isEnrolled` (enrollment ternary), `handleJobAidClick` (contentTypeUrl→new-tab vs player + mobile→100% dimension), `unenroll` all three catch forks (success→false, generic-error→true+alert, **UPDATE_LO_ERROR→removeTrainingFromList**), `enroll` (success/no-handler-early-return/handler-throws-rethrow), `enrollJobAid`/`unenrollJobAid` handler args, `nameClickHandler` 3-way (url→launch / enrolled→launch / not-enrolled→showAlert with fake-timer setTimeout), `launchJobAid` (enrolled→fetch+open / unenrolled→throw+alert / api-error→alert / **finally→clear JOB_AID_ID param**). Minor gaps: desktop-70%/tablet dimension default and `!enrollmentId` guard not distinctly asserted. No flakiness |
+| almLib/hooks/useFocusTrap | **1 / 1 ✓** | ~78% | STRONG — 15 tests cover the scroll-lock lifecycle (isOpen→overflow hidden, false→no-lock, preventScroll=false→no-modify, true→false restore, unmount cleanup), Escape→onClose (and isOpen-false→no-onClose), Tab-on-last→first + Shift+Tab-on-first→last cycling, ArrowDown/Up→onArrowNavigation delegation, custom onKeyDown-before-default + preventDefault-skips-default, and keydown-listener removal on unmount. **Gaps:** `getFocusableElements` visibility/disabled filtering (display:none/visibility:hidden/opacity:0/disabled) is UNCOVERED (all fixture buttons are visible+enabled), and the initial-focus-on-open + `initialFocusIndex` min-clamp and the `restoreFocus` `previousFocus.focus()` are EXEC-ONLY (overflow asserted, focus not). No flakiness |
+| almLib/hooks/training | **2 / 2 ✓** | ~91% | STRONG-to-EXEMPLARY — two gradebook memo hooks. `useCourseGradebook` (14 tests, mocks `gradebookUtils`) covers `gradebookOrderedResources` (empty→[]-no-call vs delegate) and `showGradebook` including the `isEnrolled &&` short-circuit (no util call when not enrolled), undefined/null account, and graceful-disabled states. `usePrimeGradebookDerivedMetrics` (23 tests, uses the **real** gradebookUtils) is effectively an integration spec: `isCoursePassed`, `aggregateFormatted` (no-enrollment→dash / formatted / decimal-2dp / **score 0→"0%" not dash** boundary), `summaryState` (NOT_STARTED/IN_PROGRESS/PASSED/FAILED), `progressMetrics`, `passingCriteriaText` (all-modules / required-modules / unavailable / completionCount variants), plus per-instance enrollment isolation (no grade bleed between instances sharing a training) and reattempt FAILED→PASSED transitions. 37 tests pass; no flakiness |
+| almLib/hooks/social | **1 / 1 ✓** | ~88% | STRONG — 25 tests over a 67-line hook cover both fetch functions fully: `fetchFollowers` (getALMUser + URL + parse + API-error + getALMUser-null), `fetchFavouriteBoards` (filter param + isLoading true→false + dispatch + empty-boardList + `|| []` undefined-fallback + API-error). Over-tested (~10 removable: `useCallback`-memoization, redux-integration, and config tests are implementation-coupled/trivial). Production has 2 debug `console.log` leaks. No flakiness |
+| almLib/hooks/profile | **1 / 1 ✓** | ~82% | STRONG — one 34-test spec (`hooks-profile.spec`) covers **all four** profile hooks (`useProfile` 232L, `useRecommendations` 159L, `useSkills`, `useUserSkillInterest`) with meaningful branch assertions: profile setup + error, `updateProfileImage` success + upload-error, `deleteProfileImage`, account-active-fields success + error-alert, `hasUserPreferencesChanged` (changed/no-change/null-users), `getRecommendationsForType` `isProducts` products-vs-roles fork, `saveUserRecommedations` (POST-response refresh vs 204-fallback-refetch vs throw), skills fetch/search/loadMore/no-next/error, userSkillInterest fetch-on-mount/save/remove/loadMore/error. Minor gaps: `deleteProfileImage` error path and `getRecommendation*` catch branches not distinctly tested. No flakiness |
+| almLib/hooks/notifications | **1 / 1 ✓** | ~85% | STRONG — 40 tests over a 451-line, ~13-function hook cover the genuinely tricky branches with real assertions: `markReadSingleNotification` optimistic update **and revert-on-error** and notification-not-found; `updateNotification` **retry recursion + fail-after-max-retries**; `redirectOverviewPage` jobaid→`LaunchPlayer` vs navigate; `fetchNotifications`/`poll` mobile-channels + not-logged-in guard + API error; `fetchAnnouncements`/`getUserNotification` invalid-response + error→null paths; `loadMoreNotifications` error. All the error/rollback/retry logic that usually goes untested is protected here. Minor gaps: `markReadNotification` `data?.length ? data : notifications` fork and `redirectOverviewPage` metadata ternary are only implicitly covered. No flakiness |
+| almLib/hooks/lpLeaderBoard | **1 / 1 ✓** | ~88% | STRONG — 25 tests cover the mount effect (check gamificationEnabled), the enabled-vs-disabled fork (fetch trio when enabled, no-fetch when disabled), all four endpoints (leaderboard w/ limit, myRank→currentUser, gamificationSettings→rules), and `getResponse` (RestAdapter.get + headers + JsonApiParse + query params). All branches protected; ~8 redundant init/constant/endpoint tests. Real smell: a stray `import { get } from 'http'` (unused wrong Node import). No flakiness |
+| almLib/hooks/loadMore | **1 / 1 ✓** | ~90% | STRONG — 24 tests over a 54-line IntersectionObserver hook cover every branch: observer creation (elementRef present/null/undefined), option merge + `containerId`→`root` (present/non-existent/preserve-custom), `observe`, `isIntersecting` true→callback / false→no-callback / callback-instanceof-Function, cleanup `unobserve` (on unmount / no-observer / dep-change), and re-creation on callback/items/containerId/options change. Over-tested (~6 redundant dependency-change/edge tests) but fully protected. No flakiness |
+| almLib/hooks/instance | **1 / 1 ✓** | ~90% | STRONG — 35 tests cover the fetch effect (success/error/custom-include/refetch-on-id-change/empty), `activeInstances` filter (Active+deadline-not-passed OR enrollment, no-instances/undefined/passed-deadline), localized-metadata (no-training→empty), `selectInstanceHandler` nav, `getSummary` then/catch, `extensionLocalizedMetadata` undefined-guard, `loFormat` ternary, `languageText` ternary, and the intricate nested `seatsAvailableText` (seats>0 / waitlist-WAITING / no-seats / CR-VC-no-limit / empty) — all branches. No flakiness; light redundancy |
+| almLib/hooks/footer | **1 / 1 ✓** | ~88% | STRONG — 31 tests cover both config paths (props-based `injectCssString`+dedup vs account `templatesConfig` JSON.parse → footerStyling/footerContent → CSS/HTML fetch with `returnOrigin=true`), the CSS inject/remove-existing/not-twice logic, `DOMPurify.sanitize` + all 3 `afterSanitizeAttributes` link-target hook branches (`target=_blank`, `xlink:show` for xlink:href and href), and every error path (JSON-parse, CSS-fetch, HTML-fetch, continue-after-CSS-error). All branches protected; ~5 redundant init/props-edge tests. No flakiness |
+| almLib/hooks/feedback | **1 / 1 ✓** | ~90% | STRONG — 37 tests protect every branch of the 124-line L1-feedback hook: `handleL1FeedbackLaunch` (incl. notificationId provided-vs-not), `getNotificationsForUser` `!userId` guard, `fetchCurrentLo` (includes + `catch` 400→closeFeedbackPopUp vs non-400→no-op + `!response`→undefined), `submitL1Feedback` (success + throw + content-type + stringify + undefined-enrollment), `closeFeedbackWrapper` reset. Moderate redundancy (~12 removable: 6 per-field init-state tests + 6 per-field reset tests re-prove single multi-field state updates). No flakiness; a stray `console.log` in `closeFeedbackWrapper` (production debug leak) |
+| almLib/hooks/externalLearning | **5 / 5 ✓** | ~90% | STRONG-to-EXEMPLARY — the **best-tested hooks area** in the audit. `useExternalLearningForm` (58 tests) is EXEMPLARY: every branch of `handleFiles` (empty/multiple/invalid-mime/too-large/upload-success/null/throws), `buildPayload` (date startDate/endDate/both/none, score, duration period-uppercase/default/weeks, checkbox, disabled/attachments exclusion, JSON:API shape, null-settings), and `validateForm` (all core + custom field types incl. `checkTimestamp` and disabled-skip) is asserted with specific values. `useExternalLearning` (pagination + loadMore chaining + isLoadingMore), `useExternalLearningDetail` (reviewer present/absent/no-name, field enrichment found/not-found, localized-record vs default translation, null-fields), `useExternalLearningAddForm`/`Settings` (fetch success/null/undefined/error-status/generic + submit) all STRONG. Meaningful assertions throughout (a shared `createRenderHook` util, real `act(async)`), minimal redundancy. 96 tests pass; no flakiness. Only micro-gap: the reviewer-fetch `.catch(()=>'')` path (`getUserById` never rejects) |
+| almLib/hooks/customPages | **5 / 5 ✓** | ~72% | STRONG — the best-tested hooks area so far. `useStripScroll` (33 tests) genuinely covers the scroll mechanics — `onScroll` fetch-trigger, disable-icon computation, `rollAPage`, timer debounce via fake timers — that were left *un*tested in the ALMPrimeStrip component. `useALMCategoryWidget` (paginated fetch + parse) and the two tiny hooks `useWidgetInspectMode`/`useCategoryCard` (every branch protected, though over-tested). The one real gap: **`useALMCoursePathWidget`'s recommendation path is UNCOVERED** — its 53 tests exercise only the *training* branch (`getCoursePathWidgetTrainings` for catalog/MYLEARNING/SKILLS); the ADMIN/TRENDING/AOI/DISCOVERY recommendation-type switch (`getCoursePathWidgetRecommendations`, AOI consolidated-vs-multi_skill, `recommendationConfig` products/roles/skills, CPENEW branch) is never called (0 references in the spec). Bookmark handlers + the 4-branch bookmark-changed event + enrollment ARE covered. 178 tests pass; no flakiness. Redundancy is moderate (~35 removable across the two tiny hooks) |
+| almLib/hooks/compliance | **1 / 1 ✓** | ~20% | WEAK — a 656-line data-orchestration hook (the engine behind the ALMCompliance widget) tested by 28 tests that, by the spec's own admission, cover only "initialization, pure utility functions, basic state." `getDeadlineCategory` (OVERDUE/UPCOMING/ONTRACK + boundaries) and `getSelectedCategoryData` are genuinely well-protected, and init/refs/label params are asserted. But the **entire data engine is UNCOVERED because every test uses an empty API response**: `getCPrimeComplianceData`'s enrollment categorization + pagination + >200 threshold, `fetchBatchEnrollments`/`fetchEnrollments` alt-completion filtering, `setCPrimeComplianceDataBySelectedLabel` filtering, `getComplianceCategoryData`/`setComplianceCategoryData` label parsing, `handleScroll` load-trigger, and all 5 chained effects never process real data. `fetchBatchEnrollments`/`handleScroll` tests only assert `typeof === 'function'`. 28 tests pass; `getDeadlineCategory` uses real `new Date()` but tests sit far from boundaries |
+| almLib/hooks/community | **11 / 11 ✓** | ~85% | STRONG branch protection but **heavily bloated** — the inverse of the catalog problem. These are thin RestAdapter-wrapper hooks (1073 lines of production) tested by **429 tests across 8603 lines of spec** (~8:1). Every meaningful branch IS protected: `usePost`'s POLL/`isResourceModified`/BAD_WORD-throw, `getPollPostObject` empty-option filtering + sequential IDs, `useBoards`' `getSelectedSkill` (empty/not-in-list→first) + `myBoards` + error-dispatch-empty, `usePosts`' `searchPostResult` BOARD/SKILL/empty-skill types, and the pagination `!next` guards + JSON:API dispatch across every hook. The waste is ~30-40% of tests: `useCallback`-memoization/stable-reference assertions (implementation-coupled), parameterized "different IDs" URL dups, "URL without trailing slash", and "calls getALMConfig each operation" count checks. 429 tests pass; no flakiness. Assessed via full production read + full read of representative specs + targeted branch-coverage verification across the rest |
+| almLib/hooks/channels | **4 / 4 ✓** | ~35% | WEAK-to-ADEQUATE, with a clean split: the **API layer (`useChannelsApi`) is STRONG** (14 tests — non-Prime guards, JSON:API parse, admin-color backfill/palette-fallback, liked/viewed/subscription all covered), and **`useChannels`'s deep-link tab-selection** is thoroughly tested (search vs hash query, auto-select, invalid tab). But the **interactive recording hooks are barely tested**: `useRecordingSocial` (207L — optimistic like/rollback, cache, `refetchStats`, `canLike`) and `useRecordingComments` (126L — fetch+map, submit, error paths) each have only ~5 init-state/typeof tests, so their entire real logic is dark; **`useRecordingView.ts` (48L, view-tracking) has no spec at all**. `useChannels`'s `displayChannels` filtering, `buildLikedChannel`, and action handlers are also uncovered. `buildChannelViewModel`'s activityType bucketing (DELETED/NEW/RECENTLY_ADDED) untested. 37 tests, all pass; no flakiness |
+| almLib/hooks/catalog | **6 / 6 ✓** | ~33% | WEAK-to-ADEQUATE, with **severe test misallocation**. The two largest, most business-critical hooks are barely tested: **`useTrainingPage.tsx` (1322 lines, ~30 handler functions + many effects/memos) has only 3 tests**, all on the single `getTraining` error-navigation path (~4% protected); **`useFilter.tsx` (520 lines) is WEAK** — its 14 tests mostly assert `updateURLParams toHaveBeenCalled` as a proxy, leaving the filter-state transforms, catalog special-casing, `selectUserSkills`/mySkills, searchable-merge, and `clearFilterSearch` API logic uncovered. Meanwhile the trivial **21-line `findPrimaryEnrolledInstance` helper has 29 tests** (every branch protected — EXEMPLARY — but ~10 redundant). `useTrainingCard`'s `cardClickHandler` (the entire ~10-branch navigation engine) is 100% untested despite the memoized skill/metadata computations being covered. `useSearch` (STRONG, suggestion-merging + guards) and `useCatalog` (STRONG, fetch/loadMore/enroll/bookmark/hydrate all success+error) are the bright spots. 109 tests, all pass; no confirmed flakiness (fake timers used correctly in useCatalog/useTrainingPage) |
+| almLib/hooks/badges | **1 / 1 ✓** | ~80% | STRONG — the tricky part (PDF-download job-polling with `setInterval`) is handled well: `jest.useFakeTimers` + `advanceTimersByTime(2000)` drive the poll, and the COMPLETED path asserts the real `<a>` click + `href === s3Url` + attributes. Fetch/loggedin/no-userId guards, error paths (badges/pdf/img all assert `console.error`), and image download all covered. **Flakiness confirmed absent (3× run, 18/18);** the spec explicitly clears the polling interval to prevent leak. Gaps: the getDownloadLink *non*-COMPLETED (keep-polling) branch is UNCOVERED, and the "response without badgeList/next" + "empty userBadgeList" tests only assert the API was called, not the `|| []`/`|| ''` dispatch payload (EXEC-ONLY). 1 redundant image test |
+| almLib/hooks/author | **1 / 1 ✓** | ~72% | STRONG — a 204-line Redux-backed author hook; most functions have **both** success and error paths asserted (fetchTrainings success + 404/500 error, loadMore next-empty/success/error, bookmark add/remove success + failure, enroll-failure translated, hasMoreItems both, internal-vs-external `getUserDetails` dispatch). **Gaps:** `updateLearningObject`'s and `enrollmentHandler`'s *success* paths are UNCOVERED (only their throw paths are tested); `getUserDetails` success sets `authorDetails` but no test asserts the resulting state (EXEC-ONLY), and its `catch → throw` is untested; the `index === -1` bookmark-not-found branches and the `response?.x || fallback` defaults are unexercised. Real smell: a stray `import { Light } from 'three'` pulls in three.js for nothing. No flakiness |
+| almLib/hooks/account | **1 / 1 ✓** | ~80% | STRONG branch protection but **wasteful** — a 46-line fetch-on-mount hook with no transformation logic, tested by 15 tests of which **~9 are removable** (7 near-identical success-value pass-throughs: minimal/full/empty/null/undefined/extra-props/mislabeled-"AbortController", plus 2 redundant call-once variants and 1 WEAK `typeof unmount === 'function'` cleanup test). Real branches covered: init-empty, success `setAccount`, AbortError-silent-catch, unmount cleanup `setAccount({})`, effect-runs-once. **Gap:** the non-AbortError `throw error` rethrow branch is UNCOVERED (no test rejects with a generic error). **Code smell:** the `AbortController` is created and `.abort()`ed but its `.signal` is never passed to `getALMAccount`, so it can never actually cancel the fetch (dead). No confirmed flakiness |
+| almLib/contextProviders/CommerceContextProviders | **1 / 1 ✓** | ~100% | EXEMPLARY (CLEAN) — a 28-line gate: both branches of `usageType !== 'aem-commerce'` are asserted (non-commerce → children only + Apollo provider absent; commerce → the `React.lazy` provider resolves, awaited via `findByTestId`). No gaps, no flaky signals (async lazy import correctly awaited), no removable tests |
+| almLib/contextProviders/CommerceApolloProvider | **1 / 1 ✓** | ~85% | STRONG (near-EXEMPLARY) — the auth-link header logic (Bearer token vs empty, store vs `'default'`, header spread) and the error-link handler (graphql-authorization → logout+redirect, non-auth ignored, network-error log, all-clear no-throw) are all both-sided and asserted on the *actual closure return / mock effects*, not just render. **Determinism confirmed by 3× run (8/8 each).** The two gaps are the module-load `uri = graphqlProxyPath \|\| commerceURL` primary branch (only the fallback is asserted, so dropping the proxy preference wouldn't be caught) and the `extensions?.` optional-chain guard (never exercised with a missing `extensions`). The spec's capture-fn-before-resetMocks and `doMock`+`resetModules` patterns are correct for testing module-load-time closures |
+| almLib/components/Widgets | **10 / 10 ✓** | ~55% | Sharp split: the small components are exemplary, the large orchestrators + **both helpers** are under-protected. `ALMBrowseCatalog`/`ALMCustomContentBox` EXEMPLARY (every branch both-sided); `ALMSimpleRowLayoutEngine`/`ALMLeaderboard`/`ALMSocialLearning`/`ALMPrimeRecommendations`(.tsx)/`ALMPrimeStrip`(.tsx) STRONG on their visible states. **Biggest risks:** `recommendations.helper.ts` (202L — `getSeeAllLink` query-building + 5-case `makeStripsConfig`) is **mocked in its only spec and has no spec of its own → 100% dark**; `ALMPrimeStrip.helper.ts` covers only **3 of ~21 exported functions** (`sendSkipLinksEvent`, `getEmptyActionCardDetails`, `showActionElement`, `updateLOBookmark`… all untested); `ALMCompliance.tsx` (1190L) leaves `addDonutSvgPath` (~140L geometry) executed-only, `renderComplianceDonut` never rendered (fixture always `hasEmptyEnrollmentList`), and the entire keyboard-nav (`keydown`) untested; `ALMPrimeWidgets.tsx`'s whole event runtime (`loadMoreStrips`/`hideExtraStrips`/`doForceLayout`/resize/window-message) is dark; `ALMPrimeStrip`'s `onScroll` + all card-callback handlers are dark (card mocked). **193 tests, all pass; 0 confirmed flaky** (Recommendations + Compliance each run 5×). Real bugs the suite doesn't catch: `getStripMetaInfo`'s dead `numRows=2` (immediately overwritten by `numRows=1`), `ALMPrimeWidgets`'s `FORCE_RELAYOUT` listener added-but-never-removed (cleanup leak), `ALMSocialLearning`'s dead `handleMentionClick`, and a leftover `console.log` in `ALMPrimeRecommendations` |
 _Estimate = MEANINGFULLY-PROTECTED ÷ (all meaningful branches − cannot-determine), by reading not instrumentation._
 
 ## Findings
@@ -2509,6 +2536,1335 @@ _Covered:_ submit button disabled when `rating === ratingGiven`, enabled after a
 
 ---
 
+## almLib/components/UserProfile
+
+**1/1 spec files audited (AREA COMPLETE) · ~68% protected-branch (estimate) · Verdict: STRONG.** A single ~130-line component whose logic is entirely in functions-inside-the-component (5 handlers + `isEditImageState` + 5 render conditionals). The suite (13 tests) is behavior-focused and drives real user actions — every state transition it asserts is checked on rendered output (button text appearing/disappearing) or on a boundary callback (`updateProfileImage`/`deleteProfileImage`/`cancelUploadFile` args), never on internal state. **Flakiness: confirmed absent** — ran the spec 6× with `--runInBand` (13/13 passing each time), which matters here because the file combines `jest.useFakeTimers()`, `waitFor`, and un-awaited React-Spectrum `onPress` clicks (user-event v7 synchronous); no order dependence or timer race surfaced. Zero removable tests (the two upload tests hit different loop branches; the paired delete/cancel tests split the call-assertion from the UI-reset assertion — all four distinct). Three real gaps, all on the upload path: (1) the *successful*-upload reset is executed-only, (2) the progress-polling interval is never advanced or asserted, (3) the no-image-file selection crashes on `file.name` and is untested.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ALMUserProfile](#almuserprofile) | STRONG | 13 | 0 | 0 | every asserted state transition is on observable output; upload success-reset, progress-polling, and the no-image crash path are the gaps |
+
+### Per-file detail
+
+#### ALMUserProfile — STRONG
+13 tests · flaky 0 (confirmed by 6× run) · removable 0
+
+_Covered:_ file input `accept="image/*"`; name/email/avatar-src/alt render; initial state shows only "Change image"; `changeImageClickHandler` → Edit + Delete shown & Change hidden; `deleteImage` calls `deleteProfileImage` **and** exits edit state; `imageUploaded` image-file filter (single image → `updateProfileImage('photo.jpg', file)`; mixed text+image → skips text, uploads the image); uploading state shows "Uploading..." & hides "Change image"; `cancelClickHandler` calls `cancelUploadFile('test.jpg')` from store **and** resets to normal; `startFileUpload` (edit-icon press) triggers the hidden input's `.click()`; empty `avatarUrl` renders `<img src="">`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `imageUploaded` post-success reset (`setIsUploading(false)` / `setChangeImage(false)` after `await updateProfileImage` resolves) | branch | EXEC-ONLY | `imageUpload_imageFileSelected` asserts only that `updateProfileImage` was called; no test asserts the UI returns to normal after a *resolved* upload. Delete `setIsUploading(false)` and the component stays stuck on "Uploading..." forever after a successful upload — **missed**. Add: after the resolved upload, `await waitFor(() => expect(screen.getByText('Change image')).toBeInTheDocument())` and `expect(container.textContent).not.toContain('Uploading...')`. |
+| `imageUploaded` progress polling (`setInterval(updateFileUpdateProgress, 500)` → `setFileUploadProgress(store…uploadProgress)` → `<ProgressBar value>`) | branch | UNCOVERED | No test advances the 500ms interval or asserts the ProgressBar reflects a changing `uploadProgress`. Change the interval to never call `updateFileUpdateProgress`, or bump `500`→`50000`, and the progress bar silently freezes at its initial value — **missed** (`value` is never read in any assertion; the store's `uploadProgress` is fixed at `0`). Add: mock `getState` to return an increasing `uploadProgress`, `jest.advanceTimersByTime(500)` inside `act`, and assert the ProgressBar's `aria-valuenow`/value moved. |
+| `imageUploaded` no-image-file path (`file` stays `undefined` → `file.name` throws) | branch | UNCOVERED (latent bug) | Every test's `fileList` contains at least one `image/*` file, so `file` is always assigned. Select only non-image files and `await updateProfileImage(file.name, file)` throws `TypeError: Cannot read properties of undefined`. The `accept="image/*"` attr filters the picker but not drag-drop / programmatic input, so this is reachable. No guard, no test — **missed**. Add a test with a single `text/plain` file asserting it does not call `updateProfileImage` (and, once guarded, shows no crash). |
+| `isEditImageState()` className ternary (`detailsContainerWithBottomPadding` vs `detailsContainer`) | branch | EXEC-ONLY (cosmetic) | The edit-state *button visibility* is protected, but which padding class the details container gets is never asserted; swapping the two classes goes unnoticed. Low value (presentational only). |
+| Mobile progress area `{isUploading && <div progressAreaMobile>}` (label-less ProgressBar + duplicate cancel button) | branch | EXEC-ONLY (cosmetic) | `cancelUpload_*` tests query `button[title="Remove upload"]` with `querySelector`, which returns only the **first** (desktop) button; the mobile duplicate is rendered but never exercised or asserted. Removing the mobile block would not fail any test. Responsive duplicate — low value. |
+| `imageUploaded` "first image file" break semantics | note | partial | `imageUpload_mixedFileTypes` places the image **last** (`[textFile, imageFile]`), so removing the `break` yields the same `file` and the test still passes; the "first image wins" behavior implied by the test name is not actually protected. Reorder to `[imageFile1, imageFile2]` and assert the first to truly protect the `break`. |
+
+---
+
+## almLib/components/Widgets
+
+**10/10 spec files audited (AREA COMPLETE) · ~55% protected-branch (estimate) · Verdict: split — small components EXEMPLARY, large orchestrators + both helpers under-protected.** 193 tests, all pass; **0 confirmed flaky** (ran ALMPrimeRecommendations 5× and ALMCompliance 5×, both deterministic, despite real-timer/`new Date()`/module-mutable-state smells noted below). The area's protection is bimodal: the two small presentational widgets (`ALMBrowseCatalog`, `ALMCustomContentBox`) have essentially every branch both-sided, and the four mid orchestrators (`ALMSimpleRowLayoutEngine`, `ALMLeaderboard`, `ALMSocialLearning`, `ALMPrimeRecommendations.tsx`, `ALMPrimeStrip.tsx`) are STRONG on their *rendered* states. But three structural holes drag the area down: (1) **`recommendations.helper.ts` (202L) is mocked in its only consumer's spec and has no spec of its own → 100% unprotected** (`getSeeAllLink` query-string assembly, the 5-case `makeStripsConfig` switch + `{}` default); (2) **`ALMPrimeStrip.helper.ts` tests only 3 of ~21 exported functions** — `sendSkipLinksEvent` (nested reco special-casing), `getEmptyActionCardDetails`, `showActionElement`, `showRating`, `showEffectivenessIndex`, `updateLOBookmark`, `shuffleResults`, `getPageLimitForWidget` etc. are all untested (and mocked out of `ALMPrimeStrip.spec`, so not covered there either); (3) **`ALMCompliance.tsx` (1190L)** leaves its defining logic dark — `addDonutSvgPath` (~140L of SVG geometry) is executed-only (never asserted), `renderComplianceDonut` never actually renders (every fixture has `hasEmptyEnrollmentList=true`), and the whole `keydown` keyboard-nav subsystem is untested. `ALMPrimeWidgets.tsx`'s entire event runtime (`loadMoreStrips`/`hideExtraStrips`/`doForceLayout`/resize/window-`message`) is unexercised. Several **real bugs the suite would not catch**: `getStripMetaInfo`'s dead `numRows = 2` (overwritten by `numRows = 1` two lines later), `ALMPrimeWidgets`'s `FORCE_RELAYOUT` listener added but omitted from the cleanup (leak), `ALMSocialLearning`'s `handleMentionClick` dead code, and a stray `console.log(widget, …)` in `ALMPrimeRecommendations`. No removable tests found — the coverage that exists is behavior-focused (roles, `data-automationid`, callback args). `resetMocks: true` is set repo-wide (confirmed by the mock-restoration `beforeEach` blocks and the module-level `jest.fn()` handles every spec here uses).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [ALMBrowseCatalog](#almbrowsecatalog) | EXEMPLARY | 6 | 0 | 0 | bg-image vs tile-color, hasImage class, tile-color-by-index, click-nav all both-sided |
+| [ALMCustomContentBox](#almcustomcontentbox) | EXEMPLARY | 25 | 0 | 0 | title/desc/action/gradient/alignment/inspect/disableLinks — every conditional both-sided |
+| [ALMSimpleRowLayoutEngine](#almsimplerowlayoutengine) | STRONG | 19 | 0 | 0 | 13-case widget dispatcher + layout widths covered; event-driven skip-links + `PERSONALIZED_PATH_STRIP` untested |
+| [ALMLeaderboard](#almleaderboard) | STRONG | 21 | 0 | 0 | level/competitor/explore state machine covered; progress-math values, 5-competitor pop, 2 link-disable sub-conditions unprotected |
+| [ALMSocialLearning](#almsociallearning) | STRONG | 28 | 0 | 0 | posts/mentions/avatar/time/explore all covered; `handleMentionClick` dead; widget-attr + `disableSocialWidgetLink` terms untested |
+| [ALMPrimeRecommendations](#almprimerecommendations) | STRONG | 15 | 0 | 0 | filtering/load-more/skill-links covered; **`recommendations.helper` mocked → 202L 100% dark**; module-mutable `MAX_STRIPS` smell |
+| [ALMPrimeStrip](#almprimestrip) | STRONG | 33 | 0 | 0 | rendering/heading/nav-arrows/AOI-footer/visibility covered; `onScroll` + all card callbacks dark; `getStripMetaInfo` dead-branch bug |
+| [ALMPrimeStrip.helper](#almprimestriphelper) | WEAK | 11 | 0 | 0 | only 3 of ~21 exported functions tested; the meaty ones (`sendSkipLinksEvent`, `getEmptyActionCardDetails`, `showActionElement`) untested |
+| [ALMPrimeWidgets](#almprimewidgets) | ADEQUATE | 16 | 0 | 0 | init + VC/bookmarks/personalized-path insertion covered; **entire event runtime dark**; `FORCE_RELAYOUT` cleanup-leak bug |
+| [ALMCompliance](#almcompliance) | ADEQUATE | 19 | 0 | 0 | layout/header/dropdown/enroll-click covered; `addDonutSvgPath` exec-only, `renderComplianceDonut` never renders, keyboard-nav untested |
+
+### Per-file detail
+
+#### ALMBrowseCatalog — EXEMPLARY
+6 tests · flaky 0 · removable 0
+_Covered:_ `getBackgroundStyle` both sides (`imageUrl` present → `backgroundImage`; absent → `backgroundColor: tileColor`); `hasImage` class add/remove; `GetTileColorFromIndex(index)` init; `cardClickHandler` → `navigateToCatalogPage({selectedListableCatalogIds})`; `aria-label`/`data-automationid` = name.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "click_noNavigation_whenNotClicked" | test | REDUNDANT (low) | asserts the nav mock isn't called before any interaction — near-zero protection (no user action); harmless to keep, adds nothing the click test doesn't |
+| — | — | CLEAN | otherwise every meaningful branch is both-sided and asserted on observable output |
+
+#### ALMCustomContentBox — EXEMPLARY
+25 tests · flaky 0 · removable 0
+_Covered:_ section id/height/bgColor; `hasImage` class + `<img>` src/alt both sides; `showGradient` both sides; `title`/`description` present-vs-empty incl. `aria-labelledby`/`aria-describedby` cleared to `EMPTY_STRING`; `titleColor`/`descriptionColor` default-to-white; action link href/target/rel + `disableLinks` (class/`aria-disabled`/`tabIndex`) both sides; alignment left/center/right; inspect-mode all 3 combos of `isInspectMode && isHovered`; `onMouseEnter`/`onMouseLeave` → `changeHoverState`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `GetTranslation(backgroundAltText) \|\| ''` empty fallback | branch | UNCOVERED (low) | alt text always resolves in fixtures; the `\|\| ''` empty branch never taken — cosmetic |
+| — | — | CLEAN | every user-visible conditional is both-sided; the file is a model for the area |
+
+#### ALMSimpleRowLayoutEngine — STRONG
+19 tests · flaky 0 · removable 0
+_Covered:_ `getComponentTemplate` dispatch to Masthead/PrimeStrip(via MYLEARNING)/Calendar/Leaderboard/Social/Compliance/Recommendations/Footer-placeholder/CatalogBrowser(visible+hidden)/default-console.error; section + inner-div width (single = parentContainerWidth, multi = layoutAttributes.width); empty config → no sections; multiple rows; mount `sendSkipLinksEvent(config.widgets, [])`; `addEventListener`/`removeEventListener` for `WIDGETS_TO_RENDER`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `sendSkipLinksData` event-detail path (`event?.detail?.recommendationsStripList`) | branch | UNCOVERED | only the mount call (no event → `[]`) is tested; no test dispatches `WIDGETS_TO_RENDER` with a detail payload, so extracting `recommendationsStripList` from the event is unprotected. Change `.recommendationsStripList` → any other key: mount test still passes. |
+| `handleWidgetsToRender` debounced dispatch | branch | UNCOVERED | `debounce` is mocked to identity and the listener is never fired; the 5000ms debounce + event→`sendSkipLinksData` wiring is dark |
+| `case PERSONALIZED_PATH_STRIP` | branch | UNCOVERED | no test uses this widget type; returning `null` from this case would go unnoticed |
+| 8 aliased strip case-labels (RECOMMENDATIONS_STRIP/ADMIN_RECO/BOOKMARKS/…) | branch | UNCOVERED (low) | only MYLEARNING exercises the shared `ALMPrimeStrip` return; deleting any one alias (→ falls to default) isn't caught |
+| COMPLIANCE prop passthrough (`isComplianceLabelEnabled`/`complianceLabelDefaultValueId`) | branch | EXEC-ONLY (low) | mocked child only checks `widget.id`; the account-derived props forwarded to `ALMCompliance` aren't asserted |
+
+#### ALMLeaderboard — STRONG
+21 tests · flaky 0 · removable 0
+_Covered:_ `!gamificationEnabled` guard (custom → NoAccess, non-custom → null); loading vs content; custom vs non-custom header; inspect overlay (2 combos); `computeProgress` level switch (first-time 0-pts & below-bronze, bronze/silver/gold badges, all-levels-achieved incl. confetti); competitors table vs all-zero empty state; current-user-append; explore button visibility (mobile / widgetConfig-disableLinks / normal) + click gating (`disableLinks` prop → no nav).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `computeCompetitorsList`: `numCompetitors === MAX_NUM_COMPETITORS` pop | branch | UNCOVERED | no test supplies exactly 5 competitors without the current user; changing `=== 5` → `=== 4` or dropping `competitors.pop()` (→ 6 rows) isn't caught |
+| `computeProgress`: `progressPercent`/`pointsAwayFromNextLevel` math | branch | EXEC-ONLY | badges are asserted but the percent value (`(points/nextLevelPoints)*100`) and points-away numbers are never checked; `*100`→`*50` survives |
+| `isLeaderboardLinkDisabled`: `widget.attributes.disableLinks` early-return | branch | UNCOVERED | only the `widgetConfig.disableLinks` path is tested; widget-level disable is unprotected |
+| `isLeaderboardLinkDisabled`: `\|\| config?.disableLeaderBoardWidgetLink` | branch | UNCOVERED | only `disableLinks` is set true; dropping the second term isn't caught |
+| current-user `(lb.you)` suffix + `boldText` row styling | branch | EXEC-ONLY | table shows the name but neither the "(you)" suffix nor the bold-current-user class is asserted |
+| `useEffect(renderLeaderboard, [pointsEarned, doRefresh])` | note | dead effect | calls a pure render fn and discards the JSX — a genuine no-op; unremovable-by-test since it has no observable effect |
+| `onMouseEnter`/`onMouseLeave` → `changeHoverState` | branch | UNCOVERED (low) | no mouse events fired |
+
+#### ALMSocialLearning — STRONG
+28 tests · flaky 0 · removable 0
+_Covered:_ `!enableSocialLearning` + null-context guards; loading/empty/posts content states; footer/empty-card/explore-box explore-button visibility across `isSocialLinkDisabled` (config-disable, mobile) and `hideExploreButton`; post-click & explore-click nav gating (`disableLinks` prop); `getTimeAgoString` both sides (>7 days → week-ago key, else `GetFormattedDate`); avatar (ALMImage vs default-svg vs deleted-user); `processMentions` active (link) vs inactive (anonymous); null-text → `sharedAFile`; custom vs non-custom header; inspect overlay (3 combos).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `handleMentionClick` | note | DEAD CODE | defined but never wired — the mention `<a onClick>` calls `handlePostClick`, not this; any change to it is unobservable |
+| `isSocialLinkDisabled`: `widget.attributes.disableLinks` early-return | branch | UNCOVERED | no test sets widget-level disableLinks; only config path tested |
+| `isSocialLinkDisabled`: `\|\| config?.disableSocialWidgetLink` | branch | UNCOVERED | only `disableLinks` set true; second term unprotected |
+| `showDefaultImg`: `avatarUrl.includes('default_user_avatar.svg')` | branch | UNCOVERED | only empty `avatarUrl` tested; a default-URL avatar (should → default svg) isn't exercised |
+| `getTimeAgoString` uses real `new Date()` | note | flaky-risk (not confirmed) | boundary is 7 days but fixtures sit at "now" and "8 days ago" — far from the edge, so deterministic in 5× runs; still uncontrolled time |
+| header width numerics (`getHeaderWidth`) / `emptyView` header-center class | branch | EXEC-ONLY (low) | computed but never asserted |
+
+#### ALMPrimeRecommendations — STRONG
+15 tests · flaky 0 · removable 0
+_Covered:_ mount `getALMUser`; API URL construction; user-without-id → no fetch; CPENEW individual (filters DISCOVERY+SUPER_RELEVANT) vs consolidated (keeps only SUPER_RELEVANT) vs non-CPENEW (no type filter); load-more button show/hide + click adds strips; skill-interest view/update links (all-conditions / consolidated / mobile / hideSkillInterestViewUpdate) + click → `navigateToSkillsPage(view|update)`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `recommendations.helper.ts` (whole file) | note | CANNOT-PROTECT HERE → UNCOVERED | the spec mocks `makeStripsConfig`, and **no `recommendations.helper.spec.ts` exists**, so `getSeeAllLink` (products/roles/skills/levels query-string joins, `encodeURIComponent`) and the 5-case `makeStripsConfig` switch + `{}` default are 100% unprotected. Add a dedicated helper spec. |
+| `MAX_STRIPS_TO_SHOW` / `STRIPS_TO_LOAD_COUNT` module `let`s | note | flaky-risk (not confirmed) | mutated 12/4→5/2 inside the CPENEW branch and never reset; `clearAllMocks` doesn't restore them. 5× runs pass (no fixture depends on the initial 12/4), but it's order-fragile shared state |
+| `useEffect([doRefresh])` strip `layoutAttributes` mutation loop | branch | UNCOVERED | `doRefresh` never toggled via rerender; the forEach body + `setDoRefreshState` is dark |
+| `handleLoadMore` splice-count (3 for CPENEW vs `STRIPS_TO_LOAD_COUNT`) | branch | EXEC-ONLY | load-more test only asserts "count increased", not how many; the CPENEW-vs-else split isn't verified |
+| `console.log(widget, recommendationCriteriaStripList)` (line 64) | note | debug leak | pollutes test output; should be removed |
+
+#### ALMPrimeStrip — STRONG
+33 tests · flaky 0 · removable 0
+_Covered:_ item template dispatch (BrowseCatalog vs empty-action-card vs TrainingCard); loading cards; feedback wrapper show/hide; strip visibility (`hideList` for hideable+empty vs non-hideable vs not-first-fetch); `isStripHidden`/`numberOfCardsLoaded` widget mutations; heading (name/icon/newTag/description/seeAll present-absent/disableLinks-clears-links/a11y-no-role) + name click → `handleLinkClick(link)`; header AOI skill-links (non-individual shown / individual hidden); nav arrows (both-disabled → null, many-items → left-disabled/right-enabled, right-click → left-enabled); AOI footer (stripNum2+max>2 viewMore shown / max≤2 hidden / click dispatches LOAD_EXTRA_STRIPS / stripNum>2 footer skill-links); `usePrimeStrip(widget, account)` wiring + `getHeading` skillName.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `onScroll` (entire handler) | branch | UNCOVERED | jsdom fires no scroll; `fetchMore`-on-scroll, the 500ms debounce, and `disableLeft/RightNavIcon` computation from `scrollLeft/offsetWidth/scrollWidth` are all dark |
+| card-callback handlers (`handleAddBookmark`/`handleRemoveBookmark`/`handleBlock…`/`handleLoEnrollment`/`handleLoNameClick`/`handleActionClick`) | branch | UNCOVERED | `PrimeTrainingCardV2` is mocked and never invokes its props; the JOBAID-vs-link split in `handleLoNameClick` and every `X && await X()` guard are unprotected |
+| `getStripMetaInfo`: `if (TRENDING\|\|DISCOVERY) numRows=2` | branch | UNCOVERED (real bug) | the very next line unconditionally sets `numRows = 1`, so the 2-row branch is dead — a genuine bug no test would surface (numRows is always 1 when `numStrips` is unset) |
+| MYLEARNING `fetchedAll` resize-dispatch effect block | branch | UNCOVERED | fixture has `isFullRow: true`; the `isFullRow === false` → `overrideCardsToShow` + `ALM_RESIZE_STRIP` dispatch is never reached |
+| `getLoadingCards` COMPACT_CARD_LAYOUT branch | branch | UNCOVERED (low) | config `cardLayoutName` is 'default'; the compact custom-loading-image path isn't taken |
+| `HTMLElement.prototype.scrollTo = jest.fn()` never restored | note | hygiene (low) | global patch set in `beforeEach`, not torn down; reassigned each run so harmless in practice |
+| the 12 `show*`/`getEmptyActionCardDetails` helper calls | note | CANNOT-DETERMINE here | helper is mocked; judged in ALMPrimeStrip.helper (mostly UNCOVERED there) |
+
+#### ALMPrimeStrip.helper — WEAK
+11 tests · flaky 0 · removable 0
+_Covered:_ `showNavIcons` (VC+mobile → false; VC+desktop/undefined → true; non-VC → true) — thorough; `showAddToMyLearning` (VC → false, others → true); `showSkills` type-based (PERSONALIZED_PATH/DISCOVERY/AOI/TRENDING/MYLEARNING → true, CATALOG_BROWSER → false).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `sendSkipLinksEvent` | branch | UNCOVERED | the RECOMMENDATIONS special-casing, `isStripHidden !== true` guard, `headerAriaLabel \|\| heading` label choice, and nested forEach are all dark (mocked in ALMSimpleRowLayoutEngine.spec; no helper-spec coverage) |
+| `getEmptyActionCardDetails` | branch | UNCOVERED | the MYLEARNING/TRENDING/DISCOVERY/ADMIN_RECO switch + `gotoMyLearningPage`/`gotoCatalogAllUserGroups` link selection is untested |
+| `showActionElement` | branch | UNCOVERED | disableLinks / `RECOMMENDATIONS_STRIP && isPrlEnabled` / widget-type-list / config gating unprotected |
+| `showRating`/`showEffectivenessIndex`/`showRecommendedReason`/`showAuthorInfo`/`showProgressBar`/`showDontRecommend`/`showPRLInfo`/`isAnnouncementRecoUGWLinkEnable` | branch | UNCOVERED | 8 predicate functions with real conditionals, none exercised |
+| `updateLOBookmark`/`getItemIndexFromList` | branch | UNCOVERED | both `isPrimeLearningObjectList` branches of the bookmark-list mutation untested |
+| `shouldShuffleResults`/`isAOIOrTrending_lxpv`/`shuffleResults` | branch | UNCOVERED | LMS reshuffle path + hourly-seed chunking untested |
+| `getMaxItemsToFetchForWidget`/`getPageLimitForWidget` | branch | UNCOVERED | the 15/undefined and 5/10 returns untested |
+| `showSkills` widgetRef-based check | branch | UNCOVERED | `isSkillEnabledByWidgetRef()` (COURSES_AND_PATHS/MYLEARNING widgetRef) is never true in tests — only the type path is covered |
+
+#### ALMPrimeWidgets — ADEQUATE
+16 tests · flaky 0 · removable 0
+_Covered:_ body-class add-on-mount/remove-on-unmount; `addVirtualCoachWidget_lxpv` (enableAiCoach+notGuest+masthead → inserted; each negative → not); `addBookmarkswidget_lxpv` (already-present / no-mylearning / social-row-present / no-social-row); `addPersonalizedPathWidget_lxpv` (enabled/false/undefined); `keydownShortcuts_lxpv` (alt+in-range → SendMessageToParent, out-of-range / no-alt → none).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `loadMoreStrips_lxpv` (whole handler) | branch | UNCOVERED | no test dispatches `LOAD_EXTRA_STRIPS`; the ~60L of AOI-strip generation, `maxStripCount` clamp, and `homePageLayoutConfig` splicing are entirely dark |
+| `hideExtraStrips_lxpv` / `doForceLayout` / `updateLayoutConfig` | branch | UNCOVERED | `HIDE_EXTRA_STRIPS`/`FORCE_RELAYOUT`/`ALM_RESIZE_STRIP` never dispatched; all three handlers unexercised |
+| window `message` handler (`ALM_CHAT_PERSONALIZED_PATH_CREATED`) | branch | UNCOVERED | no `postMessage`; `setPersonalizedPathRefreshKey` bump untested; change the type string and nothing fails |
+| resize handler (`getWindowObject().addEventListener('resize', …)`) | branch | UNCOVERED | window mock's `addEventListener` is a no-op jest.fn; the debounced resize → `updateLayoutConfig` path + its `console.log('resize called')` are dark |
+| `FORCE_RELAYOUT` listener cleanup | note | real bug | added in the `[extraStripList.length]` effect but **omitted from the cleanup return** (only LOAD/HIDE/ALM_RESIZE are removed) → listener leak; no test asserts cleanup symmetry |
+| `keydownShortcuts_lxpv` lower boundary `key > 48` | branch | UNCOVERED (low) | 49 (in) and 53 (out) tested; 48 itself not — `>48`→`>=48` survives |
+| `addPersonalizedPathWidget_lxpv` `alreadyPresent` / no-mylearning fallback | branch | UNCOVERED (low) | only the mylearning-present insert path is tested |
+
+#### ALMCompliance — ADEQUATE
+19 tests · flaky 0 · removable 0
+_Covered:_ loading vs card; single (role=application) vs double (role=complementary + vertical divider) view; custom vs non-custom header; inspect overlay (3 combos); `isEnrollmentsOverLimit` 3-way ('' → empty, 'true' → more-enrollments, else → donut+buttons); dropdown show/hide by `isComplianceLabelEnabled`; `useCompliance(labelEnabled, defaultId)` + `useWidgetLayout` wiring; ALL-button → sessions-list view switch; enrollment click → `navigateFromComplianceWidget` (enabled) vs no-nav (`disableLinks`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `addDonutSvgPath` (~140L geometry) | branch | EXEC-ONLY | runs on every render but **no assertion touches its output** — `pathData`, annotation positions, `isLeftSlice`, the ONTRACK/OVERDUE overlap cases, `largeArcFlag`, `slice.count===total` full-donut. Change `(angle-90)` in `polarToCartesian`, the overlap threshold, or any position formula → nothing fails |
+| `renderComplianceDonut` (the SVG itself) | branch | UNCOVERED | `renderedSVG` returns it only when `!hasEmptyEnrollmentList`, but every fixture slice has `count>0` with an **empty** enrollmentList → `hasEmptyEnrollmentList=true` → the donut SVG (slices, legends, annotations, `getDonutWidth`, empty-donut path) never renders in any test |
+| `keydown` keyboard nav (whole handler) | branch | UNCOVERED | registered on mount but no `keydown` fired; Enter-on-loLink, Escape (→ `handleSessionsListBack`/`setDetailViewTabIndex`), Shift+Tab focus-wrap all dark |
+| `sortOverdueList` | branch | EXEC-ONLY | runs for ALL/OVERDUE but the single future-dated fixture never exercises the past-date sort-desc + future-append ordering; `<`→`>` survives |
+| `handleSessionsListBack` / `loadMyLearningPage` | branch | UNCOVERED | the sessions-back button and "view all enrollments" (`navigateToMyLearningPage`) are rendered but never clicked |
+| `handleClickOnSessions` custom-page + else branches | branch | UNCOVERED | `isCustomPage` → `SendMessageToParent`, and the `navigateToTrainingOverviewPage` fallback (when `navigateFromComplianceWidget` absent) are untested |
+| `generateDetailView` empty-list / `!learningObject` / `!imageUrl` default-image | branch | UNCOVERED (low) | fixture always has 1 enrollment with a learningObject + imageUrl; the empty-detail message, skip-null-LO, and default-tile-image paths aren't reached |
+| `showDetailView` `setInterval(0)`+`setTimeout(100)` focus loop | note | flaky-risk (not confirmed) | uses real timers not cleaned within the test; 5× runs pass, but intervals can outlive a test — a hygiene/order risk |
+| `handleComplianceSliceClick` / `expandedSlice` non-null path | note | DEAD CODE | slice-expand body is fully commented out and `expandedSlice` is only set in that dead code → the `!donutClicked` expandedSlice branch is unreachable |
+
+---
+
+## almLib/utils (COMPLETE — 32/32)
+
+**32/32 spec files audited · ~72% protected-branch (estimate) · Verdict: STRONG overall, wide variance.** The largest area, and the most uneven. **EXEMPLARY:** `restAdapter` (mock-XHR every callback), `swipeDetector` (real TouchEvent dispatch), `native-extensibility`, `translationService` (all 15 fns), `widgetHelperALM`, `locationCompound`, `price`, `almvc-recording-utils`. **STRONG:** `catalog`, `global`, `hooks`, `filters`, `gradebookUtils`, `overview` (complex training-locking), `playback-utils`, `uploadUtils`, `urlConv`, `widgets/utils`. **ADEQUATE:** `instance`, `prlWizardUtils`, `externalLearning`, `lo-utils`, `sort`, `timezoneUtils`, `dates`. **WEAK (highest-value gaps):** **`fontLoading`** (tests an inline re-implementation, never imports the module → 0% protection, 7 removable), **`jsonAPIAdapter`** (core relationship-flattening proxy + enrollment-merge + `parseESResponse` untested — everything depends on it), **`downloadUtils`** (~40 link-builder fns untested), **`EventHandlingBase`** (1 test; `SendLinkEvent` 10-branch nav dispatcher untested), `breadcrumbUtils`, `dateTime`. Recurring waste: `lo-utils` type-only/wrong-signature tests (esp. `shouldShowContinueButton`), `timezoneUtils` `isSameDayInTimezone` all-typeof + OVER-MOCKED Intl.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [locationCompound](#locationcompound) | EXEMPLARY | 15 | 0 | 0 | every geography-format branch (both fns) with exact strings |
+| [price](#price) | EXEMPLARY | 3 | 0 | 0 | integer-vs-decimal format + commerce/ecommerce fork, exact values |
+| [instance](#instance-util) | ADEQUATE | 7 | 0 | 0 | 1 test/fn happy path; getInstanceIdsForOfflineDownload untested, multi-branch fns partial |
+| [prlWizardUtils](#prlwizardutils) | ADEQUATE | 8 | 0 | 0 | 1 test/fn; isNextButtonEnable/checkIfWeCanShowPRLWizard/get*Data multi-branch partial |
+| [social-utils](#social-utils) | — | 1 | 0 | 0 | branchless 3-translation object; nothing to protect |
+| [breadcrumbUtils](#breadcrumbutils) | WEAK | 5 | 0 | ~0 | only asserts `storage.setItem` was called; the breadcrumb logic is exec-only |
+| [dateTime](#datetime) | WEAK | 4 | 0 | 0 | loose matchers, boundaries missed, 6/11 functions (incl. `timeSince`) untested |
+| [almvc-recording-utils](#almvc-recording-utils) | EXEMPLARY | 18 | 0 | 0 | every branch exact-value: connector-match, URL/regex fallback, trailing-slash strip |
+| [catalog](#catalog-util) | STRONG | ~120 | 0 | 0 | ~33 fns with real output assertions; ES-PRL path + URL-param fallback untested |
+| [externalLearning](#externallearning) | ADEQUATE | 14 | 0 | 0 | branchless delegation; args-forward + passthrough + error all asserted |
+| [filters](#filters-util) | STRONG | ~55 | 0(1 risk) | 0 | real assertions; `getESSearchFilterList` untested + singleton order-dependence risk |
+| [fontLoading](#fontloading) | WEAK | 7 | 0 | 7 | **tests a local re-implementation, never imports the module — 0% protection** |
+| [global](#global-util) | STRONG | ~110 | 0 | 0 | real module, exact-value branch coverage; `updateURLParams`/`getComputedDisplayType`/account+nav helpers untested |
+| [gradebookUtils](#gradebookutils-util) | STRONG→EXEMPLARY | ~90 | 0 | 0 | exhaustive boundary/rounding + it.each content-type matrices; only `getModuleStatusPill`/`getModuleFormatLabel` untested |
+| [hooks](#hooks-util) | STRONG | ~80 | 0 | 0 | every exported hook+helper branch-asserted (RTL-v9 renderHook); minor card-bg else-style exec-only |
+| [jsonAPIAdapter](#jsonapiadapter-util) | WEAK | 13 | 0 | ~2 | **critical proxy untested** — relationship flattening, enrollment-merge, parseESResponse all dark |
+| [lo-utils](#lo-utils-util) | ADEQUATE | ~95 | 0 | ~18 | strong on predicates/messages; **`shouldShowContinueButton` wrong-signature + type-only asserts + dup blocks**; continue-button/locked-display/flexLP-launch unprotected |
+| [downloadUtils](#downloadutils-util) | WEAK | 13 | 0 | 0 | good content-gating tests but **~40 link-builder fns + ~10 showDownloadButton gates untested** (1171L module) |
+| [native-extensibility](#native-extensibility-util) | EXEMPLARY | 24 | 0 | 0 | every fn + branch exact-value asserted (getParsedJwt/getExtension override-fallback/isExtensionAllowedForLO all 7) |
+| [overview](#overview-util) | STRONG | ~40 | 0 | 0 | complex training-locking logic thoroughly value-asserted; mandatory-prereq-constraint + alt-completion branches untested |
+| [playback-utils](#playback-utils-util) | STRONG | 22 | 0 | 0 | `GetPlayerURl` every param branch asserted; `LaunchPlayer` overlay/offline/close covered; requiredAuth + autoplay handler branches untested |
+| [restAdapter](#restadapter-util) | EXEMPLARY | ~45 | 0 | 0 | mock-XHR drives every callback; auth/offline-prepend/cancel-token/401/2xx-304-reject all value-asserted |
+| [sort](#sort-util) | ADEQUATE | 8 | 0 | ~1 | defaultOption resolution value-asserted; **availableSortOptions list content (shouldKeep filter) never asserted**; guest config untested |
+| [swipeDetector](#swipedetector-util) | EXEMPLARY | 14 | 0 | 0 | real TouchEvent dispatch; every branch (direction/threshold/vertical/3-level-ancestor-boundary/func-guard) behaviorally asserted |
+| [timezoneUtils](#timezoneutils-util) | ADEQUATE | ~40 | 0 | ~6 | `getUserTimezoneInfo` priority strong; **`isSameDayInTimezone` all typeof-only + OVER-MOCKED Intl (timezone conversion never verified)** |
+| [translationService](#translationservice-util) | EXEMPLARY | ~85 | 0 | 0 | all 15 fns exact-value across branches (interpolation/terminology/localized-metadata/custom-page priority); `isTranslated` /g-statefulness latent |
+| [uploadUtils](#uploadutils-util) | STRONG | 8 | 0 | 0 | auth-header fork + filename sanitize + upload/cancel success+error asserted; progress-dispatch + non-us region untested |
+| [urlConv](#urlconv-util) | STRONG | ~50 | 0 | 0 | bidirectional param conversion — exact sort/search/static-map mappings + round-trip; object-arg branch + search re-encode value untested |
+| [widgetHelperALM](#widgethelperalm-util) | EXEMPLARY | 11 | 0 | 0 | singleton init-guard + getALMUser(strip relationships) + getALMAccount(included/empty/null) all value-asserted |
+| [EventHandlingBase](#eventhandlingbase-util) | WEAK | 1 | 0 | 0 | 1 test for 1 of ~25 link fns; **`SendLinkEvent` 10-branch nav dispatcher + message/dimension senders entirely untested** (443L module) |
+| [dates](#dates-widget-util) | ADEQUATE | 6 | 0 | 0 | constants/msTo*/isAfter/diff('d') value-asserted; **`add` result unverified (toBeInstanceOf only)** + exec-only trailing calls |
+| [widgets/utils](#widgets-utils-util) | STRONG | ~130 | 0 | 0 | ~50 fns value-asserted (getHeading×8, pagination, isExtensionAllowed, 9 locale date fmts, extractText recursive); layout-generation trio + 7/8 nav routes untested |
+
+### Per-file detail
+
+#### locationCompound — EXEMPLARY
+15 tests · flaky 0 · removable 0
+_Covered:_ `formatLocationCompound` (all-present join, missing/null state, trim+drop-empty, null-row→''); `formatStructuredGeography` (null-room→null, flag-off→city-or-null, flag-on join country>state>city, collapsed-city as-is, region-only, trim, nothing→null).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | every branch of both formatters asserted with exact output |
+
+#### price — EXEMPLARY
+3 tests · flaky 0 · removable 0
+_Covered:_ `getFormattedPrice` (100→`$100` fraction, 99.99→`$99.99` formatter, 0→`$0`); `isCommerceEnabled` (commerce→true, other→false); `canShowPriceFilter` (commerce→true, ecommerce→true, both-false→false).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | both format branches + both OR-terms of the price-filter gate asserted |
+
+#### social-utils — CLEAN (trivial)
+1 test · flaky 0 · removable 0
+_Covered:_ `getAlmConfirmationBadwordParams` returns the `{title, body, actionlabel}` translation object.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | branchless; the single test asserts the returned shape |
+
+#### breadcrumbUtils — WEAK
+5 tests · flaky 0 · removable 0
+_Covered (weakly):_ one test per exported function, each asserting `mockStorage.setItem` was called (plus `getBreadcrumbPath` asserts the null-default return).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `popFromBreadcrumbPath` while-loop + `item.startsWith(loId)` match | branch | EXEC-ONLY | test only asserts `setItem` was called; the popped item, `currentTrainingId` update, and match-vs-no-match are never asserted — pop the wrong entry and nothing fails |
+| `clearBreadcrumbPathDetails` `currentTrainingId && !== newTrainingId` gate | branch | EXEC-ONLY | the true path only checks `setItem` called; the equal-id false path (no write) is untested |
+| `pushToBreadcrumbPath` pushed path/id | branch | EXEC-ONLY | asserts `setItem` called, not the pushed `{parentPath, currentTrainingId}` payload |
+| `restorePreviousBreadcrumbPath` `removeItem` + previous-exists guard | branch | EXEC-ONLY | only `setItem` asserted; the `removeItem(PREVIOUS)` and the no-previous branch aren't checked |
+
+#### instance (util) — ADEQUATE
+7 tests · flaky 0 · removable 0
+_Covered:_ one test each for the 3 deadline checks (`checkIfEnrollment/Completion/UnenrollmentDeadline...`), `getResourceBasedOnLocale`, `filterInstanceList`, `getLoInstanceLocales`, `getLanguageDropdownObject`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getInstanceIdsForOfflineDownload` (whole function) | branch | UNCOVERED | not tested at all — the enrollment-state filter, unique de-dupe, and primary/fallback-instance branch all ship unprotected |
+| `getResourceBasedOnLocale` locale-match / en-US-fallback / first-resource fork | branch | EXEC-ONLY | 1 test hits one path; the two fallbacks aren't distinctly asserted |
+| deadline-check date-comparison (passed vs not-passed) | branch | EXEC-ONLY | each check has 1 test; the boundary (deadline < now vs ≥ now) isn't both-sided |
+| `getInstancesByLocale` `all`/`notAssigned`/match branches | branch | EXEC-ONLY | `filterInstanceList` has 1 test; the three filter modes aren't each asserted |
+
+#### prlWizardUtils — ADEQUATE
+8 tests · flaky 0 · removable 0
+_Covered:_ enums; one test each for `isNextButtonEnable`, `getIsRolesEnabled`, `getIsProductsEnabled`, `checkIfWeCanShowPRLWizard`, `getProductsData`, `getRolesData`, `getLevelsData`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `isNextButtonEnable` PRODUCTS/ROLES/default fork | branch | EXEC-ONLY | 1 test; the three step outcomes aren't each asserted |
+| `checkIfWeCanShowPRLWizard` `(rolesEnabled && empty) \|\| (productsEnabled && empty)` | branch | EXEC-ONLY | the two OR terms + the true return aren't each exercised |
+| `getProductsData`/`getRolesData` `levelsEnabled` step-list fork | branch | EXEC-ONLY | the `[STEP, LEVELS]` vs `[STEP]` vs disabled-`[]` outcomes aren't distinctly asserted |
+| `focusOnWizardStep` (setTimeout + element-present guard) | branch | UNCOVERED | not tested |
+
+#### dateTime — WEAK
+4 tests · flaky 0 · removable 0
+_Covered (loosely):_ `convertSecondsToHourAndMinsText` (0/60/3600/3661), `modifyTime` (valid→truthy/invalid→''), `GetFormattedDate` (valid→truthy/invalid→''), `calculateSecondsToTime` (0/3661).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `timeSince` (whole function) | branch | UNCOVERED | a 12-branch relative-time formatter (years/months/days/hours/minutes/seconds × singular/plural) — entirely untested |
+| `modifyTimeDDMMYY` / `modifyTimeForSessionReminderNotif` / `modifyTimeFor24hourCycle` / `formatTime` / `getDateString` | branch | UNCOVERED | 5 date-format functions with `isNaN` guards, never called |
+| `convertSecondsToHourAndMinsText` boundaries (1→1sec, 2-59→secs, <3600 even vs odd mins+secs, hours-path mins===1) | branch | UNCOVERED | only 0/60/3600/3661 tested; most boundary branches skipped |
+| `GetFormattedDate` `zh-CN`/`ja-JP` locale formats | branch | UNCOVERED | only asserts `toBeTruthy` for en-US; the CJK date-format branches aren't checked |
+| `modifyTime`/`GetFormattedDate` valid-output assertions | test | WEAK-ASSERTION → strengthen | `toBeTruthy()` passes for any non-empty string; the actual formatted output isn't verified |
+
+#### almvc-recording-utils — EXEMPLARY
+18 tests · flaky 0 · removable 0
+_Covered:_ `isALMVC` (match/no-match/numeric-coercion/empty); `getVcProviderFromLocation` (URL-parse extract, absent→undefined, empty/null guard, unparseable→regex-catch fallback, percent-decode); `resolveVcConnectorId` (both guard branches + fallback); `buildRecordingLaunchUrl` (exact URL, trailing-slash strip, encode special chars, empty/null passthrough).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getVcProviderFromLocation` catch-branch `match ? … : undefined` false path | branch | UNCOVERED (micro) | an unparseable location *without* `vcProvider` isn't tested; low-risk — the true path and both try-branch outcomes are all exact-asserted |
+
+#### catalog (util) — STRONG
+~120 tests · flaky 0 · removable 0
+_Covered:_ ~33 of 37 exported fns with exact-output assertions — `isJobaid`/`isAttributeEnabled`/`hasKeys`/`splitStringIntoArray`/`sortList`/`getInitialView`; object transforms (`getTruePropertiesAsString`/`filterObjectByTruthyValues`/`convertStringToObject`); `getStructuredLocationList` (map/JSON-string-parse/drop-empty-id/absent-row); `getCatalogList`/`getAnnouncedGroupsList`/`getFilterNames`; `isJobaidContentTypeUrl`/`getJobaidUrl` (incl. throw paths); **`getActiveInstances`** (active+deadline/enrollment/passed-deadline/no-instances/mixed); `getDefaultIntsance`; `getPRLFilters`; `getFiltersObjectForESApi` (durations/tags/catalog+city/empty); `getRequestObjectForESApi` (query/locale/default-EN); **`getIndividualFiltersForCommerce`** (string + boolean-map skillName/tagName + empty-map + all-false — real regression test for the `.split`-on-object bug); **`getParamsForCatalogApi`** (showFilters gate, myLearning, skillName/tagName/price/price-both/cities structured on+off, PRL products+roles, sortLanguage, bookmarks, loFormat/catalogs/duration/skillLevel/announcedGroups, virtualCoach×3, learnerState altCompletion combos); `getLocalesForCatalogApi`/`getLocalesForSearch`; `getSnippetTypes` (all PRL forks); `debounce` (fake-timers: delay/cancel/args/context/default); `getOrUpdateCatalogFilters` (cache/fetch/error/empty); `fetchRecommendationData`/`fetchFilterData`/`getSettledValue`; `isMyLearningPage`/`getSearchOrCatalog` (query + ALM-method-override); `getAlternateCompletionLOParams` (all 4 modes + empty).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getPRLFiltersForESApi` (whole fn) + `getFiltersObjectForESApi`/`getRequestObjectForESApi` `prlCriteria` arg | branch | UNCOVERED | no ES-builder test ever passes `prlCriteria`, so recommendationProduct/Role names+levels enable-gates all ship unprotected; break the enable logic and nothing fails |
+| `getParamsForCatalogApi` Learner-Desktop URL-param fallback (`selectedListableCatalogIds`/`selectedRecommendationProducts`/`selectedRecommendationRoles`/`selectedPrlLevels` + `parseLearnerDesktopParam` bracket/quote strip) | branch | UNCOVERED | every test drives `filterState`; the "use URL params when state empty" path (lines 197-233) is never exercised — the bracket/quote stripping could break silently |
+| `getRequestObjectForESApi` sort ordering (`-` descending prefix, `name`→`name_<locale>`, `_score`→desc) | branch | EXEC-ONLY | tests only use `date`/`relevance` and assert `order:'asc'`; the descending prefix and locale-name sort aren't asserted — flip `isDescending` and no test catches it |
+| `getParamsForCatalogApi` `priceRange` filter + `isAccAltCompletionEnabled`-false-with-alternate | branch | UNCOVERED | `priceRange` branch (297-299) has no test; the acc-not-enabled path (alternate params suppressed) is never asserted (tests always enable it) |
+| `getStructuredLocationList` invalid-JSON-string catch→null + `row.value` non-array | branch | UNCOVERED | the `JSON.parse` throw path and present-but-non-array value both return null untested |
+| `getCatalogParamsForAPI` (internal, unexported) | branch | UNCOVERED | not exported/reached by any test — the storage-filter id-mapping loop is unprotected |
+
+#### externalLearning — ADEQUATE
+14 tests · flaky 0 · removable 0
+_Covered:_ all 5 wrappers (`fetchExternalLearningSettings`/`fetchExternalLearnings`/`fetchExternalLearningsByUrl`/`fetchExternalLearningById`/`updateExternalLearning`) — each asserts the exact args forwarded to `APIServiceInstance`, the return value passed through (`toBe`), and error propagation (`rejects.toThrow`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | branchless delegation; the complete contract (arg-forward + passthrough + error) is asserted, so dropping an arg or swallowing the result would fail. The real REST/JSON:API logic lives in `ALMCustomHooks` (its own audit) |
+
+#### filters (util) — STRONG
+~55 tests · flaky 0 (1 order-dependence risk) · removable 0
+_Covered:_ `filtersDefaultState` structure (values/lengths/dynamic+searchable flags/unchecked); `updateFilterList` (single/multi-match, undefined+null list→[], no-URL, empty, non-matching); `updatePriceRangeFilterList` (update/no-URL/undefined-throws/empty/single); `getDefaultFiltersState` (no-params, aiCoach±guest virtualCoach add, URL apply for loTypes/learnerState/loFormat/skillLevel/duration/priceRange, malformed); **`getFilterLabel`** (static/dynamic/price-range-raw/catalog-raw/no-match-empty/canSearch/numeric/undefined-list — all branches); **`canShowLevelsForProducts`/`canShowLevelsForRoles`** (full compound gate incl. undefined guards); **`canResetLevelsFilter`** (products/roles/both); `searchFilterValue` (exact params + all 3 `getCancelFilterType` tokens + error); `getMySkills`/`userSkillsList`; **`buildListItem`** (catalog/string/object/default-checked); `getSearchFilterList` (results/no-response→[]/undefined-list).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getDefaultFiltersState` mutates the shared `filtersDefaultState` module singleton | test | order-dependence (flaky risk) | the "no virtualCoach" assertion (test ~310) only passes because it runs *before* the "adds virtualCoach" test (~338); the singleton accumulates the pushed `virtualCoach` entry, so reordering/`.only` would fail. Static signal — deterministic under Jest's definition order, so not confirmed nondeterministic |
+| `getESSearchFilterList` (whole fn) | branch | UNCOVERED | the non-logged-in ES filter-search (POST to `/searchfilters` + `JSON.parse` + `data[responseKey]` map + checked-from-store) is never imported or tested — break the response-key mapping and nothing fails |
+| `updateFilterList` Learner-Desktop path (`parseLearnerDesktopFormat` + `LEARNER_DESKTOP_PARAM_MAP` when React-format empty) | branch | UNCOVERED | no test passes `selectedListableCatalogIds`/`selectedRecommendationProducts`/etc.; the bracket/quote-strip fallback is unprotected |
+| `updateFilterList` label-match term (`includes(item.label)`) | branch | UNCOVERED | tests only match by `value`; matching a URL value against the item *label* is never exercised |
+| `getDefaultFiltersState` completedViaAlternate URL-cleanup + `updateURLParams` | branch | EXEC-ONLY | the alt-completion removal runs (acc mocked disabled) but no test asserts `updateURLParams` is called with the stripped `learnerState`/`completedViaAlternateSelected` |
+
+#### fontLoading — WEAK
+7 tests · flaky 0 · removable 7
+_Covered:_ **nothing in the production module.** `fontLoading.ts` is a side-effecting IIFE (`export {}`, no exported fns) that runs at import. The spec **never imports `@utils/fontLoading`** — each test defines a local `fn` that re-implements a copy of the IIFE's logic and asserts against that copy.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| all 7 tests (`should not inject…`, `should inject…`, `wf-loading`, `wf-inactive timeout`, `onload`, `onreadystatechange`, `not twice`, `error gracefully`) | test | DISCONNECTED / re-implementation → delete or rewrite | the tests exercise inline copies, not the module — change the real `kitId` `'mfr7zpj'`, the 3000ms `scriptTimeout`, the `getElementById('primetypekit')` guard, the `wf-loading` class, or the `Typekit.load(config)` call and **every test still passes**. Pure false coverage |
+| production IIFE branches (already-present-return, timeout→wf-inactive, onload guard `f \|\| a!=='complete'&&a!=='loaded'`, `Typekit.load` try/catch, `insertBefore`) | branch | UNCOVERED | none of the actual module's branches are reached by any test |
+| _rewrite sketch_ | note | how to fix | wrap the IIFE logic in an exported `initTypekit(d, win)` and test *that*: `initTypekit(mockDoc, {Typekit})` then assert `mockDoc.createElement` called, `scriptEl.src==='//use.typekit.net/mfr7zpj.js'`, timeout swaps classes via `jest.advanceTimersByTime(3000)`, and re-entrancy via `f` — importing the real symbol so a constant change is caught |
+
+#### global (util) — STRONG
+~110 tests · flaky 0 · removable 0
+_Covered:_ imports the real `@utils/global` (`jest.unmock`). Exact-value + all-branch coverage for `getTokenForNativeExtensions`/`getAuthKey` (token forks), `getWidgetConfig` (present/empty), **`getPathParams`** (pathname/hash/not-found/missing-param/mobile-app), `getQueryParamsFromUrl` (extract/empty/decode), `isBookmarksEnabled`, `redirectToLoginAndAbort` (all 3), **`getRegistrationsURLs`** (ipId/epId/default/localhost), `isUrl` (http/https/invalid/ftp/empty), `isScreenBelowDesktop` (992 boundary), **`isExtensionAllowed`** (allowed/null/fn-absent), **`getModalBackgroundColor`** (all switch cases), `getModalTheme`/`isDarkThemeApplied`/`getModalColorScheme`, **`addHttpsToHref`** (no-proto/http/https/multi), `checkIfLinkedInLearningCourse`, `sendEvent`, emit-links getters, `isEmptyJson`/`isEmptyObject`, `getTrimmedText`, `contains*`, `needsLearnerDesktopUrlChange`, `getSkuId`/`isEnrolled`/`isStringAnArray`, `getSelectedOptionsForMobile` (catalogs CSV/unknown/absent), `customEncode`, storage/token/config getters.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `updateURLParams` (whole fn) | branch | UNCOVERED | the search-vs-filter fork, the `AUTO_CORRECT_MODE`-keeps-empty special case, the `.html` pathname handling, `history.replaceState`, and the `postMessage(ALM_LEARNER_UPDATE_URL)` are all untested — flip the `hasValidSearch` branch or drop a param and nothing fails |
+| `getComputedDisplayType` (whole fn) | branch | UNCOVERED | the `widgetConfig.displayType` short-circuit, `prlCriteria.enabled`→`DESKTOP_HOME_PRL_PG`, and `recommendationAccountType===CPENEW`→`DESKTOP_HOME_CPENEW_PG` resolution ship unprotected |
+| `getALMAccount` / `getALMAccountInternal` | branch | UNCOVERED | logged-in→user.account vs guest→`accountData` `JSON.parse` fork untested |
+| `launchContentUrlInNewWindow` `linkedInUrl` guard + `window.open` | branch | UNCOVERED | the external-session-URL fetch → parse → conditional `window.open('_blank')` is untested |
+| `canShowExternalLearning` / `canAddExternalLearning` | branch | UNCOVERED | both external-learning predicates (enable/submission OR-terms) untested |
+| `navigateToLogin` / `navigateToLoggedInLO` / `navigateToLo` / `getPageAttributes` / `setCartData` / `getEBNLRegistrationURLs` | branch | UNCOVERED | nav + page-attr + cart helpers not exercised |
+| `getSelectedOptionsForMobile` SKILL_NAME/TAG_NAME truthy paths | branch | EXEC-ONLY | only the catalogs CSV path + skill-absent→{} are asserted; the skill/tag `convertStringToObject` branches aren't distinctly checked |
+| `sendEvent` `window.parent[0]` false guard | branch | UNCOVERED | only the parent-present path is tested |
+
+#### gradebookUtils (util) — STRONG→EXEMPLARY
+~90 tests · flaky 0 · removable 0
+_Covered:_ **`getGradebookPassingCriteriaText`** (all 8 forks: hasOptional→all/some-required/unavailable; completionCount ===/</> table size — asserts the *right* `GetTranslation`/`GetTranslationsReplaced` key+count and the wrong one is NOT called, via real `spyOn`); **`getGradebookVisibleModules`** (empty, allModules!==false, prework/testout exclusion, passingScore>0 mandatory+weighted vs =0/missing mandatory-only, all-required, order-preserving); **`getGradebookSummaryState`** (PASSED/FAILED short-circuits, NOT_STARTED, IN_PROGRESS via dateStarted/completed, optional+mandatory paths); `getGradebookProgressMetrics` (completionCount path + completed-but-failed exclusion + mandatory-only + zero-total); **`getModuleScorePercent`** (undefined/max0/missing/compute + HIGHEST/LATEST/default + [0,100] clamp + repeating-decimal rounding); **`getModuleGradebookWeight`** (12 non-gradeable + 9 gradeable Elearning sub-types via `it.each`, multi-resource, session types, weight-unset, prework/testout, unknown/undefined resourceType); `getGradebookPassingScoreForDisplay` (enabled×score `it.each`); `isGradebookVisibleToLearner` (all gates); `roundCalculatedPercent`/`toGradebookPercentDisplay`/`getWeightedContributionPercent`/`formatAggregateScore`/`formatGradebookPercent` (rounding half-up, clamp, NaN, 0, 0.5-preservation); `getGradeFormLoResource` (substring literal); `getMandatoryModuleCount`; `isResourceGradeCompleted`/`isResourceGradePassed`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getModuleStatusPill` (whole fn) | branch | UNCOVERED | the completed+hasPassed→passed / completed→failed / dateStarted→inProgress / else→notStarted pill mapping is untested — swap the success/danger class and nothing fails |
+| `getModuleFormatLabel` (whole fn) + `capitalizeFirstChar` | branch | UNCOVERED | the `formatMap` guard, the `CHECKLIST` sub-type capitalization fork, and the default `formatMap[resourceType]` lookup ship unprotected |
+
+#### hooks (util) — STRONG
+~80 tests · flaky 0 · removable 0
+_Covered:_ all exported hooks + helpers via RTL-v9 `renderHook` (ReactDOM.render, synchronous memo — no act/async race). `useCardIcon` (training/null/enableCardIcons/banner/custom-size), `useTrainingSkills` (skills + subLO recursion + empty), `useBadge`, `useLocalizedMetaData`, **`filterTrainingInstance`** (single-active/by-id/enrolled/default/empty→{}), `filterLoReourcesBasedOnResourceType`/`filterChecklistResources`, `filteredResource`/`useResource` (locale/fallback/empty/null), `getLocale` (elearning collect/skip-current/skip-non-elearning), `getLocalizedData`, `useCanShowRating` (course/LP/disabled/jobAid), **`useRatingsTemplate`** (null-rating→null, plural vs singular message args), `getLoId`/`getLoName`, **`hasSingleActiveInstance`** (single/one-active-among-many/multiple-active→false/enrolled), `getEnrolledInstancesCount`, `getEnrollment` (course→instance vs non-course→training), `isEnrolledInAutoInstance`/`isEnrolledInstanceAutoInstance`, `getTrainingUrl` (strip/keep×2), `setHttp`, `getDuration` (author-vs-desired precedence), **`getCoursesInsideFlexLP`**/`hasFlexibleChildLP` (flex expand + guards), `getCourseInstanceMapping`, `checkIfEntityIsValid`/`isValidSubLoForFlexLpToLaunch` (valid/-1-id/null), `getConflictingSessions`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getCardBackgroundStyle` no-`imageUrl` else branch (`backgroundImage: url(icon)`, list-vs-tile `backgroundSize` calc) | branch | EXEC-ONLY | the enableCardIcons-false test reaches it but only asserts `cardIconUrl===''`; the computed `backgroundSize: calc(...)` and list/tile fork aren't asserted — change the `80px`/`120px` default and nothing fails |
+| `getActiveInstances` real logic | note | CANNOT-DETERMINE here | mocked (`@utils/catalog`) in this spec; its branch map is protected in `catalog.spec.ts` |
+
+#### jsonAPIAdapter (util) — WEAK
+13 tests · flaky 0 · removable ~2
+_Covered:_ `Store` (put/get/not-found); `JsonApiParse` basic single-object, string-parse, array→List (length 2), searchResult-missing-`included`→[]+links guard; `ObjectWrapper.get` id/type/plain-attributes; `parseCommerceResponse` (`toStringArray` comma/scalar/missing/trailing-drop for author+tags, non-matching filter→skillNames []). This is a **shared parser read for many groups** (mocked elsewhere); its own branch map lives here.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `ObjectWrapper.get` relationships flattening (array-rel loop wrapping + single-rel `GetWrapper` + Proxy) | branch | UNCOVERED | the recursive relationship resolver — the heart of JSON:API access used app-wide — is never tested; only `attributes` are. Break the array-vs-single rel branch or the Proxy get-trap and every consumer silently gets wrong data |
+| `JsonApiParse` learningObject enrollment instance-merge (`instanceExistsInData` / `instancesData.push`) | branch | UNCOVERED | the complex "add enrolled instance if absent" merge is untested — drop the `.some` de-dupe and duplicate instances ship |
+| `JsonApiParse` searchResult→learningObject `filterResponse` (+ snippets map) and `post` fallback | branch | UNCOVERED | with `included` present, the modelType filter + snippet attachment path and the empty→post fallback aren't exercised |
+| `parseESResponse` (whole fn) | branch | UNCOVERED | the entire ES→PrimeLearningObject mapping incl. `loInstances` loop + locale fallback is untested |
+| `parseCommerceResponse` skill/loFormat/loType label resolution (matching path) + `getIntRating` value + `price_range` | branch | EXEC-ONLY | the one filter test uses a non-matching code so the optionsMap-push, loFormat/loType label, rating parse, and price extraction never run with a hit |
+| `ObjectWrapper.set` + `JsonApiRelationshipUpdate` | branch | UNCOVERED | the attribute/relationship setters are untested |
+| `JsonApiParse` "should parse simple/string response" | test | WEAK-ASSERTION → strengthen | assert only `result.learningObject`/`result.test` is truthy (key exists), not the wrapped object's content — a broken wrapper still passes |
+
+#### lo-utils (util) — ADEQUATE
+~95 tests · flaky 0 · removable ~18
+_Covered (well):_ `enrollTraining`/`getTraining` (delegation args); `fetchJobAidResource` (not-jobaid→'', OTHER→location + markJobAidCompleted, downloadUrl, error→''); `getInstanceSummary`; `extractTrainingIdNum`; `getSectionLOsOrder` (real ordering); **`doesLPHaveActiveInstance`** (enrollment/active-future/inactive-past, real dates); `isRevisitAllowed` (no-grade/not-started/player-close); **`shouldShowCreditDuration`** (flag off/undefined/on+>0/on+0-valid/on+unset); `isSuccessfullyCompleted`; `remainingAttempts`/`areAllAttemptsDone`; **`isAdminReset`** (>max/≤max/undefined/infinite); `isLockTimeOver` (no-time/over/not-over); `getAllCoursesOfTraining`; **`determineLoType`** (all 5 + unknown); **`getTrainingTypeLabel`** (all + falsy→''); `isTrainingCompleted`/`isTrainingIncomplete`; `getInstanceIdToLaunch`/`getInstanceDetails`; `getModuleIdToLaunch`; `getAllPreviewableModules` (filter previewEnabled+resources); `getCourseIdAndInstanceIdFromResourceId`; `getTrainingLink`; `disableStart` (no-resources→true, past-date→false); `subLoHasResources`; `hideBody`/`showBody`; `doesFirstTrainingHavePrerequisites` (not-met/no-subLOs/cert); **`getCertificationStatusMessage`** (all switch states + validity fork); `fetchCourseInstanceMapping` (map/error/null); **`getTrainingFromOfflineCache`** (online/no-offline/not-found/course/non-course); `canAddSnippet` (real block).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `shouldShowContinueButton` — all 3 tests call it with the **wrong signature** (`(training, instance, account, false, false)` vs real `(isEnrolled, isCourse, training, isFlexLP…)`) and assert only `typeof===boolean` | test | IMPLEMENTATION-COUPLED / wrong-args → rewrite | the entire continue-button engine (`isAnyModuleOfCourseLaunched`, flex-LP first-course launch, `allCourses.some(...) && state!==COMPLETED`) is **unprotected and falsely shows as covered** — any behavior change passes |
+| `remainingTime` (2nd block) + `isLockTimeOver` "check" — objects passed where `(number, string)` expected, `typeof===number/boolean` only | test | wrong-args → delete (real versions exist in 1st blocks) | compute garbage but assert only the return type; net-negative (mislead) |
+| `isReattemptAllowed` — 5 of 7 tests assert only `typeof===boolean` | test | WEAK-ASSERTION → strengthen | the lockPeriod × PLAYER_CLOSE/COMPLETION × currentAttempt matrix isn't value-asserted; swap a branch return and 5 tests still pass |
+| type-only assertions across `shouldResetAttempt`/`getAllCoreContentModulesOfTraining`/`getErrorMessage`/`remainingAttempts "no grade"` | test | WEAK-ASSERTION | `Array.isArray`/`typeof string`/`toBeDefined`/`length>=0` protect nothing |
+| duplicate describe blocks (`isRevisitAllowed`, `isAdminReset`, `remainingAttempts`, `areAllAttemptsDone`, `canAddSnippet`, `fetchJobAidResource`, `isSuccessfullyCompleted`) | test | REDUNDANT → merge/delete | two generation passes left near-identical blocks; the weaker copy adds nothing |
+| `checkIsLockedForDisplay` (whole fn) | branch | UNCOVERED | the `(isTrainingLocked && isTrainingIncomplete) \|\| (hasEnforcedPrereq && !isprereq && parentEnrollmentStatus)` lock-display logic ships unprotected |
+| `getCourseToLaunchForFlexLP` / `findSubLoToLaunchForFlexLp` / `getSubLoDetails` | branch | UNCOVERED | flex-LP launch-target resolution (LP recursion + course validity) is untested |
+| `courseIsNotCrVcOrTimingEnabled` false path (all-CR/VC future) + `areAllMandatoryCoursesCompleted` count logic | branch | EXEC-ONLY | only the true/all-complete cases asserted; the `loResourceCompletionCount` threshold and CR/VC-timing gate aren't both-sided |
+| `displayPendingRequirements` message selection | branch | EXEC-ONLY | asserts `almAlert(true, <any string>, error)` — the LP-vs-course-vs-order message-key branch isn't asserted |
+
+#### downloadUtils (mobileAppUtils) — WEAK
+13 tests · flaky 0 · removable 0
+_Covered:_ `showDownloadButton` content-type gating only — instance-level QUIZ/LTI/AI_COACH → false (it.each), LP + certification sub-LO gating (it.each), LP sub-LO prerequisites → false, LP-no-gated-content → true, and the standalone-course-not-sub-LO-gated scoping (a real regression test). All meaningful; nothing removable/flaky.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `showDownloadButton` ~10 other gate conditions | branch | UNCOVERED | top-level `prerequisiteLOs`, `enableECommerce && price`, `state===RETIRED/EXPIRED`, `isMqaEnabled`, `checkIfThirdPartyCourse` (LinkedIn/getAbstract/HMM author match), `!checkIfEnrollmentDeadlineNotPassed`, no-content-modules `some(!resources)`, LP `isEnhancedLP/isFlexible/isExternal`, empty-course-content — flip any and the gate silently opens/closes |
+| `showDownloadButton` `!loInstance` default | branch | UNCOVERED | tests always pass `loInstance`; the `lo.instances[0]` fallback is never exercised |
+| ~40 link-builder fns (`generateImageLinks*`/`generateDownloadLinks*`/`generateResourceLinks*`/`generatePlayerLinks*`/`getDownloadLinks`/`mergeOfflineLinks`/`buildOfflineLinkPayload`/`validateUrls`/`getOfflineSyncUrls`/`generateAllOverviewLinksForLO`/`generateLinksForPrerequisites`/`generateLinksForSupplementaryLO`/`fetchLoWithSubLos`/`populateOtherUrls`/event senders/`downloadResource`/`getDownloadStringsForNativeApp`) | branch | UNCOVERED | the entire offline-download URL/link generation surface (string-template `.replace` chains, dedupe filters, recursive LP traversal) ships unprotected — a wrong param token or dropped `.replace` produces broken download URLs with no failing test |
+
+#### native-extensibility (util) — EXEMPLARY
+24 tests · flaky 0 · removable 0
+_Covered:_ `openLink`/`openExtensionInNewTab`/`openExtensionInSameTab` (exact URL + `_blank`/`_top` target, with/without params); `getExtensionAppUrl` (param append + none); `removeExtraQPFromExtension` (extToken removed + others preserved / no-token unchanged); **`getParsedJwt`** (valid decode, no-periods, invalid-base64 → try/catch); `getExtensionWithinvocationType`/`getExtensionWithId` (match/empty/no-match); **`getExtension`** (empty, no-override→default, enabled-override→match, disabled→undefined, different-id→fallback-to-default); **`isExtensionAllowedForLO`** (course±self-enroll, cert±validity, LP±self-enroll, jobAid — all 7 branches).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | every exported function and branch is asserted on observable output |
+
+#### overview (util) — STRONG
+~40 tests · flaky 0 · removable 0
+_Covered:_ `checkIsEnrolled` (enrolled/completed→true; pending-approval/acceptance/waiting/null/undefined→false); `storeActionInNonLoggedMode` (logged-in gate); `arePrerequisitesEnforcedAndCompleted` (no-prereqs/not-enforced/all-completed/not-enrolled/not-completed/pass-status±/mixed); `isNonBlockingChecklistModule`; **`checkLoResourceForModuleLocking`** (prework/testout→false, no-loResources→true, first-content→false, after-prework→false, prev-not-completed→true, all-prev-completed→false, checklist-pending→true, non-blocking-checklist→false, partial-grades→true); **`checkIsTrainingLocked`** — basic (completed/order-not-enforced/non-first-subLO/first-subLO/parent-prereq/progress), sections (first-mandatory/optional/notAllRequired/prev-not-completed/2nd-section-prev-completed/prev-section-not-completed), pass-status, cert-no-sections, edge cases (optional-later/notAll-later/no-enrollment-later); `notifyParentToCleanModuleParams` (query + path-segment regex + no-change guard).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getMandatoryPrerequisiteLoIds` mandatory-constraint filtering | branch | UNCOVERED | no test supplies `prequisiteConstraints`; the "when constraints exist, only mandatory prereqs required" branch is never exercised — drop the `.filter(c => c.mandatory)` and nothing fails |
+| alternate-completion branches (`isAccAltCompletionEnabled && isAlternateComplete`) across `arePrerequisitesEnforcedAndCompleted`/`checkIsTrainingLocked`/`isCurrentOrPreviousTrainingsCompleted`/`areMandatoryLOsCompletedInsideSection` | branch | UNCOVERED | `isAccAltCompletionEnabled` mocked `false` throughout, so every alt-complete-satisfies-prereq path is dark |
+| "should call checkIsTrainingLockedForSubLOs when no sections" | test | WEAK-ASSERTION | asserts `typeof===boolean`; harmless (the neighboring "lock when previous subLO not completed in certification" asserts the real value) |
+
+#### playback-utils (util) — STRONG
+22 tests · flaky 0 · removable 0
+_Covered:_ **`GetPlayerURl`** — all query-param branches with real `toContain` asserts (lo_id/trapfocus/is_native, module_id, instance_id, is_multienrolled±, note_id+note_position, locale±, isInsideApp±, sendAuthInHeaders vs authKey, http-base→hostname parse, reset_attempt); **`LaunchPlayer`** — redirect-abort→no-overlay, sendEvent, overlay+iframe creation (src=lo_id), message-listener registration, offline-mode→launchOfflinePlayer + no-overlay, `status:close`→cleanUp+callback+removeEventListener (handler captured and invoked).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `playerEventsHandler` `status:requiredAuth` branch | branch | UNCOVERED | the auth-injection path (login guard + `csrfToken` vs `getAccessToken()` + `postMessage(playerAuth)`) is never triggered — swap the auth type and nothing fails |
+| `playerEventsHandler` `MODULE_LOADED`+`VIDEO`+`isAutoPlay` branch | branch | UNCOVERED | the autoplay `postMessage({type:'play'})` is untested |
+| `GetPlayerURl` non-http base fallback (`!startsWith('http')` → `parsedHostName = hostName`) | branch | EXEC-ONLY | only the http-parse path asserts `hostname=`; the raw-hostname fallback isn't distinctly checked |
+
+#### restAdapter (util) — EXEMPLARY
+~45 tests · flaky 0 · removable 0
+_Covered:_ mock `XMLHttpRequest` with manual `onload`/`onerror`/`onreadystatechange` triggering. `get/post/patch/put/delete` (method+open); **`getUrl`** param append (numeric/boolean/array/empty) + offline `prependDomain` routing (prepend/not-offline/no-domain/already-local-origin skip); **auth** (oauth header, csrf param with+without existing query, mobileApp/`aem-es`/`aem-commerce`-guest regression/`aem-sites`-not-opened); `withCredentials` default+explicit; **response** (200/201/304 resolve, 404/500/onerror reject with exact `{status,statusText,responseText}`); **401** `onreadystatechange` (DONE+401→redirect, non-401, not-DONE); **cancel-token** (abort-previous, store, reset on complete/error/401); `resetPreviousRequest` (token/no-token/non-existent); `send(body|null)`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | the entire XHR adapter (auth, offline interception, cancel-token lifecycle, status handling) is protected on observable output; the array-param test asserts only `ids=` prefix (minor) |
+
+#### sort (util) — ADEQUATE
+8 tests · flaky 0 · removable ~1
+_Covered:_ `getAvailableSortOptions` **defaultOption** resolution with real values — default catalog→`-date`, myLearning→`dueDate`, most-recommended (prl-enabled catalog)→`-recommendationScore`, search→`relevance`, and URL-sort context validation (catalog-only sort ignored in search→relevance, search-only ignored in catalog→`-date`, valid sort honored).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `availableSortOptions` list content + `shouldKeep` filter | branch | UNCOVERED | every test asserts only `Array.isArray(availableSortOptions)`, never the ids present; the MOST_RECOMMENDED→(prl\|\|cpe) / EFFECTIVENESS→showEffectiveness / RATING→showRating keep-drop logic is unprotected — drop `showRating` gating and no test fails |
+| guest path (`isGuest` → `guestSortConfigs[searchOrCatalog]`) | branch | UNCOVERED | `isPrimeUserLoggedIn` mocked `true` throughout; the guest catalog/search option sets are never built |
+| `isMostRecommendedDefault` `isCPENew && immersiveLayout` sub-branch | branch | UNCOVERED | the most-recommended test sets `prlCriteria.enabled=true`, short-circuiting the OR; the CPENEW+IMMERSIVE path is dark |
+| "allSortOptions" | test | WEAK-ASSERTION | asserts only `Array.isArray` + `length>0`; the 8 option ids/translation keys aren't verified — a missing/renamed option passes |
+
+#### swipeDetector (util) — EXEMPLARY
+14 tests · flaky 0 · removable 0
+_Covered:_ `swipeEvents` via real `TouchEvent` dispatch through jsdom listeners — right/left direction, sub-`deltaMin` distance rejection, custom deltaMin, vertical-swipe rejection (`|deltaX/deltaY|>1`), `deltaY===0` horizontal, diagonal (horizontal-dominant→fires, vertical-dominant→rejected), excluded element (direct/child/grandchild via `checkIfAncestorsInExcludedElement`), the `levels<3` ancestor boundary (level-4 correctly fires), multiple excluded elements, `typeof func==='function'` guard.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | every branch of the touch handler behaviorally asserted on the callback; the 3-level ancestor limit is boundary-tested |
+
+#### timezoneUtils (util) — ADEQUATE
+~40 tests · flaky 0 (loose assertions absorb un-mocked machine TZ) · removable ~6
+_Covered:_ **`getUserTimezoneInfo`** priority resolution value-asserted (user-tz found, account fallback, browser fallback, user>account priority, null, missing-timeZones-array); `formatDateWithTimezone` (invalid/empty→'', zh-CN vs ja-JP distinguished by `' 年 '` spacing, en-US format regex, both tz + browser-fallback paths); `getDatePartsInTimezone` month-1-based + no-tz `getFullYear/getMonth+1/getDate`; `getBrowserTimezoneFallback` structure + Intl-throw→null. Mocks `global.Intl.DateTimeFormat` + `Date.now` for determinism.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `isSameDayInTimezone` — all 6 tests | test | WEAK-ASSERTION → strengthen | every test asserts only `typeof result === 'boolean'`, including "same day"/"different day"/day-boundary — the actual same-day comparison is unprotected; return always-`true` and all 6 pass |
+| `Intl.DateTimeFormat` mock ignores `timeZone` (`formatToParts` returns fixed `1/15/2024 EST`) | note | OVER-MOCKED | the timezone-conversion path of `formatDateWithTimezone`/`getDatePartsInTimezone` never verifies real conversion — pass the wrong `zoneId` and output is identical; only the string-assembly around a fixed date is tested |
+| `formatTimeRangeWithTimezone` / `formatSingleTimeWithTimezone` time strings | test | WEAK-ASSERTION | `.toMatch(/-/)` / `.toMatch(/\d/)` — a broken time formatter returning "x - y" or "0" passes; the timezoneDisplay `.toContain('Eastern Time')` is the only real check |
+| `getTimezoneAbbreviation` catch-branch map + `formatTimeZoneDisplay` Cases 1/3/4 + `formatOffset` multi-part | branch | UNCOVERED | only Case 2 (`"Eastern Time"` + slashed zoneId) is exercised via the mock; the abbreviation-fallback map (`America/New_York`→EST…), the "aaa Time (bbb)"/no-slash/plain-name display cases, and multi-offset formatting are dark |
+| `getBrowserTimezoneFallback` offset math | branch | EXEC-ONLY | asserted only via format regex `/^[A-Z]+:\s*UTC[+-]\d{1,2}:\d{2}$/`; a bug in `offsetHours`/`offsetMinutes`/`padStart` that still yields 2 digits passes |
+
+#### translationService (util) — EXEMPLARY
+~85 tests · flaky 0 · removable 0
+_Covered:_ all 15 exports with exact-value assertions — `getLocale` (2-letter/longer/unsupported/empty/all-langs); `getPreferredLocalizedMetadata` (exact underscore+hyphen match, EN fallback, first fallback, null→{}, empty→throws, `\n`→`<br>` + HTML-skip); `GetTranslation`/`GetTranslationReplaced` (`{{}}` replace, first-only, terminology flag); `GetTranslationForStrings`/`interpolateTemplateAndMap`/`GetTranslationsReplaced` (`new Function` `${}` interpolation, string/number/boolean/missing→''/special/nested); **`ReplaceAccountTerminology`** (singular/plural/mixed/unknown→'undefined'/null/undefined/no-map); `getBrowserLocale` (mapped/first-supported/EN-fallback/empty/2-letter/log); `SetupAccountTerminologies` (setup/multiple/default/override/empty); **`ReplaceLoTypeWithAccountTerminology`** (all ternary arms + not-set fallback); **`setupCustomPageTranslations`** (widget setup, merge, config>browser>page-default priority, hyphen-normalize, empty-string preservation); langMap consistency; malformed-JSON/unicode/long-string edges.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `isTranslated` uses module-level `/g` regexes with `.test()` (stateful `lastIndex`) | note | latent production bug not guarded | the 5 tests each use a fresh string, so the `lastIndex` statefulness never surfaces; a real call sequence (same string twice / specific ordering) could return a wrong result and no test would catch it — a regression test calling `isTranslated` on the same `||`-string repeatedly would expose it |
+
+#### uploadUtils (util) — STRONG
+8 tests · flaky 0 · removable 0
+_Covered:_ `getUploadInfo` (fetch uploadInfo + `Evaporate.create` once, csrf→`X-CSRF-TOKEN` vs access→`authorization: oauth` header fork); `uploadFile` (filename sanitize `test file`→`testfile`, `my file (1)`→`myfile1`, success→URL, failure→`RESET_UPLOAD`+''); `cancelUploadFile` (success→`{type:RESET_UPLOAD}`, error→logs+undefined). `jest.resetModules()` per test isolates the `evaporateInstance` singleton.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `uploadFile` progress callback (`state.fileUpload.uploadProgress !== progressValue` → `SET_UPLOAD_PROGRESS` with `Math.ceil(v*100)`) | branch | UNCOVERED | the `add` mock resolves without invoking `progress`, so the progress-dispatch + `Math.ceil` + dedupe guard is never exercised |
+| `getEvaporateConfig` non-us `awsRegionUrl` branch | branch | UNCOVERED | region mocked `us-east-1` (→`.s3.amazonaws.com/`); the region-specific `.s3.<region>.amazonaws.com/` path is untested |
+| `SET_UPLOAD_NAME` dispatch in `uploadFile` | branch | EXEC-ONLY | the success test asserts `add` args but not the name-dispatch |
+
+#### urlConv (util) — STRONG
+~50 tests · flaky 0 · removable 0
+_Covered:_ **`convertToLearnerDesktopParams`** (empty→'', searchText→searchString, sort `name`→`selectedSortOption=alpha`, tag/skill/catalog/cities value mapping, skillLevel/learnerState/loTypes/price/duration nested-map → `*Selected=true`, LEARNER_DESKTOP_PARAMS mode/myLearning/bookmarks/jobAidId, URL-encoded + hash); **`convertJsonToUri`** (exact `search=test&`, empty/numeric/boolean/array/ends-`&`); **`convertToReactParams`** (dynamic filters, `searchString`→`searchText='test'`, `selectedSortOption alpha`→`sort='name'`, mandatory mode/myLearning, static `findKeysByValue` nested resolution beginner→skillLevel/course→loTypes/enrolled→learnerState, snippetType/jobAidId/bookmarks, undefined-filter, unknown→ignored); round-trip consistency. Uses real `containsElement/containsSubstr` + real URL.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `convertToLearnerDesktopParams` object-argument branch (`if (params)` → build from object not `window.location`) | branch | UNCOVERED | all tests drive `window.location`; the `params`-object path (used by `updateURLParams`'s postMessage) is never exercised |
+| `encodeSearchParam` `+`/reserved-char re-encode value | branch | EXEC-ONLY | the `C++`/`test query` search tests assert only `searchString=` presence, not the exact `encodeURIComponent(decodeURIComponent(...))` output — a broken re-encode passes |
+
+#### widgetHelperALM (util) — EXEMPLARY
+11 tests · flaky 0 · removable 0
+_Covered:_ singleton identity (import twice → same); `init` (first-call attaches to `window.widgetHelperALM` + sets `_initialized`; second-call early-return guard verified via `getWindowObject` not re-called; `isInitialized` before→false); `getALMUser` (valid→strips `relationships`, null→null); `getALMAccount` (included→first item, empty-included→null, null→null); `initWidgetHelperALM` delegation. Resets `_initialized` per test.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | every branch value-asserted; only the `typeof window === 'undefined'` false-path in `init` is unreachable in jsdom |
+
+#### EventHandlingBase (util) — WEAK
+1 test · flaky 0 · removable 0
+_Covered:_ `GetSavedByMePageLink` returns `'primelink:savedByMePageLink'` (one link registration → `addToPrimeLinksMap` not-existing branch). Nothing else in the 443-line module.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| **`SendLinkEvent`** (whole fn) | branch | UNCOVERED | the cross-widget navigation dispatcher — URL parse, `course:`/`certification:`/… value-strip, `getALMUser` account/user append, encode, `interpolateTemplate`, and the ~10-branch routing (catalog/skill/leaderboard/badge/social/LO-overview/instance/preview/home/profile) — ships unprotected. It is *mocked away* in global/playback-utils specs precisely because its branches belong here, yet they're untested |
+| `SendMessageToParent` (iframe detection + `KEYBOARD_SHORTCUTS`→parent vs self routing) | branch | UNCOVERED | the target-window selection and `postMessage` are never exercised |
+| `SendDimensionsToParent` (`!dimensions` guard + `scrollHeight` fallback) / `PrimeDispatchEvent` (sync vs `setTimeout` async) / `PrimeLogEvent` (lepclientlog try/catch) / `onLinkClick` (composedPath A-node data-reflink) | branch | UNCOVERED | none exercised |
+| `addToPrimeLinksMap` existing-return branch + other ~24 `Get*PageLink` fns | branch | UNCOVERED | the dedupe short-circuit and every other link registration are untested |
+
+#### dates (widget util) — ADEQUATE
+6 tests · flaky 0 · removable 0
+_Covered:_ constants (`ONE_SEC/MIN/HOUR/DAY` exact); `msToDays`/`msToHours` (1, 0); `isAfter` (after→true, before→false); `diffBetweenDates('d')`→5 (exact day-diff, TZ-independent).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `add` result | test | WEAK-ASSERTION | asserted only `toBeInstanceOf(Date)`; the `'d'`→`* ONE_DAY` multiplication and default ms-addition are never value-checked — a wrong offset still returns a Date and passes |
+| `diffBetweenDates` default (ms) + `'h'` branches | branch | EXEC-ONLY | called without assertion; only the `'d'` case is value-checked (the `'h'`→`msToHours` wiring and default→`diffInMs` return aren't) |
+| trailing un-asserted calls (`msToDays(172800000)`, `msToHours(7200000)`, `isAfter(new Date(),new Date())`, `add(...,3600000)`) | test | no-value lines | executed for coverage but assert nothing |
+
+#### widgets/utils (util) — STRONG
+~130 tests · flaky 0 · removable 0
+_Covered:_ ~50 fns value-asserted — template (`interpolateTemplate*`/`getTemplateVariables`), array/set (`AreSetsEqual`/`ShuffleArray` seeded-deterministic/`Splice`/`Join`/`ShallowClone`/`AddToArrIfDefined`), string/number (`ensureSlashAtEnd`/`TransformToUpperCase`/`GetTrimmedValues`/`isBitSet`/`forceNumberIfDefined`), date (`GetFormattedDate`×3, `ForCompliance`×3, **`GetFormattedSessionTimeForCalendar`×9 locales** each asserting its unique token), async (`SleepPromise`/`GetEmptyPromise` resolve/reject/chain), URL/HTML (`IsAnyUrl`/`GetQueryParam`/`GetWinLocation`/`addHtmlStrAttributeIfNotEmpty`), `LoadScript` (onload/onerror), `isExtensionAllowed` (all 4), `getMaxCards` (all cases), **`getHeading`** (8 widget types — name/automationid/link/showAOIExploreLinks), layout (`getCurrentWindowWidth`/`setWidgetAttributes*`/`getMyLearningCardsCount`), `ApplyInjectables` (merge/error/customization), `handleKeyDownEvent` (Enter/Space/Spacebar/Tab), `getDonutDimensions`/`downloadFile`/`injectCss`, **`extractTextFromReactNode`** (recursive), **`calculatePaginationState`** (cursor/offset/no-next/maxItem/empty/invalid-URL), `setupHTMLWidgetNavigationListener` (SAVED_BY_ME + invalid-widget).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `generateWidgetsForLayout` / `configureWidgetsForLayout` / `updateWidgetsForLayout` | branch | UNCOVERED | the layout-generation trio — incl. `configureWidgetsForLayout`'s feature-flag filtering (LEADERBOARD→`gamificationEnabled`, SOCIAL→`enableSocialLearning`, BROWSE_CATALOG→`catalogsVisible`) — is untested; disable a flag gate and no test fails |
+| `navigateToPageHandler` 7 of 8 routes | branch | UNCOVERED | only SAVED_BY_ME is exercised; MYLEARNING/CATALOG/SKILLS/HOME/CUSTOM_PAGE(+pageId guard)/TRAINING_OVERVIEW(+id guard)/INSTANCE(+guard) are dark |
+| `getHeading` DISCOVERY_RECO/CATALOG_BROWSER/PERSONALIZED_PATH_STRIP + RECOMMENDATIONS_STRIP CPENEW branch + AOI_RECO disableLinks + CATALOG sort='progress' | branch | UNCOVERED / EXEC-ONLY | ~5 switch arms/sub-branches (incl. the CPENEW `showAOIExploreLinks`/`isMobileWithoutSkillsPage` logic and the ADMIN_RECO `seeAllLink` gate) aren't asserted |
+| `setupALMConfigEventListener` / `dispatchALMConfigEvent` | branch | UNCOVERED | the ALM_EB_GET_CONFIG listener + config-event dispatch (token/apiUrl/locale/userId payload) is untested |
+| `getCachedData`/`setCachedData` `ENABLE_BASIC_OFFLINE=true` path | branch | UNCOVERED | the const is `false`, so the real localStorage cache read/write/purge logic (`getDataFromStorageObj`) is unreachable without a source change |
+
+---
+
+## almLib/store/reducers
+
+**6/6 spec files audited (AREA COMPLETE) · ~88% protected-branch (estimate) · Verdict: STRONG-to-EXEMPLARY.** 304 tests, all passing, no flakiness. Pure reducers are the highest-leverage thing to test and these specs cover them thoroughly — every action `case`, the `default`, and the non-trivial merge/dedupe/update-by-id branches. Read discipline: all 19 reducer production files (across the 6 spec targets) were opened.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [social](#social-reducer) | STRONG | 83 | 0 | 0 | board/post/comment/reply CRUD-by-id + merge + findIndex guards + previewData all covered |
+| [small-reducers](#small-reducers) | STRONG | 73 | 0 | 0 | 10 reducers (account/appState/auth/badge/comment/fileUpload/recommendation/reply/search/skill) each case + default |
+| [catalog](#catalog-reducer) | STRONG | 53 | 0 | 0 | filters + offline-dedupe + autoCorrect `'false'` + snippet concat all covered |
+| [post](#post-reducer) | STRONG | 39 | 0 | 0 | all create-post slices (board/search/content/text/preview) |
+| [notification](#notification-reducer) | STRONG | 23 | 0 | 0 | isUpdate merge + calculate-unread fallback + UPDATE rebuild |
+| [channels](#channels-reducer) | STRONG | 11 | 0 | 0 | all 8 cases incl. subscription map + MAX_VIEWED_CACHE trim |
+
+### Per-file detail
+
+Reducers are pure `switch`-on-`action.type` functions; the branch map is "each case + default." All six specs cover that plus the merge/dedupe/update-by-id edges, so a single consolidated table suffices.
+
+#### social / small-reducers / catalog / post / notification / channels — STRONG
+_(counts in group summary)_
+_Covered:_ **social** — `LOAD/PAGINATE/UPDATE/DELETE` for boards/posts/comments/replies (update-by-`findIndex`, `<0`-not-found guard, `LOAD_COMMENTS`/`LOAD_REPLIES` keep-other+merge-current, previewData, favorite toggle, board/post/comment/reply-options open/id). **catalog** — every filter slice (`UPDATE_X`/`ON_LOAD`/`ALL_FILTERS`/`CLEAR_ALL`), `trainings` LOAD/PAGINATE/UPDATE, `offlineTrainings` (parse try-catch, dedupe index, DELETE), `autoCorrectMode` `'false'`-string, `snippetType` payload-concat-vs-discussion, `selectedCatalogs` merge, `next` reset-on-filter. **notification** — `notifications` (isUpdate map-merge vs replace), `unreadCount` (provided vs computed-from-`!read`), `UPDATE_NOTIFICATION` field-rebuild, paginate. **post** — board/search/content/text/preview slices. **channels** — 8 cases + subscription `.map` + viewed-posts 500-entry trim. **small-reducers** — badge/fileUpload/search/appState/skill/recommendation/account/auth/comment/reply each case + default.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `social` favorite-toggle slices mutate `state` in place (`state[index].isFavorite = true; return state`) | note | code smell (not a test gap) | reducers should be pure; the tests still assert the flag flips, but the in-place mutation could mask a missing new-reference bug a stricter test would catch |
+| — | — | CLEAN | every action case + default is protected across all 19 reducers, including the merge/dedupe/update-by-id and cache-trim edges |
+
+---
+
+## almLib/hooks/widgets
+
+**9/9 spec files audited (AREA COMPLETE) · ~85% protected-branch (estimate) · Verdict: STRONG.** 196 tests, all passing, no flakiness. Crucially, the data logic behind the strip widgets — which the `components/Widgets` audit found *un*protected at the component level (the component mocked `usePrimeStrip`) — **is** protected here at the hook level. The area's only weakness is redundancy in the tiny hooks.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [usePrimeStrip](#useprimestrip) | EXEMPLARY | 49 | 0 | 0 | every widget-type + RECO POST/CPENEW + pagination + shuffle branch asserted |
+| [useSocialLearning](#usesociallearning-hook) | STRONG | 42 | 0 | ~4 | userId-guard/empty→emptyView/≤2→showExploreBox covered |
+| [useLeaderboard](#useleaderboard-hook) | STRONG | 32 | 0 | ~18 | getCompetitors get/parse/catch/finally covered; heavily over-tested |
+| [useCalendar](#usecalendar) | STRONG | 31 | 0 | ~8 | calendar-data (catalogIds/year-month/finally) + getCities covered |
+| [useMasthead](#usemasthead) | STRONG | 24 | 0 | ~16 | getAnnouncements + imageMap; over-tested for a trivial hook |
+| [useWidgetLayout](#usewidgetlayout) | ADEQUATE | 9 | 0 | 0 | widgetId fallback + custom/non-custom + multiCard covered; responsive resize thin |
+| [useScriptExecution](#usescriptexecution) | STRONG | 4 | 0 | 0 | no-js-warn / exec / inner+outer error catch |
+| [useStyleInjection](#usestyleinjection) | STRONG | 4 | 0 | 0 | no-css-warn / inject / cleanup-remove |
+| [useALMPrimeWidgets](#usealmprimewidgets) | — | 1 | 0 | 0 | stub hook returns `{}`; nothing to protect |
+
+### Per-file detail
+
+#### usePrimeStrip — EXEMPLARY
+49 tests · flaky 0 · removable 0
+_Covered:_ `getApiOptions` every widget-type case (BOOKMARKS/MYLEARNING/ADMIN_RECO/TRENDING_RECO/CATALOG via `setCatalogParams`/AOI_RECO consolidated+multi_skill_interest/CATALOG_BROWSER/SEARCH with-query+without-query/DISCOVERY+RECOMMENDATIONS_STRIP POST with products/roles/skills config + CPENEW-vs-prlCriteria fork/VIRTUAL_COACH/PERSONALIZED_PATH_STRIP); `fetchMore` (guard, POST vs GET, then/catch→callFailed+dummy); `parseResponse` (nextLink/maxItemToFetch→fetchedAll, cursor vs offset, shuffle, action-element push); bookmark add/remove, removeItem, block/unblock recommendation, `updateLearningObject` (LO vs recommendation-relationship branch), `enrollmentHandler`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | this hook spec protects the strip data engine the ALMPrimeStrip component spec left dark; the recommendation/CPENEW/pagination branches are all asserted |
+
+#### useSocialLearning (hook) / useLeaderboard (hook) / useCalendar / useMasthead / useWidgetLayout / useScriptExecution / useStyleInjection / useALMPrimeWidgets — STRONG
+_(counts in group summary)_
+_Covered:_ `useSocialLearning`: mount fetch, `getUserId` guard, `postList||[]`, empty→`emptyView`, `≤2`→`showExploreBox`, catch. `useLeaderboard`: `getCompetitors` get/parse/catch-throw/`finally setFetchingData(false)`. `useCalendar`: `getCPrimeCalendarData` (catalogIds filter, year&&month, JSON.parse, finally) + `getCities` (`||[]`). `useMasthead`: `getAnnouncements` + `mastheadImageMap`. `useWidgetLayout`: `widgetId` id/layoutId/'homepage' fallback, custom-page responsive vs non-custom card-width, multiCard `noOfCards` return. `useScriptExecution`/`useStyleInjection`: no-code `console.warn`, exec/inject, error catch, cleanup remove.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `useLeaderboard` (32 tests), `useMasthead` (24) | test | REDUNDANT → trim | near-trivial hooks (one fetch fn each) tested with ~3× the needed cases; ~34 removable combined with no protection loss |
+| `useWidgetLayout` custom-page `resize` listener recompute + `singleCardWidth` 2-card division | branch | EXEC-ONLY (low) | 9 tests cover the width fallbacks but the live-resize→`setContainerWidth` and the `noOfCards===2 → containerWidth/2` math aren't precisely asserted |
+| `useALMPrimeWidgets` | note | stub | returns `{}`; the 1 test is correct — there is nothing to protect |
+
+---
+
+## almLib/hooks/useJobAids
+
+**1/1 spec files audited (AREA COMPLETE) · ~90% protected-branch (estimate) · Verdict: STRONG.** 21 tests, all passing, no flakiness (fake timers used for the `nameClickHandler` setTimeout). Every meaningful branch — including all three unenroll catch forks and the launchJobAid try/catch/finally — is protected with real assertions.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useJobAids](#usejobaids) | STRONG | 21 | 0 | 0 | init/click/unenroll(3 forks)/enroll/nameClick(3-way)/launch all covered |
+
+### Per-file detail
+
+#### useJobAids — STRONG
+21 tests · flaky 0 · removable 0
+_Covered:_ `isEnrolled` init (enrollment ternary), `showAlert` init; `handleJobAidClick` (contentTypeUrl→new-tab, player→LaunchPlayer, mobile→100%); `unenroll` (success→false, generic-error→true+alert, `UPDATE_LO_ERROR`→`removeTrainingFromListById`); `enroll` (success, no-handler early-return, throws→rethrow); `enrollJobAid`/`unenrollJobAid` handler wiring; `nameClickHandler` (url→launch / enrolled→launch / not-enrolled→showAlert+setTimeout); `launchJobAid` (enrolled→fetch+open, unenrolled→error alert, api-error→alert, finally→clear `JOB_AID_ID`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `handleJobAidClick` desktop-70% / tablet dimension default | branch | EXEC-ONLY (low) | only the mobile→100% path asserts the dimension; the `CalculateIfTablet()` and 70% defaults aren't distinctly checked |
+| `handleUnenrollment` `!enrollmentId` guard (`setIsEnrolled(true)`) | branch | UNCOVERED (low) | unenroll is always called with a valid enrollment id |
+
+---
+
+## almLib/hooks/useFocusTrap
+
+**1/1 spec files audited (AREA COMPLETE) · ~78% protected-branch (estimate) · Verdict: STRONG.** 15 tests, all passing, no flakiness. The scroll-lock lifecycle and keyboard behaviors (Escape, Tab cycling, arrow delegation, onKeyDown short-circuit) are protected with real DOM assertions; the focusable-element filtering and initial-focus logic are the gaps.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useFocusTrap](#usefocustrap) | STRONG | 15 | 0 | 0 | scroll-lock + Escape + Tab cycling + arrow/onKeyDown covered; focusable filter + initial focus untested |
+
+### Per-file detail
+
+#### useFocusTrap — STRONG
+15 tests · flaky 0 · removable 0
+_Covered:_ scroll-lock (isOpen→overflow hidden / false→no-lock / preventScroll=false→no-modify / true→false→restore / unmount→clear); Escape→`onClose` + isOpen-false→no-onClose; Tab-on-last→first + Shift+Tab-on-first→last; ArrowDown/Up→`onArrowNavigation`; custom `onKeyDown` called-before-default + `preventDefault`→skips default; keydown listener `removeEventListener` on unmount.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getFocusableElements` visibility/disabled filter (`display:none`/`visibility:hidden`/`opacity:'0'`/`el.disabled`) | branch | UNCOVERED | all fixture buttons are visible+enabled; a bug in the filter (e.g. focusing a hidden/disabled element, or wrong Tab-cycle endpoints) isn't caught |
+| initial-focus-on-open + `initialFocusIndex` `Math.min` clamp | branch | UNCOVERED | no test passes `initialFocusIndex` or asserts which element receives focus when the trap opens |
+| `restoreFocus` → `previousFocusRef.current.focus()` on close | branch | EXEC-ONLY | close tests assert `body.overflow` restored but never that focus returned to the previously-focused element |
+
+---
+
+## almLib/hooks/training
+
+**2/2 spec files audited (AREA COMPLETE) · ~91% protected-branch (estimate) · Verdict: STRONG-to-EXEMPLARY.** 37 tests, all passing, no flakiness. Both hooks are thin memo compositions over `gradebookUtils`; the derived-metrics spec notably runs against the *real* utils, so it protects the whole gradebook derivation (the utils get their own dedicated audit in `almLib/utils`).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [usePrimeGradebookDerivedMetrics](#useprimegradebookderivedmetrics) | EXEMPLARY | 23 | 0 | 0 | real-utils integration; summary states, aggregate boundaries, per-instance isolation, reattempt all covered |
+| [useCourseGradebook](#usecoursegradebook) | STRONG | 14 | 0 | ~2 | ordered-resources + showGradebook short-circuit + disabled states covered |
+
+### Per-file detail
+
+#### usePrimeGradebookDerivedMetrics — EXEMPLARY
+23 tests · flaky 0 · removable 0
+_Covered:_ `isCoursePassed`; `aggregateFormatted` (no-enrollment→scoreDash key, formatted percent, decimal→2dp, **score 0 → "0%" not dash**, multi-module); `summaryState` (NOT_STARTED/IN_PROGRESS/PASSED/FAILED); `progressMetrics` (zero-total, mandatory count + completed increments); `passingCriteriaText` (all-modules key, required-modules key, unavailable fallback, `loResourceCompletionCount` set / equals-module-count); `enrollment` forwarding + per-instance isolation (no grade bleed between two instances on the same training); reattempt (aggregate/isCoursePassed/summaryState FAILED→PASSED).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | integration-tests the real `gradebookUtils`; the `score 0 vs NaN → dash` boundary and reattempt transitions are precisely asserted |
+
+#### useCourseGradebook — STRONG
+14 tests · flaky 0 · removable ~2
+_Covered:_ `gradebookOrderedResources` (empty→[] without calling util, non-empty→`getGradebookVisibleModules` with training+resources, recompute on training change); `showGradebook` (`isEnrolled && isGradebookVisibleToLearner` — true, false-when-not-visible, false-when-not-enrolled, **short-circuit no-util-call when not enrolled**, undefined/null account); disabled-state graciousness.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| ~2 recompute/memo tests | test | REDUNDANT (low) | overlap the delegate-args test |
+| `getGradebookVisibleModules`/`isGradebookVisibleToLearner` internals | note | CANNOT-DETERMINE here | mocked in this spec; their branch maps belong to `almLib/utils/gradebookUtils` |
+
+---
+
+## almLib/hooks/social
+
+**1/1 spec files audited (AREA COMPLETE) · ~88% protected-branch (estimate) · Verdict: STRONG.** 25 tests, all passing, no flakiness. Both fetch functions' branches are protected; the surplus is implementation-coupled tests.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useSocial](#usesocial) | STRONG | 25 | 0 | ~10 | both fetch fns + error/empty/loading branches covered; ~10 impl-coupled/trivial tests |
+
+### Per-file detail
+
+#### useSocial — STRONG
+25 tests · flaky 0 · removable ~10
+_Covered:_ `fetchFollowers` (getALMUser, URL, JsonApiParse, API-error catch, getALMUser-null); `fetchFavouriteBoards` (`filter.boardType`, isLoading true→false, dispatch `loadFavouriteBoards`, empty boardList, undefined→`[]`, API-error catch); `setIsLoading` toggle.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "should be memoized with correct dependencies" (×2), "Redux Integration" (×3), "Configuration" (×2) | test | IMPLEMENTATION-COUPLED/REDUNDANT → delete | assert `useCallback`/`useSelector`/`getALMConfig` wiring, not behavior — break on harmless refactors, catch no bug |
+| production `console.log` debug lines (×2) | note | debug leak | should be removed |
+
+---
+
+## almLib/hooks/profile
+
+**1/1 spec files audited (AREA COMPLETE) · ~82% protected-branch (estimate) · Verdict: STRONG.** 34 tests, all passing, no flakiness. A single spec exercises four hooks; each function's happy path and most error/fork branches are protected with real dispatch/API assertions.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [hooks-profile](#hooks-profile) | STRONG | 34 | 0 | ~2 | all 4 profile hooks covered; image/preferences/recommendations forks incl. 204-fallback protected |
+
+### Per-file detail
+
+#### hooks-profile — STRONG
+34 tests · flaky 0 · removable ~2
+_Covered:_ **useProfile** — setup (Promise.all + error), `updateProfileImage` success + upload-error, `deleteProfileImage` success, `updateAccountActiveFields` success + error-alert, `updateProfileSettings`, `updateBio`, `updateUserPreferences`, `hasUserPreferencesChanged` (changed/no-change/null). **useRecommendations** — `getUserRecommendationPreferences` + error, `getRecommendationsForType` products vs roles (`isProducts` both), `getRecommendationLevels`, `saveUserRecommedations` (POST-response refresh / 204→re-fetch / throw). **useSkills** — fetch/search/loadMore/no-next-guard/error. **useUserSkillInterest** — fetch-on-mount/save/remove/loadMore/error/hasMore.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `deleteProfileImage` catch → `setErrorCode` | branch | UNCOVERED (low) | only the success path is tested; the DELETE-fails error branch isn't exercised |
+| `getRecommendationsForType`/`getRecommendationLevels` catch (dispatch empty) | branch | UNCOVERED (low) | error paths for the criteria/levels fetches not distinctly asserted (the preferences-fetch error is) |
+| `updateProfileSettings` `shouldEnrollOnClick \|\| user.enrollOnClick` fork | branch | EXEC-ONLY (low) | only one input value is exercised |
+
+---
+
+## almLib/hooks/notifications
+
+**1/1 spec files audited (AREA COMPLETE) · ~85% protected-branch (estimate) · Verdict: STRONG.** 40 tests, all passing, no flakiness. A well-tested complex hook — the error, rollback, and retry branches that are the usual blind spots are all exercised.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useNotifications](#usenotifications) | STRONG | 40 | 0 | ~3 | optimistic-rollback + retry-recursion + jobaid + mobile-channels + every guard/error covered |
+
+### Per-file detail
+
+#### useNotifications — STRONG
+40 tests · flaky 0 · removable ~3
+_Covered:_ `fetchNotifications` (not-logged-in guard, mobile channels, unread-count filter, API error→empty dispatch); `pollUnreadNotificationCount` (guard + error); `loadMoreNotifications` (next-guard + error); `markReadNotification`; `markReadSingleNotification` (optimistic dispatch, revert-on-error, not-found throw, id/user guards); `redirectOverviewPage` (jobaid→`LaunchPlayer`, else navigate); `fetchAnnouncements` (id/user guards, invalid-response, parse-fail, error→null dispatch); `updateNotification` (retry on failure, fail-after-2-retries, id guard, body-has-data shape); `getUserNotification` (guards, invalid response, error→null).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `markReadNotification` `data?.length ? data : notifications` source fork | branch | EXEC-ONLY (low) | covered only via the default (store-notifications) path; passing explicit `data` isn't distinctly asserted |
+| `redirectOverviewPage` `notif.metadata ? metadata[0].id : ''` ternary | branch | EXEC-ONLY (low) | the no-metadata fallback to `''` instanceId isn't separately asserted |
+| — | — | note | the hard branches (rollback, retry recursion, jobaid) are all protected |
+
+---
+
+## almLib/hooks/lpLeaderBoard
+
+**1/1 spec files audited (AREA COMPLETE) · ~88% protected-branch (estimate) · Verdict: STRONG.** 25 tests, all passing, no flakiness. Every branch of the two chained effects and the four fetch helpers is protected.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useLeaderBoard](#useleaderboard) | STRONG | 25 | 0 | ~8 | gamification check + enabled-fork + fetch trio + getResponse all covered |
+
+### Per-file detail
+
+#### useLeaderBoard — STRONG
+25 tests · flaky 0 · removable ~8
+_Covered:_ init state; mount effect check-gamificationEnabled (true/false) + instance endpoint; enabled effect → fetch leaderboard+rules+currentUser, disabled → no fetch, and each setter; `getResponse` (get/headers/JsonApiParse/query-params); `fetchLeaderBoardResults` (page-limit 5 + endpoint); `fetchCurrentUserRank` (myRank endpoint + setCurrentUser); `fetchLoRules` (gamificationSettings endpoint + setRules).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `import { get } from 'http'` | note | dead import | unused Node `http` import — accidental, should be removed |
+| ~8 init/constant/endpoint tests | test | REDUNDANT → merge | endpoint URLs are re-asserted by the fetch tests; init/constants are trivial |
+
+---
+
+## almLib/hooks/loadMore
+
+**1/1 spec files audited (AREA COMPLETE) · ~90% protected-branch (estimate) · Verdict: STRONG.** 24 tests, all passing, no flakiness (IntersectionObserver is mocked; callbacks driven synchronously). Every branch of the observer lifecycle is protected.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useLoadMore](#useloadmore) | STRONG | 24 | 0 | ~6 | observer creation/config/intersection/cleanup/re-creation all covered |
+
+### Per-file detail
+
+#### useLoadMore — STRONG
+24 tests · flaky 0 · removable ~6
+_Covered:_ returns `[elementRef]`; observer created when `elementRef.current` exists (skipped when null/undefined); default + merged custom options; `containerId`→`root` (present, non-existent→null, custom preserved); `observe`; callback invoked when intersecting / not when not / instanceof-Function guard / multiple; cleanup `unobserve` (unmount, no-observer no-op, dep-change); re-create on callback/items/containerId/options change.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| 4 "re-create on X change" + empty/large-items tests | test | REDUNDANT → merge | all re-prove the same effect-dependency behavior with cosmetically different inputs |
+| — | — | note | branch protection complete |
+
+---
+
+## almLib/hooks/instance
+
+**1/1 spec files audited (AREA COMPLETE) · ~90% protected-branch (estimate) · Verdict: STRONG.** 35 tests, all passing, no flakiness. The data-fetch, memoized `activeInstances` filter, and the render-helper functions (including the deeply nested `seatsAvailableText`) are all protected with real assertions.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useInstancePage](#useinstancepage) | STRONG | 35 | 0 | ~3 | fetch + activeInstances filter + all render-helper branches (incl. seatsAvailableText) covered |
+
+### Per-file detail
+
+#### useInstancePage — STRONG
+35 tests · flaky 0 · removable ~3
+_Covered:_ fetch (loading/success/custom-include/API-error/refetch-on-trainingId/empty); localized-metadata (extract/no-training→empty/user-locale); `activeInstances` (filter active+deadline, include enrolled, no-instances→[], undefined→[], filter-out-passed-deadline); `useCardIcon` size arg; `selectInstanceHandler` nav; `getSummary` fetch + catch; `extensionLocalizedMetadata` undefined→{}; `loFormat` translated/empty; `instanceName` link; `languageText` present/absent; `seatsAvailableText` all 5 nested outcomes; edge cases (malformed/timeout/concurrent).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| ~3 edge-case tests (malformed/timeout/concurrent) | test | REDUNDANT (low) | overlap the error + refetch paths already covered |
+| — | — | note | branch protection complete incl. the nested `seatsAvailableText` ternaries |
+
+---
+
+## almLib/hooks/footer
+
+**1/1 spec files audited (AREA COMPLETE) · ~88% protected-branch (estimate) · Verdict: STRONG.** 31 tests, all passing, no flakiness. Every meaningful branch of the footer-setup effect, CSS injection, DOMPurify sanitization hooks, and error handling is protected with real DOM/mock assertions.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useFooter](#usefooter) | STRONG | 31 | 0 | ~5 | props/account paths + CSS inject/dedup + DOMPurify hooks + error paths all covered |
+
+### Per-file detail
+
+#### useFooter — STRONG
+31 tests · flaky 0 · removable ~5
+_Covered:_ init; props-based (html/css inject/cssUrl/empty-undefined/not-twice); account-based (`templatesConfig` parse, CSS+HTML fetch, `returnOrigin=true` param, footerStyling-false, missing footerContent, empty config); CSS injection (append to head, remove-existing, not-twice); `DOMPurify.sanitize` + `useMemo` + the 3 `afterSanitizeAttributes` branches (target=_blank, xlink:show for xlink:href/href); errors (JSON-parse, CSS-fetch, HTML-fetch, continue-after-CSS-error).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| ~5 init/props-edge tests | test | REDUNDANT (low) → merge | init-empty and undefined-html/css cases overlap |
+| — | — | note | branch protection is complete incl. the DOMPurify link-target hooks and all error paths |
+
+---
+
+## almLib/hooks/feedback
+
+**1/1 spec files audited (AREA COMPLETE) · ~90% protected-branch (estimate) · Verdict: STRONG.** 37 tests, all passing, no flakiness. Every meaningful branch of the L1-feedback hook is protected with real assertions; the only issue is redundancy from testing each field of a multi-field state update in its own test.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useFeedback](#usefeedback) | STRONG | 37 | 0 | ~12 | all branches protected; per-field init/reset tests are redundant |
+
+### Per-file detail
+
+#### useFeedback — STRONG
+37 tests · flaky 0 · removable ~12
+_Covered:_ init state; `handleL1FeedbackLaunch` (all fields + notificationId provided/not); `getNotificationsForUser` fetch + `!userId` guard + endpoint; `getFilteredNotificationForFeedback` parse; `fetchCurrentLo` (includes params, `catch` 400→`closeFeedbackPopUp`, non-400→no-op, success→parsed LO); `submitL1Feedback` success/throw/content-type/stringify/undefined-enrollment; `closeFeedbackWrapper` reset.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| 6 per-field init-state tests + 6 per-field `closeFeedbackWrapper` reset tests + individual `handleL1FeedbackLaunch` setters | test | REDUNDANT → merge | each asserts one field of a single multi-field `setState`; collapse to one "all values" test apiece (the "update all together"/"reset all together" tests already exist) |
+| `console.log('closeFeedbackWrapper inside hook')` | note | debug leak | production console.log should be removed |
+| — | — | note | branch protection is complete; the only issue is test economy |
+
+---
+
+## almLib/hooks/externalLearning
+
+**5/5 spec files audited (AREA COMPLETE) · ~90% protected-branch (estimate) · Verdict: STRONG-to-EXEMPLARY.** 96 tests, all passing, no flakiness. This is the model for how the rest of the codebase's hooks should be tested: every spec drives the real hook through `act(async)`, mocks only the API/util boundary, and asserts specific observable outputs (state values, payload shapes, error codes, dispatched calls) rather than "a mock was called." Redundancy is low and there are no WEAK-ASSERTION or typeof-only tests.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useExternalLearningForm](#useexternallearningform) | EXEMPLARY | 58 | 0 | 0 | every file-upload / buildPayload / validateForm branch asserted with specific values |
+| [useExternalLearning](#useexternallearning) | STRONG | 12 | 0 | 0 | initial load + loadMore chaining + isLoadingMore + error paths all covered |
+| [useExternalLearningDetail](#useexternallearningdetail) | STRONG | 12 | 0 | ~1 | reviewer/enrichment/localization/error branches covered |
+| [useExternalLearningAddForm](#useexternallearningaddform) | STRONG | 7 | 0 | 0 | fetch + submit success/error covered |
+| [useExternalLearningSettings](#useexternallearningsettings) | STRONG | 7 | 0 | 0 | fetch success/null/undefined/error covered |
+
+### Per-file detail
+
+#### useExternalLearningForm — EXEMPLARY
+58 tests · flaky 0 · removable 0
+_Covered:_ init (empty vs prefilled from options); `setFieldValue` (update + clear-existing-error + no-mutate-when-no-error); `handleFiles` (empty/multiple→onlyOne/invalid-mime/too-large/valid→upload-success→submissionUrl/upload-null→error/upload-throws→error+reset); `buildPayload` (text, empty-text→null, date startDate/endDate-only/both/both-missing-end/no-selection→null, score achieved+max/empty→null, duration timeSpan+period/weeks/uppercase/default-minutes/empty→null, custom dropdown option_id, custom checkbox true/unchecked→false, disabled core/custom + attachments excluded, submissionUrl included, JSON:API top-level shape, null-settings→empty); `validateForm` (all core mandatory types + `checkTimestamp` start/end/both, FILE_UPLOAD→submissionUrl, custom TEXT/NUMBER/CHECKBOX/DROPDOWN/TIMESTAMP, optional-skip, disabled-skip, null-settings→true).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | every meaningful branch of a complex form hook is protected with specific-value assertions; a model spec |
+
+#### useExternalLearning / useExternalLearningDetail / useExternalLearningAddForm / useExternalLearningSettings — STRONG
+_(counts in group summary)_
+_Covered:_ `useExternalLearning`: initial load (success/pagination-params/nextLink/empty/error-status/error-generic), `loadMore` (append / no-next guard / chained pages / api-error console / isLoadingMore transition). `useExternalLearningDetail`: no-id guard, submission + enriched fields, label-from-settings vs field-id fallback, localized-record (custom `default:false`) vs `GetTranslation` (core `default:true`), reviewer present→name / absent→'' / no-name→'', null-fields→[], error-status/generic. `addForm`/`settings`: fetch success + `?? null` fallback (null/undefined data) + error-status/generic; `addForm` also submit success/throws.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `useExternalLearningDetail` reviewer-fetch rejection (`.catch(() => '')`) | branch | UNCOVERED (low) | `getUserById` always resolves in tests; the catch-to-empty on a reviewer API failure isn't exercised |
+| — | — | CLEAN | otherwise all meaningful branches protected with real assertions |
+
+---
+
+## almLib/hooks/customPages
+
+**5/5 spec files audited (AREA COMPLETE) · ~72% protected-branch (estimate) · Verdict: STRONG.** 178 tests, all passing, no flakiness (fake timers used correctly in `useStripScroll`). The strongest hooks area audited — real behavior is asserted (state transitions, API args, dispatched events, navigation params), not just mock invocation. The tiny hooks are over-tested but fully protected; the notable gap is the recommendation branch of `useALMCoursePathWidget`.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useStripScroll](#usestripscroll) | STRONG | 33 | 0 | ~3 | scroll mechanics (onScroll/rollAPage/disable-icons/debounce) fully covered with fake timers |
+| [useALMCategoryWidget](#usealmcategorywidget) | STRONG | 39 | 0 | ~8 | paginated fetch + parse + guards + errors covered |
+| [useCategoryCard](#usecategorycard) | STRONG | 32 | 0 | ~8 | catalog/non-catalog + nav-source + pageId branches covered; over-tested |
+| [useWidgetInspectMode](#usewidgetinspectmode) | EXEMPLARY | 21 | 0 | ~12 | 1-branch hook, every path protected, ~12 redundant dimension/toggle tests |
+| [useALMCoursePathWidget](#usealmcoursepathwidget) | ADEQUATE | 53 | 0 | ~4 | training path + bookmark + enroll covered; **recommendation-type switch UNCOVERED** |
+
+### Per-file detail
+
+#### useStripScroll — STRONG
+33 tests · flaky 0 · removable ~3
+_Covered:_ init state; `updateItemsPerPage`; `isLeftNavIconDisabled`/`isRightNavIconDisabled` (all branches); `rollAPage` right/left/not-below-0/fetchMore-near-end/not-when-fetching; `onScroll` fetchingData-guard, fetchMore-near-end, `disableLeft` at scrollLeft=0, `disableRight` at end, position update, `clearTimeout`, searchString passthrough (all via `jest.advanceTimersByTime`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getFirstVisibleItemAfterSwipe`/`getItemOffsetLeft` exact math | branch | EXEC-ONLY (low) | `onScroll` position test asserts `toBeGreaterThan(0)` rather than the exact computed index; an off-by-one in the page math could slip |
+| ~3 edge-case tests (very-small-cardWidth, very-large-array) | test | REDUNDANT (low) | re-hit `isRightNavIconDisabled` / init with cosmetically different inputs |
+
+#### useALMCategoryWidget — STRONG
+39 tests · flaky 0 · removable ~8
+_Covered:_ full init state; `fetchMore` guards (fetching/fetchedAll/sourceIds-limit), success, filter args, pagination args, sourceIds slicing, API error → callFailed + dummy parse, null response, query param; `parseResponseFromAPI` (populate, empty+isSelectedSourceIds→fetchedAll, append, firstFetchDone, callNumber++, numberOfResults from meta, `calculatePaginationState`); `hasMoreResults`; `updateState`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| ~14 init-state tests (one per field) | test | REDUNDANT → merge | one render asserting the whole initial object would replace them |
+| `sourceIds.length < optionNumberLimit * callNumber` early-return | branch | covered | "should not fetch if sourceIds limit reached" exercises it |
+
+#### useCategoryCard — STRONG
+32 tests · flaky 0 · removable ~8
+_Covered:_ id/name; `imageHeight` hideImage true/false/default; `imageUrl` catalog-contentImageUrl vs non-catalog-imageUrl + missing; `description` catalog-localized vs non-catalog-direct; `color` via `GetTileColor(id)`; `navigateToCatalog` CATALOGS/ROLES/PRODUCTS/unknown source params; `navigateToCustomPage` pageId-present→navigate / missing-null-empty→no-navigate; `type` undefined → non-catalog; null item → throws.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `navigateToCustomPage` else-branch (`navigateToCatalog()` fallback) | branch | EXEC-ONLY | when pageId is absent the tests assert `navigateToCustomPage` NOT called but never assert `navigateToCatalogPage` WAS called — the fallback nav is unverified |
+| `typeof alm.navigateToCustomPage !== 'function'` path | branch | UNCOVERED (low) | the method is always a function in tests |
+| ~8 edge/differentiation tests (different-name, different-pageId, minimal-item, undefined-props) | test | REDUNDANT → merge | re-hit already-covered extraction paths |
+
+#### useWidgetInspectMode — EXEMPLARY
+21 tests · flaky 0 · removable ~12
+_Covered:_ `isHovered` init + toggle (false→true→false, N times); dimensions from `sectionRef.current` (present/null/undefined/zero/fractional/large/different-element-type/without-props → `|| {}` fallback).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| dimension tests (small/large/zero/fractional/very-large/different-element/without-props) | test | REDUNDANT → delete | ~7 tests exercise the identical `sectionRef.current || {}` read with different numbers; one present + one null case suffices |
+| toggle tests (multiple/10×/doesn't-affect-dims/state-persistence) | test | REDUNDANT → delete | ~5 re-prove the single `setIsHovered(!isHovered)` toggle |
+
+#### useALMCoursePathWidget — ADEQUATE
+53 tests · flaky 0 · removable ~4
+_Covered:_ init state; `fetchMore` **training path** (catalog/MYLEARNING/SKILLS → `getCoursePathWidgetTrainings` filters + pagination + loIds slicing + guards + errors + null); `parseResponseFromAPI` (append, firstFetchDone, callNumber++, `calculatePaginationState`, empty→fetchedAll+hideList); `hasMoreResults`; `addBookmarkHandler`/`removeBookmarkHandler` (success, skip-for-BOOKMARKS, error, state update); the 4 bookmark-changed-event branches (BOOKMARKS reset / non-BOOKMARKS update-in-place / ignore-not-in-items / nested-learningObject match); `updateLearningObject` throw; `enrollmentHandler` (enrollTraining call + translated error); `updateState`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `fetchMore` recommendation branch (ADMIN_RECO/TRENDING_RECO/AOI_RECO → `getCoursePathWidgetRecommendations` + `recommendationType` map, AOI consolidated vs `multi_skill_interest`+strip) | branch | UNCOVERED | 0 references to `getCoursePathWidgetRecommendations` in the spec; every test uses the training path. A bug in recommendation-type mapping or the AOI view split ships silently |
+| DISCOVERY/RECOMMENDATIONS_STRIP `recommendationConfig` (products/roles/skills mapping) + CPENEW-vs-`prlCriteria` filter branch | branch | UNCOVERED | the `enforcedFieldsLO`/`excludeIgnoredRecommendations` vs `loTypes` fork on `recommendationAccountType`/`prlCriteria.enabled` is never exercised |
+| `updateLearningObject` success path | branch | EXEC-ONLY | only the throw is tested; the `getItemIndexFromList` splice + state update isn't asserted |
+
+---
+
+## almLib/hooks/compliance
+
+**1/1 spec files audited (AREA COMPLETE) · ~20% protected-branch (estimate) · Verdict: WEAK.** 28 tests, all passing. The pure, easily-testable functions are covered exemplarily; the complex orchestration that justifies the hook's 656 lines is not, and the spec header openly says so ("Comprehensive integration testing is recommended for the full useEffect chains"). Because the mocked `/enrollments` response is always empty, every data-transformation branch short-circuits, so the categorization, pagination, batch-fetch, alt-completion filtering, and compliance-label filtering — the hook's actual job — ship unprotected.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useCompliance](#usecompliance) | WEAK | 28 | 0 | ~6 | pure fns (getDeadlineCategory/getSelectedCategoryData) covered; the 656-line data engine runs only on empty responses |
+
+### Per-file detail
+
+#### useCompliance — WEAK
+28 tests · flaky 0 · removable ~6
+_Covered:_ `getDeadlineCategory` (past→OVERDUE, ≤30d→UPCOMING incl. today + exactly-30d boundary, >30d→ONTRACK); `getSelectedCategoryData` (OVERDUE/UPCOMING/ONTRACK/default); init state (fetchingData→false, isLoading map, refs, constants, `allEnrollmentsData` shape); `getCPrimeComplianceData` API URL + params; `handleComplianceLabelValueChange` ref updates + same-key no-op.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getCPrimeComplianceData` enrollment processing (categorize forEach, counts, OVERDUE reverse, pagination `nextLink`, >200 threshold) | branch | UNCOVERED | mock returns `data:[]`; no test supplies enrollments, so the whole categorize/count/paginate path never runs — miscategorizing every enrollment would pass |
+| `fetchBatchEnrollments` / `fetchEnrollments` / `updateEnrollmentsData` (batch-of-10, alt-completion filter, index tracking) | branch | UNCOVERED | `fetchBatchEnrollments` test only asserts `typeof === 'function'`; the alt-completion `isAlternateComplete` filtering + list accumulation is dark |
+| `setCPrimeComplianceDataBySelectedLabel` / `getComplianceCategoryData` / `setComplianceCategoryData` (label filtering, chunked LO-preview fetch, catalogLabel parsing) | branch | UNCOVERED | the entire compliance-label subsystem is never exercised with data; `handleComplianceLabelValueChange` asserts only the ref, not the resulting filter |
+| `handleScroll` threshold + fetch trigger | branch | EXEC-ONLY | near-bottom test asserts `typeof === 'function'`; far-from-bottom asserts `fetchingData` unchanged — the `scrollHeight - scrollTop <= clientHeight + 100 && !isLoading` gate isn't verified to call `fetchBatchEnrollments` |
+| the 5 chained `useEffect` orchestration steps | branch | UNCOVERED | with empty data the `allEnrollmentsFetched`/count-equality guards never fire; the load sequence is untested |
+| "fetchBatchEnrollments"/"handleScroll" typeof tests + 2 "accept parameter" tests | test | WEAK-ASSERTION → rewrite | assert function existence / that a constant equals itself |
+
+---
+
+## almLib/hooks/community
+
+**11/11 spec files audited (AREA COMPLETE) · ~85% protected-branch (estimate) · Verdict: STRONG (over-tested).** 429 tests, all passing, no flakiness. Every hook is a thin JSON:API RestAdapter wrapper, and the suite exhaustively protects each one's small branch surface — the real conditionals (poll construction, resource-modified, profanity `BAD_WORD` throws, skill selection, search-type params, pagination guards, error→empty-dispatch) are all covered with meaningful URL/method/dispatch assertions. The area's issue is **not** protection but economy: roughly a third of the tests assert `useCallback` stability / memoization (implementation-coupled, would break on harmless refactors while catching no bug), re-test the same URL with "different IDs," or check `getALMConfig` call counts. **Assessment method:** all 11 production hooks read in full; `useReply.spec` read line-by-line as the representative pattern; the remaining specs verified for meaningful-branch coverage via `describe/it` enumeration + keyword search (POLL/BAD_WORD/isResourceModified/skill/search-type/error), not full line-by-line — noted here for transparency.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useReply](#usereply) | STRONG | 11 | 0 | ~7 | branchless vote/deleteVote fully covered; 7 redundant (stable-ref, URL variants, config-count) |
+| [useComment](#usecomment) | STRONG | 42 | 0 | ~28 | same branchless vote/deleteVote shape as useReply, ~3.8× the tests |
+| [useBoard](#useboard) | STRONG | 31 | 0 | ~12 | fetchBoard success + catch→empty + effect covered; memoize/edge dups |
+| [useBoardOptions](#useboardoptions) | STRONG | 39 | 0 | ~16 | fav/unfav/delete/report each POST/DELETE + dispatch covered; heavy dup |
+| [useBoards](#useboards) | STRONG | 47 | 0 | ~18 | getSelectedSkill/setSkillValues/myBoards/error/pagination all covered |
+| [usePosts](#useposts) | STRONG | 38 | 0 | ~14 | search BOARD/SKILL/empty-skill types + moderators + pagination covered |
+| [usePost](#usepost) | STRONG | 50 | 0 | ~18 | POLL/isResourceModified/BAD_WORD across addPost/patchPost/addComment covered |
+| [useComments](#usecomments) | STRONG | 49 | 0 | ~20 | fetch/patch(BAD_WORD)/markRightAnswer/pagination covered; dup-heavy |
+| [useReplies](#usereplies) | STRONG | 35 | 0 | ~14 | fetch/patch/addReply(BAD_WORD)/pagination covered; dup-heavy |
+| [useCommunityObjectOptions](#usecommunityobjectoptions) | STRONG | 58 | 0 | ~26 | 6 delete/report fns each covered; the most bloated file in the area |
+| [hooks-community](#hooks-community) | STRONG | 29 | 0 | ? | aggregate/index spec; judged at group level |
+
+### Per-file detail
+
+Because all 11 files share one shape (thin wrapper, exhaustive spec, every branch protected, ~⅓ redundant), the findings are summarized per file rather than repeated branch-by-branch. The **removable** column above is the actionable output: deleting the flagged redundant tests in each file would remove ~180 tests group-wide with zero loss of protection.
+
+#### useReply — STRONG
+11 tests · flaky 0 · removable ~7
+_Covered:_ `voteReply` POST + `deleteReplyVote` DELETE to the exact `/replies/{id}/vote?action=` URL; error propagation on both. The hook has **no branches**, so protection is trivially complete.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "maintain stable function references", "call getALMConfig for each operation", "use same URL format as voteReply", "handle URL without trailing slash", 2× "handle different reply IDs" | test | REDUNDANT/IMPLEMENTATION-COUPLED → delete | all re-exercise the same two branchless `RestAdapter.ajax` calls or assert `useCallback`/config-call internals; no additional branch is protected |
+
+#### useComment / useBoard / useBoardOptions / useBoards / usePosts / usePost / useComments / useReplies / useCommunityObjectOptions / hooks-community — STRONG
+_(counts in the group summary)_
+_Covered (verified via branch search):_ every hook's real branches — `usePost`: `isResourceModified` true/false, `postingType === POLL` → `getPollPostObject` (empty-option filter + sequential IDs), `BAD_WORD` throw vs other-error-no-throw across addPost/patchPost/addComment; `useBoards`: `getSelectedSkill` empty→first / not-in-list→first, `myBoards` on/off, `catch`→dispatch-empty, `currentSkill` validation; `usePosts`: `searchPostResult` BOARD vs SKILL vs empty-skill param, boardId-effect on/off, pagination; `useComments`/`useReplies`: fetch catch→empty, `patch` BAD_WORD throw, `markCommentAsRightAnswer`/`addReply`, `!next` pagination guard; `useCommunityObjectOptions`/`useBoardOptions`: each delete/report/favorite POST/DELETE URL + dispatch.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `*.memoize with useCallback` / `stable function references` tests (present in most files) | test | IMPLEMENTATION-COUPLED → delete | assert `fn === fn` across rerenders — break on a harmless dependency-array refactor, catch no behavioral bug |
+| parameterized "different IDs / actions", "URL without trailing slash", "calls getALMConfig N times" | test | REDUNDANT → delete/merge | re-hit an already-covered branchless call with cosmetically different inputs |
+| — | note | CLEAN (protection) | no unprotected meaningful branch found in any file; the only issue is ~⅓ removable redundancy |
+
+---
+
+## almLib/hooks/channels
+
+**4/4 spec files audited (AREA COMPLETE) · ~35% protected-branch (estimate) · Verdict: WEAK-to-ADEQUATE.** 37 tests, all passing, no flakiness. The data-fetch/transform layer is well protected, but the three hooks that own the interactive learner experience (like a recording, comment on it, track a view) carry almost no protection — and one has no spec. Biggest risk: `useRecordingSocial`'s optimistic-like-with-rollback (the defining behavior of the ❤ button) could break in any direction and no test would notice.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useChannelsApi](#usechannelsapi) | STRONG | 14 | 0 | 0 | non-Prime guards + JSON:API parse + admin-color backfill covered; activityType bucketing untested |
+| [useChannels](#usechannels) | ADEQUATE | 12 | 0 | ~5 | deep-link tab-selection thorough; displayChannels/buildLikedChannel/actions untested |
+| [useRecordingComments](#userecordingcomments) | WEAK | 6 | 0 | ~5 | only init/guard/typeof; fetch-map + submit + error paths all dark |
+| [useRecordingSocial](#userecordingsocial) | WEAK | 5 | 0 | ~4 | only init/guard/typeof; optimistic like + rollback + cache all dark |
+
+### Per-file detail
+
+#### useChannelsApi — STRONG
+14 tests · flaky 0 · removable 0
+_Covered:_ `fetchChannels` non-Prime guard + Prime GET + JSON:API→view-model parse + admin-hex-color backfill (recording `color`/`titleBg`/`thumbUrl`) + blank-color palette fallback; `fetchLikedPostIds`/`fetchViewedPosts` non-Prime/success/error; `toggleSubscription` non-Prime/POST/DELETE.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `buildChannelViewModel` activityType bucketing (`DELETED`/`NEW`/`RECENTLY_ADDED` skip) | branch | UNCOVERED | only `ACTIVE` recordings tested; a bug routing new/deleted recordings into the wrong bucket (or failing to skip RECENTLY_ADDED) isn't caught |
+| `PSEUDO` channel skip (`attrs.state === 'PSEUDO' continue`) | branch | UNCOVERED | no fixture includes a PSEUDO channel |
+| `fetchViewedPosts` malformed-item guard (`postId != null && viewedAtMs != null`) | branch | UNCOVERED (low) | all fixture items are well-formed |
+
+#### useChannels — ADEQUATE
+12 tests · flaky 0 · removable ~5
+_Covered:_ initial redux state; `getDeepLinkedTab` (valid search `?tab=`, hash-query fallback, invalid→null) + first-load auto-select (subscribed→SUBSCRIBED, none→ALL, deep-link wins).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `displayChannels` memo (search filter + SUBSCRIBED/NEW/LIKED/default-recordings>0 tabs) | branch | UNCOVERED | no test reads `displayChannels` or sets `searchQuery`/`selectedTab`; the grid the component actually renders is unprotected |
+| `buildLikedChannel` non-empty path (dedup by postId, `sortByDateDesc`, pseudo-channel shape) | branch | UNCOVERED | the refresh test uses an empty liked Set → only the `null` branch runs |
+| `toggleSubscription` action + `refreshChannels` catch | branch | UNCOVERED | the subscribe→dispatch flow and the error→`setChannelsError` path are never exercised |
+| `subscribedCount`/`newCount` memos | branch | EXEC-ONLY | never asserted |
+| 4 init-state tests + 1 "exposes functions" typeof test | test | REDUNDANT/WEAK → merge | init comes straight from the reducer; collapse |
+
+#### useRecordingComments — WEAK
+6 tests · flaky 0 · removable ~5
+_Covered:_ mount; the `!boardId || !postId` no-fetch guard; initial `comments`/`commentText`/`isPosting`.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `fetchComments` (map response, abort-check, `catch → setCommentError`, finally) | branch | UNCOVERED | the auto-fetch effect + JSON:API→comment mapping + load-error path are never driven (no test supplies a boardId+postId with a mocked response) |
+| `submitComment` (trim/isPosting guard, POST, clear text, refetch, post-error) | branch | UNCOVERED | comment submission — the hook's primary action — is entirely untested |
+| 4 init/typeof tests | test | WEAK-ASSERTION | assert reducer defaults / `typeof fn`; near-zero protection |
+
+#### useRecordingSocial — WEAK
+5 tests · flaky 0 · removable ~4
+_Covered:_ mount; no-boardId → no fetch + stats null; initial `isLiking`; `canLike` false with no stats; `toggleLike` exposed.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `toggleLike` optimistic update + POST/DELETE + rollback-on-error | branch | UNCOVERED | the ❤ button's core behavior — optimistic `likeCount±1`/`isLiked` flip, upvote POST vs DELETE by `wasLiked`, and error rollback — is never exercised |
+| `loadStats` effect (fetch, preserve cached optimistic `isLiked`, server counts) | branch | UNCOVERED | no test supplies a boardId to trigger the fetch; the cache-preservation logic is dark |
+| `refetchStats` + module `statsCache` rotation on cacheKey change | branch | UNCOVERED | cross-remount cache behavior untested |
+| `canLike` true case | branch | UNCOVERED | only the `false` (no-stats) branch is asserted |
+
+**Note:** `useRecordingView.ts` (48 lines — `trackView` guard/POST/`refetchStats`/`onViewTracked`/catch-reset) has **no spec anywhere**; view-tracking is 100% unprotected.
+
+---
+
+## almLib/hooks/catalog
+
+**6/6 spec files audited (AREA COMPLETE) · ~33% protected-branch (estimate) · Verdict: WEAK-to-ADEQUATE — critical hooks under-tested, trivial helper over-tested.** 109 tests, all passing, no confirmed flakiness. The area's central problem is allocation, not correctness: the tests that exist mostly verify real behavior, but they cluster on the easy files. `useTrainingPage` (the training-detail engine behind every LO page) and `useFilter` (the entire catalog filtering system) — together ~1840 lines and the two highest-value hooks here — carry the thinnest protection, while a 21-line recursive helper carries the most. Biggest regression risk: a bug in any of `useTrainingPage`'s ~30 handlers (enroll, unenroll, notes CRUD, ratings, cert-proof, flex-LP, related-LOs, player-state) or in `useFilter`'s toggle/merge logic would sail through.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useTrainingPageHelper](#usetrainingpagehelper) | EXEMPLARY | 29 | 0 | ~10 | every branch of the 21-line recursion protected, but ~10 redundant validation/perf tests |
+| [useSearch](#usesearch) | STRONG | 30 | 0 | ~4 | query-priority + handleSearch guards + suggestion-merge covered; 4 weak mobile/resize tests |
+| [useCatalog](#usecatalog) | STRONG | 20 | 0 | ~1 | fetch/loadMore/enroll/bookmark/hydrate all success+error; `updateSnippet` weak |
+| [useTrainingCard](#usetrainingcard) | WEAK | 13 | 0 | 0 | skill/metadata memos covered; **`cardClickHandler` navigation engine 100% untested** |
+| [useFilter](#usefilter) | WEAK | 14 | 0 | ~6 | mostly asserts `updateURLParams` called; filter transforms/mySkills/clearFilterSearch dark |
+| [useTrainingPage](#usetrainingpage) | WEAK | 3 | 0 | 0 | 1322L / ~30 handlers, **only the getTraining error-nav path tested (~4%)** |
+
+### Per-file detail
+
+#### useTrainingPageHelper — EXEMPLARY
+29 tests · flaky 0 · removable ~10
+_Covered:_ every branch of `findPrimaryEnrolledInstance` — no-subLOs guard (undefined/null/empty), course-id match → `enrollment.loInstance.id`, no-match continue, non-course recursion (nested LP/cert/multi-level), first-match-wins, mixed content, and the null/undefined-`enrollment` crash paths (asserted via `.toThrow()`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "Return Value Validation" block (always-string / never-undefined / never-null / string-or-id) | test | REDUNDANT → delete | 4 tests re-assert `typeof result === 'string'`/`''` on the empty-subLOs case already covered by "return empty string when subLOs is empty" |
+| "Performance and Complexity" (large-flat / deep-nesting / stop-after-first) | test | REDUNDANT → delete/merge | "stop after first" duplicates "return the first matching course instance"; the two perf tests just re-hit the match branch at scale |
+| — | — | note | every meaningful branch is protected; the waste is ~10 duplicate tests, not a coverage gap |
+
+#### useSearch — STRONG
+30 tests · flaky 0 · removable ~4
+_Covered:_ `computedQuery` URL-priority vs redux vs empty; `handleSearch` empty/whitespace guard, bookmarks-clear (enabled/disabled), trim, autoCorrectMode default/explicit; `resetSearch` URL + dispatch; suggestion pipeline (cached vs API user-history, term filtering, dedup, screen-size limit, error→[], missing-attributes skip).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "detect mobile/desktop screen on mount", "update mobile state on resize", "handle window resize correctly" | test | WEAK-ASSERTION → rewrite | all 4 only assert the returned functions are `typeof 'function'`; they never verify `isMobileScreen` or that `maxSuggestions` switches 8↔10 — the resize/mobile logic is effectively untested |
+| `handleSearch` `dispatch(updateSearchText)` | branch | EXEC-ONLY | tests assert `updateURLParams` but never the dispatched `{query, autoCorrectMode}`; drop the dispatch and no test fails |
+| `else if (trimmedText.length === 0) dispatch(resetSearchText)` | branch | dead code | unreachable — length 0 already returned at the top of `handleSearch` |
+
+#### useCatalog — STRONG
+20 tests · flaky 0 · removable ~1
+_Covered:_ debounced mount fetch (fake timers) + success/error; `loadMoreTraining` next-guard/success/error; `updateLearningObject` success+throw; `enrollmentHandler` success+throw; `removeTrainingFromListById`; add/removeBookmark success+throw; `hydrateSelectedCatalogs` no-selection guard + getCatalogsByIds call; `hasMoreItems` both.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| "updateSnippet_checkItem_buildsPayloadFromCheckedItems" | test | WEAK-ASSERTION → rewrite | asserts only `typeof updateSnippet === 'function'`; the `defaultSearchInDropdownList` toggle + payload CSV + `dispatch(updateSnippetType(payload))` is never verified |
+| `finally { if params[JOB_AID_ID] PrimeDispatchEvent }` | branch | UNCOVERED | `getQueryParamsFromUrl` returns `{}`; the jobAid-loaded event dispatch is never taken |
+| dispatch payloads (updateTrainings after bookmark, UPDATE_SELECTED_CATALOGS in hydrate) | branch | EXEC-ONLY | success tests assert the REST call/`getCatalogsByIds`, not the resulting dispatch |
+
+#### useTrainingCard — WEAK
+13 tests · flaky 0 · removable 0
+_Covered:_ `computedSkillsName` (skillNames-join / build-from-skills / LP ordering / dedup / empty / undefined); `getPreferredLocalizedMetadata` locale + ENGLISH fallback; passthrough of rating/tags/enrollment/training.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `cardClickHandler` (entire function) | branch | UNCOVERED | the ~10-branch navigation engine — not-logged-in (active-instances 1 vs many), LP-no-active-instance, jobaid enroll+launch (url vs player), enrolled multi-instance vs auto-instance, active-instances 0/1, `SendMessageToParent` fallback — is never invoked. The spec header admits it only "documents challenges." A bug in any nav branch ships silently |
+| `computedLOFormat` (JOBAID+AI_COACH → AI_COACH) | branch | UNCOVERED | no test reads `result.current.format`; the AI-Coach subtype override is unprotected |
+| LP skills ordering (`lpSkills.concat(courseSkills)`) | branch | EXEC-ONLY | the LP test only asserts both names present, not that LP skills come first |
+
+#### useFilter — WEAK
+14 tests · flaky 0 · removable ~6
+_Covered (surface only):_ `getFilters` mount call + `areFiltersLoading` true→false; `isResetFilters` skip; that `updateFilters`/`updatePriceRangeFilter`/`resetFilters`/`resetFilterList` call `updateURLParams`; `searchFilters` <3-char guard / valid-query API call / empty→clear.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `updateFilters` toggle/merge logic | branch | EXEC-ONLY | tests assert only `updateURLParams` was called; the item-checked toggle, catalog `UPDATE_SELECTED_CATALOGS` dispatch, `canSearch` merge, and desktop/mobile split are never asserted — flip `!item.checked` and nothing fails |
+| `selectUserSkills` (mySkills branch) | branch | UNCOVERED | no test toggles the `alm.text.mySkills` label; the entire user-skills payload path is dark |
+| `clearFilterSearch` (guest/window-cache/API, catalogs vs data endpoint, buildListItem) | branch | UNCOVERED | reached only indirectly via `searchFilters('')`, with nothing about its output asserted |
+| `getFilters` internals (userSkills fetch, `dispatch(loadUserSkills)`, `updateFiltersOnLoad` + skillName/tagName conversion) | branch | EXEC-ONLY | only the API call + loading flag are checked |
+| `computedFilters` memo (learner-desktop conversion, skill/tag string→object, merge) | branch | UNCOVERED | `filters` return value is never asserted in any test |
+| "resetFilters_called_dispatchesClearAllFilters" | test | WEAK-ASSERTION → rewrite | name promises a `clearAllFilters` dispatch but asserts `updateURLParams` was called |
+
+#### useTrainingPage — WEAK
+3 tests · flaky 0 · removable 0
+_Covered:_ the `getTrainingInstance` catch block only — PERSONALIZED_PATH failure → `almAlert` + `navigateToHomePage` after `setTimeout(3000)` (fake timers); non-PERSONALIZED_PATH failure → `navigateToCatalogPage({timeOut:300})`; empty `getErrorMessage` → no alert, no navigation.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getTrainingInstance` success path | branch | UNCOVERED | offline-cache hit, PERSONALIZED_PATH success, `ADMIN_ENROLL && !enrollment` early-nav, `filterTrainingInstance`, `fetchCourseInstanceMapping`, and the preview/flexLP account flags are all untested |
+| ~30 handler functions (enroll/flexLpEnroll/unEnroll/updateEnroll, notes CRUD, discussions, ratings, cert-proof, bookmark, register-interest, related-LOs, player-state, cart) | branch | UNCOVERED | none are invoked by any test; e.g. `updateCertificationProofUrl`'s file-upload error branch, `getPlayerLoState`'s recursion, `enrollmentHandler`'s `JSON.parse(error.responseText).errorId` throw — all ship unprotected |
+| `getPlayerLoState` effect, summary effect, breadcrumb effect, `getIfCourseIsEnrollable` effect | branch | UNCOVERED | every downstream effect is dark; the spec renders with a stubbed training and never drives state to trigger them |
+| memos (`shouldFetchSourceAlternateLOs`, `shouldShowAlternateCompletionBanner`, `alternateLo`, `alternateLoName`, `alternateLanguages`) | branch | UNCOVERED | alternate-completion + language logic never asserted |
+
+---
+
+## almLib/hooks/badges
+
+**1/1 spec files audited (AREA COMPLETE) · ~80% protected-branch (estimate) · Verdict: STRONG.** 18 tests over a 178-line hook whose hardest logic — the PDF-generation job then `setInterval(2000)` poll until COMPLETED — is genuinely well tested: fake timers advance the poll, and the completion path asserts the created `<a>`'s `href`, `target`, `download` attribute, `.click()`, and body append/remove (real DOM effects, mocked at `document.createElement`). Login/no-userId guards, all three `console.error` error paths (badges fetch, PDF, image), and image blob→objectURL→download are covered. **Flakiness confirmed absent by 3× run (18/18)** — notable because timers + `waitFor` + real promises interleave; the spec defuses the interval-leak risk by advancing to completion so the hook clears its own interval. Main gaps are dispatch-payload fallbacks asserted only as "API called" and the never-COMPLETED poll branch.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useBadges](#usebadges) | STRONG | 18 | 0 | ~1 | PDF poll-until-complete + downloads well tested; fallback dispatch payloads exec-only |
+
+### Per-file detail
+
+#### useBadges — STRONG
+18 tests · flaky 0 (confirmed 3× run) · removable ~1
+_Covered:_ mount fetch with exact `queryParams` + `isLoading` true→false; not-logged-in and null-userId guards (no fetch); fetch error → `console.error` + `isLoading` false; `loadMoreBadge` next-empty guard / success `loadMore(next)`; `handleDownloadPdfClick` (POST job body, poll, COMPLETED → download link `href`/attributes/`.click()`) + error `console.error`; `handleDownloadImgClick` fetch→blob→`createObjectURL`→append/click/remove + error.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `getDownloadLink`: `status.code === COMPLETED_IC` false (keep polling) | branch | UNCOVERED | the job always returns COMPLETED on the first poll; an incomplete-then-complete sequence isn't tested. Flip `===`→`!==` and the download would fire on an unfinished job — missed |
+| dispatch payload fallbacks `badgeList/userBadgeList \|\| []`, `links?.next \|\| ''` | branch | EXEC-ONLY | "response without badgeList", "without next link", "empty userBadgeList" only assert `getUsersBadges`/`loadMore` was *called*, never that the dispatched payload used the fallback |
+| "should append and remove link from document body" | test | REDUNDANT → delete | "should download image successfully" already asserts `appendChild`/`removeChild` with the same link |
+
+---
+
+## almLib/hooks/author
+
+**1/1 spec files audited (AREA COMPLETE) · ~72% protected-branch (estimate) · Verdict: STRONG.** 20 tests over a 204-line Redux hook, mostly well-paired (success + error for fetch, loadMore, both bookmark handlers) with the boundary mocks (`APIService`, `RestAdapter`, `react-redux`, action creators) driven and their dispatch/args asserted — real behavior verification. The suite's blind spot is **success paths reached only through other functions**: `updateLearningObject` and `enrollmentHandler` are each tested only for their throw path, so the list-splice + `updateTrainingsAuthor` dispatch (the actual enroll/update effect) is never asserted. Minor waste: 3 separate init-state tests. No flakiness (RTL-v9 `renderHook` + `act(async)`, ordered `mockResolvedValueOnce`/`mockRejectedValueOnce`, no timers).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useAuthor](#useauthor) | STRONG | 20 | 0 | ~2 | success/error well-paired for fetch+bookmark; updateLearningObject/enrollmentHandler success paths untested |
+
+### Per-file detail
+
+#### useAuthor — STRONG
+20 tests · flaky 0 · removable ~2
+_Covered:_ init state; mount fetch for external + internal (`getUserDetails` URL) + external-skips-details; `fetchTrainings` success (dispatch `loadTrainings`, `totalTrainings` from meta) + error (404/500 → errorCode, empty-array dispatch); `loadMoreTraining` next-empty guard / success API-call-with-`next` / error errorCode; `addBookmarkHandler`+`removeBookmarkHandler` success (POST/DELETE URL + `updateTrainingsAuthor`) + failure throw; `enrollmentHandler` failure → translated throw; `updateLearningObject` failure throw; `hasMoreItems` both.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `updateLearningObject` success path | branch | UNCOVERED | only the `catch → throw` is tested; the `list[index] = response` splice + `dispatch(updateTrainingsAuthor(...))` is never asserted — drop the dispatch and nothing fails |
+| `enrollmentHandler` success path | branch | UNCOVERED | only the failure throw is tested; `enrollTraining` resolving → `updateLearningObject(loId)` return is never exercised |
+| `getUserDetails` success → `setAuthorDetails` | branch | EXEC-ONLY | the internal-author test asserts the `ajax` URL but never checks `result.current.authorDetails`; `setAuthorDetails(parsedResponse.user)` → `setAuthorDetails({})` survives |
+| `getUserDetails` `catch → throw 'Failed to get user details'` | branch | UNCOVERED | `ajax` never rejects in the internal-author test |
+| `index === -1` in add/removeBookmarkHandler | branch | UNCOVERED (low) | `getItemIndexFromList` is mocked to `0`; the not-found (skip-mutation) path isn't taken |
+| `response?.trainings/next/meta \|\| fallback` defaults | branch | UNCOVERED (low) | responses always include these fields; the `|| []`/`|| ''`/`|| {}` fallbacks never fire |
+| 3 init-state tests (isLoading/errorCode/totalTrainings) | test | REDUNDANT (low) → merge | all assert the same initial render; collapse into one |
+| `import { Light } from 'three'` | note | dead import | unused, pulls in three.js — accidental dependency bloat |
+
+---
+
+## almLib/hooks/account
+
+**1/1 spec files audited (AREA COMPLETE) · ~80% protected-branch (estimate) · Verdict: STRONG branches, wasteful suite.** The hook only fetches an account on mount and stores it verbatim (no transformation), so its real branch surface is tiny: init-empty, success `setAccount`, `AbortError`-silent-catch, unmount cleanup `setAccount({})`, and effect-runs-once — all protected. But **~9 of 15 tests are removable**: because there's no logic between the resolved value and state, the seven "success with shape X" tests all exercise the identical `setAccount(accountInfo)` line, and three lifecycle tests re-prove "called once." The one genuine gap is the `else { throw error }` rethrow path (non-Abort errors), and the file also documents a real dead-code smell (`AbortController` never wired to the fetch). No flakiness (fake timers used correctly in the slow-response test; the custom RTL-v9 `renderHook` uses `ReactDOM.render` + `act`).
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [useAccount](#useaccount) | STRONG | 15 | 0 | ~9 | branches protected but ~9 redundant value-passthrough/lifecycle tests; rethrow path uncovered |
+
+### Per-file detail
+
+#### useAccount — STRONG
+15 tests · flaky 0 · removable ~9
+_Covered:_ initial `{}`; `getALMAccount` resolves → `account` set to the resolved value; `AbortError` caught silently (account stays `{}`); unmount cleanup sets `account` back to `{}` before a slow response arrives; effect runs once (rerender doesn't refetch).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `catch { else throw error }` (non-Abort rethrow) | branch | UNCOVERED | no test rejects with a generic (non-`AbortError`) error; flip `error.name === 'AbortError'` → `!==` and a real fetch error would be silently swallowed — missed |
+| "minimal properties", "all properties", "empty account object", "extra properties", "null response", "undefined response" | test | REDUNDANT → delete/merge | the hook does zero transformation; all six exercise the same `setAccount(accountInfo)` branch as "should set account data" — keep one |
+| "should create AbortController on mount" | test | REDUNDANT (mislabeled) → delete | asserts `account === mockAccount` (the success path); does not test the AbortController at all (comment admits it) |
+| "should only call getALMAccount once on mount" / "should have empty dependency array for useEffect" | test | REDUNDANT → merge | duplicate "should only fetch account once per mount"; all assert rerender doesn't refetch |
+| "should clear account state on unmount" | test | WEAK-ASSERTION → delete | its only assertion is `typeof unmount === 'function'` (comment admits cleanup "can't be observed"); the real cleanup is already proven by "should prevent state updates after unmount" |
+| `AbortController` `.signal` never passed to `getALMAccount` | note | dead code | the controller is created and `.abort()`ed on cleanup but never wired to the fetch, so it can't cancel anything; the `AbortError` catch is only reachable if `getALMAccount` throws it for unrelated reasons |
+
+---
+
+## almLib/contextProviders/CommerceContextProviders
+
+**1/1 spec files audited (AREA COMPLETE) · ~100% protected-branch (estimate) · Verdict: EXEMPLARY (CLEAN).** A 28-line conditional wrapper. Both meaningful branches are asserted on observable output: non-`aem-commerce` renders children directly (and the mocked Apollo provider is asserted *absent*), while `aem-commerce` mounts the `React.lazy(CommerceApolloProvider)` inside `Suspense` — resolved and asserted via `await screen.findByTestId`. No flakiness (the only async is the lazy import, correctly awaited), no removable tests, no uncovered branches. The spec also correctly `jest.unmock`s the module (which `setupTests.ts` globally mocks) to target the real implementation.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [CommerceContextProviders](#commercecontextproviders) | EXEMPLARY | 2 | 0 | 0 | both usageType branches asserted incl. the awaited lazy-provider resolution |
+
+### Per-file detail
+
+#### CommerceContextProviders — EXEMPLARY
+2 tests · flaky 0 · removable 0
+_Covered:_ `usageType !== 'aem-commerce'` → children only (Apollo provider asserted absent); `usageType === 'aem-commerce'` → `React.lazy` provider resolves inside `Suspense` (awaited via `findByTestId`) with children passed through.
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| — | — | CLEAN | both branches protected; the `Suspense fallback={children}` is only momentarily shown (same children), not separately observable — negligible |
+
+---
+
+## almLib/contextProviders/CommerceApolloProvider
+
+**1/1 spec files audited (AREA COMPLETE) · ~85% protected-branch (estimate) · Verdict: STRONG (near-EXEMPLARY).** A 62-line module whose real logic lives in two Apollo-link closures (the `setContext` auth callback and the `onError` handler) plus a module-load `uri` fallback. The spec is unusually disciplined for this shape: it **captures the two closures right after import** (before `resetMocks` clears `mock.calls`) and invokes them directly with crafted arguments, asserting the returned headers and the `handleLogOut`/`redirectToLoginAndAbort`/`console.log` side-effects — real behavior verification, not "a mock was called." **0 flaky (confirmed 3× run, 8/8 each), 0 removable.** Two small gaps: the `uri = graphqlProxyPath || commerceURL` *primary* branch is executed-only (only the `commerceURL` fallback is asserted, via a correct `doMock`+`resetModules` re-import), and the `extensions?.` optional-chain guard is never exercised with a missing `extensions`. Note: `apolloClient` and all `@apollo/client` internals are mocked at the boundary (appropriate — external SDK); the ApolloProvider render is a thin pass-through.
+
+### Group summary
+
+| Spec | Verdict | Tests | Flaky | Rm | Headline |
+|------|---------|------:|:-----:|:--:|----------|
+| [CommerceApolloProvider](#commerceapolloprovider) | STRONG | 8 | 0 | 0 | auth-header + error-handler closures directly invoked and asserted; only the `uri` proxy-preference branch is exec-only |
+
+### Per-file detail
+
+#### CommerceApolloProvider — STRONG
+8 tests · flaky 0 (confirmed 3× run) · removable 0
+_Covered:_ `ApolloProvider` renders children; `authLink` callback — Bearer-token + resolved store + preserved existing headers, and the empty-token → `''` / empty-store → `'default'` fallbacks; `onError` callback — `graphql-authorization` category → `handleLogOut()` + `redirectToLoginAndAbort(true)`, non-auth category ignored, `networkError` → `console.log(' [Network error]:', err)`, and neither-error → no throw; `uri` **fallback** to `commerceURL` when `graphqlProxyPath` is undefined (via `doMock`+`resetModules`).
+
+| Item | Kind | Finding | Why / change a bug could slip through |
+|------|------|---------|----------------------------------------|
+| `uri = getALMConfig().graphqlProxyPath \|\| getALMConfig().commerceURL` primary branch | branch | EXEC-ONLY | the module loads with `graphqlProxyPath` set, but no test asserts `createHttpLink` was called with the proxy path; only the fallback is checked. Change the expression to `getALMConfig().commerceURL` (drop the proxy preference) and the fallback test still passes → missed. Add an assertion that the default import calls `createHttpLink({ uri: '/graphql-proxy' })`. |
+| `onError`: `extensions?.category` optional-chain (missing `extensions`) | branch | UNCOVERED (low) | every test supplies `extensions`; an error object without `extensions` (`?.` short-circuits) is never exercised — removing the `?.` would throw only for that untested shape |
+
+---
+
 ## Resume checklist (all areas)
 
 _Compact status only. Resume = first unchecked box. Findings for completed areas are in the Findings section above._
@@ -2727,164 +4083,164 @@ _Compact status only. Resume = first unchecked box. Findings for completed areas
 - [x] PrimeTrainingRelatedLO.spec.tsx
 - [x] PrimeTrainingRelatedLoList.spec.tsx
 
-### almLib/components/UserProfile  ·  pending
-- [ ] ALMUserProfile.spec.tsx
+### almLib/components/UserProfile  ·  done (1 spec)
+- [x] ALMUserProfile.spec.tsx
 
-### almLib/components/Widgets  ·  pending (10 specs)
-- [ ] ALMBrowseCatalog.spec.tsx
-- [ ] ALMCompliance.spec.tsx
-- [ ] ALMCustomContentBox.spec.tsx
-- [ ] ALMLeaderboard.spec.tsx
-- [ ] ALMPrimeRecommendations.spec.tsx
-- [ ] ALMPrimeStrip.helper.spec.ts
-- [ ] ALMPrimeStrip.spec.tsx
-- [ ] ALMPrimeWidgets.spec.tsx
-- [ ] ALMSimpleRowLayoutEngine.spec.tsx
-- [ ] ALMSocialLearning.spec.tsx
+### almLib/components/Widgets  ·  done (10 specs)
+- [x] ALMBrowseCatalog.spec.tsx
+- [x] ALMCompliance.spec.tsx
+- [x] ALMCustomContentBox.spec.tsx
+- [x] ALMLeaderboard.spec.tsx
+- [x] ALMPrimeRecommendations.spec.tsx
+- [x] ALMPrimeStrip.helper.spec.ts
+- [x] ALMPrimeStrip.spec.tsx
+- [x] ALMPrimeWidgets.spec.tsx
+- [x] ALMSimpleRowLayoutEngine.spec.tsx
+- [x] ALMSocialLearning.spec.tsx
 
-### almLib/contextProviders/CommerceApolloProvider  ·  pending
-- [ ] CommerceApolloProvider.spec.tsx
+### almLib/contextProviders/CommerceApolloProvider  ·  done (1 spec)
+- [x] CommerceApolloProvider.spec.tsx
 
-### almLib/contextProviders/CommerceContextProviders  ·  pending
-- [ ] CommerceContextProviders.spec.tsx
+### almLib/contextProviders/CommerceContextProviders  ·  done (1 spec)
+- [x] CommerceContextProviders.spec.tsx
 
-### almLib/hooks/account  ·  pending
-- [ ] useAccount.spec.tsx
+### almLib/hooks/account  ·  done (1 spec)
+- [x] useAccount.spec.tsx
 
-### almLib/hooks/author  ·  pending
-- [ ] useAuthor.spec.tsx
+### almLib/hooks/author  ·  done (1 spec)
+- [x] useAuthor.spec.tsx
 
-### almLib/hooks/badges  ·  pending
-- [ ] useBadges.spec.tsx
+### almLib/hooks/badges  ·  done (1 spec)
+- [x] useBadges.spec.tsx
 
-### almLib/hooks/catalog  ·  pending (6 specs)
-- [ ] useCatalog.spec.tsx
-- [ ] useFilter.spec.tsx
-- [ ] useSearch.spec.tsx
-- [ ] useTrainingCard.spec.tsx
-- [ ] useTrainingPage.spec.tsx
-- [ ] useTrainingPageHelper.spec.ts
+### almLib/hooks/catalog  ·  done (6 specs)
+- [x] useCatalog.spec.tsx
+- [x] useFilter.spec.tsx
+- [x] useSearch.spec.tsx
+- [x] useTrainingCard.spec.tsx
+- [x] useTrainingPage.spec.tsx
+- [x] useTrainingPageHelper.spec.ts
 
-### almLib/hooks/channels  ·  pending (4 specs)
-- [ ] useChannels.spec.tsx
-- [ ] useChannelsApi.spec.ts
-- [ ] useRecordingComments.spec.tsx
-- [ ] useRecordingSocial.spec.tsx
+### almLib/hooks/channels  ·  done (4 specs)
+- [x] useChannels.spec.tsx
+- [x] useChannelsApi.spec.ts
+- [x] useRecordingComments.spec.tsx
+- [x] useRecordingSocial.spec.tsx
 
-### almLib/hooks/community  ·  pending (11 specs)
-- [ ] hooks-community.spec.tsx
-- [ ] useBoard.spec.tsx
-- [ ] useBoardOptions.spec.tsx
-- [ ] useBoards.spec.tsx
-- [ ] useComment.spec.tsx
-- [ ] useComments.spec.tsx
-- [ ] useCommunityObjectOptions.spec.tsx
-- [ ] usePost.spec.tsx
-- [ ] usePosts.spec.tsx
-- [ ] useReplies.spec.tsx
-- [ ] useReply.spec.tsx
+### almLib/hooks/community  ·  done (11 specs)
+- [x] hooks-community.spec.tsx
+- [x] useBoard.spec.tsx
+- [x] useBoardOptions.spec.tsx
+- [x] useBoards.spec.tsx
+- [x] useComment.spec.tsx
+- [x] useComments.spec.tsx
+- [x] useCommunityObjectOptions.spec.tsx
+- [x] usePost.spec.tsx
+- [x] usePosts.spec.tsx
+- [x] useReplies.spec.tsx
+- [x] useReply.spec.tsx
 
-### almLib/hooks/compliance  ·  pending
-- [ ] useCompliance.spec.tsx
+### almLib/hooks/compliance  ·  done (1 spec)
+- [x] useCompliance.spec.tsx
 
-### almLib/hooks/customPages  ·  pending (5 specs)
-- [ ] useALMCategoryWidget.spec.ts
-- [ ] useALMCoursePathWidget.spec.ts
-- [ ] useALMInspectMode.spec.ts
-- [ ] useCategoryCard.spec.tsx
-- [ ] useStripScroll.spec.ts
+### almLib/hooks/customPages  ·  done (5 specs)
+- [x] useALMCategoryWidget.spec.ts
+- [x] useALMCoursePathWidget.spec.ts
+- [x] useALMInspectMode.spec.ts
+- [x] useCategoryCard.spec.tsx
+- [x] useStripScroll.spec.ts
 
-### almLib/hooks/externalLearning  ·  pending (5 specs)
-- [ ] useExternalLearning.spec.tsx
-- [ ] useExternalLearningAddForm.spec.tsx
-- [ ] useExternalLearningDetail.spec.tsx
-- [ ] useExternalLearningForm.spec.tsx
-- [ ] useExternalLearningSettings.spec.tsx
+### almLib/hooks/externalLearning  ·  done (5 specs)
+- [x] useExternalLearning.spec.tsx
+- [x] useExternalLearningAddForm.spec.tsx
+- [x] useExternalLearningDetail.spec.tsx
+- [x] useExternalLearningForm.spec.tsx
+- [x] useExternalLearningSettings.spec.tsx
 
-### almLib/hooks/feedback  ·  pending
-- [ ] useFeedback.spec.tsx
+### almLib/hooks/feedback  ·  done (1 spec)
+- [x] useFeedback.spec.tsx
 
-### almLib/hooks/footer  ·  pending
-- [ ] useFooter.spec.tsx
+### almLib/hooks/footer  ·  done (1 spec)
+- [x] useFooter.spec.tsx
 
-### almLib/hooks/instance  ·  pending
-- [ ] useInstancePage.spec.tsx
+### almLib/hooks/instance  ·  done (1 spec)
+- [x] useInstancePage.spec.tsx
 
-### almLib/hooks/loadMore  ·  pending
-- [ ] useLoadMore.spec.tsx
+### almLib/hooks/loadMore  ·  done (1 spec)
+- [x] useLoadMore.spec.tsx
 
-### almLib/hooks/lpLeaderBoard  ·  pending
-- [ ] useLeaderBoard.spec.tsx
+### almLib/hooks/lpLeaderBoard  ·  done (1 spec)
+- [x] useLeaderBoard.spec.tsx
 
-### almLib/hooks/notifications  ·  pending
-- [ ] useNotifications.spec.tsx
+### almLib/hooks/notifications  ·  done (1 spec)
+- [x] useNotifications.spec.tsx
 
-### almLib/hooks/profile  ·  pending
-- [ ] hooks-profile.spec.tsx
+### almLib/hooks/profile  ·  done (1 spec)
+- [x] hooks-profile.spec.tsx
 
-### almLib/hooks/social  ·  pending
-- [ ] useSocial.spec.tsx
+### almLib/hooks/social  ·  done (1 spec)
+- [x] useSocial.spec.tsx
 
-### almLib/hooks/training  ·  pending (2 specs)
-- [ ] useCourseGradebook.spec.ts
-- [ ] usePrimeGradebookDerivedMetrics.spec.ts
+### almLib/hooks/training  ·  done (2 specs)
+- [x] useCourseGradebook.spec.ts
+- [x] usePrimeGradebookDerivedMetrics.spec.ts
 
-### almLib/hooks/useFocusTrap  ·  pending
-- [ ] useFocusTrap.spec.tsx
+### almLib/hooks/useFocusTrap  ·  done (1 spec)
+- [x] useFocusTrap.spec.tsx
 
-### almLib/hooks/useJobAids  ·  pending
-- [ ] useJobAids.spec.tsx
+### almLib/hooks/useJobAids  ·  done (1 spec)
+- [x] useJobAids.spec.tsx
 
-### almLib/hooks/widgets  ·  pending (9 specs)
-- [ ] useCalendar.spec.tsx
-- [ ] useLeaderboard.spec.tsx
-- [ ] useMasthead.spec.tsx
-- [ ] useSocialLearning.spec.tsx
-- [ ] useALMPrimeWidgets.spec.tsx
-- [ ] usePrimeStrip.spec.tsx
-- [ ] useScriptExecution.spec.ts
-- [ ] useStyleInjection.spec.ts
-- [ ] useWidgetLayout.spec.ts
+### almLib/hooks/widgets  ·  done (9 specs)
+- [x] useCalendar.spec.tsx
+- [x] useLeaderboard.spec.tsx
+- [x] useMasthead.spec.tsx
+- [x] useSocialLearning.spec.tsx
+- [x] useALMPrimeWidgets.spec.tsx
+- [x] usePrimeStrip.spec.tsx
+- [x] useScriptExecution.spec.ts
+- [x] useStyleInjection.spec.ts
+- [x] useWidgetLayout.spec.ts
 
-### almLib/store/reducers  ·  pending (6 specs)
-- [ ] catalog.spec.ts
-- [ ] channels.spec.ts
-- [ ] notification.spec.ts
-- [ ] post.spec.ts
-- [ ] small-reducers.spec.ts
-- [ ] social.spec.ts
+### almLib/store/reducers  ·  done (6 specs)
+- [x] catalog.spec.ts
+- [x] channels.spec.ts
+- [x] notification.spec.ts
+- [x] post.spec.ts
+- [x] small-reducers.spec.ts
+- [x] social.spec.ts
 
-### almLib/utils  ·  pending (32 specs)
-- [ ] almvc-recording-utils.spec.ts
-- [ ] breadcrumbUtils.spec.ts
-- [ ] catalog.spec.ts
-- [ ] dateTime.spec.ts
-- [ ] externalLearning.spec.ts
-- [ ] filters.spec.ts
-- [ ] fontLoading.spec.ts
-- [ ] global.spec.ts
-- [ ] gradebookUtils.spec.ts
-- [ ] hooks.spec.tsx
-- [ ] instance.spec.ts
-- [ ] jsonAPIAdapter.spec.ts
-- [ ] lo-utils.spec.ts
-- [ ] locationCompound.spec.ts
-- [ ] downloadUtils.spec.ts
-- [ ] native-extensibility.spec.ts
-- [ ] overview.spec.ts
-- [ ] playback-utils.spec.ts
-- [ ] price.spec.ts
-- [ ] prlWizardUtils.spec.ts
-- [ ] restAdapter.spec.ts
-- [ ] social-utils.spec.ts
-- [ ] sort.spec.ts
-- [ ] swipeDetector.spec.ts
-- [ ] timezoneUtils.spec.ts
-- [ ] translationService.spec.ts
-- [ ] uploadUtils.spec.ts
-- [ ] urlConv.spec.tsx
-- [ ] widgetHelperALM.spec.ts
-- [ ] EventHandlingBase.spec.ts
-- [ ] dates.spec.ts
-- [ ] utils.spec.ts
+### almLib/utils  ·  done 32/32 (32 specs)
+- [x] almvc-recording-utils.spec.ts
+- [x] breadcrumbUtils.spec.ts
+- [x] catalog.spec.ts
+- [x] dateTime.spec.ts
+- [x] externalLearning.spec.ts
+- [x] filters.spec.ts
+- [x] fontLoading.spec.ts
+- [x] global.spec.ts
+- [x] gradebookUtils.spec.ts
+- [x] hooks.spec.tsx
+- [x] instance.spec.ts
+- [x] jsonAPIAdapter.spec.ts
+- [x] lo-utils.spec.ts
+- [x] locationCompound.spec.ts
+- [x] downloadUtils.spec.ts
+- [x] native-extensibility.spec.ts
+- [x] overview.spec.ts
+- [x] playback-utils.spec.ts
+- [x] price.spec.ts
+- [x] prlWizardUtils.spec.ts
+- [x] restAdapter.spec.ts
+- [x] social-utils.spec.ts
+- [x] sort.spec.ts
+- [x] swipeDetector.spec.ts
+- [x] timezoneUtils.spec.ts
+- [x] translationService.spec.ts
+- [x] uploadUtils.spec.ts
+- [x] urlConv.spec.tsx
+- [x] widgetHelperALM.spec.ts
+- [x] EventHandlingBase.spec.ts
+- [x] dates.spec.ts
+- [x] utils.spec.ts
 

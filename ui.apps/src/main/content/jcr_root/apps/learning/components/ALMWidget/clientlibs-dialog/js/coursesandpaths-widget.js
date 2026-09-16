@@ -243,17 +243,48 @@ governing permissions and limitations under the License.
      * @private
      */
     function clearLoTypes() {
-        const $loTypesField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loTypes"]');
-        const el = $loTypesField[0];
+        // loTypes is an autocomplete field (datasource "loType"), so prefer its clear method
+        const $originalField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loTypes"]');
+        const clearFn = $originalField.data('autocomplete-clear');
+
+        if (clearFn && typeof clearFn === 'function') {
+            clearFn();
+        } else {
+            // Fallback for a Coral.Select rendering
+            const el = $originalField[0];
+            if (el) {
+                $(el).find('coral-select-item[selected]').removeAttr('selected');
+                $(el).find('coral-select-item').each(function() {
+                    this.selected = false;
+                    this.removeAttribute('aria-selected');
+                });
+            }
+            $originalField.val('');
+            $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loTypes_display"]').val('');
+        }
+        $originalField.trigger('change');
+    }
+
+    /**
+     * Clear source field
+     * @private
+     */
+    function clearSource() {
+        const $sourceField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.coursesAndPaths.source"]');
+        const el = $sourceField[0];
 
         if (el && typeof el.clear === 'function') {
-            // Coral.Select exposes a clear() method that deselects all items
             el.clear();
-        } else if (el) {
-            // Fallback: deselect every item directly
-            $(el).find('coral-select-item[selected]').removeAttr('selected');
         }
-        $loTypesField.trigger('change');
+        if (el) {
+            $(el).find('coral-select-item[selected]').removeAttr('selected');
+            $(el).find('coral-select-item').each(function() {
+                this.selected = false;
+                this.removeAttribute('aria-selected');
+            });
+            el.value = 'CATALOGS';
+        }
+        $sourceField.val('CATALOGS');
     }
 
     /**
@@ -355,7 +386,7 @@ governing permissions and limitations under the License.
                 clearSourceDetails();
                 clearLoIds();
                 clearLoTypes();
-                $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.coursesAndPaths.source"]').val('');
+                clearSource();
                 handleUI();
             }
         });

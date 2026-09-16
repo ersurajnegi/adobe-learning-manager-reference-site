@@ -601,6 +601,10 @@ describe('PrimeTrainingPageMetaData', () => {
         }),
       });
       expect(screen.getByText('alm.overview.button.pendingApproval')).toBeInTheDocument();
+      // pendingApprovalMssgId()'s default/fallback branch (single active instance, deadline not
+      // passed, not retired) — the message div next to the disabled button was previously never
+      // asserted on.
+      expect(screen.getByText('alm.overview.manager.approval.pending')).toBeInTheDocument();
     });
 
     it('enrollment.state=PENDING_ACCEPTANCE → shows the disabled pending-acceptance button', () => {
@@ -740,6 +744,94 @@ describe('PrimeTrainingPageMetaData', () => {
         'learner.unregisterInterestSuccessMessage',
         AlertType.success
       );
+    });
+  });
+
+  describe('pendingApprovalMssgId — message variants', () => {
+    // getEnrollment is a pure derivation over training/trainingInstance (see the "Action memo"
+    // describe above) — restore it to real so trainingInstance.enrollment actually drives
+    // `action` to PENDING_APPROVAL_ACTION.
+    // hasSingleActiveInstance/checkIfEnrollmentDeadlineNotPassed/isInstanceRetired are likewise
+    // pure derivations reachable via fixtures — drive them directly rather than mocking the
+    // component's own logic. checkIfEnrollmentDeadlineNotPassed isn't a jest.fn() in the
+    // module factory, so it's overridden here via jest.spyOn.
+    beforeEach(() => {
+      require('@utils/hooks').getEnrollment.mockImplementation(
+        jest.requireActual('@utils/hooks').getEnrollment
+      );
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('single active instance, enrollment deadline passed → deadline-passed message', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(true);
+      jest
+        .spyOn(require('@utils/instance'), 'checkIfEnrollmentDeadlineNotPassed')
+        .mockReturnValue(false);
+
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', progressPercent: 0 },
+        }),
+      });
+
+      expect(
+        screen.getByText('alm.overview.manager.approval.pending.enrollment.deadline.passed')
+      ).toBeInTheDocument();
+    });
+
+    it('single active instance, deadline not passed, instance retired → single-instance-retired message', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(true);
+
+      renderComponent({
+        trainingInstance: makeInstance({
+          state: 'Retired',
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', progressPercent: 0 },
+        }),
+      });
+
+      expect(
+        screen.getByText('alm.overview.manager.approval.pending.singleInstance')
+      ).toBeInTheDocument();
+    });
+
+    it('multiple active instances, enrollment deadline passed → change-instance deadline-passed message', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+      jest
+        .spyOn(require('@utils/instance'), 'checkIfEnrollmentDeadlineNotPassed')
+        .mockReturnValue(false);
+
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', progressPercent: 0 },
+        }),
+      });
+
+      expect(
+        screen.getByText(
+          'alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance'
+        )
+      ).toBeInTheDocument();
+    });
+
+    it('multiple active instances, deadline not passed, instance retired → instance-retired message', () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        trainingInstance: makeInstance({
+          state: 'Retired',
+          enrollment: { id: 'e1', state: 'PENDING_APPROVAL', progressPercent: 0 },
+        }),
+      });
+
+      expect(
+        screen.getByText('alm.overview.manager.approval.pending.instance.retired')
+      ).toBeInTheDocument();
     });
   });
 
@@ -1750,9 +1842,26 @@ describe('PrimeTrainingPageMetaData', () => {
         hasPrerequisites: true,
         trainingType: 'course',
       });
-      const playerHandler = jest.fn();
+      // getInstanceIdToLaunch/getModuleIdToLaunch are stubbed to always return '' at file scope
+      // (see jest.mock('@utils/lo-utils', ...)); restore their real implementations so
+      // launchPlayerForNewEnrollmentOrRevisit can actually resolve a loResourceId. Without this,
+      // it bails out on its own (no loResourceId) before the hasPrerequisites guard is ever
+      // meaningfully exercised, making `launchPlayerHandler` not-called for a reason unrelated to
+      // prerequisites.
+      jest
+        .spyOn(loUtils, 'getInstanceIdToLaunch')
+        .mockImplementation(jest.requireActual('@utils/lo-utils').getInstanceIdToLaunch);
+      loUtils.getModuleIdToLaunch.mockImplementation(
+        jest.requireActual('@utils/lo-utils').getModuleIdToLaunch
+      );
+      // coreContentModules[0] (filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT))
+      // must be non-empty — otherwise getModuleIdToLaunch resolves no loResourceId.
+      require('@utils/hooks').filterLoReourcesBasedOnResourceType.mockReturnValue([
+        { id: 'mod1', loResourceType: CONTENT },
+      ]);
+      const launchPlayerHandler = jest.fn();
       const enrollmentHandler = jest.fn(() => Promise.resolve({ state: 'ENROLLED' }));
-      renderComponent({ enrollmentHandler, playerHandler });
+      renderComponent({ enrollmentHandler, launchPlayerHandler });
 
       fireEvent.click(screen.getByText('alm.overview.button.enroll'));
       await act(async () => {});
@@ -1762,7 +1871,7 @@ describe('PrimeTrainingPageMetaData', () => {
         'alm.overview.error.unmetPreReqMessage.course',
         AlertType.error
       );
-      expect(playerHandler).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
     it('a LinkedIn Learning course with handleLinkedInContentExternally enabled → opens the external content URL instead of the player', async () => {
@@ -1778,13 +1887,13 @@ describe('PrimeTrainingPageMetaData', () => {
       const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
       const originalHandleLinkedIn = mockALMConfig.handleLinkedInContentExternally;
       mockALMConfig.handleLinkedInContentExternally = true;
-      const playerHandler = jest.fn();
+      const launchPlayerHandler = jest.fn();
       const enrollmentHandler = jest.fn(() => Promise.resolve({ state: 'ENROLLED' }));
 
       try {
         renderComponent({
           enrollmentHandler,
-          playerHandler,
+          launchPlayerHandler,
           training: makeTraining({ authorNames: ['LinkedIn Learning'] }),
         });
 
@@ -1792,7 +1901,7 @@ describe('PrimeTrainingPageMetaData', () => {
         await act(async () => {});
 
         expect(openSpy).toHaveBeenCalledWith('https://linkedin.example.com/course', '_blank');
-        expect(playerHandler).not.toHaveBeenCalled();
+        expect(launchPlayerHandler).not.toHaveBeenCalled();
       } finally {
         mockALMConfig.handleLinkedInContentExternally = originalHandleLinkedIn;
         openSpy.mockRestore();
@@ -2187,6 +2296,48 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       expect(mockEnrollHandler).not.toHaveBeenCalled();
+    });
+
+    it('non-autoplay module click → shows a confirmation dialog; confirming enrolls and persists enrollOnClick', async () => {
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ state: 'ENROLLED' }));
+      const mockUpdateProfileSettings = jest.fn();
+      jest
+        .spyOn(require('@hooks'), 'useProfile')
+        .mockReturnValue({ updateProfileSettings: mockUpdateProfileSettings });
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: false,
+        },
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      // enrollOnClick is false and isAutoPlay is false → almConfirmationAlert is shown instead of
+      // enrolling immediately.
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'Confirmation Required',
+        'alm.module.click.description',
+        'text.continue',
+        'alm.overview.cancel',
+        expect.any(Function),
+        undefined
+      );
+      expect(mockEnrollHandler).not.toHaveBeenCalled();
+
+      const confirmCallback = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        await confirmCallback();
+      });
+
+      expect(mockEnrollHandler).toHaveBeenCalled();
+      expect(mockUpdateProfileSettings).toHaveBeenCalledWith({ shouldEnrollOnClick: true });
+
+      jest.restoreAllMocks();
     });
 
     it('enrollViaModuleClickNoId_enrollmentNotCalled', () => {
@@ -2592,6 +2743,134 @@ describe('PrimeTrainingPageMetaData', () => {
         await act(async () => {});
 
         expect(screen.getByText('French')).toBeInTheDocument();
+      });
+    });
+
+    describe('Instance switch / multi-enrollment description (showInstanceContainerDetail)', () => {
+      // getEnrollment is a pure derivation over training/trainingInstance — restore it to real
+      // (see the "Action memo" describe above) so trainingInstance.enrollment actually drives the
+      // local `enrollment` var this function branches on.
+      beforeEach(() => {
+        require('@utils/hooks').getEnrollment.mockImplementation(
+          jest.requireActual('@utils/hooks').getEnrollment
+        );
+      });
+
+      it('primaryEnrollment on the current instance, instance-switch enabled, not completed → shows the instance-switch description', () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+        renderComponent({
+          training: makeTraining({
+            instanceSwitchEnabled: true,
+            enrollment: {
+              id: 'e1',
+              state: 'ENROLLED',
+              progressPercent: 20,
+              loInstance: { id: 'instance1' },
+            },
+          }),
+          trainingInstance: makeInstance({
+            enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 20 },
+          }),
+        });
+
+        expect(
+          document.querySelector('[data-automationid="instance-switch-description"]')
+        ).toBeInTheDocument();
+      });
+
+      it('primaryEnrollment enrolled, multi-enrollment enabled, enroll button not disabled → shows the enrolled multi-enrollment description', () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+        renderComponent({
+          training: makeTraining({
+            multienrollmentEnabled: true,
+            enrollment: {
+              id: 'e1',
+              state: 'ENROLLED',
+              progressPercent: 20,
+              loInstance: { id: 'instance1' },
+            },
+          }),
+          trainingInstance: makeInstance({
+            enrollment: { id: 'e1', state: 'ENROLLED', progressPercent: 20 },
+          }),
+        });
+
+        expect(
+          screen.getByText('alm.multi.enrollment.enrolled.instance.detail')
+        ).toBeInTheDocument();
+      });
+    });
+
+    describe('Continue/Start button dispatch (playerHandler routing)', () => {
+      // action===CONTINUE requires enrollment.state===STARTED (or shouldShowContinueButton) and
+      // progressPercent!=100 (see the "Action memo" useMemo). getEnrollment is mocked at file
+      // scope to return null by default; drive it with a canned STARTED enrollment the same way
+      // the "Revisit button disable logic" describe above already does, since we're not
+      // exercising getEnrollment's own derivation here.
+      afterEach(() => {
+        require('@utils/hooks').getEnrollment.mockReset();
+        require('@utils/hooks').getEnrollment.mockReturnValue(null);
+      });
+
+      it('existing enrollment, single instance, a last-played module resolved → Continue routes into that exact module via launchPlayerForExistingEnrollment', () => {
+        const hooks = require('@utils/hooks');
+        hooks.getEnrollment.mockReturnValue({ state: 'STARTED', progressPercent: 40 });
+        const loUtils = require('@utils/lo-utils');
+        // getCourseIdAndInstanceIdFromResourceId is a plain arrow function (not jest.fn()) stubbed
+        // to always return empty strings at file scope; restore its real implementation so the
+        // resourceId is actually parsed instead of the branch being reached vacuously.
+        jest
+          .spyOn(loUtils, 'getCourseIdAndInstanceIdFromResourceId')
+          .mockImplementation(
+            jest.requireActual('@utils/lo-utils').getCourseIdAndInstanceIdFromResourceId
+          );
+        const launchPlayerHandler = jest.fn();
+
+        renderComponent({
+          launchPlayerHandler,
+          lastPlayingLoResourceId: 'instance1_res1',
+          trainingInstance: makeInstance({
+            enrollment: { state: 'STARTED', progressPercent: 40 },
+          }),
+        });
+
+        fireEvent.click(screen.getByText('alm.overview.button.continue'));
+
+        expect(launchPlayerHandler).toHaveBeenCalledWith({
+          id: 'instance1',
+          moduleId: 'instance1_res1',
+          trainingInstanceId: 'instance1',
+          isResetRequired: false,
+        });
+      });
+
+      it('multi-enrollment-enabled training → Continue routes through the isMultiEnrollmentEnabled branch (moduleId cleared, isMultienrolled flag included)', () => {
+        const hooks = require('@utils/hooks');
+        hooks.getEnrollment.mockReturnValue({ state: 'STARTED', progressPercent: 40 });
+        const launchPlayerHandler = jest.fn();
+
+        renderComponent({
+          launchPlayerHandler,
+          // A non-empty lastPlayingLoResourceId is set to prove the isMultiEnrollmentEnabled
+          // branch is taken *instead of* launchPlayerForExistingEnrollment's last-played-module
+          // path above — real code checks isMultiEnrollmentEnabled before that path, and this
+          // branch always launches with moduleId: '' regardless of lastPlayingLoResourceId.
+          lastPlayingLoResourceId: 'instance1_res1',
+          training: makeTraining({ multienrollmentEnabled: true }),
+          trainingInstance: makeInstance({
+            enrollment: { state: 'STARTED', progressPercent: 40 },
+          }),
+        });
+
+        fireEvent.click(screen.getByText('alm.overview.button.continue'));
+
+        expect(launchPlayerHandler).toHaveBeenCalledWith({
+          id: 'course1',
+          moduleId: '',
+          trainingInstanceId: 'instance1',
+          isMultienrolled: undefined,
+          isResetRequired: false,
+        });
       });
     });
 

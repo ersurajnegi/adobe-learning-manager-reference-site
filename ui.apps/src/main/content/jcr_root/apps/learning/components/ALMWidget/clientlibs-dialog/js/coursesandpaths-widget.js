@@ -350,14 +350,12 @@ governing permissions and limitations under the License.
         $(document).on('change.almCoursesAndPathsWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.isSourceSelected"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
-                const isSourceSelected = $(this).val();
-                // Clear the field(s) that are being hidden
-                if (isSourceSelected === 'true') {
-                    clearLoIds();
-                } else {
-                    clearSourceDetails();
-                    clearLoTypes();
-                }
+                // const isSourceSelected = $(this).val();
+                // Clear all dependent fields when the selection mode changes
+                clearSourceDetails();
+                clearLoIds();
+                clearLoTypes();
+                $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.coursesAndPaths.source"]').val('');
                 handleUI();
             }
         });

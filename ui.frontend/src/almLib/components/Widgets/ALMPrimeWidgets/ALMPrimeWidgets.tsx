@@ -335,39 +335,59 @@ const ALMPrimeWidgets: React.FC<{
     }
     return widgets;
   };
-  const addVirtualCoachWidget_lxpv = (
-    widgets: Array<Array<{ widgetRef: string; id: string }>>,
-    account?: PrimeAccount
-  ) => {
-    const guest = getALMConfig().guest;
-    if (!guest && account?.enableAiCoach) {
-      const mastheadWidgetIndex = widgets.findIndex(wl =>
-        wl.find(w => w.widgetRef === 'com.adobe.captivateprime.masthead')
-      );
-      if (mastheadWidgetIndex >= 0) {
-        widgets.splice(mastheadWidgetIndex + 1, 0, [
-          {
-            id: 'alm.strip.virtualcoach',
-            widgetRef: 'com.adobe.captivateprime.lostrip.virtualcoach',
-          },
-        ]);
+ //only to filter out at render, doesnot write back.
+  const removeStripByRef_lxpv = (widgets: Array<Array<{ widgetRef: string }>>, ref: string) => {
+    for (let i = widgets.length - 1; i >= 0; i--) {
+      if (widgets[i].some(w => w.widgetRef === ref)) {
+        widgets.splice(i, 1);
       }
     }
   };
 
+  const addVirtualCoachWidget_lxpv = (
+    widgets: Array<Array<{ widgetRef: string; id?: string }>>,
+    account?: PrimeAccount
+  ) => {
+    if (!account?.enableAiCoach) {
+      removeStripByRef_lxpv(widgets, WidgetType.VIRTUAL_COACH);
+      return;
+    }
+    const alreadyPresent = widgets.some(wl =>
+      wl.find(w => w.widgetRef === WidgetType.VIRTUAL_COACH)
+    );
+    if (alreadyPresent) {
+      return;
+    }
+    // Default anchor when the row is absent: right after the Masthead.
+    const mastheadWidgetIndex = widgets.findIndex(wl =>
+      wl.find(w => w.widgetRef === 'com.adobe.captivateprime.masthead')
+    );
+    if (mastheadWidgetIndex >= 0) {
+      widgets.splice(mastheadWidgetIndex + 1, 0, [
+        {
+          id: 'alm.strip.virtualcoach',
+          widgetRef: WidgetType.VIRTUAL_COACH as string,
+        },
+      ]);
+    }
+  };
+
   const addPersonalizedPathWidget_lxpv = (
-    widgets: Array<Array<{ widgetRef: string; id: string }>>,
+    widgets: Array<Array<{ widgetRef: string; id?: string }>>,
     account?: PrimeAccount
   ) => {
     if (!account?.personalizedPathEnabled) {
+      removeStripByRef_lxpv(widgets, WidgetType.PERSONALIZED_PATH_STRIP);
       return;
     }
+    // Respect the admin-configured position and never insert a duplicate.
     const alreadyPresent = widgets.some(wl =>
       wl.find(w => w.widgetRef === WidgetType.PERSONALIZED_PATH_STRIP)
     );
     if (alreadyPresent) {
       return;
     }
+    // Default anchor when the row is absent: right after My Learning.
     const myLearningIndex = widgets.findIndex(wl =>
       wl.find(w => w.widgetRef === WidgetType.MYLEARNING)
     );

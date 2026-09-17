@@ -16,7 +16,7 @@ import ALMPrimeWidgets from '@components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets
 
 // ─── Shared state container (survives resetMocks:true as a plain object) ──────
 
-const mockGlobal = { homePageLayoutConfig: null as any, guest: false };
+const mockGlobal = { homePageLayoutConfig: null as any };
 const mockSendMessageToParent = jest.fn();
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
@@ -114,7 +114,6 @@ describe('ALMPrimeWidgets', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGlobal.homePageLayoutConfig = null;
-    mockGlobal.guest = false;
 
     capturedKeydownHandlers = [];
     const origAdd = document.addEventListener.bind(document);
@@ -205,15 +204,6 @@ describe('ALMPrimeWidgets', () => {
       expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
     });
 
-    it('guestMode_virtualCoachNotAdded', async () => {
-      mockGlobal.guest = true;
-      await renderAndWait({
-        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
-      });
-      await screen.findByTestId('layout-engine');
-      expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
-    });
-
     it('mastheadAbsent_virtualCoachNotAdded', async () => {
       await renderAndWait({
         widgetConfig: makeWidgetConfig([[{ widgetRef: MYLEARNING_REF, id: 'ml' }]]),
@@ -221,6 +211,35 @@ describe('ALMPrimeWidgets', () => {
       await screen.findByTestId('layout-engine');
       expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
     });
+
+    it('virtualCoachAlreadyPresent_notDuplicated', async () => {
+      // Row already saved by AdminInterface at a custom position: the presence guard must keep
+      // exactly one and NOT re-insert another after masthead.
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([
+          [{ widgetRef: MASTHEAD_REF, id: 'masthead' }],
+          [{ widgetRef: MYLEARNING_REF, id: 'ml' }],
+          [{ widgetRef: VIRTUAL_COACH_REF, id: 'vc' }],
+        ]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.getAllByTestId(testId(VIRTUAL_COACH_REF))).toHaveLength(1);
+    });
+
+    it('enableAiCoachFalse_staleVirtualCoachRowRemoved', async () => {
+      // Flag off but a stale row is still in the saved JSON: render-time cleanup drops it.
+      const { getALMUser } = require('@utils/global');
+      getALMUser.mockResolvedValue({ user: makeUser({ enableAiCoach: false }) });
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([
+          [{ widgetRef: MASTHEAD_REF, id: 'masthead' }],
+          [{ widgetRef: VIRTUAL_COACH_REF, id: 'vc' }],
+        ]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
+    });
+
   });
 
   describe('Bookmarks Widget', () => {
@@ -341,6 +360,44 @@ describe('ALMPrimeWidgets', () => {
       });
 
       render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMyLearning as any} />);
+
+      await screen.findByTestId('layout-engine', {}, { timeout: 3000 });
+
+      expect(screen.queryByTestId(PLP_WIDGET_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    const widgetConfigWithMyLearningAndPlp = {
+      attributes: {
+        layoutConfig: JSON.stringify({
+          widgets: [
+            [{ widgetRef: 'com.adobe.captivateprime.lostrip.mylearning', id: 'mylearning' }],
+            [{ widgetRef: PLP_WIDGET_REF, id: 'plp' }],
+          ],
+        }),
+        widgetOverrides: {},
+      },
+    };
+
+    it('does not duplicate personalized path widget when already present at a saved position', async () => {
+      const { getALMUser } = require('../../../almLib/utils/global');
+      (getALMUser as jest.Mock).mockResolvedValueOnce({
+        user: { account: { personalizedPathEnabled: true } },
+      });
+
+      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMyLearningAndPlp as any} />);
+
+      await screen.findByTestId('layout-engine', {}, { timeout: 3000 });
+
+      expect(screen.getAllByTestId(PLP_WIDGET_TEST_ID)).toHaveLength(1);
+    });
+
+    it('removes a stale personalized path row when personalizedPathEnabled is false', async () => {
+      const { getALMUser } = require('../../../almLib/utils/global');
+      (getALMUser as jest.Mock).mockResolvedValueOnce({
+        user: { account: { personalizedPathEnabled: false } },
+      });
+
+      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMyLearningAndPlp as any} />);
 
       await screen.findByTestId('layout-engine', {}, { timeout: 3000 });
 

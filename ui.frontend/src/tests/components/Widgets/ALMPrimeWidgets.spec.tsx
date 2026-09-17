@@ -403,5 +403,39 @@ describe('ALMPrimeWidgets', () => {
 
       expect(screen.queryByTestId(PLP_WIDGET_TEST_ID)).not.toBeInTheDocument();
     });
+
+    it('when My Learning is a card, PLP dominates and lands above the backfilled Save-by-me strip', async () => {
+      const { getALMUser } = require('../../../almLib/utils/global');
+      (getALMUser as jest.Mock).mockResolvedValueOnce({
+        user: { account: { personalizedPathEnabled: true } },
+      });
+
+      // My Learning rendered as a CARD: it shares a multi-widget row with the horizontal tiles,
+      // so both PLP and Save-by-me default to the same anchor (right after that row).
+      const cardLayout = {
+        attributes: {
+          layoutConfig: JSON.stringify({
+            widgets: [
+              [{ widgetRef: MASTHEAD_REF, id: 'masthead' }],
+              [
+                { widgetRef: MYLEARNING_REF, id: 'ml' },
+                { widgetRef: LEADERBOARD_REF, id: 'lb' },
+              ],
+            ],
+          }),
+          widgetOverrides: {},
+        },
+      };
+
+      render(<ALMPrimeWidgets widgetConfig={cardLayout as any} />);
+      await screen.findByTestId('layout-engine', {}, { timeout: 3000 });
+
+      const plp = screen.getByTestId(PLP_WIDGET_TEST_ID);
+      const bookmarks = screen.getByTestId(testId(BOOKMARKS_REF));
+      // PLP must precede Save-by-me in document order.
+      expect(
+        plp.compareDocumentPosition(bookmarks) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
   });
 });

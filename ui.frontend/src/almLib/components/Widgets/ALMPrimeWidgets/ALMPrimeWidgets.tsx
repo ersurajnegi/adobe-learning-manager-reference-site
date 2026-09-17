@@ -135,12 +135,12 @@ const ALMPrimeWidgets: React.FC<{
     layoutConfigObj['widgets'] = layoutWidgetConfig;
 
     addVirtualCoachWidget_lxpv(layoutWidgetConfig, user?.account);
-    addPersonalizedPathWidget_lxpv(layoutWidgetConfig, user?.account);
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
 
     if (config && config.length > 0) {
       layoutWidgetConfig = config;
     }
+    addPersonalizedPathWidget_lxpv(layoutWidgetConfig, user?.account);
 
     const widgetOverrides = dummyWidget?.attributes!.widgetOverrides || {};
     let currentWidgetCount = 0;

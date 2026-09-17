@@ -327,7 +327,7 @@
         "mandatory": false
       },
       {
-        "name": "LO type",
+        "name": "Learning Object type",
         "ref": "widgetConfig.attributes.loTypes",
         "description": "Filter by learning object type",
         "type": "autocomplete",

@@ -335,7 +335,7 @@ const ALMPrimeWidgets: React.FC<{
     }
     return widgets;
   };
- //only to filter out at render, doesnot write back.
+  //only to filter out at render, doesnot write back.
   const removeStripByRef_lxpv = (widgets: Array<Array<{ widgetRef: string }>>, ref: string) => {
     for (let i = widgets.length - 1; i >= 0; i--) {
       if (widgets[i].some(w => w.widgetRef === ref)) {

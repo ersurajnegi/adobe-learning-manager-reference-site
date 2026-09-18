@@ -19,6 +19,8 @@ governing permissions and limitations under the License.
 // The jsdom URL above deliberately puts the page on the content CDN so these tests prove
 // the profile-scoped URLs are built on the passed-in almDomain (the BL host), not on
 // window.location.origin: the content CDN does not serve /eplogin or /accountiplogin.
+export {};
+
 const { getRegistrationsURLs } = jest.requireActual('./global');
 
 const ALM_DOMAIN = 'https://learningmanagerstage1.adobe.com';

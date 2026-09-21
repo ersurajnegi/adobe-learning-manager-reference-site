@@ -22,6 +22,12 @@ jest.mock('@components/Notifications/PrimeNotificationText', () => ({
 }));
 
 jest.mock('../../../almLib/assets/images/announce.svg', () => 'announce.svg');
+jest.mock('@spectrum-icons/workflow/Alert', () => () => <svg data-testid="alert-icon" />);
+jest.mock('@spectrum-icons/workflow/AlertCircleFilled', () => () => (
+  <svg data-testid="alert-circle-filled-icon" />
+));
+jest.mock('@spectrum-icons/workflow/EditCircle', () => () => <svg data-testid="edit-circle-icon" />);
+jest.mock('@spectrum-icons/workflow/Star', () => () => <svg data-testid="star-icon" />);
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -89,11 +95,11 @@ describe('PrimeNotificationItem', () => {
       'course::teamSubmissionReviewed',
       'course::teamSubmissionUnsubmitted',
     ])('renders the star icon for %s', channel => {
-      const { container } = renderItem({
+      renderItem({
         notification: { ...baseNotification, channel },
       });
 
-      expect(container.querySelector('svg')).not.toBeNull();
+      expect(screen.getByTestId('star-icon')).toBeInTheDocument();
     });
   });
 

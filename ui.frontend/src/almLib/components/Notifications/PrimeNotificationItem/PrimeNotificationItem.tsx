@@ -20,7 +20,12 @@ import EditCircle from '@spectrum-icons/workflow/EditCircle';
 import Star from '@spectrum-icons/workflow/Star';
 
 import Ansvg from '../../../assets/images/announce.svg';
-import { ANNOUNCEMENT, CERTIFICATION, COURSE } from '../../../utils/constants';
+import {
+  ANNOUNCEMENT,
+  CERTIFICATION,
+  COURSE,
+  TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS,
+} from '../../../utils/constants';
 
 import { Grid } from '@react-spectrum/layout';
 import { View } from '@react-spectrum/view';
@@ -53,6 +58,9 @@ const PrimeNotificationItem: React.FC<{
         return <img src={Ansvg} alt="AnnouncementIcon" />;
       case notiType[0] === CERTIFICATION && notiType[1] === 'completionReminder':
         return <Alert />;
+      case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.some(
+        channel => channel === notification.channel
+      ):
       case notiType[0] === COURSE && notiType[1] === 'completed':
         return <Star />;
       case notiType[0] === COURSE && notiType[1] === 'sessionReminder':

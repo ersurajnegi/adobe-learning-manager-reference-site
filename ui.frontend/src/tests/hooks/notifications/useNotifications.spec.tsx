@@ -64,6 +64,7 @@ import * as playbackUtils from '@utils/playback-utils';
 import * as breadcrumbUtils from '@utils/breadcrumbUtils';
 import { RestAdapter } from '@utils/restAdapter';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
+import { TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS } from '@utils/constants';
 import { PrimeUserNotification } from '../../../models';
 
 // Custom renderHook implementation for React Testing Library v9
@@ -246,9 +247,12 @@ describe('useNotifications', () => {
         params: expect.objectContaining({
           'page[limit]': 10,
           announcementsOnly: false,
-          userSelectedChannels: expect.any(Array),
+          userSelectedChannels: expect.arrayContaining(TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS),
         }),
       });
+
+      const request = mockRestAdapter.get.mock.calls[0][0];
+      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
     });
 
     it('should not fetch if user not logged in', async () => {
@@ -338,14 +342,18 @@ describe('useNotifications', () => {
         await result.current.fetchNotifications();
       });
 
-      // Should use MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS
       expect(mockRestAdapter.get).toHaveBeenCalledWith(
         expect.objectContaining({
           params: expect.objectContaining({
-            userSelectedChannels: expect.any(Array),
+            userSelectedChannels: expect.arrayContaining(
+              TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS
+            ),
           }),
         })
       );
+
+      const request = mockRestAdapter.get.mock.calls[0][0];
+      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
     });
   });
 

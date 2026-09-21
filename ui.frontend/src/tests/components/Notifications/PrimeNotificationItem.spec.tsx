@@ -81,6 +81,20 @@ describe('PrimeNotificationItem', () => {
       const { container } = renderItem();
       expect(container.querySelector('img[alt="AnnouncementIcon"]')).toBeNull();
     });
+
+    it.each([
+      'course::teamFormed',
+      'course::teamMembershipChanged',
+      'course::teamSubmissionSubmitted',
+      'course::teamSubmissionReviewed',
+      'course::teamSubmissionUnsubmitted',
+    ])('renders the star icon for %s', channel => {
+      const { container } = renderItem({
+        notification: { ...baseNotification, channel },
+      });
+
+      expect(container.querySelector('svg')).not.toBeNull();
+    });
   });
 
   describe('Thumbnail', () => {

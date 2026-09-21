@@ -353,6 +353,7 @@ describe('useNotifications', () => {
       );
 
       const request = mockRestAdapter.get.mock.calls[0][0];
+      expect(request.params.userSelectedChannels).toContain('jobAid::adminEnrollment');
       expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
     });
   });

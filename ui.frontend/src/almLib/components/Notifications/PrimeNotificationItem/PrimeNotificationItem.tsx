@@ -58,9 +58,8 @@ const PrimeNotificationItem: React.FC<{
         return <img src={Ansvg} alt="AnnouncementIcon" />;
       case notiType[0] === CERTIFICATION && notiType[1] === 'completionReminder':
         return <Alert />;
-      case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.some(
-        channel => channel === notification.channel
-      ):
+      case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.includes(notification.channel):
+        return <Star />;
       case notiType[0] === COURSE && notiType[1] === 'completed':
         return <Star />;
       case notiType[0] === COURSE && notiType[1] === 'sessionReminder':

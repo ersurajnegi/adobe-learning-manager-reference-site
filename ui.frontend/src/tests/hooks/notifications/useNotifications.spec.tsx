@@ -388,9 +388,16 @@ describe('useNotifications', () => {
       expect(mockRestAdapter.get).toHaveBeenCalledWith({
         url: 'https://test.api.com/users/user-123/userNotifications',
         params: expect.objectContaining({
+          userSelectedChannels: expect.arrayContaining(
+            TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS
+          ),
           read: false,
         }),
       });
+
+      const request = mockRestAdapter.get.mock.calls[0][0];
+      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
+      expect(request.params.userSelectedChannels).not.toContain('course::teamSubmissionReviewed');
     });
 
     it('should not poll if user not logged in', async () => {

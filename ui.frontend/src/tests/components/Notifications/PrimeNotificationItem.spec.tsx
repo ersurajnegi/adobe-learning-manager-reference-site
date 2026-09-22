@@ -92,7 +92,8 @@ describe('PrimeNotificationItem', () => {
       'course::teamFormed',
       'course::teamMembershipChanged',
       'course::teamSubmissionSubmitted',
-      'course::teamSubmissionReviewed',
+      'course::activitySubmissionApproved',
+      'course::activitySubmissionRejected',
       'course::teamSubmissionUnsubmitted',
     ])('renders the star icon for %s', channel => {
       renderItem({

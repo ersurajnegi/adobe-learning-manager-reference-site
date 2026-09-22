@@ -419,7 +419,8 @@ export const TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS = [
   'course::teamFormed',
   'course::teamMembershipChanged',
   'course::teamSubmissionSubmitted',
-  'course::teamSubmissionReviewed',
+  'course::activitySubmissionApproved',
+  'course::activitySubmissionRejected',
   'course::teamSubmissionUnsubmitted',
 ] as const;
 

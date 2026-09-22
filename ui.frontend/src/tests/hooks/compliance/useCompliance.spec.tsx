@@ -581,6 +581,52 @@ describe('useCompliance', () => {
     });
   });
 
+  describe('Instance name display (course enrollments)', () => {
+    const past = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+
+    it('showInstanceName is true for the course loType', async () => {
+      let result: any;
+      await act(async () => {
+        result = renderHook(() => useCompliance(false)).result;
+      });
+
+      expect(result.current.showInstanceName('course')).toBe(true);
+    });
+
+    it('showInstanceName is false for learningProgram and certification loTypes', async () => {
+      let result: any;
+      await act(async () => {
+        result = renderHook(() => useCompliance(false)).result;
+      });
+
+      expect(result.current.showInstanceName('learningProgram')).toBe(false);
+      expect(result.current.showInstanceName('certification')).toBe(false);
+    });
+
+    it('batch (ids) fetch requests the loInstance include so the instance name is available', async () => {
+      mockJsonApiParse.mockReturnValue({
+        learningObjectInstanceEnrollmentList: [
+          { id: 'course:100_1_5', completionDeadline: past },
+          { id: 'course:100_2_5', completionDeadline: past },
+        ],
+      });
+
+      let hook: any;
+      await act(async () => {
+        hook = renderHook(() => useCompliance(false));
+      });
+      await act(async () => {
+        await hook.result.current.fetchBatchEnrollments('OVERDUE');
+      });
+
+      const batchCall = mockRestAdapterGet.mock.calls.find(
+        ([arg]: any[]) => arg?.params?.include === 'learningObject,loInstance'
+      );
+      expect(batchCall).toBeDefined();
+      expect(batchCall[0].params.ids).toBeDefined();
+    });
+  });
+
   describe('Data State Management', () => {
     it('should initialize allEnrollmentsData correctly', async () => {
       let result: any;

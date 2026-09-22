@@ -27,6 +27,7 @@ import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from '../../utils/widgets/common';
 import { splitStringIntoArray } from '../../utils/catalog';
+import { COURSE } from '../../utils/constants';
 import { GetTranslation } from '../../utils/translationService';
 import { AlertType } from '../../common/Alert/AlertDialog';
 import { useAlert } from '../../common/Alert/useAlert';
@@ -642,9 +643,9 @@ export const useCompliance = (
   const totalEnrollmentCount =
     complianceData.OVERDUE.count + complianceData.UPCOMING.count + complianceData.ONTRACK.count;
 
-  // Show the instance name on COURSE cards only (compliance enrollment ids are prefixed with the
-  // loType, e.g. "course:..."). Learning programs and certifications are excluded.
-  const showInstanceName = (enrollmentId: string) => enrollmentId.startsWith('course:');
+  // Show the instance name on COURSE cards only (by loType). Learning programs and certifications
+  // are excluded.
+  const showInstanceName = (loType: string) => loType === COURSE;
 
   return {
     isEnrollmentsOverLimit,

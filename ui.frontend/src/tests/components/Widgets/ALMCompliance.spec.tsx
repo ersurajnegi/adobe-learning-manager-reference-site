@@ -53,6 +53,11 @@ jest.mock('../../../almLib/utils/widgets/utils', () => ({
 
 jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
+  getALMConfig: () => ({ locale: 'en-US' }),
+}));
+
+jest.mock('../../../almLib/utils/hooks', () => ({
+  getLocalizedData: (localizedMetadata: any[]) => localizedMetadata?.[0] || { name: '' },
 }));
 
 jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({

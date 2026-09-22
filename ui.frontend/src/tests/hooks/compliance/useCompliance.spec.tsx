@@ -584,27 +584,23 @@ describe('useCompliance', () => {
   describe('Instance name display (course enrollments)', () => {
     const past = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
 
-    it('showInstanceName is true for course enrollments regardless of instance count', async () => {
+    it('showInstanceName is true for the course loType', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
       });
 
-      // multi-instance course
-      expect(result.current.showInstanceName('course:100_1_5')).toBe(true);
-      expect(result.current.showInstanceName('course:100_2_5')).toBe(true);
-      // single-instance course still shows (course-only, any count)
-      expect(result.current.showInstanceName('course:200_1_5')).toBe(true);
+      expect(result.current.showInstanceName('course')).toBe(true);
     });
 
-    it('showInstanceName is false for learning programs and certifications', async () => {
+    it('showInstanceName is false for learningProgram and certification loTypes', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
       });
 
-      expect(result.current.showInstanceName('learningProgram:300_1_5')).toBe(false);
-      expect(result.current.showInstanceName('certification:400_1_5')).toBe(false);
+      expect(result.current.showInstanceName('learningProgram')).toBe(false);
+      expect(result.current.showInstanceName('certification')).toBe(false);
     });
 
     it('batch (ids) fetch requests the loInstance include so the instance name is available', async () => {

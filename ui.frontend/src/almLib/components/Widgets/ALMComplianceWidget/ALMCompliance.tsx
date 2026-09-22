@@ -44,7 +44,8 @@ import { Divider } from '@react-spectrum/divider';
 import { Item } from '@react-stately/collections';
 import { Picker } from '@react-spectrum/picker';
 import { StatusLight } from '@react-spectrum/statuslight';
-import { getALMObject } from '../../../utils/global';
+import { getALMConfig, getALMObject } from '../../../utils/global';
+import { getLocalizedData } from '../../../utils/hooks';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/useWidgetLayout';
@@ -370,6 +371,12 @@ const ALMCompliance = (props: any) => {
         true
       )} : ${GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}`;
 
+      // Instance name shown on course cards only; localized via the shared locale helper.
+      const instanceName = showInstanceName(enrollment.learningObject.loType)
+        ? getLocalizedData(enrollment.loInstance?.localizedMetadata || [], getALMConfig().locale)
+            .name
+        : '';
+
       const deadlineCategory = getDeadlineCategory(enrollment.completionDeadline);
       const iconSvg = (
         <StatusLight
@@ -429,16 +436,13 @@ const ALMCompliance = (props: any) => {
               </button>
             </span>
 
-            {showInstanceName(enrollment.id) && enrollment.loInstance?.localizedMetadata?.[0]?.name ? (
+            {instanceName ? (
               <span
                 className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
                 data-automationid={`instance-name-${index.toString()}`}
               >
-                <span
-                  className="instanceName"
-                  title={enrollment.loInstance.localizedMetadata[0].name}
-                >
-                  {enrollment.loInstance.localizedMetadata[0].name}
+                <span className="instanceName" title={instanceName}>
+                  {instanceName}
                 </span>
               </span>
             ) : (

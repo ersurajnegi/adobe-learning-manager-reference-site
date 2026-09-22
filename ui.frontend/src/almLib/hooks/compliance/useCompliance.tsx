@@ -248,8 +248,8 @@ export const useCompliance = (
       params['page[limit]'] = 100;
       params['includeHierarchicalEnrollments'] = true;
       // Only for multi-instance-enabled accounts: also count the learner's multi-instance course
-      // enrollments (enrollment_multi), which the server unions into this same call. Omitted
-      // otherwise, so behavior is unchanged for accounts without multi-instance enrollment.
+      // enrollments, which the server unions into this same call. Omitted otherwise, so behavior
+      // is unchanged for accounts without multi-instance enrollment.
       if (account?.multienrollmentEnabled) {
         params['includeMultiInstanceEnrollments'] = true;
       }
@@ -514,7 +514,9 @@ export const useCompliance = (
   // API call to get batch(10) enrollments of selected category
   async function fetchEnrollments(enrollmentIds: string[]) {
     const params: QueryParams = {
-      include: 'learningObject',
+      // loInstance carries the enrolled instance's (localized) name so multi-instance
+      // course cards can show which instance the enrollment is for.
+      include: 'learningObject,loInstance',
       'page[limit]': 10,
       sort: 'dueDate',
       ids: enrollmentIds,
@@ -640,6 +642,10 @@ export const useCompliance = (
   const totalEnrollmentCount =
     complianceData.OVERDUE.count + complianceData.UPCOMING.count + complianceData.ONTRACK.count;
 
+  // Show the instance name on COURSE cards only (compliance enrollment ids are prefixed with the
+  // loType, e.g. "course:..."). Learning programs and certifications are excluded.
+  const showInstanceName = (enrollmentId: string) => enrollmentId.startsWith('course:');
+
   return {
     isEnrollmentsOverLimit,
     getDeadlineCategory,
@@ -658,5 +664,6 @@ export const useCompliance = (
     selectedComplianceValueId,
     reloadDonutForNewCategory,
     totalEnrollmentCount,
+    showInstanceName,
   };
 };

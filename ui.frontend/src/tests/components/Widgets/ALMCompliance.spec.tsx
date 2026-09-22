@@ -174,6 +174,7 @@ const makeComplianceReturn = (overrides: any = {}) => ({
   selectedComplianceValueId: { current: '' },
   reloadDonutForNewCategory: { current: false },
   totalEnrollmentCount: 30,
+  showInstanceName: jest.fn(() => false),
   ...overrides,
 });
 
@@ -396,6 +397,43 @@ describe('ALMCompliance', () => {
       renderComponent({ disableLinks: true });
       fireEvent.click(screen.getByText('Test Course'));
       expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Instance name line', () => {
+    const enrollmentWithInstance = {
+      ...mockEnrollment,
+      id: 'course:100_1_5',
+      loInstance: { id: 'instance-1', localizedMetadata: [{ name: 'India Main Session' }] },
+    };
+
+    const setup = (showInstance: boolean) => {
+      const { useCompliance } = require('../../../almLib/hooks/compliance');
+      useCompliance.mockReturnValue(
+        makeComplianceReturn({
+          allEnrollmentsData: {
+            count: 1,
+            enrollmentList: { learningObjectInstanceEnrollmentList: [enrollmentWithInstance] },
+          },
+          showInstanceName: jest.fn(() => showInstance),
+        })
+      );
+      const { useWidgetLayout } = require('../../../almLib/hooks/widgets/useWidgetLayout');
+      useWidgetLayout.mockReturnValue(makeWidgetLayoutReturn(2)); // double view renders the list
+    };
+
+    it('renders the instance name when showInstanceName is true (multi-instance course)', () => {
+      setup(true);
+      renderComponent();
+      expect(screen.queryByText('India Main Session')).not.toBeNull();
+    });
+
+    it('does not render the instance name when showInstanceName is false', () => {
+      setup(false);
+      renderComponent();
+      expect(screen.queryByText('India Main Session')).toBeNull();
+      // the card itself still renders (course title present)
+      expect(screen.queryByText('Test Course')).not.toBeNull();
     });
   });
 });

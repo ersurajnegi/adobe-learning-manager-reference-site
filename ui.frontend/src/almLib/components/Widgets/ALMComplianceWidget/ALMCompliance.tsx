@@ -95,6 +95,7 @@ const ALMCompliance = (props: any) => {
     selectedComplianceValueId,
     reloadDonutForNewCategory,
     totalEnrollmentCount,
+    showInstanceName,
   } = useCompliance(isComplianceLabelEnabled, complianceLabelDefaultValueId);
 
   const { locale } = useIntl();
@@ -427,6 +428,22 @@ const ALMCompliance = (props: any) => {
                 {enrollment.learningObject.localizedMetadata[0].name}
               </button>
             </span>
+
+            {showInstanceName(enrollment.id) && enrollment.loInstance?.localizedMetadata?.[0]?.name ? (
+              <span
+                className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
+                data-automationid={`instance-name-${index.toString()}`}
+              >
+                <span
+                  className="instanceName"
+                  title={enrollment.loInstance.localizedMetadata[0].name}
+                >
+                  {enrollment.loInstance.localizedMetadata[0].name}
+                </span>
+              </span>
+            ) : (
+              ''
+            )}
 
             <span
               className={`${styles.overflowEllipsis} ${styles.courseDetails}`}

@@ -209,6 +209,53 @@ import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConsta
 import { useSelector } from 'react-redux';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
+// Renders the author name link and only surfaces a native tooltip (full name)
+// when the name is actually clamped to two lines by CSS (-webkit-line-clamp).
+const AuthorNameLink: React.FC<{
+  authorName: string;
+  onClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+}> = ({ authorName, onClick }) => {
+  // The clamp lives on the inner span (not the anchor): -webkit-line-clamp is
+  // unreliable when applied directly to a flex item, and the anchor is one.
+  const authorNameRef = useRef<HTMLSpanElement>(null);
+  const [isNameTruncated, setIsNameTruncated] = useState(false);
+
+  useEffect(() => {
+    const nameElement = authorNameRef.current;
+    if (!nameElement) {
+      return;
+    }
+    // When the name is clamped, its full content overflows the 2-line clientHeight.
+    const checkTruncation = () => {
+      setIsNameTruncated(nameElement.scrollHeight > nameElement.clientHeight + 1);
+    };
+    checkTruncation();
+    // ResizeObserver may be unavailable in non-DOM environments (e.g. unit tests).
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const resizeObserver = new ResizeObserver(checkTruncation);
+    resizeObserver.observe(nameElement);
+    return () => resizeObserver.disconnect();
+  }, [authorName]);
+
+  return (
+    <a
+      className={styles.authorNames}
+      data-automationid={`author-name- ${authorName}`}
+      onClick={onClick}
+      href="#"
+      aria-label={authorName}
+      title={isNameTruncated ? authorName : undefined}
+      tabIndex={0}
+    >
+      <span ref={authorNameRef} className={styles.authorNameClamp}>
+        {authorName}
+      </span>
+    </a>
+  );
+};
+
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   skills: Skill[];
@@ -2577,19 +2624,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               alt={GetTranslation('author.avatar.text')}
             />
           )}
-          <a
-            className={styles.authorNames}
-            data-automationid={`author-name- ${authorName}`}
+          <AuthorNameLink
+            authorName={authorName}
             onClick={event => {
               event.preventDefault();
               navigateToAuthorPage(author);
             }}
-            href="#"
-            aria-label={authorName}
-            tabIndex={0}
-          >
-            {authorName}
-          </a>
+          />
         </div>
       </div>
     );

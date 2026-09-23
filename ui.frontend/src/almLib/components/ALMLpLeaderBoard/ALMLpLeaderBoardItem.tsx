@@ -58,7 +58,9 @@ const ALMLeaderBoardItem: React.FC<{
         {learnerAvatar(learnerImageUrl)}
 
         <div>
-          <div className={styles.leaderBoardUserDetails}>{learnerName}</div>
+          <div className={styles.leaderBoardUserDetails} title={learnerName}>
+            {learnerName}
+          </div>
           <div
             className={styles.leaderBoardUserDetails}
             data-automationid={`Points-earned-by-${learnerName}`}

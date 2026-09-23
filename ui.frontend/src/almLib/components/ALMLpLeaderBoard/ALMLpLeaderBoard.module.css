@@ -58,6 +58,13 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   margin-left: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* This sits inside nested flex rows (no min-width:0 on the classless wrapper),
+     so the ellipsis only engages once the name box itself is bounded. The cap
+     also keeps the row within the narrow leaderboard card (min-width 280px). */
+  max-width: 200px;
 }
 .smallSeparator {
   border-bottom: 1px solid var(--prime-color-neutral-3);

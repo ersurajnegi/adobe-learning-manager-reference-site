@@ -415,6 +415,15 @@ export const BADGES_EXL_URL =
 
 export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner_gradebook_en';
 
+export const TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS = [
+  'course::teamFormed',
+  'course::teamMembershipChanged',
+  'course::teamSubmissionSubmitted',
+  'course::activitySubmissionApproved',
+  'course::activitySubmissionRejected',
+  'course::teamSubmissionUnsubmitted',
+] as const;
+
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',
   'certification::adminEnrollment',
@@ -442,6 +451,7 @@ export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'course::learnerEnrollmentRequestDenied',
   'course::waitListCleared',
   'course::learnerNominationRequest',
+  ...TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS,
   'learningProgram::adminEnrollment',
   'learningProgram::autoEnrollment',
   'learningProgram::badgeIssued',

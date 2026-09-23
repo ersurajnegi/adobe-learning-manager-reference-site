@@ -422,7 +422,7 @@ export const TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS = [
   'course::activitySubmissionApproved',
   'course::activitySubmissionRejected',
   'course::teamSubmissionUnsubmitted',
-] as const;
+];
 
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',

@@ -58,7 +58,10 @@ const ALMLeaderBoardItem: React.FC<{
         {learnerAvatar(learnerImageUrl)}
 
         <div>
-          <div className={styles.leaderBoardUserDetails} title={learnerName}>
+          <div
+            className={`${styles.leaderBoardUserDetails} ${styles.leaderBoardUserName}`}
+            title={learnerName}
+          >
             {learnerName}
           </div>
           <div

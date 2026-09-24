@@ -58,6 +58,10 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   margin-left: 6px;
+}
+/* Applied only to the learner-name row so the ellipsis clamp never reaches the
+   points row below it (which shares .leaderBoardUserDetails for font/spacing). */
+.leaderBoardUserName {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

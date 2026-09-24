@@ -652,3 +652,7 @@ a.details {
   align-items: center;
   gap: 4px;
 }
+
+.sessionAnalysisLink {
+  font-size: 12px;
+}

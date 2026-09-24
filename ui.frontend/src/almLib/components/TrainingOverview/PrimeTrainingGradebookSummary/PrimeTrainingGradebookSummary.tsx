@@ -14,8 +14,7 @@ import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
 import { PrimeLearningObject } from '../../../models/PrimeModels';
-import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
-import { GradebookSummaryState } from '../../../utils/gradebookUtils';
+import { GradebookSummaryState, getGradebookLearnMoreUrl } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import { GradebookPassedIcon, GradebookCompletionPendingIcon } from '../../../utils/inline_svg';
 import styles from './PrimeTrainingGradebookSummary.module.css';
@@ -168,7 +167,7 @@ const GradebookAggregateTooltip: React.FC = () => {
           <p className={styles.aggregateTooltipPara}>
             {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
           </p>
-          <Link href={GRADEBOOK_LEARN_MORE_GO_URL} target="_blank" rel="noopener noreferrer">
+          <Link href={getGradebookLearnMoreUrl()} target="_blank" rel="noopener noreferrer">
             {GetTranslation('alm.text.learnMore', true)}
           </Link>
         </div>

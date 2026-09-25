@@ -566,7 +566,7 @@ describe('PrimeTrainingPageMetaData', () => {
     // AuthorNameLink surfaces the native tooltip (full name) ONLY when the name is
     // actually clamped to two lines. jsdom reports scrollHeight/clientHeight as 0,
     // so we stub the getters to drive the two branches deterministically.
-    it('author name clamped (content overflows the 2-line clamp) → anchor carries the full-name title', () => {
+    it('author name clamped (content overflows the 2-line clamp) → button carries the full-name title', () => {
       const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100);
       const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
       try {
@@ -577,15 +577,15 @@ describe('PrimeTrainingPageMetaData', () => {
             authors: [{ id: 'auth1', name: 'A Very Long Author Name', avatarUrl: 'https://x/a.png' }],
           }),
         });
-        const anchor = screen.getByText('A Very Long Author Name').closest('a');
-        expect(anchor).toHaveAttribute('title', 'A Very Long Author Name');
+        const authorButton = screen.getByText('A Very Long Author Name').closest('button');
+        expect(authorButton).toHaveAttribute('title', 'A Very Long Author Name');
       } finally {
         scrollSpy.mockRestore();
         clientSpy.mockRestore();
       }
     });
 
-    it('author name fits (no overflow) → anchor has no title attribute', () => {
+    it('author name fits (no overflow) → button has no title attribute', () => {
       const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(20);
       const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
       try {
@@ -596,8 +596,8 @@ describe('PrimeTrainingPageMetaData', () => {
             authors: [{ id: 'auth1', name: 'Jane Smith', avatarUrl: 'https://x/a.png' }],
           }),
         });
-        const anchor = screen.getByText('Jane Smith').closest('a');
-        expect(anchor).not.toHaveAttribute('title');
+        const authorButton = screen.getByText('Jane Smith').closest('button');
+        expect(authorButton).not.toHaveAttribute('title');
       } finally {
         scrollSpy.mockRestore();
         clientSpy.mockRestore();

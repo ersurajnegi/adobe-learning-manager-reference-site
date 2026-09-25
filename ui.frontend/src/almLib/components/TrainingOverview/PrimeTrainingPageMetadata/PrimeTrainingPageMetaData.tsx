@@ -209,14 +209,15 @@ import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConsta
 import { useSelector } from 'react-redux';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
-// Renders the author name link and only surfaces a native tooltip (full name)
-// when the name is actually clamped to two lines by CSS (-webkit-line-clamp).
+// Renders the author name as a button (non-navigating click action) and only
+// surfaces a native tooltip (full name) when the name is actually clamped to two
+// lines by CSS (-webkit-line-clamp).
 const AuthorNameLink: React.FC<{
   authorName: string;
-  onClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }> = ({ authorName, onClick }) => {
-  // The clamp lives on the inner span (not the anchor): -webkit-line-clamp is
-  // unreliable when applied directly to a flex item, and the anchor is one.
+  // The clamp lives on the inner span (not the button): -webkit-line-clamp is
+  // unreliable when applied directly to a flex item, and the button is one.
   const authorNameRef = useRef<HTMLSpanElement>(null);
   const [isNameTruncated, setIsNameTruncated] = useState(false);
 
@@ -240,19 +241,18 @@ const AuthorNameLink: React.FC<{
   }, [authorName]);
 
   return (
-    <a
+    <button
+      type="button"
       className={styles.authorNames}
       data-automationid={`author-name- ${authorName}`}
       onClick={onClick}
-      href="#"
       aria-label={authorName}
       title={isNameTruncated ? authorName : undefined}
-      tabIndex={0}
     >
       <span ref={authorNameRef} className={styles.authorNameClamp}>
         {authorName}
       </span>
-    </a>
+    </button>
   );
 };
 

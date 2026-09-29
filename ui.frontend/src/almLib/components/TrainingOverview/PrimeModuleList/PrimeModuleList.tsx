@@ -14,6 +14,9 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
+  UpdateFileSubmissionUrlFn,
+  GetRubricAssessmentFn,
+  GetEvaluationResultFn,
 } from '../../../models/PrimeModels';
 import { ACTIVITY, CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
 import {
@@ -44,7 +47,9 @@ const PrimeModuleList: React.FC<{
   parentHasSubLoOrderEnforced: boolean;
   isContent?: boolean;
   isPreviewEnabled: boolean;
-  updateFileSubmissionUrl: Function;
+  updateFileSubmissionUrl: UpdateFileSubmissionUrlFn;
+  getRubricAssessment?: GetRubricAssessmentFn;
+  getEvaluationResult?: GetEvaluationResultFn;
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
@@ -71,6 +76,8 @@ const PrimeModuleList: React.FC<{
     isContent,
     isPreviewEnabled,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     lastPlayingLoResourceId,
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
@@ -214,6 +221,8 @@ const PrimeModuleList: React.FC<{
             isPreviewEnabled={isPreviewEnabled}
             canPlay={!isModuleLocked(loResource, index)}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
+            getRubricAssessment={getRubricAssessment}
+            getEvaluationResult={getEvaluationResult}
             isPartOfLP={isPartOfLP}
             isPartOfCertification={isPartOfCertification}
             isParentLOEnrolled={isParentLOEnrolled}

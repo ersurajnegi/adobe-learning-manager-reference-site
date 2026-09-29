@@ -21,6 +21,9 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
   PrimeSections,
+  UpdateFileSubmissionUrlFn,
+  GetRubricAssessmentFn,
+  GetEvaluationResultFn,
 } from '../../../models';
 import { filterTrainingInstance, getCourseInstanceMapping } from '../../../utils/hooks';
 import {
@@ -44,7 +47,9 @@ const PrimeLPItemContainer: React.FC<{
   isPreviewEnabled: boolean;
   isFlexLPValidationEnabled: boolean;
   flexLPTraining: boolean;
-  updateFileSubmissionUrl: Function;
+  updateFileSubmissionUrl: UpdateFileSubmissionUrlFn;
+  getRubricAssessment?: GetRubricAssessmentFn;
+  getEvaluationResult?: GetEvaluationResultFn;
   parentLoName: string;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
@@ -88,6 +93,8 @@ const PrimeLPItemContainer: React.FC<{
     isFlexLPValidationEnabled = false,
     flexLPTraining = false,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     isParentLOEnrolled,
     isRootLOEnrolled,
     isRootLoPreviewEnabled = false,
@@ -225,6 +232,8 @@ const PrimeLPItemContainer: React.FC<{
                   isPreviewEnabled={isPreviewEnabled}
                   isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  getRubricAssessment={getRubricAssessment}
+                  getEvaluationResult={getEvaluationResult}
                   isParentLOEnrolled={training.enrollment ? true : false}
                   isRootLOEnrolled={isRootLOEnrolled}
                   isRootLoPreviewEnabled={isRootLoPreviewEnabled}

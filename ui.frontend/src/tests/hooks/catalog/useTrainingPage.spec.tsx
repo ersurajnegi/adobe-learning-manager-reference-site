@@ -69,6 +69,8 @@ jest.mock('@common/APIService', () => ({
   default: {
     getTraining: jest.fn(),
     getTrainingInstanceSummary: jest.fn(),
+    getRubricAssessment: jest.fn(),
+    getEvaluationResult: jest.fn(),
   },
 }));
 
@@ -121,6 +123,12 @@ const mockGetTrainingInstanceSummary =
   APIServiceInstance.getTrainingInstanceSummary as jest.MockedFunction<
     typeof APIServiceInstance.getTrainingInstanceSummary
   >;
+const mockGetRubricAssessment = APIServiceInstance.getRubricAssessment as jest.MockedFunction<
+  typeof APIServiceInstance.getRubricAssessment
+>;
+const mockGetEvaluationResult = APIServiceInstance.getEvaluationResult as jest.MockedFunction<
+  typeof APIServiceInstance.getEvaluationResult
+>;
 const mockDetermineLoType = loUtils.determineLoType as jest.MockedFunction<
   typeof loUtils.determineLoType
 >;
@@ -306,6 +314,74 @@ describe('useTrainingPage', () => {
       expect(almObject.navigateToHomePage).not.toHaveBeenCalled();
       expect(almObject.navigateToCatalogPage).not.toHaveBeenCalled();
 
+      unmount();
+    });
+  });
+
+  describe('getRubricAssessment / getEvaluationResult error classification', () => {
+    beforeEach(() => {
+      mockGetTraining.mockResolvedValue({} as any);
+    });
+
+    it('getRubricAssessment resolves with the real result on success', async () => {
+      mockGetRubricAssessment.mockResolvedValue({ rubricAssessmentId: 1 } as any);
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getRubricAssessment('course:123', 'resource-1', 'en_US');
+
+      expect(mockGetRubricAssessment).toHaveBeenCalledWith('course:123', 'resource-1', 'en_US');
+      expect(value).toEqual({ rubricAssessmentId: 1 });
+      unmount();
+    });
+
+    it('getRubricAssessment resolves to undefined on a 404 (not yet evaluated)', async () => {
+      mockGetRubricAssessment.mockRejectedValue({ status: 404 });
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getRubricAssessment('course:123', 'resource-1');
+
+      expect(value).toBeUndefined();
+      unmount();
+    });
+
+    it('getRubricAssessment resolves to null on a non-404 error', async () => {
+      mockGetRubricAssessment.mockRejectedValue({ status: 500 });
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getRubricAssessment('course:123', 'resource-1');
+
+      expect(value).toBeNull();
+      unmount();
+    });
+
+    it('getEvaluationResult resolves with the real result on success', async () => {
+      mockGetEvaluationResult.mockResolvedValue({ submittedBy: 'Jane Doe' } as any);
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getEvaluationResult('resource-1_grade', 'en_US');
+
+      expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
+      expect(value).toEqual({ submittedBy: 'Jane Doe' });
+      unmount();
+    });
+
+    it('getEvaluationResult resolves to undefined on a 404 (not yet evaluated)', async () => {
+      mockGetEvaluationResult.mockRejectedValue({ status: 404 });
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getEvaluationResult('resource-1_grade');
+
+      expect(value).toBeUndefined();
+      unmount();
+    });
+
+    it('getEvaluationResult resolves to null on a non-404 error', async () => {
+      mockGetEvaluationResult.mockRejectedValue({ status: 500 });
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      const value = await result.current.getEvaluationResult('resource-1_grade');
+
+      expect(value).toBeNull();
       unmount();
     });
   });

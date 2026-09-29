@@ -1,0 +1,119 @@
+/* "View team members" dialog (shared by the course-page card and the LP team banner). */
+.membersDialogOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--prime-color-overlay-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--prime-modal-z-index);
+}
+.membersDialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--prime-color-white);
+  border-radius: 16px;
+  padding: 32px;
+  /* Include the 32px padding in max-height so a long roster can't push the dialog
+     taller than the viewport (which would clip the pinned header/close off-screen). */
+  box-sizing: border-box;
+  width: 480px;
+  min-width: 288px;
+  max-width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  /* Header (title + close) and intro copy stay pinned; only the members list scrolls,
+     so the close button is always reachable no matter how long the roster is. */
+  overflow: hidden;
+}
+.membersDialogClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.membersDialogClose svg {
+  width: 20px;
+  height: 20px;
+}
+/* Bottom-sheet drag handle — hidden on desktop/tablet; positioned + shown on mobile via
+   the max-width:449px block below. */
+.membersDialogHandle {
+  display: none;
+}
+.membersDialogTitle {
+  font-size: var(--prime-font-size-22);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-heading);
+}
+.membersDialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.membersDialogText {
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-400);
+  line-height: 150%;
+  color: var(--prime-color-gray-900);
+}
+.membersGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.membersHeading {
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-gray-800);
+}
+.membersList {
+  margin: 0;
+  /* Room for two-digit list markers (e.g. "60.") so they aren't clipped by the
+     scroll container's left edge. */
+  padding-left: 32px;
+  font-size: var(--prime-font-size-16);
+  line-height: 150%;
+  color: var(--prime-color-gray-900);
+  /* Keep the dialog compact: the roster shows ~10 rows (240px) then scrolls, so the
+     dialog stays a consistent size instead of growing to fill the viewport. The min()
+     shrinks it further on short screens so the pinned header/close never clip. */
+  max-height: min(240px, calc(100vh - 320px));
+  overflow-y: auto;
+}
+
+/* Mobile: becomes a bottom sheet — full width, top corners rounded, anchored to the
+   bottom, with a drag handle. Compact content-driven sizing is unchanged from desktop. */
+@media screen and (max-width: 449px) {
+  .membersDialogOverlay {
+    align-items: flex-end;
+  }
+  .membersDialog {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding: 28px 20px 24px;
+    max-height: calc(100vh - 24px);
+  }
+  .membersDialogHandle {
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--prime-color-neutral-3);
+  }
+}

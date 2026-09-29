@@ -19,6 +19,9 @@ import {
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
   PrimeNote,
+  UpdateFileSubmissionUrlFn,
+  GetRubricAssessmentFn,
+  GetEvaluationResultFn,
 } from '../../../models/PrimeModels';
 import {
   CONTENT,
@@ -71,7 +74,9 @@ const PrimeCourseOverview: React.FC<{
   showDuration?: boolean;
   showNotes: boolean;
   isPreviewEnabled: boolean;
-  updateFileSubmissionUrl: Function;
+  updateFileSubmissionUrl: UpdateFileSubmissionUrlFn;
+  getRubricAssessment?: GetRubricAssessmentFn;
+  getEvaluationResult?: GetEvaluationResultFn;
   notes: PrimeNote[];
   isLoadingNotes?: boolean;
   lastPlayingLoResourceId: String;
@@ -118,6 +123,8 @@ const PrimeCourseOverview: React.FC<{
     parentHasEnforcedPrerequisites = false,
     parentHasSubLoOrderEnforced = false,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     notes,
     isLoadingNotes = false,
     updateNote,
@@ -396,6 +403,8 @@ const PrimeCourseOverview: React.FC<{
                 trainingInstance={trainingInstance}
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
+                getRubricAssessment={getRubricAssessment}
+                getEvaluationResult={getEvaluationResult}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isRootLOEnrolled={isRootLOEnrolled}
                 isRootLoPreviewEnabled={isRootLoPreviewEnabled}
@@ -440,6 +449,8 @@ const PrimeCourseOverview: React.FC<{
                 isContent={true}
                 isPreviewEnabled={isPreviewEnabled}
                 updateFileSubmissionUrl={updateFileSubmissionUrl}
+                getRubricAssessment={getRubricAssessment}
+                getEvaluationResult={getEvaluationResult}
                 isParentLOEnrolled={isParentLOEnrolled}
                 isRootLOEnrolled={isRootLOEnrolled}
                 isRootLoPreviewEnabled={isRootLoPreviewEnabled}
@@ -484,6 +495,8 @@ const PrimeCourseOverview: React.FC<{
               trainingInstance={trainingInstance}
               isPreviewEnabled={isPreviewEnabled}
               updateFileSubmissionUrl={updateFileSubmissionUrl}
+              getRubricAssessment={getRubricAssessment}
+              getEvaluationResult={getEvaluationResult}
               isPartOfLP={isPartOfLP}
               isPartOfCertification={isPartOfCertification}
               isParentLOEnrolled={isParentLOEnrolled}

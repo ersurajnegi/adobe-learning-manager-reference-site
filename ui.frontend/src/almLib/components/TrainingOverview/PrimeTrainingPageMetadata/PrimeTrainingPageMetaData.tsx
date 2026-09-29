@@ -148,6 +148,8 @@ import { ALMTooltip } from '../../Common/ALMTooltip';
 import { PrimeTrainingPageExtraJobAid } from '../PrimeTrainingPageExtraDetailsJobAids';
 import { PrimeTrainingRelatedLoList } from '../PrimeTrainingRelatedLoList';
 import { PrimeLoLeaderBoard } from '../../ALMLpLeaderBoard';
+import { PrimeTeamPanel } from '../PrimeTeamPanel';
+import { hasTeamBasedActivity, isTeamSubmissionSwitchBlocked } from '../../../utils/instance';
 import styles from './PrimeTrainingPageMetadata.module.css';
 import React from 'react';
 import {
@@ -1321,7 +1323,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (primaryEnrollment.state === WAITING) {
         updateEnrollmentConfirmationClickHandler();
       } else if (isInstanceSwitchEnabled) {
-        instanceSwitchConfirmationClickHandler();
+        if (isTeamSubmissionInstanceSwitchBlocked) {
+          almAlert(true, teamSubmissionInstanceSwitchBlockedMessage, AlertType.error);
+        } else {
+          instanceSwitchConfirmationClickHandler();
+        }
       } else if (isMultiEnrollmentEnabled) {
         multiEnrollmentConfirmationClickHandler();
       }
@@ -2267,6 +2273,35 @@ const PrimeTrainingPageMetaData: React.FC<{
             'This feature is currently not available on teams app, please login to ALM to access this feature.',
         })
       : '';
+
+  // Shared with PrimeCourseItemContainer's flex-LP picker via isTeamSubmissionSwitchBlocked.
+  const isTeamSubmissionInstanceSwitchBlocked =
+    hasMultipleInstances &&
+    isInstanceSwitchEnabled &&
+    isTeamSubmissionSwitchBlocked(primaryEnrollment?.loInstance);
+  const submissionInstanceName =
+    getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, contentLocale)
+      ?.name ||
+    getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale)?.name ||
+    // Neither the instance nor the training has a name for contentLocale — fall back to
+    // whatever locale the training's own metadata was authored in, rather than showing
+    // an empty "...in ''" in the message below.
+    training.localizedMetadata?.[0]?.name ||
+    '';
+  const teamSubmissionInstanceSwitchBlockedMessage = GetTranslationsReplaced(
+    'alm.overview.team.instanceSwitchBlocked',
+    { instanceName: submissionInstanceName },
+    true
+  );
+  const teamSubmissionInstanceSwitchBlockedText = isTeamSubmissionInstanceSwitchBlocked ? (
+    <p
+      className={`${styles.teamInstanceSwitchBlockedText} ${styles.centerAlign}`}
+      data-automationid="team-instance-switch-blocked"
+    >
+      {teamSubmissionInstanceSwitchBlockedMessage}
+    </p>
+  ) : null;
+
   const showCoreContent =
     isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath);
   const getTranslatedStringsForCompletionCriteria = (
@@ -2947,6 +2982,21 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     return <PrimeLoLeaderBoard training={training} trainingInstanceId={trainingInstance} />;
   };
+
+  const showTeamPanel = () => {
+    if (guest || !isEnrolled) {
+      return;
+    }
+    // The "Your team" card only belongs on the standalone course overview — an LP/certification
+    // course shows an inline banner per course instead (PrimeCourseItemContainer).
+    if (!isCourse) {
+      return;
+    }
+    if (!hasTeamBasedActivity(trainingInstance)) {
+      return;
+    }
+    return <PrimeTeamPanel team={trainingInstance?.team} />;
+  };
   const showCartButton = [
     ADD_TO_CART_ACTION,
     ADD_TO_CART_NATIVE_ACTION,
@@ -3439,7 +3489,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       {(isDesktop || isTablet) && showLoActionHTML()}
       {/* Enrollment information */}
       {!isCertification && !isMobile && (
-        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
+        <div className={styles.actionContainer}>
+          {teamSubmissionInstanceSwitchBlockedText}
+          {showEnrollmentInfoText()}
+        </div>
       )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
@@ -3475,6 +3528,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </div>
       )}
+      {/* Show "Your team" panel for team-based courses */}
+      {showTeamPanel()}
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
@@ -3638,6 +3693,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 gap="size-75"
                 UNSAFE_className={styles.almEnrollPopupText}
               >
+                {teamSubmissionInstanceSwitchBlockedText}
                 {!isCertification && showEnrollmentInfoText()}
                 {showLoActionButton && waitListText}
                 {showLoActionButton && prerequisiteCompletionText}

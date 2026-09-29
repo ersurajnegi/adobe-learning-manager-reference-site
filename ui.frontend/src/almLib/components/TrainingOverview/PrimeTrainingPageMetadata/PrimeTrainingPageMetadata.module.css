@@ -227,6 +227,14 @@ governing permissions and limitations under the License.
   padding-left: 28px;
   padding-top: 8px;
 }
+/* Pairs with .centerAlign, matching the other action-card messages (no icon offset,
+   no line-clamp — this message needs to wrap fully). */
+.teamInstanceSwitchBlockedText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
+  padding-top: 8px;
+}
 .bodyText {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-body);

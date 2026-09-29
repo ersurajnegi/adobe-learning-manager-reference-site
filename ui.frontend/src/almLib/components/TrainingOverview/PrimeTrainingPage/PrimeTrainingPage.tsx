@@ -166,6 +166,8 @@ const PrimeTrainingPage = (props: any) => {
     isFlexLPValidationEnabled,
     alternateLanguages,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     updateRating,
     updateBookMark,
     notes,
@@ -1277,6 +1279,8 @@ const PrimeTrainingPage = (props: any) => {
                   trainingInstance={trainingInstance}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  getRubricAssessment={getRubricAssessment}
+                  getEvaluationResult={getEvaluationResult}
                   isParentLOEnrolled={isEnrolled}
                   isRootLOEnrolled={isEnrolled}
                   isRootLoPreviewEnabled={hasPreview}
@@ -1306,6 +1310,8 @@ const PrimeTrainingPage = (props: any) => {
                   launchPlayerHandler={launchPlayerHandler}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  getRubricAssessment={getRubricAssessment}
+                  getEvaluationResult={getEvaluationResult}
                   isParentLOEnrolled={Boolean(enrollment)}
                   isRootLOEnrolled={Boolean(enrollment)}
                   isRootLoPreviewEnabled={hasPreview}
@@ -1377,6 +1383,8 @@ const PrimeTrainingPage = (props: any) => {
                           isPreviewEnabled={isPreviewEnabled}
                           isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                           updateFileSubmissionUrl={updateFileSubmissionUrl}
+                          getRubricAssessment={getRubricAssessment}
+                          getEvaluationResult={getEvaluationResult}
                           isParentLOEnrolled={isEnrolled}
                           isRootLOEnrolled={isEnrolled}
                           isRootLoPreviewEnabled={hasPreview}

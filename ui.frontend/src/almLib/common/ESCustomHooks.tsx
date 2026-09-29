@@ -166,6 +166,18 @@ class ESCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async getRubricAssessment(loId: string, loResourceId: string, locale?: string) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getRubricAssessment(loId, loResourceId, locale);
+    }
+    return null;
+  }
+  async getEvaluationResult(loResourceGradeId: string, locale?: string) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getEvaluationResult(loResourceGradeId, locale);
+    }
+    return null;
+  }
   async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     if (redirectToLoginAndAbort()) {
       return;

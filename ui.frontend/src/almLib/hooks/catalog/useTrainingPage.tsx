@@ -708,7 +708,16 @@ export const useTrainingPage = (
   const instanceBadge = useBadge(trainingInstance);
 
   const updateFileSubmissionUrl = useCallback(
-    async (fileUrl: string, loId: string, loInstanceId: string, loResourceId: string) => {
+    async (
+      fileUrl: string,
+      loId: string,
+      loInstanceId: string,
+      loResourceId: string,
+      // Additive, optional — lets callers read the real (backend-computed) submission
+      // state from the same re-fetch below without changing this function's return
+      // type (which is public library API — see the return-type discussion below).
+      onSubmissionState?: (submissionState: string) => void
+    ) => {
       const body = {
         data: {
           id: loResourceId,
@@ -744,6 +753,7 @@ export const useTrainingPage = (
         const loResource = loInstance[0].loResources?.filter(resource => {
           return resource.id === loResourceId;
         });
+        onSubmissionState?.(loResource[0].submissionState);
         return loResource[0].submissionUrl;
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
@@ -753,6 +763,32 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatch]
   );
+
+  const getRubricAssessment = useCallback(
+    async (loId: string, loResourceId: string, locale?: string) => {
+      try {
+        return await APIServiceInstance.getRubricAssessment(loId, loResourceId, locale);
+      } catch (e: any) {
+        console.log(e);
+        // A 404 means the rubric genuinely doesn't exist yet, distinct from a
+        // transient failure — let the caller show a different message for each.
+        return e?.status === 404 ? undefined : null;
+      }
+    },
+    []
+  );
+
+  const getEvaluationResult = useCallback(async (loResourceGradeId: string, locale?: string) => {
+    try {
+      return await APIServiceInstance.getEvaluationResult(loResourceGradeId, locale);
+    } catch (e: any) {
+      console.log(e);
+      // A 404 means the submission hasn't been evaluated yet, distinct from a
+      // transient failure — let the caller show a different message for each.
+      return e?.status === 404 ? undefined : null;
+    }
+  }, []);
+
   useEffect(() => {
     if (trainingInstance.state === RETIRED) {
       registerInterestHandler(GET_REQUEST);
@@ -1275,6 +1311,8 @@ export const useTrainingPage = (
     errorCode,
     updateRating,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     updateCertificationProofUrl,
     alternateLanguages,
     updateBookMark,

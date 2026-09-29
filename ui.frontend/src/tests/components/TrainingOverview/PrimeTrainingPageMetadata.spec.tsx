@@ -270,6 +270,15 @@ jest.mock('@utils/lo-utils', () => ({
 jest.mock('@utils/instance', () => ({
   checkIfEnrollmentDeadlineNotPassed: () => true,
   checkIfUnenrollmentDeadlinePassed: () => false,
+  hasTeamBasedActivity: (trainingInstance: any) =>
+    trainingInstance?.loResources?.some((res: any) => res.teamBasedActivity ?? false) ?? false,
+  isTeamSubmissionSwitchBlocked: (currentInstance: any) =>
+    !!currentInstance?.loResources?.some(
+      (loResource: any) =>
+        loResource.teamBasedActivity &&
+        loResource.submissionState &&
+        loResource.submissionState !== 'PENDING_SUBMISSION'
+    ),
 }));
 
 jest.mock('@utils/native-extensibility', () => ({
@@ -1782,6 +1791,236 @@ describe('PrimeTrainingPageMetaData', () => {
         expect.any(Function)
       );
     });
+
+    it('primary instance already has a team submission → alerts instead of switching, and shows the blocked banner', async () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'other-instance',
+              localizedMetadata: [{ name: 'Other Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.getByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Other Instance"}'
+        )
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Other Instance"}',
+        AlertType.error
+      );
+      expect(mockConfirmationAlert).not.toHaveBeenCalled();
+    });
+
+    it('primary instance team activity has no submission yet → switch confirmation still opens, no blocked banner', async () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'other-instance',
+              localizedMetadata: [{ name: 'Other Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_SUBMISSION' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Other Instance"}'
+        )
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'Confirmation Required',
+        'alm.instance.switch.confirmation::{"x":"Other Instance","y":"Default Instance"}',
+        'alm.overview.confirm',
+        'alm.overview.cancel',
+        expect.any(Function)
+      );
+      expect(mockAlmAlert).not.toHaveBeenCalled();
+    });
+
+    it('primary instance has a submission but on a non-team-based module → switch confirmation still opens, no blocked banner', async () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'other-instance',
+              localizedMetadata: [{ name: 'Other Instance' }],
+              loResources: [{ teamBasedActivity: false, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Other Instance"}'
+        )
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'Confirmation Required',
+        'alm.instance.switch.confirmation::{"x":"Other Instance","y":"Default Instance"}',
+        'alm.overview.confirm',
+        'alm.overview.cancel',
+        expect.any(Function)
+      );
+      expect(mockAlmAlert).not.toHaveBeenCalled();
+    });
+
+    it('single-instance course with a real team submission → never shows the blocked banner', () => {
+      // Found via live QE testing: a course with only one instance can never have an
+      // instance switch to block in the first place, so the banner must not render even
+      // though the submission data alone would otherwise satisfy the gate.
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(true);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'only-instance',
+              localizedMetadata: [{ name: 'Default Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Default Instance"}'
+        )
+      ).not.toBeInTheDocument();
+    });
+
+    it('multi-instance course with instance switching disabled by the author → never shows the blocked banner', () => {
+      // Multiple instances exist, but the author never turned on instance switching for
+      // this course, so switching was never reachable via handleEnrollment either.
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: false,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'other-instance',
+              localizedMetadata: [{ name: 'Other Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Other Instance"}'
+        )
+      ).not.toBeInTheDocument();
+    });
+
+    it('neither the instance nor the training has metadata for contentLocale → falls back to the training\'s raw first localizedMetadata entry instead of an empty instance name', () => {
+      // Simulates getPreferredLocalizedMetadata finding nothing for contentLocale at
+      // either level (e.g. a training only authored in a locale the learner isn't
+      // browsing in) — the blocked-switch message must still name an instance rather
+      // than rendering "...in ''".
+      // Only make the two specific arrays used by THIS test's fixture "miss" — every
+      // other call site in this large component (badge/extension/etc. lookups, plus a
+      // second unrelated read of training.localizedMetadata for the page's own title)
+      // must keep the module's real default (`items?.[0] || {}`) behavior, or
+      // unguarded destructuring elsewhere in the component throws instead of just
+      // rendering blank. Returning {} (not undefined) preserves that safety while
+      // still making `?.name` resolve to undefined for this test's fallback chain.
+      const instanceLevelMetadata = [{ name: 'Other Instance' }];
+      const trainingLevelMetadata = [{ name: 'Authored Locale Name' }];
+      const translationService = require('@utils/translationService');
+      const getPreferredLocalizedMetadataSpy = jest
+        .spyOn(translationService, 'getPreferredLocalizedMetadata')
+        .mockImplementation((...args: unknown[]) => {
+          const items = args[0] as any[];
+          return items === instanceLevelMetadata || items === trainingLevelMetadata
+            ? {}
+            : items?.[0] || {};
+        });
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      try {
+        renderComponent({
+          training: makeTraining({
+            instanceSwitchEnabled: true,
+            localizedMetadata: trainingLevelMetadata,
+            enrollment: {
+              id: 'e1',
+              state: 'ENROLLED',
+              progressPercent: 20,
+              loInstance: {
+                id: 'other-instance',
+                localizedMetadata: instanceLevelMetadata,
+                loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+              },
+            },
+          }),
+        });
+
+        expect(
+          screen.getByText(
+            'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Authored Locale Name"}'
+          )
+        ).toBeInTheDocument();
+      } finally {
+        // Guaranteed even if an assertion above throws — otherwise the mocked
+        // implementation leaks into every later test in this file.
+        getPreferredLocalizedMetadataSpy.mockRestore();
+      }
+    });
   });
 
   describe('Plain enrollment (enrollmentClickHandler / personalizedPathEnrollmentHandler)', () => {
@@ -3022,6 +3261,111 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockNavigateToHomePage).not.toHaveBeenCalled();
 
       jest.useRealTimers();
+    });
+  });
+
+  describe('Team panel (showTeamPanel)', () => {
+    const teamInstance = makeInstance({
+      loResources: [{ id: 'resource1', teamBasedActivity: true }],
+      team: { id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] },
+    });
+
+    beforeEach(() => {
+      mockALMConfig.guest = false;
+      require('@utils/overview').checkIsEnrolled.mockReturnValue(true);
+    });
+
+    afterEach(() => {
+      mockALMConfig.guest = false;
+    });
+
+    it('guest_hidesTeamPanel', () => {
+      mockALMConfig.guest = true;
+      renderComponent({ training: makeTraining(), trainingInstance: teamInstance });
+
+      expect(
+        document.querySelector('[data-automationid="team-panel-container"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('notEnrolled_hidesTeamPanel', () => {
+      require('@utils/overview').checkIsEnrolled.mockReturnValue(false);
+      renderComponent({ training: makeTraining(), trainingInstance: teamInstance });
+
+      expect(
+        document.querySelector('[data-automationid="team-panel-container"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('notCourse_hidesTeamPanel', () => {
+      // An LP/certification shows the inline banner (PrimeCourseItemContainer) instead.
+      renderComponent({
+        training: makeTraining({ loType: 'learningProgram' }),
+        trainingInstance: teamInstance,
+      });
+
+      expect(
+        document.querySelector('[data-automationid="team-panel-container"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('noTeamBasedActivity_hidesTeamPanel', () => {
+      renderComponent({
+        training: makeTraining(),
+        trainingInstance: makeInstance({ loResources: [] }),
+      });
+
+      expect(
+        document.querySelector('[data-automationid="team-panel-container"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('guestFalse_enrolled_courseWithTeamActivity_showsTeamPanel', () => {
+      renderComponent({ training: makeTraining(), trainingInstance: teamInstance });
+
+      expect(
+        document.querySelector('[data-automationid="team-panel-container"]')
+      ).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="team-panel-team-name"]')?.textContent
+      ).toBe('Team Falcons');
+    });
+  });
+
+  describe('Instance-switch-blocked message instance name fallback', () => {
+    beforeEach(() => {
+      const hooks = require('@utils/hooks');
+      hooks.checkIfEntityIsValid.mockReturnValue(true);
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+    });
+
+    it('primaryEnrollmentInstanceHasNoLocalizedName_fallsBackToTrainingName', () => {
+      // getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, ...)
+      // resolves to nothing here (no matching locale) -> must fall back to the training's
+      // own name rather than a hardcoded placeholder like "Instance name 1".
+      const training = makeTraining({
+        instanceSwitchEnabled: true,
+        instances: [
+          makeInstance({ id: 'instance1' }),
+          makeInstance({ id: 'instance2', localizedMetadata: [] }),
+        ],
+        enrollment: {
+          state: 'STARTED',
+          loInstance: {
+            id: 'instance2',
+            localizedMetadata: [],
+            loResources: [
+              { teamBasedActivity: true, submissionState: 'APPROVED' },
+            ],
+          },
+        },
+      });
+
+      renderComponent({ training, trainingInstance: makeInstance({ id: 'instance1' }) });
+
+      expect(
+        document.querySelector('[data-automationid="team-instance-switch-blocked"]')?.textContent
+      ).toContain('Test Course');
     });
   });
 });

@@ -720,7 +720,15 @@ export const useTrainingPage = (
       trainingInstanceId: targetInstance.id,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moduleIdFromRoute, childCourseId, childCourseInstanceId, isLoading, trainingInstance, training, launchPlayerHandler]);
+  }, [
+    moduleIdFromRoute,
+    childCourseId,
+    childCourseInstanceId,
+    isLoading,
+    trainingInstance,
+    training,
+    launchPlayerHandler,
+  ]);
 
   const alternateLanguages = useMemo(async () => {
     let alternateLanguages = new Set<string>();

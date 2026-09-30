@@ -37,6 +37,8 @@ import { generateAllOverviewLinksForLO, getOfflineSyncUrls } from './mobileAppUt
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 let savedScrollPosition = 0;
+let currentPlayerEventsHandler: ((event: MessageEvent) => void) | null = null;
+let currentPlayerProps: any = null;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
   PrimeDispatchEvent(document, event, false, eventDetail);
 };
@@ -85,11 +87,7 @@ export function LaunchPlayer(props: any) {
 
   const playerEventsHandler = (event: MessageEvent) => {
     if (event.data === 'status:close' || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
-      getWindowObject().removeEventListener('message', playerEventsHandler);
-      handlePlayerClose(props.trainingId);
-      props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();
-      sendEvent(ALM_PLAYER_CLOSE);
-      dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
+      closeCurrentPlayer();
     } else if (event.data === 'status:requiredAuth') {
       const almObject = getALMObject();
       if (!almObject.isPrimeUserLoggedIn()) {
@@ -115,6 +113,8 @@ export function LaunchPlayer(props: any) {
   };
 
   getWindowObject().addEventListener('message', playerEventsHandler, false);
+  currentPlayerEventsHandler = playerEventsHandler;
+  currentPlayerProps = props;
 
   // Save current scroll position BEFORE cleanup (in case cleanup restores a previous position)
   savedScrollPosition = window.scrollY;
@@ -202,6 +202,30 @@ function handlePlayerClose(trainingId: string) {
     return;
   }
   cleanUp();
+}
+
+function closeCurrentPlayer() {
+  const props = currentPlayerProps;
+  if (currentPlayerEventsHandler) {
+    getWindowObject().removeEventListener('message', currentPlayerEventsHandler);
+    currentPlayerEventsHandler = null;
+  }
+  currentPlayerProps = null;
+  handlePlayerClose(props.trainingId);
+  props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();
+  sendEvent(ALM_PLAYER_CLOSE);
+  dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
+}
+
+// Allows callers outside the player iframe (e.g. a browser back/popstate handler
+// navigating away from a module route) to close the player the same way the
+// in-player close button / postMessage('status:close') does.
+export function ClosePlayerFromOutside() {
+  if (!playerIframe) {
+    // Player isn't open — nothing to do.
+    return;
+  }
+  closeCurrentPlayer();
 }
 
 function getAnonymousAccountId(): string {

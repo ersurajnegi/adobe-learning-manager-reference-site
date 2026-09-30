@@ -47,7 +47,7 @@ jest.mock('@utils/mobileAppUtils/downloadUtils', () => ({
 import * as globalUtils from '@utils/global';
 import * as translationService from '@utils/translationService';
 import * as appUtils from '@utils/mobileAppUtils/appUtils';
-import { LaunchPlayer, GetPlayerURl } from '@utils/playback-utils';
+import { LaunchPlayer, GetPlayerURl, ClosePlayerFromOutside } from '@utils/playback-utils';
 
 const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<typeof globalUtils.getALMConfig>;
 const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<typeof globalUtils.getALMObject>;
@@ -427,5 +427,48 @@ describe('LaunchPlayer', () => {
 
     expect(callBackFn).toHaveBeenCalledTimes(1);
     expect(mockWindow.removeEventListener).toHaveBeenCalledWith('message', capturedHandler);
+  });
+
+  it('ClosePlayerFromOutside_noPlayerOpen_doesNothing', () => {
+    const mockWindow = {
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      sendAuthInHeaders: false,
+    };
+    mockGetWindowObject.mockReturnValue(mockWindow as any);
+
+    // No LaunchPlayer call precedes this — nothing should happen.
+    ClosePlayerFromOutside();
+
+    expect(mockWindow.removeEventListener).not.toHaveBeenCalled();
+    expect(mockSendEvent).not.toHaveBeenCalledWith('ALM_PLAYER_CLOSE');
+  });
+
+  it('ClosePlayerFromOutside_playerOpen_closesPlayerAndInvokesCallback', () => {
+    let capturedHandler: ((e: MessageEvent) => void) | null = null;
+    const mockWindow = {
+      addEventListener: jest.fn((event: string, handler: (e: MessageEvent) => void) => {
+        if (event === 'message') capturedHandler = handler;
+      }),
+      removeEventListener: jest.fn(),
+      sendAuthInHeaders: false,
+    };
+    mockGetWindowObject.mockReturnValue(mockWindow as any);
+
+    const callBackFn = jest.fn();
+    LaunchPlayer({ trainingId: 'course:123', instanceId: '', callBackFn });
+
+    expect(document.getElementById('primePlayerOverlay')).not.toBeNull();
+
+    ClosePlayerFromOutside();
+
+    expect(callBackFn).toHaveBeenCalledTimes(1);
+    expect(mockWindow.removeEventListener).toHaveBeenCalledWith('message', capturedHandler);
+    expect(document.getElementById('primePlayerOverlay')).toBeNull();
+
+    // A second call after the player is already closed is a no-op (doesn't call the
+    // callback again).
+    ClosePlayerFromOutside();
+    expect(callBackFn).toHaveBeenCalledTimes(1);
   });
 });

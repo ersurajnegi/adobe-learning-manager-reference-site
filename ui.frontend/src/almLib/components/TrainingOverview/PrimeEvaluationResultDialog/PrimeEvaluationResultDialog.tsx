@@ -70,13 +70,14 @@ export interface EvaluationResultViewModel {
   evaluatedOn: string;
   parameters: PrimeEvaluationParameter[];
   additionalRemarks?: string;
-  // reviewerApprovalEnabled is only ever true when the submission was APPROVED (the
-  // REJECTED case is masked upstream in mapToEvaluationResultViewModel), so this footer
-  // only ever shows the approved pill.
+  // Only true for an APPROVED, rubric-graded outcome — comments-only outcomes show
+  // approval inline on the module row instead (per Figma).
   reviewerApprovalEnabled: boolean;
   /** Author "Scoring" toggle — gates the submission score. */
   scoringEnabled: boolean;
-  score?: number;
+  /** Achieved score (highestScore, not per-attempt) — rendered as achievedScore/maxScore. */
+  achievedScore?: number;
+  maxScore?: number;
   submissionUrl?: string;
 }
 
@@ -221,7 +222,8 @@ const PrimeEvaluationResultDialog: React.FC<{
             )}
           </div>
 
-          {(result.reviewerApprovalEnabled || (result.scoringEnabled && result.score != null)) && (
+          {(result.reviewerApprovalEnabled ||
+            (result.scoringEnabled && result.achievedScore != null && result.maxScore != null)) && (
             <>
               {/* Replaces .footer's border-top on mobile (see headerDivider comment above). */}
               <hr className={styles.footerDivider} />
@@ -231,13 +233,16 @@ const PrimeEvaluationResultDialog: React.FC<{
                     {GetTranslation('alm.overview.team.submissionApproved', true)}
                   </span>
                 )}
-                {result.scoringEnabled && result.score != null && (
-                  <span className={styles.score}>
-                    {GetTranslationsReplaced('alm.overview.team.submissionScoreValue', {
-                      score: result.score,
-                    })}
-                  </span>
-                )}
+                {result.scoringEnabled &&
+                  result.achievedScore != null &&
+                  result.maxScore != null && (
+                    <span className={styles.score}>
+                      {GetTranslationsReplaced('alm.overview.team.submissionScoreValue', {
+                        score: result.achievedScore,
+                        maxScore: result.maxScore,
+                      })}
+                    </span>
+                  )}
               </div>
             </>
           )}

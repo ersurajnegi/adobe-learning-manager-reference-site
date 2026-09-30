@@ -245,24 +245,38 @@ describe('PrimeEvaluationResultDialog', () => {
     expect(screen.queryByText(/alm.overview.team.submissionScoreValue/)).not.toBeInTheDocument();
   });
 
-  it('scoringEnabledWithScore_showsScoreLine', () => {
+  it('scoringEnabledWithScoreAndMaxScore_showsScoreOverMaxScoreFraction', () => {
     render(
       <PrimeEvaluationResultDialog
-        result={{ ...baseResult, scoringEnabled: true, score: 88 }}
+        result={{ ...baseResult, scoringEnabled: true, achievedScore: 88, maxScore: 100 }}
         onClose={jest.fn()}
         onDownload={jest.fn()}
       />
     );
 
     expect(
-      screen.getByText('alm.overview.team.submissionScoreValue[score:88]')
+      screen.getByText('alm.overview.team.submissionScoreValue[score:88,maxScore:100]')
     ).toBeInTheDocument();
   });
 
   it('scoringEnabledButScoreUndefined_hidesScoreLine', () => {
     render(
       <PrimeEvaluationResultDialog
-        result={{ ...baseResult, scoringEnabled: true, score: undefined }}
+        result={{ ...baseResult, scoringEnabled: true, achievedScore: undefined, maxScore: 100 }}
+        onClose={jest.fn()}
+        onDownload={jest.fn()}
+      />
+    );
+
+    expect(screen.queryByText(/alm.overview.team.submissionScoreValue/)).not.toBeInTheDocument();
+  });
+
+  it('scoringEnabledButMaxScoreUndefined_hidesScoreLine', () => {
+    // A bare maxScore-less score would render a misleadingly incomplete fraction
+    // (e.g. just "88/"), so both values are required before showing the line at all.
+    render(
+      <PrimeEvaluationResultDialog
+        result={{ ...baseResult, scoringEnabled: true, achievedScore: 88, maxScore: undefined }}
         onClose={jest.fn()}
         onDownload={jest.fn()}
       />

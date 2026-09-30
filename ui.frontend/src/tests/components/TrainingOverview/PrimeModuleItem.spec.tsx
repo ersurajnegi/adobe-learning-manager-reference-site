@@ -125,6 +125,7 @@ jest.mock('@utils/lo-utils', () => ({
 jest.mock('@utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn((s: number) => `${s}s`),
   GetFormattedDate: jest.fn((date: string) => date || '2024-01-01'),
+  GetFormattedDateDayFirst: jest.fn((date: string) => date || '2024-01-01'),
 }));
 
 jest.mock('@utils/timezoneUtils', () => ({
@@ -321,6 +322,9 @@ describe('PrimeModuleItem', () => {
     timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
     timezoneUtils.formatDateWithTimezone.mockImplementation((date: string) => date || '2024-01-01');
     require('@utils/dateTime').GetFormattedDate.mockImplementation(
+      (date: string) => date || '2024-01-01'
+    );
+    require('@utils/dateTime').GetFormattedDateDayFirst.mockImplementation(
       (date: string) => date || '2024-01-01'
     );
     mockGetEnrolledInstancesCount.mockReturnValue(1);
@@ -2886,7 +2890,10 @@ describe('PrimeModuleItem', () => {
     });
 
     it('rejected_showsViewChangeSubmissionLink_allowsResubmission', () => {
-      // A team must be able to correct and resubmit after a REJECTED verdict.
+      // A team must be able to correct and resubmit after a REJECTED verdict. The dialog
+      // always shows the standard body copy now, regardless of REJECTED — a dedicated
+      // rejected-specific message was removed per product decision (same dialog/buttons
+      // for every reviewed state, just the standard "already submitted" copy).
       renderWithIntl(
         <PrimeModuleItem
           {...teamAssignedProps}
@@ -2905,8 +2912,11 @@ describe('PrimeModuleItem', () => {
         document.querySelector('[data-automationid="Test Module-submission-dialog"]')
       ).toBeInTheDocument();
       expect(
-        screen.getByText('alm.overview.team.submissionDetails.rejectedBody')
+        screen.getByText('alm.overview.team.submissionDetails.body')
       ).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.rejectedBody')
+      ).not.toBeInTheDocument();
     });
 
     it('completed_reviewerApprovalNotRequired_showsPlainEvaluatedLabelWithoutColoredSuffix', () => {
@@ -3337,8 +3347,9 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
       expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
-      // GetFormattedDate is mocked to echo its input — asserts the epoch-seconds value was
-      // actually multiplied by 1000 before being handed to Date, not passed through raw.
+      // GetFormattedDateDayFirst is mocked to echo its input — asserts the epoch-seconds
+      // value was actually multiplied by 1000 before being handed to Date, not passed
+      // through raw.
       expect(screen.getByText('2023-11-14T22:13:20.000Z')).toBeInTheDocument();
       expect(screen.getByText('2023-11-16T02:00:00.000Z')).toBeInTheDocument();
     });
@@ -3655,11 +3666,13 @@ describe('PrimeModuleItem', () => {
       });
     });
 
-    it('loResourceGradeMaxScorePositive_showsScoringSectionUsingMaxScoreNotScore', async () => {
-      // score is deliberately 0 here: only maxScore drives scoringEnabled, so this still shows.
+    it('loResourceGradeHighestScoreZero_showsScoringSectionAsZeroOverMaxScore', async () => {
+      // highestScore is deliberately 0 here: only maxScore drives scoringEnabled, so the
+      // score line still shows — as "0/100", not hidden just because the achieved score
+      // is falsy.
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', score: 0, maxScore: 100 }],
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 0, maxScore: 100 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -3681,15 +3694,16 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
       expect(document.querySelector('.score')?.textContent).toBe(
-        'alm.overview.team.submissionScoreValue: {"score":0}'
+        'alm.overview.team.submissionScoreValue: {"score":0,"maxScore":100}'
       );
     });
 
-    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroScore', async () => {
-      // score is deliberately non-zero here: maxScore === 0 must still hide the section.
+    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroHighestScore', async () => {
+      // highestScore is deliberately non-zero here: maxScore === 0 must still hide the
+      // section (scoring was never actually enabled for this module).
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', score: 67, maxScore: 0 }],
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 67, maxScore: 0 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -3837,9 +3851,9 @@ describe('PrimeModuleItem', () => {
       ).toBeInTheDocument();
     });
 
-    it('scoringEnabledButScoreUndefined_hidesScoreLine', async () => {
+    it('scoringEnabledButHighestScoreUndefined_hidesScoreLine', async () => {
       // maxScore > 0 drives scoringEnabled, but the grade itself may still lack a
-      // resolved score (e.g. not yet computed) — must not render "...score: undefined".
+      // resolved highestScore (e.g. not yet computed) — must not render "...score: undefined".
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
         loResourceGrades: [{ id: 'resource-1_grade', maxScore: 100 }],
@@ -3958,6 +3972,213 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Good depth')).toBeInTheDocument();
       expect(screen.getByText('alm.overview.team.remarks')).toBeInTheDocument();
       expect(screen.queryByText('alm.overview.team.comments')).not.toBeInTheDocument();
+    });
+
+    it('rubricGradesPresentButLoResourceRubricAbsent_stillRendersEvaluationParameters', async () => {
+      // Regression test for a real production bug: when canLearnerSeeEvaluationPlan is
+      // false, the backend omits the loResource.rubric relationship entirely — even when
+      // the submission genuinely was graded against a rubric. Confirmed via a live QE
+      // repro where evaluationResult.rubricGrades came back fully populated with real
+      // Q&A while loResource.rubric was completely absent. The dialog must still show
+      // the Q&A breakdown here, since result.rubricGrades (already fetched, ground truth)
+      // is what actually drives it now — not the unreliable loResource.rubric relationship.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Himanshi Prakash',
+        submissionState: 'APPROVED',
+        remarks: 'Remarks',
+        rubricGrades: [
+          {
+            questionId: 1,
+            questionText: { en_US: 'This is for the case when eval plan is on' },
+            reviewerText: 'Answer for question1 This is for the case when eval plan is on',
+          },
+          {
+            questionId: 2,
+            questionText: {
+              en_US: 'This is for the case when eval plan is on AND learners cannot see eval plan',
+            },
+            reviewerText:
+              'Answer for question 2 This is for the case when eval plan is on AND learners cannot see eval plan',
+          },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByText('This is for the case when eval plan is on')
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText('Answer for question1 This is for the case when eval plan is on')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'This is for the case when eval plan is on AND learners cannot see eval plan'
+        )
+      ).toBeInTheDocument();
+      // Regression guard for the same bug class: the pill must also use rubricGrades
+      // presence (not canSeeEvaluatedRubrics), or it silently disappears for a
+      // genuinely rubric-graded, approved submission in this exact setup.
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('hasRubricTrueButLoResourceRubricAbsent_showsEvaluationResultLabelNotComments', () => {
+      // The backend's fix for the above bug: a dedicated hasRubric flag, always present
+      // regardless of canLearnerSeeEvaluationPlan, so the label no longer depends on the
+      // unreliable `rubric` relationship (which the backend still omits in this exact
+      // scenario — canLearnerSeeEvaluationPlan: false).
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+            hasRubric: true,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('hasRubricFalse_showsCommentsLabelRegardlessOfRubricRelationship', () => {
+      // hasRubric is now authoritative — even if `rubric` were somehow present, a
+      // hasRubric: false should still show "Comments", not "Evaluation result".
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: false,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+
+    it('hasRubricAbsent_fallsBackToRubricRelationshipPresence', () => {
+      // Transition-safety: if a backend hasn't rolled out hasRubric yet (undefined, not
+      // false), fall back to today's `!!loResource.rubric` check instead of defaulting to
+      // "Comments" outright — avoids a regression during rollout.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: undefined,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('approvedWithRubric_showsApprovedPillInsideEvaluationResultDialog', async () => {
+      // Per Figma: the "Submission approved" pill only ever shows in the rubric-based
+      // "Evaluation Result" dialog — never in the comments-only "Comments" dialog (see
+      // the next test), which relies on the module row's own inline label instead. The
+      // pill is driven by actual rubricGrades content (not loResource.rubric), so this
+      // fixture must include real grades — an empty array is equivalent to comments-only.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          { questionId: 1, questionText: { en_US: 'Was the code readable?' }, reviewerText: 'Yes' },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('approvedWithoutRubric_hidesApprovedPillInsideCommentsDialog', async () => {
+      // The comments-only outcome must never repeat the approval pill inside the dialog
+      // — approval status is only communicated inline on the module row in this case.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, rubric: undefined, hasRubric: false }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText('alm.overview.team.submissionApproved')
+      ).not.toBeInTheDocument();
     });
 
     it('rubricGradeQuestionTextMissingContentLocale_fallsBackToEnUsThenFirstValue', async () => {

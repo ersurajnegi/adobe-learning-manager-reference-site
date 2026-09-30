@@ -59,7 +59,11 @@ import {
   RETIRED,
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
-import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
+import {
+  convertSecondsToHourAndMinsText,
+  GetFormattedDate,
+  GetFormattedDateDayFirst,
+} from '../../../utils/dateTime';
 import {
   buildRecordingLaunchUrl,
   isALMVC,
@@ -608,13 +612,15 @@ const PrimeModuleItem: React.FC<{
 
   // course_module field on loResource (real, exposed by backend).
   const isTeamActivity = loResource.teamBasedActivity ?? false;
-  // No `enableEvaluationPlan` backend field exists — derive from whether a rubric is attached.
+  // Pre-submission "(Evaluation plan)" link needs the full rubric object, so derive from
+  // rubric presence (no dedicated backend field exists for this).
   const enableEvaluationPlan = !!loResource.rubric;
   const canLearnerSeeEvaluationPlan = loResource.canLearnerSeeEvaluationPlan ?? false;
   const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;
-  // POST-review rubric Q&A only shows when a rubric is attached — confirmed against the
-  // backend LLD there is no separate canLearnersSeeEvaluatedRubrics permission flag.
-  const canSeeEvaluatedRubrics = enableEvaluationPlan;
+  // Post-review: prefer hasRubric over rubric's mere presence, since the backend omits
+  // that relationship when canLearnerSeeEvaluationPlan is false. Falls back to the old
+  // check if hasRubric isn't rolled out yet.
+  const canSeeEvaluatedRubrics = loResource.hasRubric ?? enableEvaluationPlan;
   const reviewOutcomeLabel = canSeeEvaluatedRubrics
     ? GetTranslation('alm.overview.team.evaluationResult', true)
     : GetTranslation('alm.overview.team.comments', true);
@@ -678,36 +684,46 @@ const PrimeModuleItem: React.FC<{
       .then((result: PrimeEvaluationResultData | null | undefined) => setEvaluationResult(result))
       .finally(() => setIsLoadingEvaluationResult(false));
   };
-  // Maps the raw evaluationResult payload to the dialog's shape. Score comes from the
-  // module's own loResourceGrade; approval is derived from submissionState.
-  const mapToEvaluationResultViewModel = (result: PrimeEvaluationResultData) => ({
-    submittedBy: result.submittedBy ?? '',
-    // submissionDate/reviewDate are epoch SECONDS (backend UInteger DB columns), not ms.
-    submittedOn: result.submissionDate
-      ? GetFormattedDate(new Date(result.submissionDate * 1000).toISOString(), locale)
-      : '',
-    evaluatedOn: result.reviewDate
-      ? GetFormattedDate(new Date(result.reviewDate * 1000).toISOString(), locale)
-      : '',
-    // Rejected/no-rubric outcomes are comments-only, even if the backend returns rubricGrades.
-    parameters: (canSeeEvaluatedRubrics && displaySubmissionState !== REJECTED
-      ? (result.rubricGrades ?? [])
-      : []
-    ).map(grade => ({
-      question: getRubricLocaleText(grade.questionText),
-      // OBJECTIVE grades answer via selectedOptionTitle; SUBJECTIVE ones via reviewerText.
-      answer: grade.selectedOptionTitle
-        ? getRubricLocaleText(grade.selectedOptionTitle)
-        : (grade.reviewerText ?? ''),
-      comments: grade.selectedOptionId != null ? grade.remark : undefined,
-      remarks: grade.selectedOptionId == null ? grade.remark : undefined,
-    })),
-    additionalRemarks: result.remarks,
-    reviewerApprovalEnabled: reviewerApprovalEnabled && displaySubmissionState !== REJECTED,
-    scoringEnabled: enableGradeScoring && displaySubmissionState !== REJECTED,
-    score: loResourceGrade?.score,
-    submissionUrl,
-  });
+  const mapToEvaluationResultViewModel = (result: PrimeEvaluationResultData) => {
+    // REJECTED is comments-only. Otherwise derive "was this rubric-graded" from
+    // result.rubricGrades directly (already fetched) rather than canSeeEvaluatedRubrics —
+    // the backend can omit loResource.rubric when canLearnerSeeEvaluationPlan is false
+    // even if a rubric was genuinely used to grade the submission.
+    const isRubricGraded =
+      displaySubmissionState !== REJECTED && (result.rubricGrades?.length ?? 0) > 0;
+    return {
+      submittedBy: result.submittedBy ?? '',
+      // Day-first per this dialog's Figma spec — distinct from GetFormattedDate's
+      // month-first order used elsewhere. submissionDate/reviewDate are epoch seconds.
+      submittedOn: result.submissionDate
+        ? GetFormattedDateDayFirst(new Date(result.submissionDate * 1000).toISOString(), locale)
+        : '',
+      evaluatedOn: result.reviewDate
+        ? GetFormattedDateDayFirst(new Date(result.reviewDate * 1000).toISOString(), locale)
+        : '',
+      parameters: (isRubricGraded ? (result.rubricGrades ?? []) : []).map(grade => ({
+        question: getRubricLocaleText(grade.questionText),
+        // OBJECTIVE grades answer via selectedOptionTitle; SUBJECTIVE ones via reviewerText.
+        answer: grade.selectedOptionTitle
+          ? getRubricLocaleText(grade.selectedOptionTitle)
+          : (grade.reviewerText ?? ''),
+        comments: grade.selectedOptionId != null ? grade.remark : undefined,
+        remarks: grade.selectedOptionId == null ? grade.remark : undefined,
+      })),
+      additionalRemarks: result.remarks,
+      // Approval pill only shows for rubric-based outcomes per Figma — comments-only
+      // outcomes show approval inline on the module row instead. Must use the same
+      // isRubricGraded signal as `parameters` above, not canSeeEvaluatedRubrics, or the
+      // pill can disappear for a genuinely rubric-graded/approved outcome whenever
+      // loResource.rubric is unreliable (see note above).
+      reviewerApprovalEnabled: reviewerApprovalEnabled && isRubricGraded,
+      scoringEnabled: enableGradeScoring && displaySubmissionState !== REJECTED,
+      // highestScore (not the per-attempt score) shown as achievedScore/maxScore per Figma.
+      achievedScore: loResourceGrade?.highestScore,
+      maxScore: loResourceGrade?.maxScore,
+      submissionUrl,
+    };
+  };
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {
@@ -1010,12 +1026,7 @@ const PrimeModuleItem: React.FC<{
             </span>
           </div>
           <div className={styles.submissionDialogBody}>
-            {GetTranslation(
-              displaySubmissionState === REJECTED
-                ? 'alm.overview.team.submissionDetails.rejectedBody'
-                : 'alm.overview.team.submissionDetails.body',
-              true
-            )}
+            {GetTranslation('alm.overview.team.submissionDetails.body', true)}
           </div>
         </div>
         {/* Divider between the body copy and the actions — mobile only. */}

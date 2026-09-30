@@ -46,7 +46,7 @@ import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
 import { initWidgetHelperALM } from './widgetHelperALM';
-import { JNLExperienceBuilderConfig } from '../models';
+import { JNLExperienceBuilderConfig, JNLPublicContentConfig } from '../models';
 import { storeActionInNonLoggedMode } from './overview';
 const _fontLoading = require('./fontLoading');
 
@@ -137,6 +137,8 @@ export interface PrimeConfig {
   customLoaderImage?: string;
   guest?: boolean;
   nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
+  nlPublicContentConfig?: JNLPublicContentConfig;
+  customDomain: string;
 }
 
 export interface HomePageLayoutConfig {
@@ -177,6 +179,8 @@ export interface ALM {
   navigateToCustomPage: Function;
   navigateToTrainingOverviewPage: Function;
   navigateToInstancePage: Function;
+  navigateToModulePage: Function;
+  updateModuleIdInUrl: Function;
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
   navigateToBadgesPage: Function;

@@ -80,6 +80,7 @@ jest.mock('@utils/jsonAPIAdapter', () => ({
 
 jest.mock('@utils/playback-utils', () => ({
   LaunchPlayer: jest.fn(),
+  ClosePlayerFromOutside: jest.fn(),
 }));
 
 jest.mock('@utils/restAdapter', () => ({
@@ -115,6 +116,14 @@ import * as globalUtils from '@utils/global';
 import { useAlert } from '@common/Alert/useAlert';
 import { useUserContext } from '@contextProviders/userContextProvider';
 import { PERSONALIZED_PATH, COURSE } from '@utils/constants';
+import { LaunchPlayer, ClosePlayerFromOutside } from '@utils/playback-utils';
+import { getBreadcrumbPath } from '@utils/breadcrumbUtils';
+
+const mockLaunchPlayer = LaunchPlayer as jest.MockedFunction<typeof LaunchPlayer>;
+const mockClosePlayerFromOutside = ClosePlayerFromOutside as jest.MockedFunction<
+  typeof ClosePlayerFromOutside
+>;
+const mockGetBreadcrumbPath = getBreadcrumbPath as jest.MockedFunction<typeof getBreadcrumbPath>;
 
 const mockGetTraining = APIServiceInstance.getTraining as jest.MockedFunction<
   typeof APIServiceInstance.getTraining
@@ -176,30 +185,68 @@ function createStoreWithState() {
   }));
 }
 
-function renderTrainingPageHook(trainingId: string) {
+function renderTrainingPageHook(
+  trainingId: string,
+  routeParams: {
+    moduleIdFromRoute?: string;
+    childCourseId?: string;
+    childCourseInstanceId?: string;
+  } = {}
+) {
   const result: any = { current: null };
   const store = createStoreWithState();
   const container = document.createElement('div');
   document.body.appendChild(container);
 
-  function TestComponent() {
-    result.current = useTrainingPage(trainingId);
+  function TestComponent({
+    moduleIdFromRoute,
+    childCourseId,
+    childCourseInstanceId,
+  }: {
+    moduleIdFromRoute: string;
+    childCourseId: string;
+    childCourseInstanceId: string;
+  }) {
+    result.current = useTrainingPage(
+      trainingId,
+      '',
+      {},
+      false,
+      moduleIdFromRoute,
+      childCourseId,
+      childCourseInstanceId
+    );
     return null;
   }
 
-  act(() => {
-    ReactDOM.render(
-      <Provider store={store}>
-        <IntlProvider locale="en" messages={{}}>
-          <TestComponent />
-        </IntlProvider>
-      </Provider>,
-      container
-    );
-  });
+  const renderWithRouteParams = (params: typeof routeParams) => {
+    act(() => {
+      ReactDOM.render(
+        <Provider store={store}>
+          <IntlProvider locale="en" messages={{}}>
+            <TestComponent
+              moduleIdFromRoute={params.moduleIdFromRoute || ''}
+              childCourseId={params.childCourseId || ''}
+              childCourseInstanceId={params.childCourseInstanceId || ''}
+            />
+          </IntlProvider>
+        </Provider>,
+        container
+      );
+    });
+  };
+
+  renderWithRouteParams(routeParams);
 
   return {
     result,
+    rerenderWithRouteParams: async (params: typeof routeParams) => {
+      renderWithRouteParams(params);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+    },
     unmount: () => {
       ReactDOM.unmountComponentAtNode(container);
       document.body.removeChild(container);
@@ -207,12 +254,15 @@ function renderTrainingPageHook(trainingId: string) {
   };
 }
 
+
 describe('useTrainingPage', () => {
   const mockAlmAlert = jest.fn();
   let almObject: {
     isPrimeUserLoggedIn: jest.Mock;
     navigateToCatalogPage: jest.Mock;
     navigateToHomePage: jest.Mock;
+    navigateToTrainingOverviewPage: jest.Mock;
+    updateModuleIdInUrl: jest.Mock;
   };
 
   beforeEach(() => {
@@ -220,6 +270,8 @@ describe('useTrainingPage', () => {
       isPrimeUserLoggedIn: jest.fn(() => true),
       navigateToCatalogPage: jest.fn(),
       navigateToHomePage: jest.fn(),
+      navigateToTrainingOverviewPage: jest.fn(),
+      updateModuleIdInUrl: jest.fn(),
     };
 
     mockGetALMConfig.mockReturnValue({ primeApiURL: 'https://test.api.com/primeapi/v2' } as any);
@@ -251,6 +303,7 @@ describe('useTrainingPage', () => {
     } as any);
 
     mockGetTrainingInstanceSummary.mockResolvedValue(null as any);
+    mockGetBreadcrumbPath.mockReturnValue({ currentTrainingId: '' } as any);
   });
 
   describe('getTraining error handling', () => {
@@ -382,6 +435,371 @@ describe('useTrainingPage', () => {
       const value = await result.current.getEvaluationResult('resource-1_grade');
 
       expect(value).toBeNull();
+      unmount();
+    });
+  });
+
+  describe('guest module-route auto-launch', () => {
+    const loResource = { id: 'resource:1_2_2001_0', publicallyConsumable: true } as any;
+
+    function mockMainResponse(extraLoResource: any = loResource, subLOs: any[] = []) {
+      const response: any = {
+        id: 'course:123',
+        loType: COURSE,
+        subLOs,
+      };
+      mockDetermineLoType.mockReturnValue(COURSE as any);
+      mockGetTraining.mockResolvedValue(response);
+      mockFilterTrainingInstance.mockImplementation((resp: any) => {
+        if (resp === response) {
+          return {
+            id: 'instance:1',
+            learningObject: resp,
+            loResources: extraLoResource ? [extraLoResource] : [],
+          } as any;
+        }
+        return { id: 'instance:unknown', learningObject: resp, loResources: [] } as any;
+      });
+      return response;
+    }
+
+    it('auto-launches the player when guest mode and the module is previewable', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trainingId: 'course:123',
+          moduleId: 'resource:1_2_2001_0',
+          instanceId: 'instance:1',
+          isAnonymousMode: true,
+          onModuleChanged: expect.any(Function),
+        })
+      );
+
+      unmount();
+    });
+
+    it('does not auto-launch when not in guest mode', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: false,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      expect(mockClosePlayerFromOutside).not.toHaveBeenCalled();
+
+      unmount();
+    });
+
+    it('does not auto-launch when the module is not publicly consumable', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse({ id: 'resource:1_2_2001_0', publicallyConsumable: false });
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+
+      unmount();
+    });
+
+    it('does not auto-launch when nlContentConsumption is disabled', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: false },
+      } as any);
+      mockMainResponse();
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+
+      unmount();
+    });
+
+    it('closes the player when the module route is left after an auto-launch (e.g. browser back)', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { rerenderWithRouteParams, unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledTimes(1);
+      expect(mockClosePlayerFromOutside).not.toHaveBeenCalled();
+
+      // Simulate the browser back button: the route no longer has a moduleId.
+      await rerenderWithRouteParams({});
+
+      expect(mockClosePlayerFromOutside).toHaveBeenCalledTimes(1);
+
+      unmount();
+    });
+
+    it('does not attempt to close the player when leaving a route that never auto-launched', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { rerenderWithRouteParams, unmount } = renderTrainingPageHook('course:123');
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+
+      await rerenderWithRouteParams({});
+
+      expect(mockClosePlayerFromOutside).not.toHaveBeenCalled();
+
+      unmount();
+    });
+
+    it('auto-launches a module belonging to a child course when childCourseId is provided', async () => {
+      const childLoResource = { id: 'resource:c_c_3001_0', publicallyConsumable: true } as any;
+      const childCourse = { id: 'course:child1', loType: COURSE };
+      const response: any = { id: 'course:123', loType: COURSE, subLOs: [childCourse] };
+
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockDetermineLoType.mockReturnValue(COURSE as any);
+      mockGetTraining.mockResolvedValue(response);
+      mockFilterTrainingInstance.mockImplementation((resp: any) => {
+        if (resp === childCourse) {
+          return { id: 'child-instance:1', loResources: [childLoResource] } as any;
+        }
+        return { id: 'instance:1', learningObject: resp, loResources: [] } as any;
+      });
+
+      const { unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '3001',
+        childCourseId: 'child1',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          moduleId: 'resource:c_c_3001_0',
+          instanceId: 'child-instance:1',
+          isAnonymousMode: true,
+        })
+      );
+
+      unmount();
+    });
+
+    it('invoking onModuleChanged updates the module id in the URL via getALMObject', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const onModuleChanged = mockLaunchPlayer.mock.calls[0][0].onModuleChanged;
+      onModuleChanged('resource:1_2_2002_0');
+
+      expect(almObject.updateModuleIdInUrl).toHaveBeenCalledWith('resource:1_2_2002_0');
+
+      unmount();
+    });
+
+    it('calling launchPlayerHandler directly (non-route launch) does not set anonymous-mode props', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: false,
+      } as any);
+      mockMainResponse();
+
+      const { result, unmount } = renderTrainingPageHook('course:123');
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      await act(async () => {
+        await result.current.launchPlayerHandler({ id: 'course:123', moduleId: 'resource:1' });
+      });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isAnonymousMode: false,
+          onModuleChanged: undefined,
+        })
+      );
+
+      unmount();
+    });
+
+    it('invoking the auto-launch callBackFn navigates back to the training overview page', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { unmount } = renderTrainingPageHook('course:123', { moduleIdFromRoute: '2001' });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const callBackFn = mockLaunchPlayer.mock.calls[0][0].callBackFn;
+      callBackFn();
+
+      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith(
+        'course:123',
+        '',
+        true
+      );
+
+      unmount();
+    });
+
+    it('does not relaunch when the effect reruns for the same already-auto-launched module', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockMainResponse();
+
+      const { rerenderWithRouteParams, unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledTimes(1);
+
+      // Force the effect to rerun (by changing another dependency, childCourseInstanceId)
+      // while moduleIdFromRoute stays the same — should hit the "already auto-launched"
+      // early-return rather than triggering a second launch.
+      await rerenderWithRouteParams({ moduleIdFromRoute: '2001', childCourseInstanceId: 'x' });
+
+      expect(mockLaunchPlayer).toHaveBeenCalledTimes(1);
+
+      unmount();
+    });
+
+    it('does not auto-launch when childCourseId does not match any sub-learning-object', async () => {
+      const response: any = {
+        id: 'course:123',
+        loType: COURSE,
+        subLOs: [{ id: 'course:other', loType: COURSE }],
+      };
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockDetermineLoType.mockReturnValue(COURSE as any);
+      mockGetTraining.mockResolvedValue(response);
+      mockFilterTrainingInstance.mockImplementation(
+        (resp: any) => ({ id: 'instance:1', learningObject: resp, loResources: [] } as any)
+      );
+
+      const { unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+        childCourseId: 'child1',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+
+      unmount();
+    });
+
+    it('does not auto-launch when the child course has no resolvable instance', async () => {
+      const childCourse = { id: 'course:child1', loType: COURSE };
+      const response: any = { id: 'course:123', loType: COURSE, subLOs: [childCourse] };
+
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      mockDetermineLoType.mockReturnValue(COURSE as any);
+      mockGetTraining.mockResolvedValue(response);
+      mockFilterTrainingInstance.mockImplementation((resp: any) => {
+        if (resp === childCourse) {
+          return null as any; // no matching instance for this child course
+        }
+        return { id: 'instance:1', learningObject: resp, loResources: [] } as any;
+      });
+
+      const { unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+        childCourseId: 'child1',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+
       unmount();
     });
   });

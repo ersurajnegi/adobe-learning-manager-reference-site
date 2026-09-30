@@ -9,7 +9,12 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ALM_PLAYER_CLOSE, ALM_PLAYER_CLOSE_FROM_PARENT, ALM_PLAYER_LAUNCH } from './constants';
+import {
+  ALM_PLAYER_CLOSE,
+  ALM_PLAYER_CLOSE_FROM_PARENT,
+  ALM_PLAYER_LAUNCH,
+  ALM_PLAYER_MODULE_CHANGED,
+} from './constants';
 import {
   getALMConfig,
   getALMObject,
@@ -32,13 +37,15 @@ import { generateAllOverviewLinksForLO, getOfflineSyncUrls } from './mobileAppUt
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 let savedScrollPosition = 0;
+let currentPlayerEventsHandler: ((event: MessageEvent) => void) | null = null;
+let currentPlayerProps: any = null;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
   PrimeDispatchEvent(document, event, false, eventDetail);
 };
 
 export function LaunchPlayer(props: any) {
   sendEvent(ALM_PLAYER_LAUNCH);
-  if (redirectToLoginAndAbort()) {
+  if (!props.isAnonymousMode && redirectToLoginAndAbort()) {
     return;
   }
 
@@ -49,7 +56,8 @@ export function LaunchPlayer(props: any) {
     props.isMultienrolled,
     props.note_id,
     props.note_position,
-    props.isResetRequired
+    props.isResetRequired,
+    props.isAnonymousMode
   );
 
   if (isOfflineModeInApp()) {
@@ -79,11 +87,7 @@ export function LaunchPlayer(props: any) {
 
   const playerEventsHandler = (event: MessageEvent) => {
     if (event.data === 'status:close' || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
-      getWindowObject().removeEventListener('message', playerEventsHandler);
-      handlePlayerClose(props.trainingId);
-      props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();
-      sendEvent(ALM_PLAYER_CLOSE);
-      dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
+      closeCurrentPlayer();
     } else if (event.data === 'status:requiredAuth') {
       const almObject = getALMObject();
       if (!almObject.isPrimeUserLoggedIn()) {
@@ -101,10 +105,16 @@ export function LaunchPlayer(props: any) {
       props.isAutoPlay
     ) {
       playerIframe?.contentWindow?.postMessage({ type: 'play' }, '*');
+    } else if (event.data?.type === ALM_PLAYER_MODULE_CHANGED) {
+      props.onModuleChanged &&
+        typeof props.onModuleChanged === 'function' &&
+        props.onModuleChanged(event.data.moduleId);
     }
   };
 
   getWindowObject().addEventListener('message', playerEventsHandler, false);
+  currentPlayerEventsHandler = playerEventsHandler;
+  currentPlayerProps = props;
 
   // Save current scroll position BEFORE cleanup (in case cleanup restores a previous position)
   savedScrollPosition = window.scrollY;
@@ -121,7 +131,7 @@ export function LaunchPlayer(props: any) {
   overlay.style.right = '0';
   overlay.style.bottom = '0';
   overlay.style.backgroundColor = 'rgba(0,0,0,0.95)';
-  overlay.style.zIndex = '100';
+  overlay.style.zIndex = '99999';
   document.body.appendChild(overlay);
   // Apply fixed positioning with saved scroll position
   document.body.style.top = `-${savedScrollPosition}px`;
@@ -194,6 +204,39 @@ function handlePlayerClose(trainingId: string) {
   cleanUp();
 }
 
+function closeCurrentPlayer() {
+  const props = currentPlayerProps;
+  if (currentPlayerEventsHandler) {
+    getWindowObject().removeEventListener('message', currentPlayerEventsHandler);
+    currentPlayerEventsHandler = null;
+  }
+  currentPlayerProps = null;
+  handlePlayerClose(props.trainingId);
+  props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();
+  sendEvent(ALM_PLAYER_CLOSE);
+  dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
+}
+
+// Allows callers outside the player iframe (e.g. a browser back/popstate handler
+// navigating away from a module route) to close the player the same way the
+// in-player close button / postMessage('status:close') does.
+export function ClosePlayerFromOutside() {
+  if (!playerIframe) {
+    // Player isn't open — nothing to do.
+    return;
+  }
+  closeCurrentPlayer();
+}
+
+function getAnonymousAccountId(): string {
+  try {
+    const accountData = JSON.parse(getALMConfig().accountData || '{}');
+    return accountData?.id || '';
+  } catch (error) {
+    return '';
+  }
+}
+
 export function GetPlayerURl(
   trainingId = '',
   moduleId = '',
@@ -201,7 +244,8 @@ export function GetPlayerURl(
   isMultienrolled: boolean,
   note_id: '',
   note_position: '',
-  isResetRequired = false
+  isResetRequired = false,
+  isAnonymousMode = false
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
@@ -216,6 +260,28 @@ export function GetPlayerURl(
   }
   parsedHostName = parsedHostName || hostName;
   const playerEndPoint = '/app/player?';
+
+  if (isAnonymousMode) {
+    if (primeConfig.customDomain) {
+      parsedHostName = primeConfig.customDomain;
+    }
+    // When a custom domain is configured, load the player from that domain itself rather
+    // than the generic almBaseURL — hostName already carries its own scheme (from
+    // almDomain), so only the bare customDomain needs one prepended.
+    const playerBaseUrl = primeConfig.customDomain
+      ? `https://${primeConfig.customDomain}`
+      : hostName;
+    const accountId = getAnonymousAccountId();
+    let anonUrl = `${playerBaseUrl}${playerEndPoint}anonymous_mode=true&account_id=${accountId}&lo_id=${trainingId}&hostname=${parsedHostName}&trapfocus=true&is_native=true`;
+    if (moduleId) {
+      anonUrl = `${anonUrl}&module_id=${moduleId}`;
+    }
+    if (instanceId) {
+      anonUrl = `${anonUrl}&instance_id=${instanceId}`;
+    }
+    return anonUrl;
+  }
+
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
   const insideApp = isLoadedInsideApp();

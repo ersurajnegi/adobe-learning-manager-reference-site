@@ -27,6 +27,7 @@ import {
   PrimeNote,
 } from '../../models/PrimeModels';
 import { getJobaidUrl, isJobaidContentTypeUrl } from '../../utils/catalog';
+import { getModuleNumericId, isNLModulePreviewable } from '../../utils/overview';
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
@@ -61,7 +62,7 @@ import {
   useTrainingSkills,
 } from '../../utils/hooks';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
-import { LaunchPlayer } from '../../utils/playback-utils';
+import { LaunchPlayer, ClosePlayerFromOutside } from '../../utils/playback-utils';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import { findPrimaryEnrolledInstance } from './useTrainingPageHelper';
@@ -87,7 +88,10 @@ export const useTrainingPage = (
   trainingId: string,
   instanceId: string = '',
   params: QueryParams = {},
-  shouldSkipLOCalls: boolean = false
+  shouldSkipLOCalls: boolean = false,
+  moduleIdFromRoute: string = '',
+  childCourseId: string = '',
+  childCourseInstanceId: string = ''
 ) => {
   const [trainingOverviewAttributes, setTrainingOverviewAttributes] = useState(() =>
     getPageAttributes('trainingOverviewPage', 'trainingOverviewAttributes')
@@ -619,6 +623,9 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
+  const autoLaunchedModuleIdRef = useRef<string | null>(null);
+  const isModuleRouteLaunchRef = useRef(false);
+
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -639,7 +646,9 @@ export const useTrainingPage = (
 
       LaunchPlayer({
         trainingId: loId,
-        callBackFn: refreshTrainingandNotes,
+        callBackFn: isModuleRouteLaunchRef.current
+          ? () => getALMObject().navigateToTrainingOverviewPage(trainingId, instanceId, true)
+          : refreshTrainingandNotes,
         moduleId,
         instanceId: loInstanceId,
         isMultienrolled: isMultienrolled,
@@ -648,10 +657,87 @@ export const useTrainingPage = (
         isResetRequired: isResetRequired,
         lo: training,
         isAutoPlay: isAutoPlay,
+        isAnonymousMode: isModuleRouteLaunchRef.current,
+        onModuleChanged: isModuleRouteLaunchRef.current
+          ? (newModuleId: string) => {
+              // Mark this module as already handled BEFORE the URL updates, so the auto-launch
+              // effect (reacting to the route change this causes) sees nothing new to launch —
+              // the player already switched modules internally; the URL is just catching up.
+              autoLaunchedModuleIdRef.current = getModuleNumericId(newModuleId);
+              getALMObject().updateModuleIdInUrl(newModuleId);
+            }
+          : undefined,
       });
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId, training]
   );
+
+  useEffect(() => {
+    if (!moduleIdFromRoute || !getALMConfig().guest) {
+      // Left the module route (e.g. player closed and navigated back to the parent
+      // overview page, or the user hit the browser back button while the player
+      // was open) — clear the marker so the same module can auto-launch again
+      // if the user re-enters its module route, since this component instance is
+      // reused across these route changes rather than remounted.
+      autoLaunchedModuleIdRef.current = null;
+      if (isModuleRouteLaunchRef.current) {
+        // The player was opened by this auto-launch flow and the route just
+        // changed without the player itself signalling a close (e.g. browser
+        // back/forward navigation) — close it explicitly so it doesn't stay
+        // stuck open behind the overview page.
+        ClosePlayerFromOutside();
+        isModuleRouteLaunchRef.current = false;
+      }
+      return;
+    }
+    if (autoLaunchedModuleIdRef.current === moduleIdFromRoute) {
+      return;
+    }
+    if (isLoading || !trainingInstance?.id) {
+      return;
+    }
+    autoLaunchedModuleIdRef.current = moduleIdFromRoute;
+
+    let targetTraining = training;
+    let targetInstance = trainingInstance;
+
+    if (childCourseId) {
+      const childCourse = training?.subLOs?.find(
+        c => c.id === `course:${childCourseId}` || c.id.endsWith(`:${childCourseId}`)
+      );
+      if (!childCourse) {
+        return;
+      }
+      targetTraining = childCourse;
+      targetInstance = filterTrainingInstance(childCourse, childCourseInstanceId);
+      if (!targetInstance) {
+        return;
+      }
+    }
+
+    const loResource = targetInstance.loResources?.find(
+      r => getModuleNumericId(r.id) === moduleIdFromRoute
+    );
+    if (!loResource || !isNLModulePreviewable(targetTraining, loResource)) {
+      return; // leave the user on the normal overview page; no auto-launch
+    }
+
+    isModuleRouteLaunchRef.current = true;
+    launchPlayerHandler({
+      id: targetTraining.id,
+      moduleId: loResource.id,
+      trainingInstanceId: targetInstance.id,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    moduleIdFromRoute,
+    childCourseId,
+    childCourseInstanceId,
+    isLoading,
+    trainingInstance,
+    training,
+    launchPlayerHandler,
+  ]);
 
   const alternateLanguages = useMemo(async () => {
     let alternateLanguages = new Set<string>();

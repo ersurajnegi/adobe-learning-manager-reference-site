@@ -195,6 +195,7 @@ const PrimeModuleItem: React.FC<{
   updateFileSubmissionUrl: UpdateFileSubmissionUrlFn;
   getRubricAssessment?: GetRubricAssessmentFn;
   getEvaluationResult?: GetEvaluationResultFn;
+  isNLModulePreviewable?: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
@@ -218,6 +219,7 @@ const PrimeModuleItem: React.FC<{
     loResource,
     isPreviewEnabled,
     canPlay,
+    isNLModulePreviewable,
     updateFileSubmissionUrl,
     getRubricAssessment,
     getEvaluationResult,
@@ -307,7 +309,9 @@ const PrimeModuleItem: React.FC<{
   const isRootLoUnenrolled =
     (isPartOfParentLO && !isRootLOEnrolled) || (!isPartOfParentLO && !isEnrolled);
 
-  const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
+  const isModulePreviewAble = getALMConfig().guest
+    ? !!isNLModulePreviewable
+    : isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
@@ -1484,7 +1488,17 @@ const PrimeModuleItem: React.FC<{
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
 
     if (getALMConfig().guest) {
-      navigateToLoggedInLO();
+      if (isModulePreviewAble) {
+        const isInstanceRoute = window.location.pathname.includes('/instance/');
+        getALMObject().navigateToModulePage(
+          training.id,
+          loResource.id,
+          isInstanceRoute ? trainingInstance.id : undefined,
+          isPartOfLP || isPartOfCertification ? childLpId : undefined
+        );
+      } else {
+        navigateToLoggedInLO();
+      }
       return;
     }
 
@@ -1883,7 +1897,9 @@ const PrimeModuleItem: React.FC<{
             <div className={styles.titleContainer}>
               <div className={styles.titleLeft}>
                 <span
-                  className={styles.title}
+                  className={`${styles.title} ${
+                    getALMConfig().guest && isModulePreviewAble ? styles.link : ''
+                  }`}
                   data-automationid={`${name}-module-title`}
                   title={name}
                 >

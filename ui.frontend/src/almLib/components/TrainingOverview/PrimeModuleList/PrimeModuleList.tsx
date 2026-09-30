@@ -27,10 +27,12 @@ import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
   isNonBlockingChecklistModule,
+  isNLModulePreviewable,
 } from '../../../utils/overview';
 import { PrimeModuleItem } from '../PrimeModuleItem';
 import styles from './PrimeModuleList.module.css';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getALMConfig } from '../../../utils/global';
 
 const PrimeModuleList: React.FC<{
   training: PrimeLearningObject;
@@ -99,12 +101,19 @@ const PrimeModuleList: React.FC<{
    */
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced || parentHasSubLoOrderEnforced;
 
+  const isNLPreviewable = (loResource: PrimeLearningObjectResource): boolean => {
+    return isNLModulePreviewable(training, loResource);
+  };
+
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
     loResourceIndex: number
   ): boolean => {
     if (isLocked) {
       return true;
+    }
+    if (getALMConfig().guest) {
+      return !isNLPreviewable(loResource);
     }
     if (!hasSubLoOrderEnforced) {
       return false;
@@ -220,6 +229,7 @@ const PrimeModuleList: React.FC<{
             isContent={isContent}
             isPreviewEnabled={isPreviewEnabled}
             canPlay={!isModuleLocked(loResource, index)}
+            isNLModulePreviewable={isNLPreviewable(loResource)}
             updateFileSubmissionUrl={updateFileSubmissionUrl}
             getRubricAssessment={getRubricAssessment}
             getEvaluationResult={getEvaluationResult}

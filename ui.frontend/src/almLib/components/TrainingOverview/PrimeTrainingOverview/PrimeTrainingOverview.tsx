@@ -160,6 +160,7 @@ const PrimeTrainingOverview: React.FC<{
                 launchPlayerHandler={launchPlayerHandler}
                 isPartOfLP={isPartOfLP}
                 isPartOfCertification={isPartOfCertification}
+                childLpId={parentLO?.id}
                 showMandatoryLabel={showMandatoryLabel}
                 isPreviewEnabled={isPreviewEnabled}
                 isFlexLPValidationEnabled={isFlexLPValidationEnabled}

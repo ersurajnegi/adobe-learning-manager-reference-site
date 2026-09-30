@@ -41,11 +41,25 @@ jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
   checkLoResourceForModuleLocking: () => false,
   isNonBlockingChecklistModule: () => false,
+  isNLModulePreviewable: (training: any, loResource: any) =>
+    !!mockGetALMConfig().nlPublicContentConfig?.nlContentConsumption &&
+    !!training.publicVisible &&
+    !!loResource?.publicallyConsumable,
+}));
+
+const mockGetALMConfig = jest.fn();
+
+jest.mock('@utils/global', () => ({
+  getALMConfig: () => mockGetALMConfig(),
 }));
 
 jest.mock('@components/TrainingOverview/PrimeModuleItem', () => ({
-  PrimeModuleItem: ({ loResource, canPlay }: any) => (
-    <div data-testid={`module-item-${loResource.id}`} data-can-play={canPlay}>
+  PrimeModuleItem: ({ loResource, canPlay, isNLModulePreviewable }: any) => (
+    <div
+      data-testid={`module-item-${loResource.id}`}
+      data-can-play={canPlay}
+      data-nl-previewable={isNLModulePreviewable}
+    >
       Module: {loResource.localizedMetadata[0].name}
     </div>
   ),
@@ -56,7 +70,8 @@ jest.mock('@components/TrainingOverview/PrimeModuleItem', () => ({
 const createMockLoResource = (
   id: string,
   name: string,
-  loResourceType = 'Content'
+  loResourceType = 'Content',
+  overrides: any = {}
 ): PrimeLearningObjectResource =>
   ({
     id,
@@ -65,6 +80,7 @@ const createMockLoResource = (
     resourceType: 'Activity',
     resourceSubType: '',
     mandatory: true,
+    ...overrides,
   } as any);
 
 const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
@@ -127,6 +143,7 @@ const renderComponent = (props: any = {}) =>
 describe('PrimeModuleList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetALMConfig.mockReturnValue({ guest: false });
   });
 
   describe('Rendering', () => {
@@ -185,6 +202,106 @@ describe('PrimeModuleList', () => {
 
       expect(screen.getByTestId('module-item-module1').getAttribute('data-can-play')).toBe('false');
       expect(screen.getByTestId('module-item-module2').getAttribute('data-can-play')).toBe('false');
+    });
+  });
+
+  describe('Module Locking — Guest NL Preview', () => {
+    it('guest_nlContentConsumptionTrue_publicVisibleTrue_modulePreviewableAndUnlocked', () => {
+      mockGetALMConfig.mockReturnValue({
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      });
+      const training = createMockTraining({ publicVisible: true });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
+      ];
+
+      renderComponent({ training, loResources });
+
+      const item = screen.getByTestId('module-item-module1');
+      expect(item.getAttribute('data-can-play')).toBe('true');
+      expect(item.getAttribute('data-nl-previewable')).toBe('true');
+    });
+
+    it('guest_loResourcePubliclyConsumableFalse_moduleLockedAndNotPreviewable', () => {
+      mockGetALMConfig.mockReturnValue({
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      });
+      const training = createMockTraining({ publicVisible: true });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: false }),
+      ];
+
+      renderComponent({ training, loResources });
+
+      const item = screen.getByTestId('module-item-module1');
+      expect(item.getAttribute('data-can-play')).toBe('false');
+      expect(item.getAttribute('data-nl-previewable')).toBe('false');
+    });
+
+    it('guest_nlContentConsumptionFalse_moduleLockedEvenIfPublicVisibleTrue', () => {
+      mockGetALMConfig.mockReturnValue({
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: false },
+      });
+      const training = createMockTraining({ publicVisible: true });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
+      ];
+
+      renderComponent({ training, loResources });
+
+      const item = screen.getByTestId('module-item-module1');
+      expect(item.getAttribute('data-can-play')).toBe('false');
+      expect(item.getAttribute('data-nl-previewable')).toBe('false');
+    });
+
+    it('guest_publicVisibleFalse_moduleLockedAndNotPreviewable', () => {
+      mockGetALMConfig.mockReturnValue({
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      });
+      const training = createMockTraining({ publicVisible: false });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
+      ];
+
+      renderComponent({ training, loResources });
+
+      const item = screen.getByTestId('module-item-module1');
+      expect(item.getAttribute('data-can-play')).toBe('false');
+      expect(item.getAttribute('data-nl-previewable')).toBe('false');
+    });
+
+    it('guest_containerIsLockedTrue_takesPrecedenceOverNLPreviewFlags', () => {
+      mockGetALMConfig.mockReturnValue({
+        guest: true,
+        nlPublicContentConfig: { nlContentConsumption: true },
+      });
+      const training = createMockTraining({ publicVisible: true });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
+      ];
+
+      renderComponent({ training, loResources, isLocked: true });
+
+      expect(screen.getByTestId('module-item-module1').getAttribute('data-can-play')).toBe(
+        'false'
+      );
+    });
+
+    it('loggedIn_ignoresNLPreviewFlags_usesExistingOrderEnforcementLogic', () => {
+      mockGetALMConfig.mockReturnValue({ guest: false });
+      // publicVisible/publicallyConsumable false, but no order enforcement → still unlocked for logged-in users
+      const training = createMockTraining({ publicVisible: false, isSubLoOrderEnforced: false });
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: false }),
+      ];
+
+      renderComponent({ training, loResources });
+
+      expect(screen.getByTestId('module-item-module1').getAttribute('data-can-play')).toBe('true');
     });
   });
 

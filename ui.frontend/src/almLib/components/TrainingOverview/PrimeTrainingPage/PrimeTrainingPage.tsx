@@ -123,6 +123,7 @@ const PrimeTrainingPage = (props: any) => {
 
   // Prefer props, fallback to params
   let { trainingId, trainingInstanceId } = props;
+  const { moduleId, childCourseId, childCourseInstanceId } = props;
 
   if (!trainingId || !trainingInstanceId) {
     const pathParams = getPathParams(trainingOverviewPath, [
@@ -209,7 +210,23 @@ const PrimeTrainingPage = (props: any) => {
     alternateLoName,
     getNotes,
     isLoadingNotes,
-  } = useTrainingPage(trainingId, trainingInstanceId);
+  } = useTrainingPage(
+    trainingId,
+    trainingInstanceId,
+    undefined,
+    undefined,
+    moduleId,
+    childCourseId,
+    childCourseInstanceId
+  );
+
+  useEffect(() => {
+    // Forward the loaded training/name/description/moduleId to the consumer (e.g. the
+    // non-logged-in-experience app's Overview wrapper) so it can derive page metadata
+    // (SEO tags, structured data, etc.) at the app level — this component (shared almLib)
+    // stays agnostic of what that data is used for.
+    props.onTrainingDataChange?.(training, name, description, moduleId);
+  }, [training, name, description, moduleId]);
 
   const {
     feedbackTrainingId,

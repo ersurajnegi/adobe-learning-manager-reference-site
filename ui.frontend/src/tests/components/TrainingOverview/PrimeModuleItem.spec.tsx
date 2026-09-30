@@ -771,6 +771,56 @@ describe('PrimeModuleItem', () => {
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
+    it('guestMode_NLModulePreviewable_navigatesToModulePage_standaloneCourse', () => {
+      const mockNavigateToModulePage = jest.fn();
+      mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn(() => false),
+        navigateToModulePage: mockNavigateToModulePage,
+      });
+      mockCheckIsEnrolled.mockReturnValue(false);
+      const launchPlayerHandler = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          canPlay={true}
+          isNLModulePreviewable={true}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockNavigateToModulePage).toHaveBeenCalledWith(
+        mockTraining.id,
+        mockLoResource.id,
+        undefined,
+        undefined
+      );
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled();
+    });
+
+    it('guestMode_NLModuleNotPreviewable_navigateToLoggedInLOCalled', () => {
+      mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: jest.fn(() => false) });
+      mockCheckIsEnrolled.mockReturnValue(false);
+      const launchPlayerHandler = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          canPlay={false}
+          isNLModulePreviewable={false}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockNavigateToLoggedInLO).toHaveBeenCalledTimes(1);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
     it('unenrolled_rootPreviewEnabled_moduleNotPreviewable_alertShown', () => {
       mockCheckIsEnrolled.mockReturnValue(false);
       // isRootLoPreviewEnabled=true but loResource.previewEnabled=false → isModulePreviewAble=false

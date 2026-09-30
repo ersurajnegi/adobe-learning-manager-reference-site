@@ -469,6 +469,11 @@ export interface PrimeLearningObject {
   whoShouldTake?: string[];
   uniqueId: string;
   catalogLabels: PrimeCatalogLables[];
+  seoMetadata?: {
+    socialTitle?: string;
+    socialDescription?: string;
+    jsonLd?: string;
+  };
   localizedMetadata: PrimeLocalizationMetadata[];
   prequisiteConstraints: PrimePrerequisiteContraints[];
   rating: PrimeRating;
@@ -684,6 +689,7 @@ export interface PrimeLearningObjectResource {
   loInstance: PrimeLearningObjectInstance;
   resources: PrimeResource[];
   previewEnabled: boolean;
+  publicallyConsumable: boolean;
   sessionRecordingInfo: PrimeSessionRecordingInfo[];
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;

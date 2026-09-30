@@ -175,6 +175,92 @@ describe('GetPlayerURl', () => {
     const url = GetPlayerURl('course:123', '', '', false, '', '', true);
     expect(url).toContain('reset_attempt=true');
   });
+
+  describe('anonymous mode', () => {
+    it('GetPlayerURl_anonymousMode_noCustomDomain_usesAlmBaseURLAndBareHostname', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountData: JSON.stringify({ id: '47968' }),
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
+
+      expect(url).toBe(
+        'https://learningmanagerstage1.adobe.com/app/player?anonymous_mode=true&account_id=47968&lo_id=course:123&hostname=learningmanagerstage1.adobe.com&trapfocus=true&is_native=true'
+      );
+      // No double scheme, no double '?'
+      expect(url).not.toContain('https://https://');
+      expect(url).not.toContain('player??');
+    });
+
+    it('GetPlayerURl_anonymousMode_withCustomDomain_loadsPlayerFromCustomDomain', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        customDomain: 'elearningstage1.cpdomaintest.in',
+        accountData: JSON.stringify({ id: '47968' }),
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
+
+      expect(url).toBe(
+        'https://elearningstage1.cpdomaintest.in/app/player?anonymous_mode=true&account_id=47968&lo_id=course:123&hostname=elearningstage1.cpdomaintest.in&trapfocus=true&is_native=true'
+      );
+      expect(url).not.toContain('https://https://');
+      expect(url).not.toContain('player??');
+    });
+
+    it('GetPlayerURl_anonymousMode_withModuleId_appendsModuleIdParam', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountData: JSON.stringify({ id: '47968' }),
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      const url = GetPlayerURl('course:123', 'module:456', '', false, '', '', false, true);
+      expect(url).toContain('module_id=module:456');
+    });
+
+    it('GetPlayerURl_anonymousMode_withInstanceId_appendsInstanceIdParam', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountData: JSON.stringify({ id: '47968' }),
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      const url = GetPlayerURl('course:123', '', 'instance:789', false, '', '', false, true);
+      expect(url).toContain('instance_id=instance:789');
+    });
+
+    it('GetPlayerURl_anonymousMode_missingAccountData_defaultsAccountIdToEmpty', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
+      expect(url).toContain('account_id=&');
+    });
+
+    it('GetPlayerURl_anonymousMode_malformedAccountData_doesNotThrowAndDefaultsAccountIdToEmpty', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountData: '{not valid json',
+        pageLocale: '',
+        csrfToken: '',
+      } as any);
+
+      expect(() => GetPlayerURl('course:123', '', '', false, '', '', false, true)).not.toThrow();
+      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
+      expect(url).toContain('account_id=&');
+    });
+  });
 });
 
 describe('LaunchPlayer', () => {
@@ -199,6 +285,67 @@ describe('LaunchPlayer', () => {
     LaunchPlayer({ trainingId: 'course:123', instanceId: '', lo: {} });
 
     expect(document.getElementById('primePlayerOverlay')).toBeNull();
+  });
+
+  it('LaunchPlayer_anonymousMode_bypassesRedirectToLoginAndAbortEvenWhenItReturnsTrue', () => {
+    mockRedirectToLoginAndAbort.mockReturnValue(true);
+
+    LaunchPlayer({ trainingId: 'course:123', instanceId: '', isAnonymousMode: true });
+
+    expect(document.getElementById('primePlayerOverlay')).not.toBeNull();
+  });
+
+  it('LaunchPlayer_anonymousMode_iframeSrcUsesAnonymousPlayerUrl', () => {
+    mockGetALMConfig.mockReturnValue({
+      almBaseURL: 'https://learningmanagerstage1.adobe.com',
+      accountData: JSON.stringify({ id: '47968' }),
+      pageLocale: '',
+      csrfToken: '',
+    } as any);
+
+    LaunchPlayer({ trainingId: 'course:123', instanceId: '', isAnonymousMode: true });
+
+    const iframe = document.getElementById('pplayer_iframe') as HTMLIFrameElement;
+    expect(iframe.src).toContain('anonymous_mode=true');
+    expect(iframe.src).toContain('account_id=47968');
+  });
+
+  it('LaunchPlayer_moduleChangedMessage_callsOnModuleChangedWithNewModuleId', () => {
+    let capturedHandler: ((e: MessageEvent) => void) | null = null;
+    const mockWindow = {
+      addEventListener: jest.fn((event: string, handler: (e: MessageEvent) => void) => {
+        if (event === 'message') capturedHandler = handler;
+      }),
+      removeEventListener: jest.fn(),
+      sendAuthInHeaders: false,
+    };
+    mockGetWindowObject.mockReturnValue(mockWindow as any);
+
+    const onModuleChanged = jest.fn();
+    LaunchPlayer({ trainingId: 'course:123', instanceId: '', isAnonymousMode: true, onModuleChanged });
+
+    expect(capturedHandler).not.toBeNull();
+    capturedHandler!({ data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' } } as MessageEvent);
+
+    expect(onModuleChanged).toHaveBeenCalledWith('module:999');
+  });
+
+  it('LaunchPlayer_moduleChangedMessage_noOnModuleChangedProvided_doesNotThrow', () => {
+    let capturedHandler: ((e: MessageEvent) => void) | null = null;
+    const mockWindow = {
+      addEventListener: jest.fn((event: string, handler: (e: MessageEvent) => void) => {
+        if (event === 'message') capturedHandler = handler;
+      }),
+      removeEventListener: jest.fn(),
+      sendAuthInHeaders: false,
+    };
+    mockGetWindowObject.mockReturnValue(mockWindow as any);
+
+    LaunchPlayer({ trainingId: 'course:123', instanceId: '' });
+
+    expect(() =>
+      capturedHandler!({ data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' } } as MessageEvent)
+    ).not.toThrow();
   });
 
   it('LaunchPlayer_normalMode_sendsALMPlayerLaunchEvent', () => {

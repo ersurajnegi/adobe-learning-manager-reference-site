@@ -571,6 +571,71 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(screen.getByText('alm.text.externalAuthor')).toBeInTheDocument();
       expect(screen.queryByText('Some Real Author')).toBeNull();
     });
+
+    // AuthorNameLink surfaces the native tooltip (full name) ONLY when the name is
+    // actually clamped to two lines. jsdom reports scrollHeight/clientHeight as 0,
+    // so we stub the getters to drive the two branches deterministically.
+    it('author name clamped (content overflows the 2-line clamp) → button carries the full-name title', () => {
+      const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100);
+      const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
+      try {
+        renderComponent({
+          showAuthorInfo: 'true',
+          training: makeTraining({
+            authorNames: ['Placeholder'], // satisfies the showAuthors gate
+            authors: [{ id: 'auth1', name: 'A Very Long Author Name', avatarUrl: 'https://x/a.png' }],
+          }),
+        });
+        const authorButton = screen.getByText('A Very Long Author Name').closest('button');
+        expect(authorButton).toHaveAttribute('title', 'A Very Long Author Name');
+      } finally {
+        scrollSpy.mockRestore();
+        clientSpy.mockRestore();
+      }
+    });
+
+    it('author name fits (no overflow) → button has no title attribute', () => {
+      const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(20);
+      const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
+      try {
+        renderComponent({
+          showAuthorInfo: 'true',
+          training: makeTraining({
+            authorNames: ['Placeholder'],
+            authors: [{ id: 'auth1', name: 'Jane Smith', avatarUrl: 'https://x/a.png' }],
+          }),
+        });
+        const authorButton = screen.getByText('Jane Smith').closest('button');
+        expect(authorButton).not.toHaveAttribute('title');
+      } finally {
+        scrollSpy.mockRestore();
+        clientSpy.mockRestore();
+      }
+    });
+
+    it('author name → observes resizes and disconnects the ResizeObserver on unmount', () => {
+      const observe = jest.fn();
+      const disconnect = jest.fn();
+      const originalResizeObserver = (global as any).ResizeObserver;
+      (global as any).ResizeObserver = jest.fn(() => ({ observe, disconnect }));
+      try {
+        const { unmount } = renderComponent({
+          showAuthorInfo: 'true',
+          training: makeTraining({
+            authorNames: ['Placeholder'],
+            authors: [{ id: 'auth1', name: 'Jane Smith', avatarUrl: 'https://x/a.png' }],
+          }),
+        });
+        expect(observe).toHaveBeenCalledWith(screen.getByText('Jane Smith'));
+        // React 17 defers passive-effect cleanup on unmount; act() flushes it.
+        act(() => {
+          unmount();
+        });
+        expect(disconnect).toHaveBeenCalled();
+      } finally {
+        (global as any).ResizeObserver = originalResizeObserver;
+      }
+    });
   });
 
   describe('Action Button', () => {

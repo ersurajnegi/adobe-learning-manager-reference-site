@@ -283,12 +283,16 @@ const PrimeCommunityBoard = (props: any) => {
                   id: 'alm.community.board.by.label',
                   defaultMessage: ' by ',
                 })}
-                {board.createdBy.name !== ''
-                  ? board.createdBy.name
-                  : formatMessage({
-                      id: 'alm.community.board.anoymous.label',
-                      defaultMessage: 'Anonymous',
-                    })}
+                {board.createdBy.name !== '' ? (
+                  <span className={styles.primeBoardCreatorName} title={board.createdBy.name}>
+                    {board.createdBy.name}
+                  </span>
+                ) : (
+                  formatMessage({
+                    id: 'alm.community.board.anoymous.label',
+                    defaultMessage: 'Anonymous',
+                  })
+                )}
               </span>
             </div>
           </div>

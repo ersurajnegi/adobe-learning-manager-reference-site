@@ -2317,7 +2317,13 @@ const getSessionsTemplate = (
           >
             {GetTranslation('alm.overview.session.instructor.header')}
           </span>
-          <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
+          <span
+            className={styles.instructorNames}
+            data-automationid={`${moduleName}-instructor`}
+            title={instructorNames}
+          >
+            {instructorNames}
+          </span>
         </div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (

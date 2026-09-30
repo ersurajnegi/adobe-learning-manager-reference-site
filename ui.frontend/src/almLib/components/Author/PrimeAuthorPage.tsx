@@ -260,6 +260,7 @@ const PrimeAuthorPage = (props: any) => {
             <span
               className={styles.authorName}
               data-automationid={getAuthorName()}
+              title={getAuthorName()}
               aria-label={`${formatMessage({
                 id: 'alm.label.authorName',
                 defaultMessage: 'Author name',

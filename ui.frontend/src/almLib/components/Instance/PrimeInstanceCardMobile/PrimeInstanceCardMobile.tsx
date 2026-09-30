@@ -167,7 +167,9 @@ const PrimeInstanceCardMobile = (props: any) => {
                   })}
                   {': '}
                 </span>
-                {instructorsName[0]}
+                <span className={styles.instructorName} title={instructorsName[0]}>
+                  {instructorsName[0]}
+                </span>
                 {instructorsName.length > 1 && (
                   <>
                     <span>{SEPARATOR}</span>

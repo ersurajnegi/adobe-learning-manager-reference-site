@@ -208,7 +208,9 @@ const PrimeCommunityObjectHeader = (props: any) => {
           alt="user-image"
           src={object.createdBy.avatarUrl}
         ></img>
-        <span className={styles.primePostOwnerName}>{object.createdBy.name}</span>
+        <span className={styles.primePostOwnerName} title={object.createdBy.name}>
+          {object.createdBy.name}
+        </span>
         <span className={styles.primePostDateSeperator}></span>
         <span className={styles.primePostDateCreated}>
           {GetFormattedDate(object.dateCreated, locale)}

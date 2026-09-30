@@ -102,6 +102,13 @@ governing permissions and limitations under the License.
   word-break: break-word;
 }
 
+.instructorNames {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .sessionPasscode,
 .detailsHeader {
   color: var(--prime-color-neutral-1);

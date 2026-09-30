@@ -603,6 +603,30 @@ describe('PrimeTrainingPageMetaData', () => {
         clientSpy.mockRestore();
       }
     });
+
+    it('author name → observes resizes and disconnects the ResizeObserver on unmount', () => {
+      const observe = jest.fn();
+      const disconnect = jest.fn();
+      const originalResizeObserver = (global as any).ResizeObserver;
+      (global as any).ResizeObserver = jest.fn(() => ({ observe, disconnect }));
+      try {
+        const { unmount } = renderComponent({
+          showAuthorInfo: 'true',
+          training: makeTraining({
+            authorNames: ['Placeholder'],
+            authors: [{ id: 'auth1', name: 'Jane Smith', avatarUrl: 'https://x/a.png' }],
+          }),
+        });
+        expect(observe).toHaveBeenCalledWith(screen.getByText('Jane Smith'));
+        // React 17 defers passive-effect cleanup on unmount; act() flushes it.
+        act(() => {
+          unmount();
+        });
+        expect(disconnect).toHaveBeenCalled();
+      } finally {
+        (global as any).ResizeObserver = originalResizeObserver;
+      }
+    });
   });
 
   describe('Action Button', () => {

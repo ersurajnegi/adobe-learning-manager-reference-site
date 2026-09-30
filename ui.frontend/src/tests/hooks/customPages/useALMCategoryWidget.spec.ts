@@ -364,6 +364,33 @@ describe('useALMCategoryWidget', () => {
       expect(callArgs[0].sourceIds).toEqual(['cat:1', 'cat:2']);
     });
 
+    it.each([
+      [['cat:1', 'cat:2', 'cat:3'], true],
+      [['cat:1', 'cat:2'], false],
+      // Empty selection must still stop on the last page (CPRIME-110969)
+      [[], false],
+    ])(
+      'should tell calculatePaginationState whether selected sourceIds %j remain (%s)',
+      async (sourceIds, expected) => {
+        const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, sourceIds } };
+
+        mockGetPageLimitForWidget.mockReturnValue(2);
+        mockGetCategoryWidgetData.mockResolvedValue({
+          categories: mockCategories,
+          next: '',
+          meta: {},
+        });
+
+        const { result } = renderHook(() => useALMCategoryWidget(widget as any));
+
+        await act(async () => {
+          await result.current.fetchMore();
+        });
+
+        expect(mockCalculatePaginationState.mock.calls[0][1]).toBe(expected);
+      }
+    );
+
     it('should set fetchingData to true while fetching', async () => {
       let resolveFetch: any;
       const fetchPromise = new Promise(resolve => {
@@ -613,7 +640,7 @@ describe('useALMCategoryWidget', () => {
 
       expect(mockCalculatePaginationState).toHaveBeenCalledWith(
         'cursor-123',
-        false, // isSelectedSourceIds (false because mockWidget has sourceIds: null)
+        false, // hasMoreSelectedSourceIds (false because mockWidget has sourceIds: null)
         0, // totalFetched
         10, // pageLimit
         100, // maxItemToFetch

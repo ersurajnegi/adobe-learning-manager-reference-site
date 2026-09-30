@@ -502,6 +502,32 @@ describe('useCoursePathWidget', () => {
       expect(callArgs[0].loIds).toEqual(['course:1', 'course:2']);
     });
 
+    it.each([
+      [['course:1', 'course:2', 'course:3'], true],
+      [['course:1', 'course:2'], false],
+      [null, false],
+    ])(
+      'should tell calculatePaginationState whether selected loIds %j remain (%s)',
+      async (loIds, expected) => {
+        const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, loIds } };
+
+        mockGetPageLimitForWidget.mockReturnValue(2);
+        mockGetCoursePathWidgetTrainings.mockResolvedValue({
+          trainings: mockTrainings,
+          next: '',
+          meta: {},
+        });
+
+        const { result } = renderHook(() => useCoursePathWidget(widget as any));
+
+        await act(async () => {
+          await result.current.fetchMore();
+        });
+
+        expect(mockCalculatePaginationState.mock.calls[0][1]).toBe(expected);
+      }
+    );
+
     it('should set fetchingData to true while fetching', async () => {
       let resolveFetch: any;
       const fetchPromise = new Promise(resolve => {

@@ -91,6 +91,7 @@ describe('PrimeNotificationItem', () => {
     it.each([
       'course::teamFormed',
       'course::teamMembershipChanged',
+      'course::teamSetUpdated',
       'course::teamSubmissionSubmitted',
       'course::activitySubmissionApproved',
       'course::activitySubmissionRejected',

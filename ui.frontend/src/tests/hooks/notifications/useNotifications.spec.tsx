@@ -252,7 +252,6 @@ describe('useNotifications', () => {
       });
 
       const request = mockRestAdapter.get.mock.calls[0][0];
-      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
       expect(request.params.userSelectedChannels).not.toContain('course::teamSubmissionReviewed');
     });
 
@@ -355,7 +354,6 @@ describe('useNotifications', () => {
 
       const request = mockRestAdapter.get.mock.calls[0][0];
       expect(request.params.userSelectedChannels).not.toContain('social::addedAsModerator');
-      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
       expect(request.params.userSelectedChannels).not.toContain('course::teamSubmissionReviewed');
     });
   });
@@ -396,7 +394,6 @@ describe('useNotifications', () => {
       });
 
       const request = mockRestAdapter.get.mock.calls[0][0];
-      expect(request.params.userSelectedChannels).not.toContain('course::teamSetUpdated');
       expect(request.params.userSelectedChannels).not.toContain('course::teamSubmissionReviewed');
     });
 

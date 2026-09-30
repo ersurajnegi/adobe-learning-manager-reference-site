@@ -418,6 +418,7 @@ export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner
 export const TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS = [
   'course::teamFormed',
   'course::teamMembershipChanged',
+  'course::teamSetUpdated',
   'course::teamSubmissionSubmitted',
   'course::activitySubmissionApproved',
   'course::activitySubmissionRejected',

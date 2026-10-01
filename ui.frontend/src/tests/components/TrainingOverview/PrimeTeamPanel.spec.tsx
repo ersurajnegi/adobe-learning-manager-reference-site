@@ -132,6 +132,22 @@ describe('PrimeTeamPanel', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('expanded_headerRowHasDividerClass_collapsedHasNone', () => {
+    render(<PrimeTeamPanel team={assignedTeam} />);
+
+    const headerRow = document.querySelector(
+      '[data-automationid="team-panel-header-row"]'
+    ) as HTMLElement;
+
+    // Expanded by default — divider shown below the header, separating it from the body.
+    expect(headerRow.className).toContain('teamTextContainerExpanded');
+
+    userEvent.click(document.querySelector('[data-automationid="toggleShowHide"]') as HTMLElement);
+
+    // Collapsed — nothing left to divide from, so the divider class drops off.
+    expect(headerRow.className).not.toContain('teamTextContainerExpanded');
+  });
+
   it('teamMembersDialog_escapeKeyPressed_closesDialog', () => {
     render(<PrimeTeamPanel team={assignedTeam} />);
 

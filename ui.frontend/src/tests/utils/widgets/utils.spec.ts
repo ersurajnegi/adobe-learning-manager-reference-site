@@ -996,6 +996,22 @@ describe('utils/widgets/utils.ts', () => {
         expect(heading.icon).not.toBeNull();
         expect(heading.showNewTag).toBeTruthy();
       });
+
+      it('uses a custom page title and description for personalized paths', () => {
+        const widget = {
+          widgetRef: WidgetType.PERSONALIZED_PATH_STRIP,
+          attributes: { title: 'My Paths', description: 'Paths from my team' },
+        } as Widget;
+        const heading = getHeading(widget, mockAccount);
+        expect(heading.name).toBe('My Paths');
+        expect(heading.description).toBe('Paths from my team');
+      });
+
+      it('keeps the homepage heading for personalized paths without a custom title', () => {
+        const widget = { widgetRef: WidgetType.PERSONALIZED_PATH_STRIP } as Widget;
+        const heading = getHeading(widget, mockAccount);
+        expect(heading.name).toBe('alm.strip.personalizedpath.title');
+      });
     });
   });
 

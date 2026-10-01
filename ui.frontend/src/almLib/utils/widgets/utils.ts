@@ -716,7 +716,10 @@ export function getHeading(
       break;
     case WidgetType.PERSONALIZED_PATH_STRIP:
       name =
-        GetTranslation('alm.strip.personalizedpath.title', true) || 'Personalized Learning Paths';
+        widget.attributes?.title ||
+        GetTranslation('alm.strip.personalizedpath.title', true) ||
+        'Personalized Learning Paths';
+      description = widget.attributes?.description || '';
       automationid = 'primelxp-personalizedpathstrip';
       break;
   }

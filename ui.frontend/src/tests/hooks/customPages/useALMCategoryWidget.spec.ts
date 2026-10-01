@@ -391,6 +391,52 @@ describe('useALMCategoryWidget', () => {
       }
     );
 
+    it('should fetch the next sourceIds slice when pageLimit is below 10', async () => {
+      const sourceIds = Array.from({ length: 8 }, (_, i) => `cat:${i + 1}`);
+      const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, sourceIds } };
+
+      mockGetPageLimitForWidget.mockReturnValue(5);
+      mockGetCategoryWidgetData.mockResolvedValue({
+        categories: mockCategories,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useALMCategoryWidget(widget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      expect(mockGetCategoryWidgetData).toHaveBeenCalledTimes(2);
+      expect(mockGetCategoryWidgetData.mock.calls[1][0].sourceIds).toEqual(sourceIds.slice(5));
+    });
+
+    it('should not fetch an empty sourceIds slice once all selected ids are consumed', async () => {
+      const sourceIds = ['cat:1', 'cat:2', 'cat:3', 'cat:4'];
+      const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, sourceIds } };
+
+      mockGetPageLimitForWidget.mockReturnValue(2);
+      mockGetCategoryWidgetData.mockResolvedValue({
+        categories: mockCategories,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useALMCategoryWidget(widget as any));
+
+      for (let i = 0; i < 3; i++) {
+        await act(async () => {
+          await result.current.fetchMore();
+        });
+      }
+
+      expect(mockGetCategoryWidgetData).toHaveBeenCalledTimes(2);
+    });
+
     it('should set fetchingData to true while fetching', async () => {
       let resolveFetch: any;
       const fetchPromise = new Promise(resolve => {
@@ -462,7 +508,7 @@ describe('useALMCategoryWidget', () => {
         await result.current.fetchMore();
       });
 
-      // Should not call API when sourceIds.length < optionNumberLimit * callNumber
+      // Should not call API when sourceIds.length <= pageLimit * callNumber
       expect(mockGetCategoryWidgetData).not.toHaveBeenCalled();
     });
 

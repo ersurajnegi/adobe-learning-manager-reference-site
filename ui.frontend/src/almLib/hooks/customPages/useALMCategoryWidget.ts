@@ -64,17 +64,13 @@ export const useALMCategoryWidget = (widget: Widget) => {
   };
 
   const incrementCallNumber = 1;
-  const optionNumberLimit = 10;
 
   const fetchMore = async (query: string = '') => {
     if (!hasMoreResults() || fetchingData) {
       return;
     }
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    if (
-      widgetInfo.sourceIds?.length &&
-      widgetInfo.sourceIds.length < optionNumberLimit * callNumber
-    ) {
+    if (widgetInfo.sourceIds?.length && widgetInfo.sourceIds.length <= pageLimit * callNumber) {
       return;
     }
 

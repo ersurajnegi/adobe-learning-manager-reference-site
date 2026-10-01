@@ -109,7 +109,6 @@ export const useCoursePathWidget = (widget: Widget) => {
   } = state;
 
   const incrementCallNumber = 1;
-  const optionNumberLimit = 10;
 
   const updateState = (newState: Partial<typeof state>) => {
     setState(prevState => ({ ...prevState, ...newState }));
@@ -128,7 +127,7 @@ export const useCoursePathWidget = (widget: Widget) => {
       return;
     }
     let widgetInfo = widget.attributes as CoursesAndPathWidgetAttributes;
-    if (widgetInfo.loIds?.length && widgetInfo.loIds.length < optionNumberLimit * callNumber) {
+    if (widgetInfo.loIds?.length && widgetInfo.loIds.length <= pageLimit * callNumber) {
       return;
     }
 

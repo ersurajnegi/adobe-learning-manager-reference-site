@@ -152,7 +152,9 @@ const mockFilterTrainingInstance = hooksUtils.filterTrainingInstance as jest.Moc
 >;
 const mockGetLocale = hooksUtils.getLocale as jest.MockedFunction<typeof hooksUtils.getLocale>;
 const mockUseBadge = hooksUtils.useBadge as jest.MockedFunction<typeof hooksUtils.useBadge>;
-const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<typeof hooksUtils.useCardIcon>;
+const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<
+  typeof hooksUtils.useCardIcon
+>;
 const mockUseLocalizedMetaData = hooksUtils.useLocalizedMetaData as jest.MockedFunction<
   typeof hooksUtils.useLocalizedMetaData
 >;
@@ -171,10 +173,9 @@ const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
 const mockGetPageAttributes = globalUtils.getPageAttributes as jest.MockedFunction<
   typeof globalUtils.getPageAttributes
 >;
-const mockIsAccAltCompletionEnabled =
-  globalUtils.isAccAltCompletionEnabled as jest.MockedFunction<
-    typeof globalUtils.isAccAltCompletionEnabled
-  >;
+const mockIsAccAltCompletionEnabled = globalUtils.isAccAltCompletionEnabled as jest.MockedFunction<
+  typeof globalUtils.isAccAltCompletionEnabled
+>;
 const mockUseAlert = useAlert as jest.MockedFunction<typeof useAlert>;
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
 
@@ -253,7 +254,6 @@ function renderTrainingPageHook(
     },
   };
 }
-
 
 describe('useTrainingPage', () => {
   const mockAlmAlert = jest.fn();
@@ -598,44 +598,49 @@ describe('useTrainingPage', () => {
       unmount();
     });
 
-    it('auto-launches a module belonging to a child course when childCourseId is provided', async () => {
-      const childLoResource = { id: 'resource:c_c_3001_0', publicallyConsumable: true } as any;
-      const childCourse = { id: 'course:child1', loType: COURSE };
-      const response: any = { id: 'course:123', loType: COURSE, subLOs: [childCourse] };
+    it.each(['certification:172479', 'learningProgram:55512'])(
+      'auto-launches a child course with its parent %s context',
+      async parentTrainingId => {
+        const childLoResource = { id: 'resource:c_c_3001_0', publicallyConsumable: true } as any;
+        const childCourse = { id: 'course:child1', loType: COURSE };
+        const response: any = { id: parentTrainingId, loType: COURSE, subLOs: [childCourse] };
 
-      mockGetALMConfig.mockReturnValue({
-        primeApiURL: 'https://test.api.com/primeapi/v2',
-        guest: true,
-        nlPublicContentConfig: { nlContentConsumption: true },
-      } as any);
-      mockDetermineLoType.mockReturnValue(COURSE as any);
-      mockGetTraining.mockResolvedValue(response);
-      mockFilterTrainingInstance.mockImplementation((resp: any) => {
-        if (resp === childCourse) {
-          return { id: 'child-instance:1', loResources: [childLoResource] } as any;
-        }
-        return { id: 'instance:1', learningObject: resp, loResources: [] } as any;
-      });
+        mockGetALMConfig.mockReturnValue({
+          primeApiURL: 'https://test.api.com/primeapi/v2',
+          guest: true,
+          nlPublicContentConfig: { nlContentConsumption: true },
+        } as any);
+        mockDetermineLoType.mockReturnValue(COURSE as any);
+        mockGetTraining.mockResolvedValue(response);
+        mockFilterTrainingInstance.mockImplementation((resp: any) => {
+          if (resp === childCourse) {
+            return { id: 'child-instance:1', loResources: [childLoResource] } as any;
+          }
+          return { id: 'instance:1', learningObject: resp, loResources: [] } as any;
+        });
 
-      const { unmount } = renderTrainingPageHook('course:123', {
-        moduleIdFromRoute: '3001',
-        childCourseId: 'child1',
-      });
-      await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-      });
+        const { unmount } = renderTrainingPageHook(parentTrainingId, {
+          moduleIdFromRoute: '3001',
+          childCourseId: 'child1',
+        });
+        await act(async () => {
+          await Promise.resolve();
+          await Promise.resolve();
+        });
 
-      expect(mockLaunchPlayer).toHaveBeenCalledWith(
-        expect.objectContaining({
-          moduleId: 'resource:c_c_3001_0',
-          instanceId: 'child-instance:1',
-          isAnonymousMode: true,
-        })
-      );
+        expect(mockLaunchPlayer).toHaveBeenCalledWith(
+          expect.objectContaining({
+            moduleId: 'resource:c_c_3001_0',
+            instanceId: 'child-instance:1',
+            isAnonymousMode: true,
+            trainingId: 'course:child1',
+            parentTrainingId,
+          })
+        );
 
-      unmount();
-    });
+        unmount();
+      }
+    );
 
     it('invoking onModuleChanged updates the module id in the URL via getALMObject', async () => {
       mockGetALMConfig.mockReturnValue({
@@ -703,11 +708,7 @@ describe('useTrainingPage', () => {
       const callBackFn = mockLaunchPlayer.mock.calls[0][0].callBackFn;
       callBackFn();
 
-      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith(
-        'course:123',
-        '',
-        true
-      );
+      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith('course:123', '', true);
 
       unmount();
     });

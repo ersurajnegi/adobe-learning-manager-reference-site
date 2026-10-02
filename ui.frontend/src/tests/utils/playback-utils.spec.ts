@@ -49,15 +49,29 @@ import * as translationService from '@utils/translationService';
 import * as appUtils from '@utils/mobileAppUtils/appUtils';
 import { LaunchPlayer, GetPlayerURl, ClosePlayerFromOutside } from '@utils/playback-utils';
 
-const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<typeof globalUtils.getALMConfig>;
-const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<typeof globalUtils.getALMObject>;
+const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<
+  typeof globalUtils.getALMConfig
+>;
+const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
+  typeof globalUtils.getALMObject
+>;
 const mockGetAuthKey = globalUtils.getAuthKey as jest.MockedFunction<typeof globalUtils.getAuthKey>;
-const mockGetWindowObject = globalUtils.getWindowObject as jest.MockedFunction<typeof globalUtils.getWindowObject>;
-const mockRedirectToLoginAndAbort = globalUtils.redirectToLoginAndAbort as jest.MockedFunction<typeof globalUtils.redirectToLoginAndAbort>;
+const mockGetWindowObject = globalUtils.getWindowObject as jest.MockedFunction<
+  typeof globalUtils.getWindowObject
+>;
+const mockRedirectToLoginAndAbort = globalUtils.redirectToLoginAndAbort as jest.MockedFunction<
+  typeof globalUtils.redirectToLoginAndAbort
+>;
 const mockSendEvent = globalUtils.sendEvent as jest.MockedFunction<typeof globalUtils.sendEvent>;
-const mockGetLocale = translationService.getLocale as jest.MockedFunction<typeof translationService.getLocale>;
-const mockIsOfflineModeInApp = appUtils.isOfflineModeInApp as jest.MockedFunction<typeof appUtils.isOfflineModeInApp>;
-const mockIsLoadedInsideApp = appUtils.isLoadedInsideApp as jest.MockedFunction<typeof appUtils.isLoadedInsideApp>;
+const mockGetLocale = translationService.getLocale as jest.MockedFunction<
+  typeof translationService.getLocale
+>;
+const mockIsOfflineModeInApp = appUtils.isOfflineModeInApp as jest.MockedFunction<
+  typeof appUtils.isOfflineModeInApp
+>;
+const mockIsLoadedInsideApp = appUtils.isLoadedInsideApp as jest.MockedFunction<
+  typeof appUtils.isLoadedInsideApp
+>;
 
 function setupDefaultMocks() {
   mockGetALMConfig.mockReturnValue({
@@ -177,6 +191,34 @@ describe('GetPlayerURl', () => {
   });
 
   describe('anonymous mode', () => {
+    it.each([
+      ['certification:172479', 'certification_id'],
+      ['learningProgram:55512', 'learning_program_id'],
+    ])(
+      'forwards %s as the parent context without replacing the child course',
+      (parentId, param) => {
+        const url = GetPlayerURl('course:123', '', '', false, '', '', false, true, parentId);
+        const params = new URL(url).searchParams;
+        expect(params.get('lo_id')).toBe('course:123');
+        expect(params.get(param)).toBe(parentId);
+      }
+    );
+
+    it('does not forward parent context to logged-in launches', () => {
+      const url = GetPlayerURl(
+        'course:123',
+        '',
+        '',
+        false,
+        '',
+        '',
+        false,
+        false,
+        'certification:172479'
+      );
+      expect(new URL(url).searchParams.has('certification_id')).toBe(false);
+    });
+
     it('GetPlayerURl_anonymousMode_noCustomDomain_usesAlmBaseURLAndBareHostname', () => {
       mockGetALMConfig.mockReturnValue({
         almBaseURL: 'https://learningmanagerstage1.adobe.com',
@@ -322,10 +364,17 @@ describe('LaunchPlayer', () => {
     mockGetWindowObject.mockReturnValue(mockWindow as any);
 
     const onModuleChanged = jest.fn();
-    LaunchPlayer({ trainingId: 'course:123', instanceId: '', isAnonymousMode: true, onModuleChanged });
+    LaunchPlayer({
+      trainingId: 'course:123',
+      instanceId: '',
+      isAnonymousMode: true,
+      onModuleChanged,
+    });
 
     expect(capturedHandler).not.toBeNull();
-    capturedHandler!({ data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' } } as MessageEvent);
+    capturedHandler!({
+      data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' },
+    } as MessageEvent);
 
     expect(onModuleChanged).toHaveBeenCalledWith('module:999');
   });
@@ -344,7 +393,9 @@ describe('LaunchPlayer', () => {
     LaunchPlayer({ trainingId: 'course:123', instanceId: '' });
 
     expect(() =>
-      capturedHandler!({ data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' } } as MessageEvent)
+      capturedHandler!({
+        data: { type: 'ALM_PLAYER_MODULE_CHANGED', moduleId: 'module:999' },
+      } as MessageEvent)
     ).not.toThrow();
   });
 

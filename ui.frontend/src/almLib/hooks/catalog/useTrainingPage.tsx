@@ -658,6 +658,7 @@ export const useTrainingPage = (
         lo: training,
         isAutoPlay: isAutoPlay,
         isAnonymousMode: isModuleRouteLaunchRef.current,
+        parentTrainingId: isModuleRouteLaunchRef.current ? trainingId : undefined,
         onModuleChanged: isModuleRouteLaunchRef.current
           ? (newModuleId: string) => {
               // Mark this module as already handled BEFORE the URL updates, so the auto-launch

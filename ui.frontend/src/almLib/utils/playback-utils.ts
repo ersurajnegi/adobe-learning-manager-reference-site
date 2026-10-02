@@ -57,7 +57,8 @@ export function LaunchPlayer(props: any) {
     props.note_id,
     props.note_position,
     props.isResetRequired,
-    props.isAnonymousMode
+    props.isAnonymousMode,
+    props.parentTrainingId
   );
 
   if (isOfflineModeInApp()) {
@@ -245,7 +246,8 @@ export function GetPlayerURl(
   note_id: '',
   note_position: '',
   isResetRequired = false,
-  isAnonymousMode = false
+  isAnonymousMode = false,
+  parentTrainingId = ''
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
@@ -278,6 +280,11 @@ export function GetPlayerURl(
     }
     if (instanceId) {
       anonUrl = `${anonUrl}&instance_id=${instanceId}`;
+    }
+    if (parentTrainingId.startsWith('certification:')) {
+      anonUrl = `${anonUrl}&certification_id=${encodeURIComponent(parentTrainingId)}`;
+    } else if (parentTrainingId.startsWith('learningProgram:')) {
+      anonUrl = `${anonUrl}&learning_program_id=${encodeURIComponent(parentTrainingId)}`;
     }
     return anonUrl;
   }

@@ -148,6 +148,14 @@ describe('PrimeTeamPanel', () => {
     expect(headerRow.className).not.toContain('teamTextContainerExpanded');
   });
 
+  it('teamPresent_rendersDividerAboveViewMembersLink', () => {
+    render(<PrimeTeamPanel team={assignedTeam} />);
+
+    expect(
+      document.querySelector('[data-automationid="team-panel-members-divider"]')
+    ).toBeInTheDocument();
+  });
+
   it('teamMembersDialog_escapeKeyPressed_closesDialog', () => {
     render(<PrimeTeamPanel team={assignedTeam} />);
 

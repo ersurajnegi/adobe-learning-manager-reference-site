@@ -53,6 +53,7 @@ const PrimeTeamPanel: React.FC<{
           <div className={styles.message}>
             {GetTranslation('alm.overview.team.assigned.submitInfo', true)}
           </div>
+          <div className={styles.membersDivider} data-automationid="team-panel-members-divider" />
           <button
             className={styles.viewMembersLink}
             data-automationid="team-panel-view-members"

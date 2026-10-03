@@ -485,7 +485,7 @@ a.details {
   width: 480px;
   min-width: 288px;
   max-width: min(480px, calc(100vw - 32px));
-  height: 266px;
+  height: 242px;
   box-shadow: 0 10px 20px var(--prime-color-modal-shadow);
 }
 .submissionDialogHeader {
@@ -522,8 +522,8 @@ a.details {
   display: none;
 }
 .submissionDialogClose svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 /* Title + description grouped with a 16px gap (Figma header+body frame). */
 .submissionDialogHeaderBody {
@@ -919,7 +919,7 @@ a.details {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--prime-color-neutral-3);
 }
 .evalPlanTitle {
@@ -939,8 +939,8 @@ a.details {
   padding: 0;
 }
 .evalPlanClose svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 /* Bottom-sheet drag handle — hidden on desktop/tablet; shown on mobile via the
    max-width:449px block below. */
@@ -952,23 +952,26 @@ a.details {
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  padding-top: 20px;
+  padding-top: 24px;
 }
 .evalPlanCriteriaHeading {
-  font-size: var(--prime-font-size-16);
+  font-size: var(--prime-font-size-20);
   font-weight: var(--prime-font-weight-700);
+  line-height: 100%;
   color: var(--prime-color-gray-800);
   margin-bottom: 8px;
 }
 .evalPlanCriteriaList {
   margin: 0;
-  padding-left: 24px;
+  padding-left: 0;
+  list-style-position: inside;
 }
 .evalPlanCriteriaList li {
   padding: 12px 0;
   border-bottom: 1px solid var(--prime-color-neutral-3);
   font-size: var(--prime-font-size-14);
-  line-height: 150%;
+  font-weight: var(--prime-font-weight-400);
+  line-height: 20px;
   color: var(--prime-color-gray-900);
 }
 

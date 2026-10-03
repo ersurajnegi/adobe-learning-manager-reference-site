@@ -151,9 +151,19 @@ describe('PrimeTeamPanel', () => {
   it('teamPresent_rendersDividerAboveViewMembersLink', () => {
     render(<PrimeTeamPanel team={assignedTeam} />);
 
-    expect(
-      document.querySelector('[data-automationid="team-panel-members-divider"]')
-    ).toBeInTheDocument();
+    const divider = document.querySelector(
+      '[data-automationid="team-panel-members-divider"]'
+    ) as HTMLElement;
+    const viewMembersLink = document.querySelector(
+      '[data-automationid="team-panel-view-members"]'
+    ) as HTMLElement;
+
+    expect(divider).toBeInTheDocument();
+    // DOCUMENT_POSITION_FOLLOWING means divider precedes viewMembersLink in the DOM — guards
+    // against the divider being moved below/away from the link in a future change.
+    const dividerPrecedesLink =
+      divider.compareDocumentPosition(viewMembersLink) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(dividerPrecedesLink).toBeTruthy();
   });
 
   it('teamMembersDialog_escapeKeyPressed_closesDialog', () => {

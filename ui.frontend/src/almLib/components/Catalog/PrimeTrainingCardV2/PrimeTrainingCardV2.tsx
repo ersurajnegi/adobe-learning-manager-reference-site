@@ -88,6 +88,7 @@ import {
   getTrainingTypeLabel,
 } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { getFormattedPrice } from '../../../utils/price';
 import { getConflictingSessions, useRatingsTemplate } from '../../../utils/hooks';
@@ -220,6 +221,7 @@ const PrimeTrainingCardV2: React.FC<{
   const downloadLabel = GetTranslation('alm.text.download');
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
+  const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
   const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
@@ -1169,6 +1171,12 @@ const PrimeTrainingCardV2: React.FC<{
                     { 0: authorName }
                   )}
                 </span>
+              )}
+              {isJobAid && previewAnalysisLaunchUrl && isEnrolled && (
+                <ALMSessionAnalysisLink
+                  analysisLaunchUrl={previewAnalysisLaunchUrl}
+                  heading={name}
+                />
               )}
             </div>
           )}

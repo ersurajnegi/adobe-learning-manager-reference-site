@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, wait } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
@@ -168,6 +168,11 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 jest.mock('@common/Alert/useAlert', () => ({
   useAlert: () => [jest.fn()],
+}));
+
+jest.mock('dompurify', () => ({
+  __esModule: true,
+  default: { sanitize: jest.fn((val: string) => val) },
 }));
 
 // ─── Child component stubs ────────────────────────────────────────────────────
@@ -624,6 +629,34 @@ describe('PrimeTrainingPage', () => {
       useTrainingPage.mockReturnValue(createMockHookReturn({ training }));
       renderComponent();
       expect(screen.queryByTestId('prerequisite-item-Expired Course')).toBeNull();
+    });
+  });
+
+  describe('Native Extension Error Popup (extToken XSS regression)', () => {
+    // CPRIME-121682: extToken is an unauthenticated, unsigned JWT (URL query param or
+    // native-extension postMessage) — its extError field must never reach the alert
+    // dialog's dangerouslySetInnerHTML unsanitized.
+    it('extErrorFromUrlToken_containingMarkup_isSanitizedBeforeBeingDisplayed', async () => {
+      const globalUtils = require('@utils/global');
+      globalUtils.getQueryParamsFromUrl.mockReturnValue({ extToken: 'header.payload.sig' });
+
+      const nativeExtensibility = require('@utils/native-extensibility');
+      nativeExtensibility.getParsedJwt.mockReturnValue({
+        invokePoint: 'LEARNER_ENROLL',
+        extResult: 0,
+        extError: '<img src=x onerror=alert(1)>',
+      });
+
+      const DOMPurify = require('dompurify').default;
+
+      renderComponent();
+
+      await wait(() => {
+        expect(DOMPurify.sanitize).toHaveBeenCalledWith('<img src=x onerror=alert(1)>', {
+          ALLOWED_TAGS: [],
+          ALLOWED_ATTR: [],
+        });
+      });
     });
   });
 });

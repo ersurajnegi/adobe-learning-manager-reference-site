@@ -35,13 +35,28 @@ jest.mock('../../../almLib/utils/icons/JobaidIconAdd', () => ({ JOBAID_ICON_ADD:
 jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({ JOBAID_ICON_REMOVE: () => require('react').createElement('svg', { 'data-testid': 'remove-icon' }) }));
 jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({ VIRTUAL_COACH_JOB_AID_ICON: () => require('react').createElement('svg', { 'data-testid': 'virtual-coach-icon' }) }));
 
+jest.mock('../../../almLib/components/Common/ALMSessionAnalysisLink', () => ({
+  ALMSessionAnalysisLink: (props: any) =>
+    require('react').createElement('div', {
+      'data-testid': 'session-analysis-link',
+      'data-analysis-launch-url': props.analysisLaunchUrl,
+      'data-heading': props.heading,
+    }),
+}));
+
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
 const makeResource = (overrides: any = {}): PrimeResource =>
   ({ id: 'resource123', name: 'Test Job Aid', contentType: 'VIDEO', ...overrides } as any);
 
-const makeTraining = (): PrimeLearningObject =>
-  ({ id: 'jobaid123', loType: 'jobAid', localizedMetadata: [] } as any);
+const makeTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'jobaid123',
+    loType: 'jobAid',
+    localizedMetadata: [],
+    analysisLaunchUrl: 'https://example.com/analysis/abc',
+    ...overrides,
+  } as any);
 
 const defaultHookReturn = {
   enrollJobAid: jest.fn(),
@@ -200,6 +215,42 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         expect.any(Function),
         customUnenroll
       );
+    });
+  });
+
+  describe('Session Analysis Link', () => {
+    it('analysisLaunchUrlPresentAndEnrolled_rendersLinkWithUrlAndResourceNameAsHeading', () => {
+      const { useJobAids } = require('../../../almLib/hooks/useJobAids');
+      useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
+
+      renderComponent({ training: makeTraining() });
+      const link = screen.getByTestId('session-analysis-link');
+      expect(link.getAttribute('data-analysis-launch-url')).toBe(
+        'https://example.com/analysis/abc'
+      );
+      expect(link.getAttribute('data-heading')).toBe('Test Job Aid');
+    });
+
+    it('analysisLaunchUrlAbsentButEnrolled_doesNotRenderLink', () => {
+      const { useJobAids } = require('../../../almLib/hooks/useJobAids');
+      useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
+
+      renderComponent({ training: makeTraining({ analysisLaunchUrl: undefined }) });
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('analysisLaunchUrlEmptyStringButEnrolled_doesNotRenderLink', () => {
+      const { useJobAids } = require('../../../almLib/hooks/useJobAids');
+      useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
+
+      renderComponent({ training: makeTraining({ analysisLaunchUrl: '' }) });
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('analysisLaunchUrlPresentButNotEnrolled_doesNotRenderLink', () => {
+      // defaultHookReturn.isEnrolled is false — link must not render until enrolled.
+      renderComponent({ training: makeTraining() });
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
   });
 });

@@ -219,6 +219,16 @@ jest.mock('@components/Common/ALMTooltip', () => ({
   ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
 }));
 
+jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({
+  ALMSessionAnalysisLink: (props: any) => (
+    <div
+      data-testid="session-analysis-link"
+      data-analysis-launch-url={props.analysisLaunchUrl}
+      data-heading={props.heading}
+    />
+  ),
+}));
+
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
 const mockTraining = {
@@ -2403,6 +2413,74 @@ describe('PrimeModuleItem', () => {
           document.querySelector('[data-automationid="Test Module-creditDuration"]')
         ).toBeNull();
       });
+    });
+  });
+
+  describe('Session Analysis Link', () => {
+    it('aiCoachWithAnalysisLaunchUrl_rendersLinkWithUrlAndNameAsHeading', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      const link = screen.getByTestId('session-analysis-link');
+      expect(link.getAttribute('data-analysis-launch-url')).toBe(
+        'https://example.com/analysis/abc'
+      );
+      expect(link.getAttribute('data-heading')).toBe('Test Module');
+    });
+
+    it('aiCoachWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, analysisLaunchUrl: undefined }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('aiCoachWithAnalysisLaunchUrlButNotEnrolled_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+      mockGetEnrollment.mockReturnValue(null);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('nonAiCoachWithAnalysisLaunchUrl_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
   });
 

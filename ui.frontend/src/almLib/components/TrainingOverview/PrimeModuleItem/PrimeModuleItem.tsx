@@ -129,6 +129,7 @@ import { safeHttpUrl } from '../../../utils/urlUtils';
 import styles from './PrimeModuleItem.module.css';
 import Refresh from '@spectrum-icons/workflow/Refresh';
 import { ALMTooltip } from '../../Common/ALMTooltip';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 import { CROSS_ICON } from '../../../utils/icons/CrossIcon';
 import { PrimeEvaluationResultDialog } from '../PrimeEvaluationResultDialog';
 import { ALMDialog } from '../../ALMDialog';
@@ -599,6 +600,8 @@ const PrimeModuleItem: React.FC<{
   };
 
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
+
+  const previewAnalysisLaunchUrl = loResource.analysisLaunchUrl;
 
   const formatLabel =
     resource.contentType === CONTENT_TYPES.AI_COACH
@@ -1955,6 +1958,18 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={displayFormatLabel}>
                     {displayFormatLabel}
                   </span>
+                  {resource.contentType === CONTENT_TYPES.AI_COACH &&
+                    previewAnalysisLaunchUrl &&
+                    enrollment && (
+                      <>
+                        {getSeparatorDot()}
+                        <ALMSessionAnalysisLink
+                          analysisLaunchUrl={previewAnalysisLaunchUrl}
+                          heading={name}
+                          className={styles.sessionAnalysisLink}
+                        />
+                      </>
+                    )}
                   {canViewEvaluationPlan && (
                     <>
                       <button

@@ -890,7 +890,9 @@ a.details {
   align-items: center;
   gap: 4px;
 }
-
+.sessionAnalysisLink {
+  font-size: 12px;
+}
 /* "Evaluation plan" dialog (assessment criteria). Near-black takeover scrim, matching the
    other team dialogs. */
 .evalPlanOverlay {

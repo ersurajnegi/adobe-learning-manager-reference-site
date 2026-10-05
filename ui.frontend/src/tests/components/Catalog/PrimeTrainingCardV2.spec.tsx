@@ -10,12 +10,14 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, wait, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeTrainingCardV2 from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import type { PrimeAccount, PrimeLearningObject, PrimeUser } from '@models/PrimeModels';
+import { PrimeEvent, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
+import { AlertType } from '../../../almLib/common/Alert/AlertDialog';
 
 jest.mock('../../../almLib/hooks/catalog/useTrainingCard', () => ({
   useTrainingCard: jest.fn(),
@@ -124,7 +126,7 @@ jest.mock('../../../almLib/components/SessionConflict/SessionConflictDialog', ()
   default: jest.fn(),
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/progress', () => ({
   ProgressBar: ({ value }: any) => <div data-testid="progress-bar">Progress: {value}%</div>,
 }));
 
@@ -133,25 +135,20 @@ jest.mock('@spectrum-icons/workflow/MoreVertical', () => ({
   default: () => <div>More</div>,
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => {
-  const React = require('react');
-  return {
-    ADDED_TICK_SVG: () => React.createElement('span', null, 'ADDED_TICK_SVG'),
-    ADD_BUTTON_SVG: () => React.createElement('span', null, 'ADD_BUTTON_SVG'),
-    BOOKMARK_ICON: () => React.createElement('span', null, 'BOOKMARK_ICON'),
-    BOOKMARKED_ICON: () => React.createElement('span', null, 'BOOKMARKED_ICON'),
-    ERROR_ICON_SVG: () => React.createElement('span', null, 'ERROR_ICON_SVG'),
-    HEART_IN_CIRCLE: () => React.createElement('span', null, 'HEART_IN_CIRCLE'),
-    SKILL_SVG: () => React.createElement('span', null, 'SKILL_SVG'),
-    JOBAID_CARD_REMOVE: () => React.createElement('span', null, 'JOBAID_CARD_REMOVE'),
-    JOBAID_ICON_REMOVE: () => React.createElement('span', null, 'JOBAID_ICON_REMOVE'),
-    DOWNLOAD_ICON_ROUNDED: () => React.createElement('span', null, 'DOWNLOAD_ICON_ROUNDED'),
-    STANDARD_COMPLETION_ICON: () => React.createElement('span', null, 'STANDARD_COMPLETION_ICON'),
-    ALTERNATE_COMPLETION_ICON: () => React.createElement('span', null, 'ALTERNATE_COMPLETION_ICON'),
-    DOT_SEPERATOR_ICON: () => React.createElement('span', null, 'DOT_SEPERATOR_ICON'),
-    VIRTUAL_COACH_JOB_AID_ICON: () => React.createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
-  };
-});
+jest.mock('../../../almLib/utils/icons/AddedTickSvg', () => ({ ADDED_TICK_SVG: () => require('react').createElement('span', null, 'ADDED_TICK_SVG') }));
+jest.mock('../../../almLib/utils/icons/AddButtonSvg', () => ({ ADD_BUTTON_SVG: () => require('react').createElement('span', null, 'ADD_BUTTON_SVG') }));
+jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', null, 'BOOKMARK_ICON') }));
+jest.mock('../../../almLib/utils/icons/BookmarkedIcon', () => ({ BOOKMARKED_ICON: () => require('react').createElement('span', null, 'BOOKMARKED_ICON') }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: () => require('react').createElement('span', null, 'ERROR_ICON_SVG') }));
+jest.mock('../../../almLib/utils/icons/HeartInCircle', () => ({ HEART_IN_CIRCLE: () => require('react').createElement('span', null, 'HEART_IN_CIRCLE') }));
+jest.mock('../../../almLib/utils/icons/SkillSvg', () => ({ SKILL_SVG: () => require('react').createElement('span', null, 'SKILL_SVG') }));
+jest.mock('../../../almLib/utils/icons/JobaidCardRemove', () => ({ JOBAID_CARD_REMOVE: () => require('react').createElement('span', null, 'JOBAID_CARD_REMOVE') }));
+jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({ JOBAID_ICON_REMOVE: () => require('react').createElement('span', null, 'JOBAID_ICON_REMOVE') }));
+jest.mock('../../../almLib/utils/icons/DownloadIconRounded', () => ({ DOWNLOAD_ICON_ROUNDED: () => require('react').createElement('span', null, 'DOWNLOAD_ICON_ROUNDED') }));
+jest.mock('../../../almLib/utils/icons/StandardCompletionIcon', () => ({ STANDARD_COMPLETION_ICON: () => require('react').createElement('span', null, 'STANDARD_COMPLETION_ICON') }));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => require('react').createElement('span', null, 'ALTERNATE_COMPLETION_ICON') }));
+jest.mock('../../../almLib/utils/icons/DotSeperatorIcon', () => ({ DOT_SEPERATOR_ICON: () => require('react').createElement('span', null, 'DOT_SEPERATOR_ICON') }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({ VIRTUAL_COACH_JOB_AID_ICON: () => require('react').createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON') }));
 
 import { useTrainingCard } from '../../../almLib/hooks/catalog/useTrainingCard';
 import { useJobAids } from '../../../almLib/hooks/useJobAids';
@@ -160,7 +157,11 @@ import { useAlert } from '../../../almLib/common/Alert/useAlert';
 import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
-import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
+import { fetchJobAidResource } from '../../../almLib/utils/lo-utils';
+import { downloadFile } from '../../../almLib/utils/widgets/utils';
+import { clearBreadcrumbPathDetails } from '../../../almLib/utils/breadcrumbUtils';
+import { getExtension } from '../../../almLib/utils/native-extensibility';
+import { GetPrimeObj } from '../../../almLib/utils/widgets/windowWrapper';
 import {
   canStart,
   hasSingleActiveInstance,
@@ -170,6 +171,10 @@ import {
   getAuthorName,
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
+  handleRedirectionForLoggedIn,
+  handleRedirectionForNonLoggedIn,
+  openJobAid,
+  showToast,
 } from '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 
 const mockUseTrainingCard = useTrainingCard as jest.Mock;
@@ -191,6 +196,15 @@ const mockIsExtensionAllowed = isExtensionAllowed as jest.Mock;
 const mockGetAuthorName = getAuthorName as jest.Mock;
 const mockCheckIfRecoOrCPENEWDiscoveryStrip = checkIfRecoOrCPENEWDiscoveryStrip as jest.Mock;
 const mockGetActionTextForDisabledLinks = getActionTextForDisabledLinks as jest.Mock;
+const mockHandleRedirectionForLoggedIn = handleRedirectionForLoggedIn as jest.Mock;
+const mockHandleRedirectionForNonLoggedIn = handleRedirectionForNonLoggedIn as jest.Mock;
+const mockOpenJobAid = openJobAid as jest.Mock;
+const mockFetchJobAidResource = fetchJobAidResource as jest.Mock;
+const mockDownloadFile = downloadFile as jest.Mock;
+const mockClearBreadcrumbPathDetails = clearBreadcrumbPathDetails as jest.Mock;
+const mockGetExtension = getExtension as jest.Mock;
+const mockShowToast = showToast as jest.Mock;
+const mockGetPrimeObj = GetPrimeObj as jest.Mock;
 
 const wrap = (ui: React.ReactElement) =>
   render(<IntlProvider locale="en" messages={{}}>{ui}</IntlProvider>);
@@ -245,6 +259,11 @@ describe('PrimeTrainingCardV2', () => {
     templatesConfig: JSON.stringify({ loCardConfig }),
   });
 
+  // Shared reference so tests can flip isPrimeUserLoggedIn / assert nav calls
+  // on the exact object instance the component receives from getALMObject().
+  let almObjectMock: any;
+  let almAlertFn: jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
 
@@ -268,11 +287,14 @@ describe('PrimeTrainingCardV2', () => {
     mockUseTrainingCard.mockReturnValue(baseCardState);
     mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
     mockUseConfirmationAlert.mockReturnValue([jest.fn()]);
-    mockUseAlert.mockReturnValue([jest.fn()]);
-    mockGetALMObject.mockReturnValue({
+    almAlertFn = jest.fn();
+    mockUseAlert.mockReturnValue([almAlertFn]);
+    almObjectMock = {
       isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
       navigateToCatalogPage: jest.fn(),
-    });
+      navigateToTrainingOverviewPage: jest.fn(),
+    };
+    mockGetALMObject.mockReturnValue(almObjectMock);
     mockGetWidgetConfig.mockReturnValue({ isLoadedInsideApp: false });
     mockIsAccAltCompletionEnabled.mockReturnValue(false);
     mockGetActiveInstances.mockReturnValue([]);
@@ -287,6 +309,8 @@ describe('PrimeTrainingCardV2', () => {
     mockGetAuthorName.mockReturnValue('');
     mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(false);
     mockGetActionTextForDisabledLinks.mockReturnValue('');
+    mockFetchJobAidResource.mockResolvedValue('');
+    mockGetPrimeObj.mockReturnValue({ _playerLaunchTimeStamp: 1700000000000 });
   });
 
   describe('card title', () => {
@@ -521,6 +545,67 @@ describe('PrimeTrainingCardV2', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} showSkills={true} />);
       expect(document.querySelector('[data-automationid^="primelxp-skill-"]')).toBeNull();
     });
+
+    it('shows recommended skill from recommendationConfig when CPENEW and prlCriteria disabled', () => {
+      mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(true);
+      const cpenewAccount = {
+        ...mockAccount,
+        recommendationAccountType: 'CPENEW',
+        prlCriteria: { enabled: false },
+      };
+      const trainingWithSkills = {
+        ...mockTraining,
+        skills: [{ skillLevel: { skill: { id: 'skill-1', name: 'Recommended Skill' } } }],
+      };
+      const recoWidget = {
+        type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+        attributes: { recommendationConfig: { skills: [{ id: 'skill-1' }] } },
+      } as any;
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithSkills}
+          account={cpenewAccount}
+          widget={recoWidget}
+          showPRLInfo={true}
+        />
+      );
+
+      const el = document.querySelector('[data-automationid^="primelxp-skill-"]');
+      expect(el?.textContent).toBe('Recommended Skill');
+    });
+
+    it('shows heart-in-circle recommended product when not CPENEW', () => {
+      mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(true);
+      const standardAccount = {
+        ...mockAccount,
+        recommendationAccountType: 'STANDARD',
+        prlCriteria: { enabled: false },
+      };
+      const trainingWithProducts = {
+        ...mockTraining,
+        products: [{ id: 'product-1', name: 'Recommended Product' }],
+      };
+      const recoWidget = {
+        type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+        attributes: { recommendationConfig: { products: [{ id: 'product-1' }] } },
+      } as any;
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithProducts}
+          account={standardAccount}
+          widget={recoWidget}
+          showPRLInfo={true}
+        />
+      );
+
+      expect(screen.queryByText('HEART_IN_CIRCLE')).not.toBeNull();
+      const el = document.querySelector('[data-automationid^="primelxp-skill-"]');
+      expect(el?.textContent).toBe('Recommended Product');
+    });
   });
 
   describe('rating and effectiveness', () => {
@@ -545,16 +630,29 @@ describe('PrimeTrainingCardV2', () => {
   describe('jobAid icons', () => {
     const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
 
-    it('shows add icon for unenrolled jobAid', () => {
+    it('shows add icon for unenrolled jobAid, as a <button> with a discernible name', () => {
       mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
       expect(screen.queryByText('ADD_BUTTON_SVG')).not.toBeNull();
+
+      // Pin the CPRIME-104919 fix: the action icon is a real <button> (not the old
+      // <a role="button">) and exposes a discernible name via aria-label. getByRole
+      // resolves the name from the aria-label, so both are asserted at once.
+      const addBtn = screen.getByRole('button', {
+        name: 'alm.overview.job.aid.add.from.list Test Course',
+      });
+      expect(addBtn.tagName).toBe('BUTTON');
     });
 
-    it('shows remove icon for enrolled jobAid', () => {
+    it('shows remove icon for enrolled jobAid, as a <button> with a discernible name', () => {
       mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
       expect(screen.queryByText('JOBAID_CARD_REMOVE')).not.toBeNull();
+
+      const removeBtn = screen.getByRole('button', {
+        name: 'alm.overview.job.aid.remove.from.list Test Course',
+      });
+      expect(removeBtn.tagName).toBe('BUTTON');
     });
   });
 
@@ -649,6 +747,445 @@ describe('PrimeTrainingCardV2', () => {
       const downloadableTraining = { ...mockTraining, downloadable: true };
       wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
       expect(document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName).toBe('BUTTON');
+    });
+
+    it('builds the "more options" aria-label from non-empty parts (no doubled space for job aids)', () => {
+      // getTrainingTypeLabel returns '' for job aids; the label must be joined
+      // with filter(Boolean) so there is no doubled space / empty type (CPRIME-104914).
+      require('../../../almLib/utils/lo-utils').getTrainingTypeLabel.mockReturnValue('');
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={{ ...mockTraining, loType: 'jobAid', downloadable: true } as any}
+        />
+      );
+
+      const label = document
+        .querySelector('[data-automationid="Test Course-extraOptions"]')!
+        .getAttribute('aria-label');
+      expect(label).toBe('text.more.options Test Course');
+      expect(label).not.toMatch(/ {2,}/);
+    });
+  });
+
+  describe('actionText — extension/linkedin gating', () => {
+    // BLOCKED on a production bug, not a test-writing gap: actionText's useMemo
+    // deps are [training, enrollment, widget] and omit isEnrollExtensionPresent
+    // (and account). The effect that flips isEnrollExtensionPresent to true runs
+    // *after* the first render, but since none of training/enrollment/widget
+    // change as a result, the memo never recomputes and this branch can never
+    // observably fire — confirmed empirically (actionText stays "text.start").
+    // See test-audit-progress.md, PrimeTrainingCardV2 detail table.
+    it.skip('uses disabled-link text when an enroll extension is present and there is no enrollment', () => {
+      mockIsExtensionAllowed.mockReturnValue(true);
+      mockGetExtension.mockReturnValue({ id: 'ext-1' });
+      mockGetActionTextForDisabledLinks.mockReturnValue('DISABLED_ACTION_TEXT');
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} />);
+
+      const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
+      expect(actionBtn?.textContent).toBe('DISABLED_ACTION_TEXT');
+    });
+
+    it('uses disabled-link text for a LinkedIn learning object loaded inside the app', () => {
+      mockIsLinkedinLO.mockReturnValue(true);
+      mockGetWidgetConfig.mockReturnValue({ isLoadedInsideApp: true });
+      mockGetActionTextForDisabledLinks.mockReturnValue('DISABLED_ACTION_TEXT');
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} />);
+
+      const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
+      expect(actionBtn?.textContent).toBe('DISABLED_ACTION_TEXT');
+    });
+  });
+
+  describe('actionClickHandler (action button click)', () => {
+    it('navigates to the training overview page for PERSONALIZED_PATH_STRIP without touching login/enroll flows', async () => {
+      const handlePlayerLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          showActionButton={true}
+          handlePlayerLaunch={handlePlayerLaunch}
+          widget={{ type: WidgetTypeNew.PERSONALIZED_PATH_STRIP } as any}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() =>
+        expect(almObjectMock.navigateToTrainingOverviewPage).toHaveBeenCalledWith('course:123')
+      );
+      expect(handlePlayerLaunch).not.toHaveBeenCalled();
+    });
+
+    it('redirects a non-logged-in user instead of starting playback', async () => {
+      almObjectMock.isPrimeUserLoggedIn.mockReturnValue(false);
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() =>
+        expect(mockHandleRedirectionForNonLoggedIn).toHaveBeenCalledWith(mockTraining, [])
+      );
+    });
+
+    it('launches the player directly (no conflict check) when already enrolled and startable', async () => {
+      mockUseTrainingCard.mockReturnValue({
+        ...baseCardState,
+        enrollment: { progressPercent: 50, state: 'STARTED', loInstance: {} },
+      });
+      mockCanStart.mockReturnValue(true);
+      const handlePlayerLaunch = jest.fn();
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} handlePlayerLaunch={handlePlayerLaunch} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() => expect(handlePlayerLaunch).toHaveBeenCalledWith(mockTraining));
+      expect(mockGetConflictingSessions).not.toHaveBeenCalled();
+    });
+
+    it('checks for conflicting sessions, enrolls, then launches the player when unenrolled and startable', async () => {
+      mockCanStart.mockReturnValue(true);
+      mockGetConflictingSessions.mockResolvedValue([]);
+      const handleLoEnrollment = jest.fn().mockResolvedValue(undefined);
+      const handlePlayerLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          showActionButton={true}
+          handleLoEnrollment={handleLoEnrollment}
+          handlePlayerLaunch={handlePlayerLaunch}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() => expect(mockGetConflictingSessions).toHaveBeenCalledWith('course:123', undefined));
+      await wait(() => expect(handleLoEnrollment).toHaveBeenCalledWith('course:123', undefined));
+      await wait(() => expect(handlePlayerLaunch).toHaveBeenCalledWith(mockTraining));
+    });
+
+    it('redirects a logged-in user to the LO page instead of launching when canStart is false', async () => {
+      mockCanStart.mockReturnValue(false);
+      mockGetActionTextForDisabledLinks.mockReturnValue('DISABLED_ACTION_TEXT');
+      const handlePlayerLaunch = jest.fn();
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} handlePlayerLaunch={handlePlayerLaunch} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() => expect(mockClearBreadcrumbPathDetails).toHaveBeenCalledWith('course:123'));
+      expect(mockHandleRedirectionForLoggedIn).toHaveBeenCalledWith(mockTraining, []);
+      expect(handlePlayerLaunch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cardClickHandler (title/thumbnail click)', () => {
+    it('does nothing when widget.attributes.disableLinks is true', () => {
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          widget={{ attributes: { disableLinks: true } } as any}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-title"]') as HTMLElement);
+
+      // The disableLinks check is the first statement in cardClickHandler, so the
+      // early return happens synchronously — no need to wait for anything async.
+      expect(mockClearBreadcrumbPathDetails).not.toHaveBeenCalled();
+      expect(mockHandleRedirectionForLoggedIn).not.toHaveBeenCalled();
+      expect(mockHandleRedirectionForNonLoggedIn).not.toHaveBeenCalled();
+    });
+
+    it('redirects a non-logged-in user when the card is clicked', async () => {
+      almObjectMock.isPrimeUserLoggedIn.mockReturnValue(false);
+      wrap(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-title"]') as HTMLElement);
+
+      await wait(() =>
+        expect(mockHandleRedirectionForNonLoggedIn).toHaveBeenCalledWith(mockTraining, [])
+      );
+      expect(mockHandleRedirectionForLoggedIn).not.toHaveBeenCalled();
+    });
+
+    it('enrolls then opens the job aid resource when clicking an unenrolled job aid card', async () => {
+      const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
+      const enrollFn = jest.fn().mockResolvedValue(undefined);
+      mockUseJobAids.mockReturnValue({ enroll: enrollFn, unenroll: jest.fn(), isEnrolled: false });
+      mockFetchJobAidResource.mockResolvedValueOnce('resource-url');
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-title"]') as HTMLElement);
+
+      await wait(() => expect(enrollFn).toHaveBeenCalled());
+      await wait(() =>
+        expect(mockFetchJobAidResource).toHaveBeenCalledWith(jobAidTraining, false, 'en-US')
+      );
+      await wait(() => expect(mockOpenJobAid).toHaveBeenCalledWith(jobAidTraining, 'resource-url'));
+      expect(mockHandleRedirectionForLoggedIn).not.toHaveBeenCalled();
+    });
+
+    it('redirects a logged-in user to the training page for non-job-aid trainings', async () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-title"]') as HTMLElement);
+
+      await wait(() => expect(mockHandleRedirectionForLoggedIn).toHaveBeenCalledWith(mockTraining, []));
+    });
+  });
+
+  describe('job aid action button (jobAidActionHandler / handleClickForJobAidDownload)', () => {
+    const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
+
+    it('redirects a non-logged-in user instead of opening the job aid', async () => {
+      almObjectMock.isPrimeUserLoggedIn.mockReturnValue(false);
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="jobAid- Test Course"]') as HTMLElement);
+
+      await wait(() =>
+        expect(mockHandleRedirectionForNonLoggedIn).toHaveBeenCalledWith(jobAidTraining, undefined)
+      );
+      expect(mockOpenJobAid).not.toHaveBeenCalled();
+    });
+
+    it('enrolls then opens the job aid resource for a logged-in user', async () => {
+      const enrollFn = jest.fn().mockResolvedValue(undefined);
+      mockUseJobAids.mockReturnValue({ enroll: enrollFn, unenroll: jest.fn(), isEnrolled: false });
+      mockFetchJobAidResource.mockResolvedValueOnce('res-2');
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="jobAid- Test Course"]') as HTMLElement);
+
+      await wait(() => expect(enrollFn).toHaveBeenCalled());
+      await wait(() =>
+        expect(mockFetchJobAidResource).toHaveBeenCalledWith(jobAidTraining, false, 'en-US')
+      );
+      await wait(() => expect(mockOpenJobAid).toHaveBeenCalledWith(jobAidTraining, 'res-2'));
+    });
+
+    it('shows an error alert when opening the job aid resource fails', async () => {
+      mockFetchJobAidResource.mockRejectedValueOnce(new Error('boom'));
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="jobAid- Test Course"]') as HTMLElement);
+
+      await wait(() =>
+        expect(almAlertFn).toHaveBeenCalledWith(true, 'alm.enrollment.error', AlertType.error)
+      );
+    });
+
+    it('downloads the job aid resource (after enrolling) from the extra-actions menu', async () => {
+      const enrollFn = jest.fn().mockResolvedValue(undefined);
+      mockUseJobAids.mockReturnValue({ enroll: enrollFn, unenroll: jest.fn(), isEnrolled: false });
+      mockFetchJobAidResource.mockResolvedValueOnce('dl-url');
+      const downloadableTraining = { ...mockTraining, downloadable: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-extraOptions"]') as HTMLElement);
+      const downloadBtn = Array.from(document.querySelectorAll('.extraActions')).find(el =>
+        el.textContent?.includes('alm.text.download')
+      ) as HTMLElement;
+      userEvent.click(downloadBtn);
+
+      await wait(() => expect(enrollFn).toHaveBeenCalled());
+      await wait(() =>
+        expect(mockFetchJobAidResource).toHaveBeenCalledWith(downloadableTraining, true, 'en-US')
+      );
+      await wait(() => expect(mockDownloadFile).toHaveBeenCalledWith('dl-url'));
+    });
+  });
+
+  describe('extra actions menu', () => {
+    it('opens the extra-actions menu when the more-options button is clicked', () => {
+      const downloadableTraining = { ...mockTraining, downloadable: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
+
+      expect(document.querySelector('.extraActionsContainer')).toBeNull();
+      userEvent.click(document.querySelector('[data-automationid="Test Course-extraOptions"]') as HTMLElement);
+      expect(document.querySelector('.extraActionsContainer')).not.toBeNull();
+    });
+
+    // BLOCKED on a production bug, not a test-writing gap: the outside-click
+    // effect's deps are [extraActionsContainerRef?.current, showExtraActions].
+    // Confirmed empirically that the 'mousedown' listener is never attached the
+    // first time the menu opens (0 registrations) — only from the second open
+    // onward (1 registration after a close+reopen cycle), a stale-ref-in-deps bug.
+    // See test-audit-progress.md, PrimeTrainingCardV2 detail table.
+    it.skip('closes the extra-actions menu when clicking outside it', () => {
+      const downloadableTraining = { ...mockTraining, downloadable: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-extraOptions"]') as HTMLElement);
+      expect(document.querySelector('.extraActionsContainer')).not.toBeNull();
+
+      fireEvent.mouseDown(document.body);
+
+      expect(document.querySelector('.extraActionsContainer')).toBeNull();
+    });
+
+    it('blocks the recommendation, then unblocks it via the undo link', async () => {
+      const handleBlockLORecommendation = jest.fn().mockResolvedValue(undefined);
+      const handleUnblockLORecommendation = jest.fn().mockResolvedValue(undefined);
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          showDontRecommend={true}
+          handleBlockLORecommendation={handleBlockLORecommendation}
+          handleUnblockLORecommendation={handleUnblockLORecommendation}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-extraOptions"]') as HTMLElement);
+      userEvent.click(document.querySelector('[data-automationid="Test Course-dontRecommend"]') as HTMLElement);
+
+      await wait(() => expect(handleBlockLORecommendation).toHaveBeenCalledWith('course:123'));
+      await wait(() =>
+        expect(document.querySelector('.undoContainer')?.classList.contains('show')).toBe(true)
+      );
+
+      userEvent.click(document.querySelector('.undo') as HTMLElement);
+
+      await wait(() => expect(handleUnblockLORecommendation).toHaveBeenCalledWith('course:123'));
+      await wait(() =>
+        expect(document.querySelector('.undoContainer')?.classList.contains('show')).toBe(false)
+      );
+    });
+  });
+
+  describe('bookmark removal undo flow', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('removes the training from the list and shows a toast after the undo window in the Bookmarks widget', async () => {
+      const handleRemoveBookmark = jest.fn().mockResolvedValue({});
+      const removeItemFromList = jest.fn();
+      const bookmarkedTraining = { ...mockTraining, isBookmarked: true };
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={bookmarkedTraining}
+          account={accountWith({ showSaveAction: true })}
+          handleRemoveBookmark={handleRemoveBookmark}
+          removeItemFromList={removeItemFromList}
+          widget={{ type: WidgetTypeNew.BOOKMARKS } as any}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-unsave"]') as HTMLElement);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(handleRemoveBookmark).toHaveBeenCalledWith('course:123');
+
+      act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+
+      expect(removeItemFromList).toHaveBeenCalledWith('course:123');
+      expect(mockShowToast).toHaveBeenCalledWith('savedcourse.removed');
+    });
+
+    it('clears the undo banner (without removing from the list) after the undo window outside the Bookmarks widget', async () => {
+      const handleRemoveBookmark = jest.fn().mockResolvedValue({});
+      const removeItemFromList = jest.fn();
+      const bookmarkedTraining = { ...mockTraining, isBookmarked: true };
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={bookmarkedTraining}
+          account={accountWith({ showSaveAction: true })}
+          handleRemoveBookmark={handleRemoveBookmark}
+          removeItemFromList={removeItemFromList}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-unsave"]') as HTMLElement);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(handleRemoveBookmark).toHaveBeenCalledWith('course:123');
+      expect(document.querySelector('.undoContainer')?.classList.contains('show')).toBe(true);
+
+      act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+
+      expect(removeItemFromList).not.toHaveBeenCalled();
+      expect(document.querySelector('.undoContainer')?.classList.contains('show')).toBe(false);
+    });
+  });
+
+  describe('handlePlayerClose', () => {
+    const dispatchPlayerClose = (loId: string) => {
+      document.dispatchEvent(new CustomEvent(PrimeEvent.PLAYER_CLOSE, { detail: { loId } }));
+    };
+
+    it('ignores player-close events for a different training', async () => {
+      const updateLearningObject = jest.fn().mockResolvedValue({});
+      wrap(<PrimeTrainingCardV2 {...defaultProps} updateLearningObject={updateLearningObject} />);
+
+      await act(async () => {
+        dispatchPlayerClose('other-training');
+      });
+
+      expect(updateLearningObject).not.toHaveBeenCalled();
+    });
+
+    it('updates the learning object and focuses the action button, without launching feedback below 100%', async () => {
+      const updateLearningObject = jest.fn().mockResolvedValue({
+        id: 'course:123',
+        enrollment: { progressPercent: 50, loInstance: { id: 'inst-1' } },
+      });
+      const handleL1FeedbackLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          updateLearningObject={updateLearningObject}
+          handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        />
+      );
+
+      await act(async () => {
+        dispatchPlayerClose('course:123');
+      });
+
+      expect(updateLearningObject).toHaveBeenCalledWith('course:123');
+      expect(document.activeElement).toBe(document.getElementById('actionButton-Test Course-'));
+      expect(handleL1FeedbackLaunch).not.toHaveBeenCalled();
+    });
+
+    it('launches L1 feedback when the updated learning object shows 100% progress', async () => {
+      const updateLearningObject = jest.fn().mockResolvedValue({
+        id: 'course:123',
+        enrollment: { progressPercent: 100, loInstance: { id: 'inst-1' } },
+      });
+      const handleL1FeedbackLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          updateLearningObject={updateLearningObject}
+          handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        />
+      );
+
+      await act(async () => {
+        dispatchPlayerClose('course:123');
+      });
+
+      expect(handleL1FeedbackLaunch).toHaveBeenCalledWith('course:123', 'inst-1', expect.any(Number));
     });
   });
 

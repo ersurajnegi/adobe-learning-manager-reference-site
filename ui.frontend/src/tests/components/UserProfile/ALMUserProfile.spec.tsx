@@ -44,9 +44,7 @@ jest.mock('@components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <>{children}</>,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  SOCIAL_CANCEL_SVG: jest.fn(() => null),
-}));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: () => null }));
 
 const defaultUser = {
   name: 'John Doe',

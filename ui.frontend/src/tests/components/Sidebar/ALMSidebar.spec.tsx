@@ -53,9 +53,7 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (...args: any[]) => mockGetTranslation(...args),
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  CHEVRON_RIGHT_ICON: () => require('react').createElement('svg', { 'data-testid': 'chevron-right' }),
-}));
+jest.mock('../../../almLib/utils/icons/ChevronRightIcon', () => ({ CHEVRON_RIGHT_ICON: () => require('react').createElement('svg', { 'data-testid': 'chevron-right' }) }));
 
 describe('ALMSidebar', () => {
   const mockNavigateToCustomPage = jest.fn();

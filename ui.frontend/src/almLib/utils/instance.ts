@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Key } from '@adobe/react-spectrum';
+import type { Key } from '@react-types/shared';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -17,10 +17,26 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from '../models/PrimeModels';
+import { PENDING_SUBMISSION } from './constants';
 import { GetTranslation } from './translationService';
 
 //training actions for “active” learner enrollment */
 const OFFLINE_DOWNLOAD_ENROLLMENT_STATES = new Set(['ENROLLED', 'STARTED', 'COMPLETED']);
+
+/** Whether any module on this instance is a team-based activity. */
+export const hasTeamBasedActivity = (trainingInstance?: PrimeLearningObjectInstance): boolean =>
+  trainingInstance?.loResources?.some((res: any) => res.teamBasedActivity ?? false) ?? false;
+
+/** Whether switching away from this instance should be blocked due to an existing team submission. */
+export const isTeamSubmissionSwitchBlocked = (
+  currentInstance?: PrimeLearningObjectInstance
+): boolean =>
+  !!currentInstance?.loResources?.some(
+    (loResource: any) =>
+      loResource.teamBasedActivity &&
+      loResource.submissionState &&
+      loResource.submissionState !== PENDING_SUBMISSION
+  );
 
 /**
  * Instance ids to include in offline download (multi-enrollment: all active instance enrollments).

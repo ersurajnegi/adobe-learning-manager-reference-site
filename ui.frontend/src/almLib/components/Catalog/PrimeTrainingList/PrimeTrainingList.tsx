@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import { useCallback, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
@@ -41,14 +41,12 @@ import styles from './PrimeTrainingList.module.css';
 import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
 import { splitStringIntoArray } from '../../../utils/catalog';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
-import {
-  ADD_ICON,
-  DOWNLOAD_ICON_WITHOUT_CIRCLE,
-  REMOVE_ICON,
-  ALTERNATE_COMPLETION_ICON,
-  STANDARD_COMPLETION_ICON,
-} from '../../../utils/inline_svg';
 import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
+import { ADD_ICON } from '../../../utils/icons/AddIcon';
+import { DOWNLOAD_ICON_WITHOUT_CIRCLE } from '../../../utils/icons/DownloadIconWithoutCircle';
+import { REMOVE_ICON } from '../../../utils/icons/RemoveIcon';
+import { ALTERNATE_COMPLETION_ICON } from '../../../utils/icons/AlternateCompletionIcon';
+import { STANDARD_COMPLETION_ICON } from '../../../utils/icons/StandardCompletionIcon';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { useAlert } from '../../../common/Alert/useAlert';
@@ -219,7 +217,7 @@ const PrimeTrainingList: React.FC<{
     if (isStandardCompleted) {
       return (
         <div className={styles.completionStatus} title={GetTranslation('text.completed', true)}>
-          {STANDARD_COMPLETION_ICON()}
+          {<STANDARD_COMPLETION_ICON />}
         </div>
       );
     } else if (isAlternateCompleted) {
@@ -228,7 +226,7 @@ const PrimeTrainingList: React.FC<{
           className={styles.completionStatus}
           title={GetTranslation('text.completedViaAlternate', true)}
         >
-          {ALTERNATE_COMPLETION_ICON()}
+          {<ALTERNATE_COMPLETION_ICON />}
         </div>
       );
     }
@@ -460,14 +458,14 @@ const PrimeTrainingList: React.FC<{
     const addRemoveLinkHtml = enrollment ? (
       <div className={styles.dueDateContainer}>
         <button className={styles.iconActionButton} onClick={unenroll}>
-          {REMOVE_ICON()}
+          {<REMOVE_ICON />}
           <span className={styles.iconActionButtonLabel}>{removeLabel}</span>
         </button>
       </div>
     ) : (
       <div className={styles.dueDateContainer}>
         <button className={styles.iconActionButton} onClick={addToMyListClickHandler}>
-          {ADD_ICON()}
+          {<ADD_ICON />}
           <span className={styles.iconActionButtonLabel}>{addLabel}</span>
         </button>
       </div>
@@ -476,7 +474,7 @@ const PrimeTrainingList: React.FC<{
     const downlodLinkHtml = showDownloadButtonForJobAid ? (
       <div className={`${styles.progressContainer} ${styles.block}`}>
         <button className={styles.iconActionButton} onClick={downloadClickHandler}>
-          {DOWNLOAD_ICON_WITHOUT_CIRCLE()}
+          {<DOWNLOAD_ICON_WITHOUT_CIRCLE />}
           <span className={styles.iconActionButtonLabel}>{downloadLabel}</span>
         </button>
       </div>

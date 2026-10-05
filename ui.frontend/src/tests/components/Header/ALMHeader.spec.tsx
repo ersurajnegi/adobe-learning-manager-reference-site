@@ -21,10 +21,8 @@ jest.mock('@utils/catalog', () => ({
   getSearchOrCatalog: () => 'catalog',
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  SEARCH_ICON: () => null,
-  CROSS_ICON: () => null,
-}));
+jest.mock('../../../almLib/utils/icons/SearchIcon', () => ({ SEARCH_ICON: () => null }));
+jest.mock('../../../almLib/utils/icons/CrossIcon', () => ({ CROSS_ICON: () => null }));
 
 jest.mock('@utils/global', () => ({
   getALMObject: jest.fn(),

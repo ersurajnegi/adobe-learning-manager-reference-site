@@ -1,0 +1,216 @@
+{
+  "//": "Team submissions (M47) branch rows for PrimeModuleItem, added by almAI review comment on PR #2709: 'None of the new team-activity branching in this file (submission-state variants, showFileSubmission gating, evaluation/rubric dialog visibility) has any test coverage'. All were UNCOVERED (0 of the 38 changed/added symbols named by any test). Closed via the fixing-react-test-gaps skill, one new describe block per named gap in PrimeModuleItem.spec.tsx; all now FIXED and mutation-validated. UPDATE (2026-09-25): 2 claims removed as obsolete after a real design change (reviewerApprovalEnabled-gated label -> split 'Evaluated'/'(Submission approved|rejected)' labels, plus a new COMPLETED state) rewrote the exact code patterns they targeted; the underlying risk is re-covered by 4 new claims added for the same session.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "evaluation-result-date-epoch-seconds-not-ms",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "new Date(result.submissionDate * 1000)",
+      "replace": "new Date(result.submissionDate)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Real bug found via live QE testing (not the original almAI audit): submissionDate/reviewDate are epoch SECONDS (backend UInteger DB columns can't hold ms-scale values), but the code was doing new Date(ms) directly, rendering 'Jan 21, 1970'. The pre-existing test's own fixture (13-digit ms-scale numbers) masked this bug and had to be corrected to realistic 10-digit seconds values with an exact-ISO-string assertion to catch it."
+    },
+    {
+      "id": "hide-team-submission-or-vs-and",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const hideTeamSubmission = isTeamActivity && (isPartOfParentLO || isNotAssignedToTeam);",
+      "replace": "const hideTeamSubmission = isTeamActivity && (isPartOfParentLO && isNotAssignedToTeam);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: hideTeamSubmission gating \u2014 was UNCOVERED. Closed by 'notAssignedToTeam_showsTeamActivityLabelButHidesSubmissionUi' (isPartOfParentLO=false, isNotAssignedToTeam=true); flipping || to && makes hideTeamSubmission false, so the upload button wrongly reappears."
+    },
+    {
+      "id": "is-not-assigned-to-team-derivation",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const isNotAssignedToTeam = !(trainingInstance as any)?.team;",
+      "replace": "const isNotAssignedToTeam = !!(trainingInstance as any)?.team;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: isNotAssignedToTeam real-data derivation \u2014 was UNCOVERED. Closed by 'pendingSubmission_assignedToTeam_showsNoSubmissionsLabelAndUploadButton' (trainingInstance.team present); dropping the negation inverts assigned/unassigned, wrongly hiding the submission UI for an assigned learner."
+    },
+    {
+      "id": "pending-approval-team-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "GetTranslation('alm.overview.team.reviewPending', true)",
+      "replace": "GetTranslation('alm.overview.team.reviewPendingWrong', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: PENDING_APPROVAL team-activity label \u2014 was UNCOVERED. Closed by 'pendingApproval_showsReviewPendingAndViewChangeSubmissionLink' (exact-string assertion on the translation key)."
+    },
+    {
+      "id": "enable-grade-scoring-maxscore-not-score",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const enableGradeScoring = (loResourceGrade?.maxScore ?? 0) > 0;",
+      "replace": "const enableGradeScoring = (loResourceGrade?.score ?? 0) > 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "reviewerApprovalRequired/hasQuiz are never exposed by public-api (@AcapJsonApiIgnore) \u2014 this session replaced the old ?evalVariant= dev-preview fallback with a real derivation. enableGradeScoring must key off maxScore (an author-configured field, 0 only when scoring is off), not score (the learner's raw grade, which can legitimately be 0 while scoring is on). Closed by 'loResourceGradeMaxScorePositive_showsScoringSectionUsingMaxScoreNotScore' (score=0, maxScore=100 -> still shown) and 'loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroScore' (score=67, maxScore=0 -> hidden); swapping the field wrongly flips both."
+    },
+    {
+      "id": "enable-grade-scoring-maxscore-threshold",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const enableGradeScoring = (loResourceGrade?.maxScore ?? 0) > 0;",
+      "replace": "const enableGradeScoring = (loResourceGrade?.maxScore ?? 0) >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Same field, boundary check: >= 0 is always true, which would show the scoring section even when maxScore is genuinely 0 (scoring disabled / never graded). Closed by 'loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroScore' asserting the section is absent when maxScore is 0."
+    },
+    {
+      "id": "rejected-comments-link-always-shown",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "{isTeamActivity ? (\n              // Rejected submissions aren't rubric-scored \u2014 outcome is comments only.\n              <>",
+      "replace": "{false ? (\n              // Rejected submissions aren't rubric-scored \u2014 outcome is comments only.\n              <>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "This session removed a `?comments=0` dev-preview gate that inconsistently hid the REJECTED row's 'Comments' link (the identical APPROVED row's link was never gated) \u2014 the dialog itself already has a real, data-driven 'no comments' placeholder, so the link should always be reachable. Closed by 'rejected_showsRejectedLabelAndCommentsLink' asserting the link is present; hiding the branch entirely removes it."
+    },
+    {
+      "id": "additional-remarks-real-passthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "additionalRemarks: result.remarks,",
+      "replace": "additionalRemarks: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Previously masked by a `?comments=0` dev-preview override that forced this to undefined for QA testing. Closed by 'resultRemarksPresent_showsRealRemarksNotPlaceholder' (real remarks='Nice job' must render, not the noComments placeholder); hardcoding undefined wrongly shows the placeholder even when the instructor left real remarks."
+    },
+    {
+      "id": "enable-evaluation-plan-derivation",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const enableEvaluationPlan = !!loResource.rubric;",
+      "replace": "const enableEvaluationPlan = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: enableEvaluationPlan (whether a rubric is attached at all) \u2014 was UNCOVERED. Closed by 'noRubricAttached_hidesEvaluationPlanLink'; hardcoding true wrongly shows the '(Evaluation plan)' link on a module with no rubric."
+    },
+    {
+      "id": "can-view-evaluation-plan-drops-visibility-flag",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;",
+      "replace": "const canViewEvaluationPlan = enableEvaluationPlan;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: canViewEvaluationPlan's canLearnerSeeEvaluationPlan term \u2014 was UNCOVERED. Closed by 'rubricAttachedButLearnerCannotSeePlan_hidesLinkDespiteRubric' (rubric present, canLearnerSeeEvaluationPlan=false); dropping the term wrongly shows the link even when the author disabled plan visibility."
+    },
+    {
+      "id": "get-rubric-assessment-call-args",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "getRubricAssessment(training.id, loResource.id, contentLocale.replace('-', '_'))",
+      "replace": "getRubricAssessment(loResource.id, loResource.id, contentLocale.replace('-', '_'))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: handleEvaluationPlan's getRubricAssessment fetch \u2014 was UNCOVERED (no test named handleEvaluationPlan at all). Closed by 'rubricAttachedAndVisible_clickingLinkFetchesAndRendersRubricQuestions' which asserts the exact (trainingId, loResourceId, locale) args; swapping trainingId for loResourceId breaks the toHaveBeenCalledWith assertion."
+    },
+    {
+      "id": "map-evaluation-result-submitted-by",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "submittedBy: result.submittedBy ?? '',",
+      "replace": "submittedBy: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: mapToEvaluationResultViewModel's real-data mapping \u2014 was UNCOVERED (0 tests named any of the new dialogs). Closed by 'click_fetchesWithLoResourceGradeIdAndLocale_rendersRealSubmittedBy', which asserts the real 'Jane Doe' fixture value renders in the dialog after the fetch resolves."
+    },
+    {
+      "id": "evaluation-result-loading-vs-error-ternary",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "isLoadingEvaluationResult ? 'alm.loading.label' : 'alm.error.message',",
+      "replace": "!isLoadingEvaluationResult ? 'alm.loading.label' : 'alm.error.message',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: evaluation-result loading/error dialog shell \u2014 was UNCOVERED (0 tests reached the new dialogs at all). Closed by 'whileFetchPending_showsLoadingState' (getEvaluationResult never resolves, isLoadingEvaluationResult stays true); inverting the ternary shows the error text instead of the loading text while a fetch is genuinely in flight."
+    },
+    {
+      "id": "completed-team-vs-individual-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "        if (!isTeamActivity) {\n          return (\n            <>\n              <span\n                className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}",
+      "replace": "        if (isTeamActivity) {\n          return (\n            <>\n              <span\n                className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "New COMPLETED state (public-api returns it when reviewerApprovalRequired=false and the module is evaluated) was previously unhandled entirely, silently falling into PENDING_SUBMISSION's default rendering. Closed by 'completed_individualSubmission_fallsBackToPendingLabelUnchanged' (individual submission must show the unchanged 'Submission Pending' fallback) and 'completed_reviewerApprovalNotRequired_showsPlainEvaluatedLabelWithoutColoredSuffix' (team activity must show the new plain 'Evaluated' UI); flipping the guard swaps which branch each gets."
+    },
+    {
+      "id": "completed-evaluated-label-automationid",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "                data-automationid={`${name}-submission-evaluated`}\n              >\n                {GetTranslation('alm.overview.team.evaluated', true)}",
+      "replace": "                data-automationid={`${name}-submission-evaluated`}\n              >\n                {GetTranslation('alm.overview.team.evaluatedWrong', true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Closed by 'completed_reviewerApprovalNotRequired_showsPlainEvaluatedLabelWithoutColoredSuffix' asserting the exact translation key on the COMPLETED state's plain label."
+    },
+    {
+      "id": "approved-inline-suffix-always-rendered",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "                  <span className={styles.fileEvaluatedLabel}>\n                    {GetTranslation('alm.overview.team.evaluated', true)}\n                  </span>{' '}\n                  <span className={styles.fileApproved}>\n                    {GetTranslation('alm.overview.team.submissionApprovedInline', true)}\n                  </span>",
+      "replace": "                  <span className={styles.fileEvaluatedLabel}>\n                    {GetTranslation('alm.overview.team.evaluated', true)}\n                  </span>{' '}\n                  <span className={styles.fileApproved}>\n                    {GetTranslation('alm.overview.team.submissionRejectedInline', true)}\n                  </span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Closed by 'approved_showsEvaluatedAndApprovedInlineLabelAndEvaluationOutcomeLink' asserting the exact 'submissionApprovedInline' key renders for APPROVED; swapping to the rejected key wrongly shows 'Submission rejected' text on an approved row."
+    },
+    {
+      "id": "rejected-evaluated-plus-inline-structure",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "                  <span className={styles.fileEvaluatedLabel}>\n                    {GetTranslation('alm.overview.team.evaluated', true)}\n                  </span>{' '}\n                  <span className={styles.fileRejected}>\n                    {GetTranslation('alm.overview.team.submissionRejectedInline', true)}\n                  </span>",
+      "replace": "                  <span className={styles.fileEvaluatedLabel}>\n                    {GetTranslation('alm.overview.team.evaluated', true)}\n                  </span>{' '}\n                  <span className={styles.fileRejected}>\n                    {GetTranslation('alm.overview.team.submissionApprovedInline', true)}\n                  </span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Closed by 'rejected_showsEvaluatedAndRejectedInlineLabelAndCommentsLink' asserting the exact 'submissionRejectedInline' key renders for REJECTED; swapping to the approved key wrongly shows 'Submission approved' text on a rejected row."
+    },
+    {
+      "id": "evaluation-result-loading-dialog-focus-trap-ref",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "            ref={evaluationResultLoadingDialogRef}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "almAI 2nd accessibility review (advisory): the loading/error variant of the evaluation-result dialog had no Escape/focus-trap handling. Closed by wiring useFocusTrap and attaching evaluationResultLoadingDialogRef to the dialog root; 'whileFetchPending_showsLoadingState' now also asserts Escape closes it. Dropping the ref means the hook's keydown listener is never attached to the DOM node, so Escape does nothing."
+    },
+    {
+      "id": "submission-details-dialog-focus-trap-ref",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "          ref={submissionDialogRef}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "almAI 2nd accessibility review (advisory): the submission-details (View/Change Submission) inline dialog had no Escape/focus-trap handling. Closed by wiring useFocusTrap and attaching submissionDialogRef to the dialog root; 'pendingApproval_viewChangeSubmissionClicked_escapeKeyPressed_closesSubmissionDialog' asserts Escape closes it. Dropping the ref means Escape does nothing."
+    },
+    {
+      "id": "evaluation-plan-dialog-focus-trap-ref",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "          ref={evaluationPlanDialogRef}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "almAI 2nd accessibility review (advisory): the evaluation-plan (rubric) inline dialog had no Escape/focus-trap handling. Closed by wiring useFocusTrap and attaching evaluationPlanDialogRef to the dialog root; 'rubricAttachedAndVisible_escapeKeyPressed_closesEvaluationPlanDialog' asserts Escape closes it. Dropping the ref means Escape does nothing."
+    },
+    {
+      "id": "evaluation-result-dialog-standalone-focus-trap-ref",
+      "file": "src/almLib/components/TrainingOverview/PrimeEvaluationResultDialog/PrimeEvaluationResultDialog.tsx",
+      "find": "        ref={dialogRef}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "almAI 2nd accessibility review (advisory): the standalone PrimeEvaluationResultDialog (the resolved-result variant) had no Escape/focus-trap handling. Closed by wiring useFocusTrap<HTMLDivElement>({isOpen: true, onClose}) since it's only ever mounted while open, with the returned ref attached to its dialog root; PrimeModuleItem's 'rendered_escapeKeyPressed_closesEvaluationResultDialog' asserts Escape closes it. Dropping the ref means Escape does nothing."
+    }
+  ]
+}

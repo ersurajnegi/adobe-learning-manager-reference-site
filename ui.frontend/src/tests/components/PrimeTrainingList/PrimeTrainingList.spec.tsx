@@ -81,11 +81,19 @@ jest.mock('@components/Common/ALMEffectivenessDialog', () => ({
     </div>
   ),
 }));
-jest.mock('@utils/inline_svg', () => ({
+jest.mock('@utils/icons/AddIcon', () => ({
   ADD_ICON: () => <svg data-testid="add-icon" />,
+}));
+jest.mock('@utils/icons/RemoveIcon', () => ({
   REMOVE_ICON: () => <svg data-testid="remove-icon" />,
+}));
+jest.mock('@utils/icons/DownloadIconWithoutCircle', () => ({
   DOWNLOAD_ICON_WITHOUT_CIRCLE: () => <svg data-testid="download-icon" />,
+}));
+jest.mock('@utils/icons/AlternateCompletionIcon', () => ({
   ALTERNATE_COMPLETION_ICON: () => <svg data-testid="alternate-completion-icon" />,
+}));
+jest.mock('@utils/icons/StandardCompletionIcon', () => ({
   STANDARD_COMPLETION_ICON: () => <svg data-testid="standard-completion-icon" />,
 }));
 jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({

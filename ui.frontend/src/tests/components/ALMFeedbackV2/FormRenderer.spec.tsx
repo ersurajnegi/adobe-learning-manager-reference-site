@@ -40,21 +40,36 @@ jest.mock('@components/ALMFeedbackV2/components/ALMQuestionRenderer', () => ({
   ),
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/provider', () => ({
   Provider: ({ children, locale, theme }: any) => (
     <div data-testid="provider" data-locale={locale} data-theme={theme}>
       {children}
     </div>
   ),
+}));
+
+jest.mock('@react-spectrum/form', () => ({
   Form: ({ children, onSubmit }: any) => (
     <form data-testid="form" onSubmit={onSubmit}>
       {children}
     </form>
   ),
+}));
+
+jest.mock('@react-spectrum/divider', () => ({
   Divider: () => <hr data-testid="divider" />,
+}));
+
+jest.mock('@react-spectrum/layout', () => ({
   Flex: ({ children }: any) => <div>{children}</div>,
-  darkTheme: 'dark-theme',
-  lightTheme: 'light-theme',
+}));
+
+jest.mock('@react-spectrum/theme-dark', () => ({
+  theme: 'dark-theme',
+}));
+
+jest.mock('@react-spectrum/theme-light', () => ({
+  theme: 'light-theme',
 }));
 
 const q1: TextQuestion = { id: 'q1', type: QuestionType.TEXT, questionText: 'What did you think?', translations: {}, required: true, maxLength: 500 };

@@ -31,15 +31,21 @@ import {
 } from '../../../utils/translationService';
 import React from 'react';
 import { useCompliance } from '../../../hooks/compliance';
-import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/inline_svg';
+
+import { EMPTY_STATE_CARD } from '../../../utils/icons/EmptyStateCard';
+import { COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/icons/ComplianceMoreEnrollments';
 import {
   getDonutDimensions,
   GetFormattedDateForCompliance,
   getIsCustomPage,
 } from '../../../utils/widgets/utils';
 import { GetTileColor, GetTileImageFromId } from '../../../utils/themes';
-import { Divider, Item, Picker, StatusLight } from '@adobe/react-spectrum';
-import { getALMObject } from '../../../utils/global';
+import { Divider } from '@react-spectrum/divider';
+import { Item } from '@react-stately/collections';
+import { Picker } from '@react-spectrum/picker';
+import { StatusLight } from '@react-spectrum/statuslight';
+import { getALMConfig, getALMObject } from '../../../utils/global';
+import { getLocalizedData } from '../../../utils/hooks';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/useWidgetLayout';
@@ -90,6 +96,7 @@ const ALMCompliance = (props: any) => {
     selectedComplianceValueId,
     reloadDonutForNewCategory,
     totalEnrollmentCount,
+    showInstanceName,
   } = useCompliance(isComplianceLabelEnabled, complianceLabelDefaultValueId);
 
   const { locale } = useIntl();
@@ -269,7 +276,7 @@ const ALMCompliance = (props: any) => {
         data-automationid="compliance-empty-state"
         key="compliance-empty-state"
       >
-        <div>{EMPTY_STATE_CARD()}</div>
+        <div>{<EMPTY_STATE_CARD />}</div>
         <div className={styles.emptyBodyText}>{emptyMessage}</div>
       </div>
     );
@@ -364,6 +371,12 @@ const ALMCompliance = (props: any) => {
         true
       )} : ${GetTranslation(`cpw.training.${enrollment.enrollmentSource}`, true)}`;
 
+      // Instance name shown on course cards only; localized via the shared locale helper.
+      const instanceName = showInstanceName(enrollment.learningObject.loType)
+        ? getLocalizedData(enrollment.loInstance?.localizedMetadata || [], getALMConfig().locale)
+            .name
+        : '';
+
       const deadlineCategory = getDeadlineCategory(enrollment.completionDeadline);
       const iconSvg = (
         <StatusLight
@@ -422,6 +435,19 @@ const ALMCompliance = (props: any) => {
                 {enrollment.learningObject.localizedMetadata[0].name}
               </button>
             </span>
+
+            {instanceName ? (
+              <span
+                className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
+                data-automationid={`instance-name-${index.toString()}`}
+              >
+                <span className="instanceName" title={instanceName}>
+                  {instanceName}
+                </span>
+              </span>
+            ) : (
+              ''
+            )}
 
             <span
               className={`${styles.overflowEllipsis} ${styles.courseDetails}`}
@@ -560,7 +586,7 @@ const ALMCompliance = (props: any) => {
 
     return (
       <div className={styles.moreEnrollments} data-automationid="view-more-enrollments">
-        <div className={styles.moreEnrollmentsIcon}>{COMPLIANCE_MORE_ENROLLMENTS()}</div>
+        <div className={styles.moreEnrollmentsIcon}>{<COMPLIANCE_MORE_ENROLLMENTS />}</div>
         <div
           className={styles.moreEnrollmentsText}
           data-automationid="compliance-more-enrollments-text"

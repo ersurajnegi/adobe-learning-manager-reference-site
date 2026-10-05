@@ -28,7 +28,7 @@ import {
 } from '../../utils/translationService';
 import { ENGLISH_LOCALE, INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import { useUserContext } from '../../contextProviders/userContextProvider';
-import { Text } from '@adobe/react-spectrum';
+import { Text } from '@react-spectrum/text';
 
 const DEFAULT_INCLUDE_LO_OVERVIEW =
   'enrollment,instances.enrollment, instances.loResources.resources,instances.loResources.checklistReviewedBy,subLOs.instances.loResources,skills.skillLevel.skill, instances.badge,supplementaryResources, skills.skillLevel.badge, instances.loResources.resources.room, enrollment.loInstance';

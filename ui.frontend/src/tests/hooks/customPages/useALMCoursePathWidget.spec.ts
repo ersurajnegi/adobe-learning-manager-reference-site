@@ -339,6 +339,73 @@ describe('useCoursePathWidget', () => {
       expect(callArgs[0]).toHaveProperty('sort', '-recommendationScore');
     });
 
+    it('should pass loTypes through to getCoursePathWidgetTrainings when configured', async () => {
+      const loTypesWidget = {
+        ...mockWidget,
+        attributes: {
+          ...mockWidget.attributes,
+          loTypes: ['course', 'learningProgram'],
+        },
+      };
+
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(loTypesWidget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
+      expect(callArgs[0]).toHaveProperty('loTypes', ['course', 'learningProgram']);
+    });
+
+    it('should omit loTypes from getCoursePathWidgetTrainings filters when not configured', async () => {
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
+      expect(callArgs[0]).toHaveProperty('loTypes', undefined);
+    });
+
+    it('should omit loTypes from getCoursePathWidgetTrainings filters when configured as an empty array', async () => {
+      const emptyLoTypesWidget = {
+        ...mockWidget,
+        attributes: {
+          ...mockWidget.attributes,
+          loTypes: [],
+        },
+      };
+
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(emptyLoTypesWidget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
+      expect(callArgs[0]).toHaveProperty('loTypes', undefined);
+    });
+
     it('should pass SKILLS source and sourceDetails through to getCoursePathWidgetTrainings', async () => {
       const skillsWidget = {
         ...mockWidget,
@@ -433,6 +500,78 @@ describe('useCoursePathWidget', () => {
 
       const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
       expect(callArgs[0].loIds).toEqual(['course:1', 'course:2']);
+    });
+
+    it.each([
+      [['course:1', 'course:2', 'course:3'], true],
+      [['course:1', 'course:2'], false],
+      [null, false],
+    ])(
+      'should tell calculatePaginationState whether selected loIds %j remain (%s)',
+      async (loIds, expected) => {
+        const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, loIds } };
+
+        mockGetPageLimitForWidget.mockReturnValue(2);
+        mockGetCoursePathWidgetTrainings.mockResolvedValue({
+          trainings: mockTrainings,
+          next: '',
+          meta: {},
+        });
+
+        const { result } = renderHook(() => useCoursePathWidget(widget as any));
+
+        await act(async () => {
+          await result.current.fetchMore();
+        });
+
+        expect(mockCalculatePaginationState.mock.calls[0][1]).toBe(expected);
+      }
+    );
+
+    it('should fetch the next loIds slice when pageLimit is below 10', async () => {
+      const loIds = Array.from({ length: 8 }, (_, i) => `course:${i + 1}`);
+      const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, loIds } };
+
+      mockGetPageLimitForWidget.mockReturnValue(5);
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(widget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      expect(mockGetCoursePathWidgetTrainings).toHaveBeenCalledTimes(2);
+      expect(mockGetCoursePathWidgetTrainings.mock.calls[1][0].loIds).toEqual(loIds.slice(5));
+    });
+
+    it('should not fetch an empty loIds slice once all selected ids are consumed', async () => {
+      const loIds = ['course:1', 'course:2', 'course:3', 'course:4'];
+      const widget = { ...mockWidget, attributes: { ...mockWidget.attributes, loIds } };
+
+      mockGetPageLimitForWidget.mockReturnValue(2);
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(widget as any));
+
+      for (let i = 0; i < 3; i++) {
+        await act(async () => {
+          await result.current.fetchMore();
+        });
+      }
+
+      expect(mockGetCoursePathWidgetTrainings).toHaveBeenCalledTimes(2);
     });
 
     it('should set fetchingData to true while fetching', async () => {

@@ -287,7 +287,11 @@ governing permissions and limitations under the License.
 .loDetail {
   display: flex;
   flex-wrap: nowrap;
-  height: 58px;
+  /* Size to content and never shrink (matches Figma "flex: none"), so an optional instance-name
+     line grows the card instead of being clipped/overlapped. Single-line cards keep ~58px. */
+  flex-shrink: 0;
+  min-height: 58px;
+  height: auto;
 }
 
 .loImageContainer {

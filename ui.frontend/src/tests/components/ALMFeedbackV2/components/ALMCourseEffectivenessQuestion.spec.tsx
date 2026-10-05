@@ -31,8 +31,8 @@ jest.mock('@react-spectrum/provider', () => ({
   useProvider: () => mockUseProvider(),
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
-  lightTheme: 'light-theme',
+jest.mock('@react-spectrum/theme-light', () => ({
+  theme: 'light-theme',
 }));
 
 jest.mock('@react-spectrum/layout', () => ({

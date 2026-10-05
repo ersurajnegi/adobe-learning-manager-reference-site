@@ -11,12 +11,15 @@ governing permissions and limitations under the License.
 */
 
 jest.mock('@utils/inline_svg', () => ({
-  FILE_UPLOAD_ICON: () => <div data-testid="icon-upload" />,
   FILE_UPLOAD_LOADING_ICON: () => <div data-testid="icon-loading" />,
   FILE_UPLOADED_IMAGE_ICON: () => <div data-testid="icon-image" />,
   FILE_UPLOADED_PDF_ICON: () => <div data-testid="icon-pdf" />,
   FILE_UPLOADED_DOC_ICON: () => <div data-testid="icon-doc" />,
   FILE_UPLOAD_GENERIC_FILE_TYPE_ICON: () => <div data-testid="icon-generic" />,
+}));
+
+jest.mock('@utils/icons/FileUploadIcon', () => ({
+  FILE_UPLOAD_ICON: () => <div data-testid="icon-upload" />,
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -109,7 +112,7 @@ jest.mock('react-aria-components', () => ({
   ),
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/checkbox', () => ({
   Checkbox: ({ isSelected, onChange, children }: any) => (
     <label>
       <input
@@ -120,6 +123,9 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </label>
   ),
+}));
+
+jest.mock('@react-spectrum/datepicker', () => ({
   // `validate` is called eagerly at render time with fixed representative values so tests
   // can assert on its return value the same way they already assert on data-min-value.
   DatePicker: ({ 'aria-label': ariaLabel, onChange, minValue, validate }: any) => (
@@ -172,7 +178,13 @@ jest.mock('@adobe/react-spectrum', () => ({
       />
     );
   },
+}));
+
+jest.mock('@react-stately/collections', () => ({
   Item: ({ children }: any) => <option value={children ?? ''}>{children}</option>,
+}));
+
+jest.mock('@react-spectrum/picker', () => ({
   Picker: ({ onSelectionChange, selectedKey, children, 'aria-label': ariaLabel }: any) => (
     <select
       aria-label={ariaLabel}
@@ -182,6 +194,9 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </select>
   ),
+}));
+
+jest.mock('@react-spectrum/radio', () => ({
   Radio: ({ value, children }: any) => <option value={value}>{children}</option>,
   RadioGroup: ({ onChange, value, 'aria-label': ariaLabel }: any) => (
     <select
@@ -194,6 +209,9 @@ jest.mock('@adobe/react-spectrum', () => ({
       <option value="both">both</option>
     </select>
   ),
+}));
+
+jest.mock('@react-spectrum/textfield', () => ({
   TextField: ({ onChange, value, 'aria-label': ariaLabel, inputMode, placeholder, label: labelProp }: any) => (
     <>
       {labelProp}

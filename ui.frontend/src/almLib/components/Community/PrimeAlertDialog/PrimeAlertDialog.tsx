@@ -9,7 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ActionButton, DialogTrigger, Provider, AlertDialog } from '@adobe/react-spectrum';
+import { ActionButton } from '@react-spectrum/button';
+import { AlertDialog, DialogTrigger } from '@react-spectrum/dialog';
+import { Provider } from '@react-spectrum/provider';
 import { useEffect, useRef } from 'react';
 import styles from './PrimeAlertDialog.module.css';
 import { getALMConfig, getModalColorScheme, getModalTheme, sendEvent } from '../../../utils/global';

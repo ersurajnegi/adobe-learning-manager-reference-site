@@ -11,10 +11,12 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import PrimeModuleItem from '@components/TrainingOverview/PrimeModuleItem/PrimeModuleItem';
+import { PrimeRubricAssessment, PrimeEvaluationResult } from '@models/PrimeModels';
 import { ELEARNING } from '@utils/constants';
 
 // Module-level mocks — all wrapped so resetMocks:true is neutralized via beforeEach restoration
@@ -52,6 +54,15 @@ jest.mock('@common/Alert/useConfirmationAlert', () => ({
 
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => mockUseUserContext(),
+}));
+
+// PrimeModuleItem now renders its inline team dialogs through ALMDialog, which reads
+// device type (for its default direction/animation) — mock it here the same way
+// ALMDialog's own spec file does, so importing it doesn't pull in the unrelated heavy
+// utils/catalog -> ESCustomHooks eager-instantiation chain during module resolution.
+jest.mock('@contextProviders/DeviceContextProvider', () => ({
+  useDeviceTypeContext: () => ({ isDesktop: true, isMobile: false, isTablet: false }),
+  DeviceTypeProvider: ({ children }: any) => <>{children}</>,
 }));
 
 jest.mock('@utils/hooks', () => ({
@@ -114,14 +125,15 @@ jest.mock('@utils/lo-utils', () => ({
 jest.mock('@utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn((s: number) => `${s}s`),
   GetFormattedDate: jest.fn((date: string) => date || '2024-01-01'),
+  GetFormattedDateDayFirst: jest.fn((date: string) => date || '2024-01-01'),
 }));
 
 jest.mock('@utils/timezoneUtils', () => ({
   formatTimeRangeWithTimezone: () => ({ timeRange: '10:00 AM - 11:00 AM', timezoneDisplay: 'PST' }),
   getUserTimezoneInfo: jest.fn(),
   getFormattedTimezoneDisplay: jest.fn(),
-  formatDateWithTimezone: (date: string) => date || '2024-01-01',
-  isSameDayInTimezone: () => true,
+  formatDateWithTimezone: jest.fn((date: string) => date || '2024-01-01'),
+  isSameDayInTimezone: jest.fn(() => true),
 }));
 
 jest.mock('../../../store/APIStore', () => ({
@@ -172,39 +184,36 @@ jest.mock('@spectrum-icons/workflow/Info', () => ({
 const makeInlineSvgMock = (testId: string) => () =>
   React.createElement('svg', { 'data-testid': testId });
 
-jest.mock('@utils/inline_svg', () => ({
-  CLASSROOM_SVG: makeInlineSvgMock('classroom-svg'),
-  VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg'),
-  SCORM_SVG: makeInlineSvgMock('scorm-svg'),
-  ACTIVITY_SVG: makeInlineSvgMock('activity-svg'),
-  ERROR_ICON_SVG: makeInlineSvgMock('error-icon'),
-  SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg'),
-  CALENDAR_SVG: makeInlineSvgMock('calendar-svg'),
-  CLOCK_SVG: makeInlineSvgMock('clock-svg'),
-  INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg'),
-  VENUE_SVG: makeInlineSvgMock('venue-svg'),
-  SEATS_SVG: makeInlineSvgMock('seats-svg'),
-  LINK_SVG: makeInlineSvgMock('link-svg'),
-  MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg'),
-  CREDIT_DURATION_SVG: makeInlineSvgMock('credit-duration-svg'),
-  TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg'),
-  NOTICE_ICON: makeInlineSvgMock('notice-icon'),
-  VIDEO_SVG: makeInlineSvgMock('video-svg'),
-  PDF_SVG: makeInlineSvgMock('pdf-svg'),
-  DOC_SVG: makeInlineSvgMock('doc-svg'),
-  PPT_SVG: makeInlineSvgMock('ppt-svg'),
-  XLS_SVG: makeInlineSvgMock('xls-svg'),
-  AUDIO_SVG: makeInlineSvgMock('audio-svg'),
-  CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg'),
-  PRESENTER_SVG: makeInlineSvgMock('presenter-svg'),
-  QUIZ_SVG: makeInlineSvgMock('quiz-svg'),
-  HTML_SVG: makeInlineSvgMock('html-svg'),
-  LTI_ICON: makeInlineSvgMock('lti-icon'),
-  MODULE_PASSED_ICON: makeInlineSvgMock('module-passed'),
-  MODULE_FAILED_ICON: makeInlineSvgMock('module-failed'),
-  MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress'),
-  VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon'),
-}));
+jest.mock('../../../almLib/utils/icons/ClassroomSvg', () => ({ CLASSROOM_SVG: makeInlineSvgMock('classroom-svg') }));
+jest.mock('../../../almLib/utils/icons/VirtualClassroomSvg', () => ({ VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg') }));
+jest.mock('../../../almLib/utils/icons/ScormSvg', () => ({ SCORM_SVG: makeInlineSvgMock('scorm-svg') }));
+jest.mock('../../../almLib/utils/icons/ActivitySvg', () => ({ ACTIVITY_SVG: makeInlineSvgMock('activity-svg') }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: makeInlineSvgMock('error-icon') }));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg') }));
+jest.mock('../../../almLib/utils/icons/CalendarSvg', () => ({ CALENDAR_SVG: makeInlineSvgMock('calendar-svg') }));
+jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({ CLOCK_SVG: makeInlineSvgMock('clock-svg') }));
+jest.mock('../../../almLib/utils/icons/InstructorSvg', () => ({ INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg') }));
+jest.mock('../../../almLib/utils/icons/VenueSvg', () => ({ VENUE_SVG: makeInlineSvgMock('venue-svg') }));
+jest.mock('../../../almLib/utils/icons/SeatsSvg', () => ({ SEATS_SVG: makeInlineSvgMock('seats-svg') }));
+jest.mock('../../../almLib/utils/icons/LinkSvg', () => ({ LINK_SVG: makeInlineSvgMock('link-svg') }));
+jest.mock('../../../almLib/utils/icons/MovieCameraSvg', () => ({ MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg') }));
+jest.mock('../../../almLib/utils/icons/TranscriptSvg', () => ({ TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg') }));
+jest.mock('../../../almLib/utils/icons/NoticeIcon', () => ({ NOTICE_ICON: makeInlineSvgMock('notice-icon') }));
+jest.mock('../../../almLib/utils/icons/VideoSvg', () => ({ VIDEO_SVG: makeInlineSvgMock('video-svg') }));
+jest.mock('../../../almLib/utils/icons/PdfSvg', () => ({ PDF_SVG: makeInlineSvgMock('pdf-svg') }));
+jest.mock('../../../almLib/utils/icons/DocSvg', () => ({ DOC_SVG: makeInlineSvgMock('doc-svg') }));
+jest.mock('../../../almLib/utils/icons/PptSvg', () => ({ PPT_SVG: makeInlineSvgMock('ppt-svg') }));
+jest.mock('../../../almLib/utils/icons/XlsSvg', () => ({ XLS_SVG: makeInlineSvgMock('xls-svg') }));
+jest.mock('../../../almLib/utils/icons/AudioSvg', () => ({ AUDIO_SVG: makeInlineSvgMock('audio-svg') }));
+jest.mock('../../../almLib/utils/icons/CaptivateSvg', () => ({ CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg') }));
+jest.mock('../../../almLib/utils/icons/PresenterSvg', () => ({ PRESENTER_SVG: makeInlineSvgMock('presenter-svg') }));
+jest.mock('../../../almLib/utils/icons/QuizSvg', () => ({ QUIZ_SVG: makeInlineSvgMock('quiz-svg') }));
+jest.mock('../../../almLib/utils/icons/HtmlSvg', () => ({ HTML_SVG: makeInlineSvgMock('html-svg') }));
+jest.mock('../../../almLib/utils/icons/LtiIcon', () => ({ LTI_ICON: makeInlineSvgMock('lti-icon') }));
+jest.mock('../../../almLib/utils/icons/ModulePassedIcon', () => ({ MODULE_PASSED_ICON: makeInlineSvgMock('module-passed') }));
+jest.mock('../../../almLib/utils/icons/ModuleFailedIcon', () => ({ MODULE_FAILED_ICON: makeInlineSvgMock('module-failed') }));
+jest.mock('../../../almLib/utils/icons/ModuleInProgress', () => ({ MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress') }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachModuleIcon', () => ({ VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon') }));
 
 jest.mock('@components/Common/ALMTooltip', () => ({
   ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
@@ -303,7 +312,9 @@ describe('PrimeModuleItem', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    mockGetTranslation.mockImplementation((key: string) => key);
+    mockGetTranslation.mockImplementation((key: string) =>
+      key === 'alm.overview.team.submittedByOn' ? '${name} on ${date}' : key
+    );
     mockGetPreferredLocalizedMetadata.mockReturnValue({
       name: 'Test Module',
       description: 'Test Description',
@@ -317,6 +328,15 @@ describe('PrimeModuleItem', () => {
     mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: false });
     mockGetEnrollment.mockReturnValue({ state: 'ACTIVE', loResourceGrades: [] });
     mockCheckIsEnrolled.mockReturnValue(true);
+    const timezoneUtils = require('@utils/timezoneUtils');
+    timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
+    timezoneUtils.formatDateWithTimezone.mockImplementation((date: string) => date || '2024-01-01');
+    require('@utils/dateTime').GetFormattedDate.mockImplementation(
+      (date: string) => date || '2024-01-01'
+    );
+    require('@utils/dateTime').GetFormattedDateDayFirst.mockImplementation(
+      (date: string) => date || '2024-01-01'
+    );
     mockGetEnrolledInstancesCount.mockReturnValue(1);
     mockArePrereqsEnforcedAndCompleted.mockReturnValue(true);
     mockShouldResetAttempt.mockReturnValue(false);
@@ -368,6 +388,16 @@ describe('PrimeModuleItem', () => {
     });
 
     it('elearningContentType_showsScormIcon', () => {
+      renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+      expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();
+    });
+
+    it('unmappedContentType_fallsBackToScormIconAndTitle', () => {
+      // contentType not present in moduleIconMap -> optional chaining yields undefined,
+      // exercising the `?? <SCORM_SVG />` / `?? 'alm.text.scorm12'` fallback branches.
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'UnknownType' });
+
       renderWithIntl(<PrimeModuleItem {...defaultProps} />);
 
       expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();
@@ -572,6 +602,175 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('resourceClickHandler — isParentFlexLP / LP-unenrolled formula', () => {
+    // isNotEnrolled = isCourse ? !isEnrolled : (!isParentFlexLP && !isRootLOEnrolled).
+    // Every other test in this file leaves isParentFlexLP at its default (false), so the
+    // LP-specific formula was never distinguished from the course formula (!isEnrolled) —
+    // with isEnrolled defaulting true, both formulas happened to agree in every prior case.
+    it('partOfLP_rootNotEnrolled_notFlexLP_enrollOnModuleClickCalled', () => {
+      // isEnrolled (checkIsEnrolled) stays true by default — deliberately irrelevant here,
+      // since isCourse=false means the LP formula, not !isEnrolled, decides isNotEnrolled.
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isRootLOEnrolled={false}
+          isParentFlexLP={false}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'resource-1',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: false,
+        skipPlayerLaunch: false,
+      });
+    });
+
+    it('partOfLP_rootNotEnrolled_isFlexLP_enrollOnModuleClickNotCalled', () => {
+      // Same isRootLOEnrolled=false as above, but isParentFlexLP=true now flips
+      // isNotEnrolled back to false — enrollment must not be triggered.
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isRootLOEnrolled={false}
+          isParentFlexLP={true}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Module action inert state (aria-disabled) — classroom/VC modules', () => {
+    const passedGrade = {
+      id: 'resource-1_grade',
+      hasPassed: true,
+      completed: true,
+      dateStarted: '2024-01-01',
+    };
+    const renderVC = (props = {}) =>
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, resourceType: 'Virtual Classroom' }}
+          {...props}
+        />
+      );
+
+    it('enrolledCompletedPassedVC_isAnnouncedUnavailable_clickIsNoOp', () => {
+      // Completed+passed classroom/VC has no further action → announced unavailable
+      // via aria-disabled. Handlers stay attached (no focusable dead control), but
+      // itemClickHandler is a genuine no-op for classroom/VC, so click/Enter launch
+      // nothing (WCAG 4.1.2, CPRIME-104856).
+      mockGetALMConfig.mockReturnValue({ handleLinkedInContentExternally: false, guest: false });
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+      const launchPlayerHandler = jest.fn();
+
+      const { container } = renderVC({ launchPlayerHandler });
+      const header = container.querySelector('[data-test="resource-1"]')!;
+
+      expect(header).toHaveAttribute('aria-disabled', 'true');
+      userEvent.click(header);
+      fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('submissionEnabledCompletedPassedVC_isNotInert', () => {
+      // A completed+passed VC that still exposes a live file-submission control is
+      // NOT actionless, so it must not be marked inert — otherwise the operable
+      // Upload/Change control sits under a disabled/greyed affordance (WCAG 4.1.2).
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          submissionEnabled: true,
+        },
+      });
+
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('notEnrolledVC_isNotInert', () => {
+      // Enrollment branch: not enrolled => not inert.
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue({ state: 'ACTIVE', loResourceGrades: [] });
+
+      const { container } = renderVC();
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+
+    it('canPlayButNotCompletedVC_isNotInert_clickStillShowsLockedAlert', () => {
+      // Narrowing (dropped `|| canPlay`): a playable-but-not-completed module is
+      // NOT inert, so its handler stays live and the locked-attempt alert fires.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1_grade', hasPassed: false, completed: false, dateStarted: '2024-01-01' },
+        ],
+      });
+      mockIsReattemptAllowed.mockReturnValue(false);
+      mockIsRevisitAllowed.mockReturnValue(false);
+
+      const { container } = renderVC({
+        canPlay: true,
+        loResource: {
+          ...mockLoResource,
+          resourceType: 'Virtual Classroom',
+          multipleAttemptEnabled: true,
+          multipleAttempt: true,
+          learnerAttemptInfo: { attemptsFinishedCount: 1 },
+        },
+      });
+      const header = container.querySelector('[data-test="resource-1"]')!;
+
+      expect(header).not.toHaveAttribute('aria-disabled', 'true');
+      userEvent.click(header);
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.mqa.module.locked.message',
+        expect.anything()
+      );
+    });
+
+    it('elearningCompletedPassed_isNotInert', () => {
+      // Type gate: non-classroom/VC modules have an in-app player, never inert.
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({ state: 'COMPLETED', loResourceGrades: [passedGrade] });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource }} />
+      );
+      expect(container.querySelector('[data-test="resource-1"]')).not.toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
+    });
+  });
+
   describe('resourceClickHandler', () => {
     it('guestMode_navigateToLoggedInLOCalled_launchPlayerNotCalled', () => {
       mockGetALMConfig.mockReturnValue({ guest: true });
@@ -579,6 +778,56 @@ describe('PrimeModuleItem', () => {
 
       renderWithIntl(
         <PrimeModuleItem {...defaultProps} launchPlayerHandler={launchPlayerHandler} />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockNavigateToLoggedInLO).toHaveBeenCalledTimes(1);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('guestMode_NLModulePreviewable_navigatesToModulePage_standaloneCourse', () => {
+      const mockNavigateToModulePage = jest.fn();
+      mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn(() => false),
+        navigateToModulePage: mockNavigateToModulePage,
+      });
+      mockCheckIsEnrolled.mockReturnValue(false);
+      const launchPlayerHandler = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          canPlay={true}
+          isNLModulePreviewable={true}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockNavigateToModulePage).toHaveBeenCalledWith(
+        mockTraining.id,
+        mockLoResource.id,
+        undefined,
+        undefined
+      );
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled();
+    });
+
+    it('guestMode_NLModuleNotPreviewable_navigateToLoggedInLOCalled', () => {
+      mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: jest.fn(() => false) });
+      mockCheckIsEnrolled.mockReturnValue(false);
+      const launchPlayerHandler = jest.fn();
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          canPlay={false}
+          isNLModulePreviewable={false}
+          launchPlayerHandler={launchPlayerHandler}
+        />
       );
       userEvent.click(screen.getByRole('button'));
 
@@ -803,6 +1052,56 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Submission Approved')).toBeInTheDocument();
     });
 
+    it('completed_individualSubmission_fallsBackToPendingLabelUnchanged', () => {
+      // Individual (non-team) submissions have no dedicated COMPLETED UI yet — must fall
+      // back to the same rendering as PENDING_SUBMISSION, unchanged from before this state
+      // existed in the switch.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'COMPLETED' }}
+        />
+      );
+
+      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+    });
+
+    it('getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/1234567890123456789.pdf',
+          }}
+        />
+      );
+
+      // fileNameWithExtension = "1234567890123456789.pdf" (23 chars, >15) so it
+      // truncates: first 15 chars of the name + "..." + (last-name-char + extension).
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
+      ).toBe('123456789012345...9.pdf');
+    });
+
+    it('getSubmissionFileName_15CharsOrFewer_returnsFileNameUnchanged', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/short.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
+      ).toBe('short.pdf');
+    });
+
     it('submissionPending_showsPendingLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
@@ -812,6 +1111,87 @@ describe('PrimeModuleItem', () => {
       );
 
       expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+    });
+
+    it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
+      // resetMocks:true wipes the jest.mock(...) factory's inline mockResolvedValue
+      // before every test, so restore it here rather than relying on the module default.
+      const uploadUtils = require('@utils/uploadUtils');
+      uploadUtils.getUploadInfo.mockResolvedValue({});
+      uploadUtils.uploadFile.mockResolvedValue('https://example.com/file.pdf');
+      const updateFileSubmissionUrl = jest.fn(
+        (
+          _fileUrl: string,
+          _loId: string,
+          _instanceId: string,
+          _resourceId: string,
+          onSubmissionState?: (state: string) => void
+        ) => {
+          onSubmissionState?.('PENDING_APPROVAL');
+          return Promise.resolve('https://example.com/file.pdf');
+        }
+      );
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+          updateFileSubmissionUrl={updateFileSubmissionUrl}
+        />
+      );
+
+      const input = document.querySelector(
+        '[data-automationid="Test Module-upload-file-input"]'
+      ) as HTMLInputElement;
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' });
+      // jsdom's fireEvent doesn't build a real FileList (with .item()) from
+      // `target: { files: [...] }` — the component reads files via .item(0), so
+      // stub a minimal FileList-shaped object instead.
+      Object.defineProperty(input, 'files', {
+        value: { 0: file, length: 1, item: () => file },
+      });
+
+      await act(async () => {
+        fireEvent.change(input);
+      });
+
+      expect(updateFileSubmissionUrl).toHaveBeenCalledWith(
+        'https://example.com/file.pdf',
+        'training-1',
+        'instance-1',
+        'resource-1',
+        expect.any(Function)
+      );
+      // setSubmissionState('PENDING_APPROVAL') should now drive the status label.
+      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+    });
+
+    it('fileSelected_updateFileSubmissionUrlReturnsEmpty_leavesStatePending', async () => {
+      const updateFileSubmissionUrl = jest.fn().mockResolvedValue('');
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+          updateFileSubmissionUrl={updateFileSubmissionUrl}
+        />
+      );
+
+      const input = document.querySelector(
+        '[data-automationid="Test Module-upload-file-input"]'
+      ) as HTMLInputElement;
+      const file = new File(['content'], 'report.pdf', { type: 'application/pdf' });
+      // jsdom's fireEvent doesn't build a real FileList (with .item()) from
+      // `target: { files: [...] }` — the component reads files via .item(0), so
+      // stub a minimal FileList-shaped object instead.
+      Object.defineProperty(input, 'files', {
+        value: { 0: file, length: 1, item: () => file },
+      });
+
+      await act(async () => {
+        fireEvent.change(input);
+      });
+
+      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
     });
   });
 
@@ -1034,6 +1414,33 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Unlimited')).toBeInTheDocument();
     });
 
+    it('multipleAttempt_hasQuiz_infinite_startedWithAttemptInfo_showsReattemptButtonViaShowReattemptButton', () => {
+      // attemptDescription's `infiniteAttempts && dateStarted` branch takes a further
+      // ternary on loResource.learnerAttemptInfo: truthy -> showReattemptButton(), falsy ->
+      // displayNoLimitAttempt(). Every other infinite-attempt test above leaves dateStarted
+      // unset, so it never reaches this branch at all — showReattemptButton() was fully
+      // dead code as far as this suite could tell.
+      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...multipleAttemptLoResource({ infiniteAttempts: true }),
+            learnerAttemptInfo: { attemptsFinishedCount: 1, currentAttemptNumber: 1 },
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.mqa.reattempt')).toBeInTheDocument();
+    });
+
     it('multipleAttempt_hasQuiz_gradePassed_stopOnComplete_showsModuleCompletedText', () => {
       mockGetTranslation.mockImplementation((key: string) => {
         if (key === 'alm.mqa.moduleCompletes') return 'Module Completed';
@@ -1129,6 +1536,78 @@ describe('PrimeModuleItem', () => {
 
       expect(mockAlmAlert).not.toHaveBeenCalled();
       expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('calculateAttemptsLeft / attemptDescription — attempts-exhausted branches', () => {
+    const baseAttemptLoResource = (overrides: any) => {
+      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
+      });
+      return {
+        ...mockLoResource,
+        multipleAttemptEnabled: true,
+        hasContentDrivenAttemptTracking: false,
+        ...overrides,
+      };
+    };
+
+    it('PLAYER_CLOSE criteria with attempts over the max → 1 attempt left, reattempt button shown (not locked out)', () => {
+      // remainingCount = maxAttemptCount(2) - currentAttemptNumber(5) = -3 (< 0), so
+      // calculateAttemptsLeft falls through to the PLAYER_CLOSE branch and returns 1
+      // (not the final `return 0` fallback) — the branch the audit named as UNCOVERED.
+      const loResource = baseAttemptLoResource({
+        multipleAttempt: {
+          maxAttemptCount: 2,
+          infiniteAttempts: false,
+          attemptEndCriteria: 'PLAYER_CLOSE',
+          stopAttemptOnSuccessfulComplete: false,
+          attemptDuration: 0,
+        },
+        learnerAttemptInfo: {
+          attemptsFinishedCount: 0,
+          currentAttemptNumber: 5,
+          currentAttemptStartTime: '2024-01-01T09:00:00Z',
+          currentAttemptEndTime: '2024-01-01T10:00:00Z',
+        },
+      });
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={loResource} />);
+
+      expect(document.querySelector('.noAttemptLeft')).toBeNull();
+      expect(screen.getByText('alm.mqa.reattempt')).toBeInTheDocument();
+      expect(screen.getByText('alm.mqa.attemptsLeft: 1')).toBeInTheDocument();
+    });
+
+    it('non-PLAYER_CLOSE criteria with attempts exhausted exactly → shows the no-attempts-left label', () => {
+      // remainingCount = maxAttemptCount(1) - attemptsFinished(1) = 0 (>= 0), so this
+      // returns 0 directly without ever reaching the PLAYER_CLOSE branch above —
+      // attemptsLeft<=0 then drives attemptDescription's noAttemptLeft branch, which
+      // the audit flagged as EXEC-ONLY (reached by other tests but never asserted).
+      const loResource = baseAttemptLoResource({
+        multipleAttempt: {
+          maxAttemptCount: 1,
+          infiniteAttempts: false,
+          attemptEndCriteria: 'COMPLETION',
+          stopAttemptOnSuccessfulComplete: false,
+          attemptDuration: 0,
+        },
+        learnerAttemptInfo: {
+          attemptsFinishedCount: 1,
+          currentAttemptNumber: 1,
+          currentAttemptStartTime: '2024-01-01T09:00:00Z',
+          currentAttemptEndTime: '2024-01-01T10:00:00Z',
+        },
+      });
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={loResource} />);
+
+      expect(document.querySelector('.noAttemptLeft')?.textContent).toBe('alm.mqa.noAttemptLeft');
+      expect(screen.queryByText('alm.mqa.reattempt')).not.toBeInTheDocument();
     });
   });
 
@@ -1684,6 +2163,121 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('VC session link — completion-deadline guard (handleVcUrlClick)', () => {
+    // isConnectorTypeModule && isSessionPassed gates whether clicking the session link
+    // shows a "session completed" confirmation instead of opening the meeting location.
+    const connectorResource = (completionDeadline: string) => ({
+      ...mockResource,
+      contentType: 'Virtual Classroom',
+      dateStart: '2024-01-01T10:00:00Z', // in the past, so canStartVcModule() stays true
+      completionDeadline,
+      location: 'https://vc.example.com/session',
+    });
+    const connectorLoResource = {
+      ...mockLoResource,
+      resourceType: 'Virtual Classroom',
+      vcHostingSystem: 'CONNECTOR',
+    };
+
+    it('session past its completion deadline → shows the session-completed confirmation, does not open the window', () => {
+      const confirmationFn = jest.fn();
+      mockUseConfirmationAlert.mockReturnValue([confirmationFn]);
+      mockUseResource.mockReturnValue(connectorResource('2000-01-01T00:00:00Z'));
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={connectorLoResource} />);
+      fireEvent.click(document.querySelector('[data-automationid="Test Module-url"]')!);
+
+      expect(confirmationFn).toHaveBeenCalledWith('Information', 'alm.vc.url.sessionCompleted', 'Ok');
+      expect(windowOpenSpy).not.toHaveBeenCalled();
+      windowOpenSpy.mockRestore();
+    });
+
+    it('session before its completion deadline → opens the session location, shows no confirmation', () => {
+      const confirmationFn = jest.fn();
+      mockUseConfirmationAlert.mockReturnValue([confirmationFn]);
+      mockUseResource.mockReturnValue(connectorResource('2999-01-01T00:00:00Z'));
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={connectorLoResource} />);
+      fireEvent.click(document.querySelector('[data-automationid="Test Module-url"]')!);
+
+      expect(confirmationFn).not.toHaveBeenCalled();
+      expect(windowOpenSpy).toHaveBeenCalledWith(
+        'https://vc.example.com/session',
+        '_blank',
+        'noreferrer'
+      );
+      windowOpenSpy.mockRestore();
+    });
+  });
+
+  describe('VC session recordings', () => {
+    // The recordings block is gated by isVC && (isEnrolled || isParentFlexLP) &&
+    // sessionRecordingInfo?.length > 0, and the component's own sessionRecordingInfo
+    // useMemo filters out entries with isHidden. No test in this file has ever set
+    // loResource.sessionRecordingInfo, so this whole block — including the isHidden
+    // filter and the real buildRecordingLaunchUrl/isALMVC helpers — was untested.
+    const vcResourceWithSession = {
+      ...mockResource,
+      contentType: 'Virtual Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+    };
+    const vcLoResource = { ...mockLoResource, resourceType: 'Virtual Classroom' };
+
+    it('enrolledVCWithRecordings_showsVisibleRecording_hidesHiddenRecording', () => {
+      mockUseResource.mockReturnValue(vcResourceWithSession);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...vcLoResource,
+            sessionRecordingInfo: [
+              { name: 'Session 1 Recording', url: 'https://rec.example.com/1', isHidden: false },
+              { name: 'Hidden Recording', url: 'https://rec.example.com/2', isHidden: true },
+            ],
+          }}
+        />
+      );
+
+      expect(screen.getByText('Session 1 Recording')).toBeInTheDocument();
+      expect(screen.queryByText('Hidden Recording')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('getTimeInfo — same-day vs multi-day date formatting', () => {
+    const sessionResource = () => ({
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-03-10T09:00:00Z',
+      completionDeadline: '2024-03-12T17:00:00Z',
+    });
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+
+    it('same day → shows only the single formatted start date, not a range', () => {
+      const timezoneUtils = require('@utils/timezoneUtils');
+      timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
+      mockUseResource.mockReturnValue(sessionResource());
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      const dateSpan = document.querySelector('[data-automationid="Test Module-dateAndTime"]');
+      expect(dateSpan?.textContent).toContain('2024-03-10T09:00:00Z');
+      expect(dateSpan?.textContent).not.toContain('2024-03-12T17:00:00Z');
+    });
+
+    it('spans multiple days → shows the start/end date-range message instead', () => {
+      const timezoneUtils = require('@utils/timezoneUtils');
+      timezoneUtils.isSameDayInTimezone.mockReturnValue(false);
+      mockUseResource.mockReturnValue(sessionResource());
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      const dateSpan = document.querySelector('[data-automationid="Test Module-dateAndTime"]');
+      expect(dateSpan?.textContent).toContain('alm.overview.vc.date');
+    });
+  });
+
   describe('Credit duration', () => {
     // Credit duration is gated by the account-level enableCreditDuration flag.
     // For a classroom/VC module with session details it renders inside the sessions
@@ -1715,7 +2309,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.getByTestId('credit-duration-svg')).toBeInTheDocument();
+        expect(screen.getByTestId('credit-duration')).toBeInTheDocument();
         expect(screen.getByText('alm.overview.session.creditDuration.header')).toBeInTheDocument();
         expect(screen.getByText('60')).toBeInTheDocument();
       });
@@ -1730,7 +2324,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.getByTestId('credit-duration-svg')).toBeInTheDocument();
+        expect(screen.getByTestId('credit-duration')).toBeInTheDocument();
         expect(screen.getByText('0')).toBeInTheDocument();
       });
 
@@ -1747,7 +2341,7 @@ describe('PrimeModuleItem', () => {
         const compact = document.querySelector('[data-automationid="Test Module-creditDuration"]');
         expect(compact).not.toBeNull();
         expect(compact!.textContent).toContain('45');
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
 
       it('does not render the credit duration when creditDuration is not set', () => {
@@ -1760,7 +2354,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
         expect(
           document.querySelector('[data-automationid="Test Module-creditDuration"]')
         ).toBeNull();
@@ -1787,7 +2381,7 @@ describe('PrimeModuleItem', () => {
         const compact = document.querySelector('[data-automationid="Test Module-creditDuration"]');
         expect(compact).not.toBeNull();
         expect(compact!.textContent).toContain('45');
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
     });
 
@@ -1804,7 +2398,7 @@ describe('PrimeModuleItem', () => {
           />
         );
 
-        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('credit-duration')).not.toBeInTheDocument();
       });
 
       it('does not render the compact credit duration for a self-paced module even when creditDuration is set', () => {
@@ -1887,6 +2481,1948 @@ describe('PrimeModuleItem', () => {
       );
 
       expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+  });
+
+  describe('Seat limit', () => {
+    // showSeatLimit = resource.seatLimit >= 0 — 0 means "0 seats left", which is meaningfully
+    // different from a negative/unset seatLimit ("no limit configured"). The boundary at
+    // exactly 0 is the case a >=0 -> >0 typo would silently break.
+    // Rendering this metadata block at all requires isClassroomOrVC && hasSessionDetails
+    // (dateStart + completionDeadline both set), same fixture shape as the
+    // "Session location geography" describe above.
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+    const sessionResource = (seatLimit: number) => ({
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+      seatLimit,
+    });
+
+    it('shows the numeric seat limit when seatLimit is a positive number', () => {
+      mockUseResource.mockReturnValue(sessionResource(20));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('20');
+    });
+
+    it('shows the numeric seat limit, not "no limit" text, when seatLimit is exactly 0', () => {
+      mockUseResource.mockReturnValue(sessionResource(0));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('0');
+    });
+
+    it('shows "no seat limit" text when seatLimit is negative', () => {
+      mockUseResource.mockReturnValue(sessionResource(-1));
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-seatLimit"]')?.textContent
+      ).toBe('alm.overview.no.seat.limit');
+    });
+  });
+
+  // Team submissions: this describe block and the three below had zero test coverage before.
+  describe('Team activity — assignment gating', () => {
+    const teamLoResource = {
+      ...mockLoResource,
+      submissionEnabled: true,
+      teamBasedActivity: true,
+    };
+
+    it('notAssignedToTeam_showsTeamActivityLabelButHidesSubmissionUi', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={teamLoResource}
+          trainingInstance={{ ...mockTrainingInstance, team: null }}
+        />
+      );
+
+      expect(screen.getByText('alm.module.teamActivity')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.noSubmissions')).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Team submission-state branches', () => {
+    // All 4 states below use an assigned team.
+    const teamAssignedProps = {
+      ...defaultProps,
+      trainingInstance: {
+        ...mockTrainingInstance,
+        team: { id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] },
+      },
+      loResource: {
+        ...mockLoResource,
+        submissionEnabled: true,
+        teamBasedActivity: true,
+      },
+    };
+
+    it('pendingSubmission_assignedToTeam_showsNoSubmissionsLabelAndUploadButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')?.textContent
+      ).toBe('alm.module.upload');
+    });
+
+    describe('teamActivity_fileUploadSucceeds_usesRealSubmissionStateWithoutReload', () => {
+      let reloadMock: jest.Mock;
+
+      beforeEach(() => {
+        // Reload was removed entirely in favor of onSubmissionState — this spy stays
+        // here purely as a regression guard proving it never comes back.
+        reloadMock = jest.fn();
+        Object.defineProperty(window, 'location', {
+          value: { ...window.location, reload: reloadMock },
+          writable: true,
+          configurable: true,
+        });
+        const uploadUtils = require('@utils/uploadUtils');
+        uploadUtils.getUploadInfo.mockResolvedValue({});
+        uploadUtils.uploadFile.mockResolvedValue('https://example.com/file.pdf');
+      });
+
+      const selectFile = async () => {
+        const input = document.querySelector(
+          '[data-automationid="Test Module-upload-file-input"]'
+        ) as HTMLInputElement;
+        const file = new File(['content'], 'report.pdf', { type: 'application/pdf' });
+        Object.defineProperty(input, 'files', {
+          value: { 0: file, length: 1, item: () => file },
+        });
+        await act(async () => {
+          fireEvent.change(input);
+        });
+      };
+
+      // Simulates updateFileSubmissionUrl's real (string-returning) contract, invoking
+      // the caller-supplied onSubmissionState callback with the given state.
+      const mockUpdateFileSubmissionUrl = (submissionState: string) =>
+        jest.fn(
+          (
+            _fileUrl: string,
+            _loId: string,
+            _instanceId: string,
+            _resourceId: string,
+            onSubmissionState?: (state: string) => void
+          ) => {
+            onSubmissionState?.(submissionState);
+            return Promise.resolve('https://example.com/file.pdf');
+          }
+        );
+
+      it('backendSkipsApproval_showsCompletedStateWithoutReload', async () => {
+        // Backend returns a state other than PENDING_APPROVAL (e.g. it went straight
+        // to a rubric-evaluated COMPLETED outcome) — no reviewer approval was required.
+        const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('COMPLETED');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...teamAssignedProps}
+            loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(reloadMock).not.toHaveBeenCalled();
+        expect(
+          document.querySelector('[data-automationid="Test Module-submission-evaluated"]')
+        ).toBeInTheDocument();
+      });
+
+      it('backendRequiresApproval_showsPendingApprovalWithoutReload', async () => {
+        const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('PENDING_APPROVAL');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...teamAssignedProps}
+            loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(reloadMock).not.toHaveBeenCalled();
+        expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      });
+
+      it('backendOmitsSubmissionState_defaultsToPendingApprovalWithoutReload', async () => {
+        // onSubmissionState is never called (e.g. a backend/mocking gap) — must still
+        // fall back to the optimistic PENDING_APPROVAL default, not stay stuck/blank.
+        const updateFileSubmissionUrl = jest.fn().mockResolvedValue('https://example.com/file.pdf');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...teamAssignedProps}
+            loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(reloadMock).not.toHaveBeenCalled();
+        expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      });
+
+      it('uploadFails_emptySubmissionUrl_doesNotUpdateStateOrReload', async () => {
+        const updateFileSubmissionUrl = jest.fn().mockResolvedValue('');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...teamAssignedProps}
+            loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_SUBMISSION' }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(reloadMock).not.toHaveBeenCalled();
+        expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      });
+
+      it('individualActivity_backendSkipsApproval_doesNotReload', async () => {
+        // The removed-reload regression guard applies to individual submissions too.
+        const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('COMPLETED');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{
+              ...mockLoResource,
+              submissionEnabled: true,
+              teamBasedActivity: false,
+              submissionState: 'PENDING_SUBMISSION',
+            }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(reloadMock).not.toHaveBeenCalled();
+      });
+
+      it('individualActivity_backendReportsCompleted_stillShowsAwaitingApprovalNotRealState', async () => {
+        // Only team activities are confirmed to skip PENDING_APPROVAL on the backend —
+        // individual submissions must keep the known-correct optimistic "Awaiting
+        // Approval" label regardless of what onSubmissionState reports, rather than
+        // risking a "Submission Pending"/no-file-link display that looks like a failure.
+        const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('COMPLETED');
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{
+              ...mockLoResource,
+              submissionEnabled: true,
+              teamBasedActivity: false,
+              submissionState: 'PENDING_SUBMISSION',
+            }}
+            updateFileSubmissionUrl={updateFileSubmissionUrl}
+          />
+        );
+
+        await selectFile();
+
+        expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+        expect(screen.queryByText('Submission Pending')).not.toBeInTheDocument();
+      });
+    });
+
+    it('pendingApproval_showsReviewPendingAndViewChangeSubmissionLink', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+          ?.textContent
+      ).toBe('alm.overview.team.viewChangeSubmission');
+    });
+
+    it('pendingApproval_viewChangeSubmissionClicked_escapeKeyPressed_closesSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      // Wrap in act() to flush the setShowSubmissionDialog(true) state update and its
+      // resulting useFocusTrap effect (keydown listener) before Escape is dispatched below.
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+
+      fireEvent.keyDown(document.querySelector('[role="dialog"]') as HTMLElement, {
+        key: 'Escape',
+      });
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('pendingApproval_enterKeyPressedOnViewChangeSubmissionOrDialog_doesNotLaunchPlayer', () => {
+      // Enter on nested controls must not bubble up and launch the module.
+      const launchPlayerHandler = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          launchPlayerHandler={launchPlayerHandler}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      const viewChangeSubmissionLink = document.querySelector(
+        '[data-automationid="Test Module-view-change-submission"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(viewChangeSubmissionLink, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+
+      act(() => {
+        userEvent.click(viewChangeSubmissionLink);
+      });
+
+      const cancelButton = document.querySelector(
+        '[data-automationid="Test Module-cancel-submission"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(cancelButton, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('pendingApproval_clickingDialogOverlayToDismiss_doesNotLaunchPlayer', () => {
+      // The submission-details dialog is nested inside the module's clickable header
+      // row — clicking its own overlay backdrop to dismiss it must not bubble up and
+      // also launch the module (same class of bug as the Enter-key regression above,
+      // via ALMDialog's overlay click instead of a keydown).
+      const launchPlayerHandler = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          launchPlayerHandler={launchPlayerHandler}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]') as HTMLElement
+      );
+
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('pendingApproval_timeSlotExpired_changeSubmissionDisabledAndDoesNotOpenFileBrowser', () => {
+      // Change submission must respect the same upload-window gating as the normal button.
+      const clickSpy = jest.spyOn(HTMLInputElement.prototype, 'click');
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            timeSlot: { startTime: '2020-01-01T10:00:00Z', endTime: '2020-01-01T11:00:00Z' },
+          }}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+
+      const changeSubmissionButton = document.querySelector(
+        '[data-automationid="Test Module-change-submission"]'
+      ) as HTMLButtonElement;
+      expect(changeSubmissionButton.disabled).toBe(true);
+
+      userEvent.click(changeSubmissionButton);
+      expect(clickSpy).not.toHaveBeenCalled();
+      clickSpy.mockRestore();
+    });
+
+    it('pendingApproval_changeSubmissionClicked_noTimeSlot_opensFileBrowser', () => {
+      // No timeSlot -> enableUploadButton() defaults to true, so Change is enabled
+      // and clicking it opens the OS file browser via the hidden upload input.
+      const clickSpy = jest.spyOn(HTMLInputElement.prototype, 'click').mockImplementation();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+
+      const changeSubmissionButton = document.querySelector(
+        '[data-automationid="Test Module-change-submission"]'
+      ) as HTMLButtonElement;
+      expect(changeSubmissionButton.disabled).toBe(false);
+
+      userEvent.click(changeSubmissionButton);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      // The submission dialog closes as soon as Change is clicked.
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).not.toBeInTheDocument();
+      clickSpy.mockRestore();
+    });
+
+    it('pendingApproval_downloadSubmissionClicked_opensSubmissionUrlInNewWindow', () => {
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            submissionUrl: 'https://example.com/report.pdf',
+          }}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-download-submission"]') as HTMLElement
+      );
+
+      expect(windowOpenSpy).toHaveBeenCalledWith(
+        'https://example.com/report.pdf',
+        '_blank',
+        'noopener,noreferrer'
+      );
+      // The submission dialog closes as soon as Download is clicked.
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).not.toBeInTheDocument();
+      windowOpenSpy.mockRestore();
+    });
+
+    it('pendingApproval_downloadSubmissionClicked_unsafeUrl_doesNotOpenWindow', () => {
+      // submissionUrl is teammate-supplied — a non-http(s) scheme (e.g. javascript:)
+      // must be blocked by safeHttpUrl rather than handed straight to window.open.
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            submissionUrl: 'javascript:alert(1)',
+          }}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-view-change-submission"]'
+          ) as HTMLElement
+        );
+      });
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-download-submission"]') as HTMLElement
+      );
+
+      expect(windowOpenSpy).not.toHaveBeenCalled();
+      windowOpenSpy.mockRestore();
+    });
+
+    it('approved_showsEvaluatedAndApprovedInlineLabelAndEvaluationOutcomeLink', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionState: 'APPROVED',
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionApprovedInline')).toBeInTheDocument();
+      // No rubric attached -> reviewOutcomeLabel falls back to the comments-only label.
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+
+    it('rejected_showsEvaluatedAndRejectedInlineLabelAndCommentsLink', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'REJECTED' }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionRejectedInline')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+
+    it('rejected_showsViewChangeSubmissionLink_allowsResubmission', () => {
+      // A team must be able to correct and resubmit after a REJECTED verdict. The dialog
+      // always shows the standard body copy now, regardless of REJECTED — a dedicated
+      // rejected-specific message was removed per product decision (same dialog/buttons
+      // for every reviewed state, just the standard "already submitted" copy).
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'REJECTED' }}
+        />
+      );
+
+      const viewChangeSubmissionLink = document.querySelector(
+        '[data-automationid="Test Module-view-change-submission"]'
+      ) as HTMLButtonElement;
+      expect(viewChangeSubmissionLink?.textContent).toBe('alm.overview.team.viewChangeSubmission');
+
+      userEvent.click(viewChangeSubmissionLink);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('alm.overview.team.submissionDetails.body')
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.rejectedBody')
+      ).not.toBeInTheDocument();
+    });
+
+    it('completed_reviewerApprovalNotRequired_showsPlainEvaluatedLabelWithoutColoredSuffix', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'COMPLETED' }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-evaluated"]')
+          ?.textContent
+      ).toBe('alm.overview.team.evaluated');
+      expect(
+        screen.queryByText('alm.overview.team.submissionApprovedInline')
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionRejectedInline')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+  });
+
+  describe('Evaluation plan (rubric) dialog — handleEvaluationPlan / getRubricAssessment', () => {
+    it('noRubricAttached_hidesEvaluationPlanLink', () => {
+      // enableEvaluationPlan = !!loResource.rubric — absent entirely here.
+      renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rubricAttachedButLearnerCannotSeePlan_hidesLinkDespiteRubric', () => {
+      // Author-controlled visibility flag can suppress the link even with a rubric attached.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: false,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rubricAttachedButCanLearnerSeeEvaluationPlanFieldMissing_hidesLinkByDefault', () => {
+      // The permission flag must fail closed (hidden) when absent, not open.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: undefined,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rubricAttachedAndVisible_clickingLinkFetchesAndRendersRubricQuestions', async () => {
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      const evalPlanLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-plan"]'
+      ) as HTMLButtonElement;
+      userEvent.click(evalPlanLink);
+
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+      expect(mockGetRubricAssessment).toHaveBeenCalledWith('training-1', 'resource-1', 'en_US');
+    });
+
+    it('rubricIncludedWithFullQuestions_clickingLinkRendersWithoutRefetching', () => {
+      // Already-included rubric data must render without a redundant re-fetch.
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Refetched question' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: {
+              rubricAssessmentId: 1,
+              rubricDetails: {
+                title: { en_US: 'Assessment' },
+                rubricQuestions: [
+                  { questionId: 1, questionText: { en_US: 'Already-included question' } },
+                ],
+              },
+            },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+      );
+
+      expect(screen.getByText('Already-included question')).toBeInTheDocument();
+      expect(screen.queryByText('Refetched question')).not.toBeInTheDocument();
+      expect(mockGetRubricAssessment).not.toHaveBeenCalled();
+    });
+
+    it('getRubricAssessmentResolvesUndefined_showsNoCriteriaAvailableMessage', async () => {
+      // undefined = 404 (rubric not available) — must not silently render an empty list.
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue(undefined);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('alm.overview.team.noCriteriaAvailable')).toBeInTheDocument();
+      });
+      expect(screen.queryByText('alm.error.message')).not.toBeInTheDocument();
+    });
+
+    it('getRubricAssessmentResolvesNull_showsGenericErrorMessage', async () => {
+      // null = a genuine fetch failure, distinct from the "not available" (404) case above.
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue(null);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('alm.error.message')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText('alm.overview.team.noCriteriaAvailable')
+      ).not.toBeInTheDocument();
+    });
+
+    it('getRubricAssessmentResolvesRealButEmptyQuestionList_showsNoCriteriaAvailableMessage', async () => {
+      // A successful response with zero questions must get the same explanatory
+      // message as the 404 case, not a silently-empty list.
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: { title: { en_US: 'Assessment' }, rubricQuestions: [] },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('alm.overview.team.noCriteriaAvailable')).toBeInTheDocument();
+      });
+    });
+
+    it('rubricAssessmentLoading_criteriaAreaIsAnAriaLiveRegion', () => {
+      // aria-live="polite" lets a screen reader announce the Loading -> criteria
+      // list/error/empty-state swap even though focus stays inside the already-open
+      // dialog throughout.
+      const mockGetRubricAssessment = jest.fn<
+        Promise<PrimeRubricAssessment | null | undefined>,
+        [string, string, string?]
+      >(() => new Promise(() => {})); // never resolves
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+        );
+      });
+
+      const liveRegion = document.querySelector(
+        '[data-automationid="Test Module-evaluation-plan-dialog"] [aria-live="polite"]'
+      );
+      expect(liveRegion?.textContent).toBe('alm.loading.label');
+    });
+
+    it('rubricAttachedAndVisible_escapeKeyPressed_closesEvaluationPlanDialog', async () => {
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+      );
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+
+      fireEvent.keyDown(document.querySelector('[role="dialog"]') as HTMLElement, {
+        key: 'Escape',
+      });
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rubricAttachedAndVisible_enterKeyPressedOnLinkOrDialog_doesNotLaunchPlayer', async () => {
+      // Enter on nested controls must not bubble up and launch the module.
+      const launchPlayerHandler = jest.fn();
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          launchPlayerHandler={launchPlayerHandler}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      const evalPlanLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-plan"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(evalPlanLink, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+
+      act(() => {
+        userEvent.click(evalPlanLink);
+      });
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+
+      const closeButton = document.querySelector(
+        '[data-automationid="Test Module-evaluation-plan-close"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(closeButton, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('rubricAttachedAndVisible_clickingDialogOverlayToDismiss_doesNotLaunchPlayer', async () => {
+      // Same class of bug as the Enter-key regression above, via overlay click instead.
+      const launchPlayerHandler = jest.fn();
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          launchPlayerHandler={launchPlayerHandler}
+          loResource={{
+            ...mockLoResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            canLearnerSeeEvaluationPlan: true,
+          }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
+        );
+      });
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-plan-dialog"]'
+        ) as HTMLElement
+      );
+
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Evaluation result dialog — handleEvaluationResult / getEvaluationResult', () => {
+    const teamAssignedProps = {
+      ...defaultProps,
+      trainingInstance: {
+        ...mockTrainingInstance,
+        team: { id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] },
+      },
+      loResource: {
+        ...mockLoResource,
+        submissionEnabled: true,
+        teamBasedActivity: true,
+        submissionState: 'APPROVED',
+      },
+    };
+
+    it('click_fetchesWithLoResourceGradeIdAndLocale_rendersRealSubmittedBy', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        // Realistic epoch SECONDS (backend UInteger DB columns), not milliseconds — a
+        // 13-digit ms-scale fixture here would mask a seconds/ms mix-up bug.
+        submissionDate: 1700000000,
+        reviewDate: 1700100000,
+        submissionState: 'APPROVED',
+        remarks: 'Nice job',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      const evalResultLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLButtonElement;
+      userEvent.click(evalResultLink);
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
+      // GetFormattedDateDayFirst is mocked to echo its input — asserts the epoch-seconds
+      // value was actually multiplied by 1000 before being handed to Date, not passed
+      // through raw.
+      expect(screen.getByText('2023-11-14T22:13:20.000Z')).toBeInTheDocument();
+      expect(screen.getByText('2023-11-16T02:00:00.000Z')).toBeInTheDocument();
+    });
+
+    it('rendered_escapeKeyPressed_closesEvaluationResultDialog', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      // Flush the extra render/passive-effect tick so PrimeEvaluationResultDialog's own
+      // useFocusTrap (mounted only once evaluationResult is set) has attached its keydown
+      // listener before Escape is dispatched below.
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      fireEvent.keyDown(document.querySelector('[role="dialog"]') as HTMLElement, {
+        key: 'Escape',
+      });
+
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rendered_enterKeyPressedOnLinkOrCloseButton_doesNotLaunchPlayer', async () => {
+      // Enter on nested controls must not bubble up and launch the module.
+      const launchPlayerHandler = jest.fn();
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          launchPlayerHandler={launchPlayerHandler}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      const evalResultLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(evalResultLink, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+
+      act(() => {
+        userEvent.click(evalResultLink);
+      });
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+
+      const closeButton = document.querySelector(
+        '[data-automationid="evaluation-result-close"]'
+      ) as HTMLElement;
+      fireEvent.keyDown(closeButton, { key: 'Enter' });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('rendered_clickingDialogOverlayToDismiss_doesNotLaunchPlayer', async () => {
+      // Same class of bug as the Enter-key regression above, via overlay click instead.
+      const launchPlayerHandler = jest.fn();
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          launchPlayerHandler={launchPlayerHandler}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-evaluation-result"]'
+          ) as HTMLElement
+        );
+      });
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+
+      userEvent.click(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]') as HTMLElement
+      );
+
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('whileFetchPending_showsLoadingState', () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn<
+        Promise<PrimeEvaluationResult | null | undefined>,
+        [string, string?]
+      >(() => new Promise(() => {})); // never resolves
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      const evalResultLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLButtonElement;
+      // Wrap in act() to flush the setShowEvaluationResult(true) state update and its
+      // resulting useFocusTrap effect (keydown listener) before Escape is dispatched below.
+      act(() => {
+        userEvent.click(evalResultLink);
+      });
+
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]')
+          ?.textContent
+      ).toContain('alm.loading.label');
+
+      fireEvent.keyDown(document.querySelector('[role="dialog"]') as HTMLElement, {
+        key: 'Escape',
+      });
+
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('loadingResolvesToResult_dialogRootElementIdentityIsPreserved', async () => {
+      // The loading and loaded states must render through the SAME persistent dialog
+      // element (see getEvaluationResultDialogEl) rather than swapping between two
+      // differently-shelled dialogs — swapping would remount the dialog mid-flight and
+      // silently drop its focus trap/scroll lock. Reference-equality on the dialog root
+      // node across the transition is a direct way to catch a regression back to that.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      let resolveFetch: (value: PrimeEvaluationResult | null | undefined) => void = () => {};
+      const mockGetEvaluationResult = jest.fn<
+        Promise<PrimeEvaluationResult | null | undefined>,
+        [string, string?]
+      >(
+        () =>
+          new Promise(resolve => {
+            resolveFetch = resolve;
+          })
+      );
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-evaluation-result"]'
+          ) as HTMLButtonElement
+        );
+      });
+
+      const dialogWhileLoading = document.querySelector(
+        '[data-automationid="evaluation-result-dialog"]'
+      );
+      expect(dialogWhileLoading).not.toBeNull();
+
+      await act(async () => {
+        resolveFetch({
+          submittedBy: 'Jane Doe',
+          submissionState: 'APPROVED',
+          rubricGrades: [],
+        });
+        await Promise.resolve();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+
+      const dialogAfterLoaded = document.querySelector(
+        '[data-automationid="evaluation-result-dialog"]'
+      );
+      expect(dialogAfterLoaded).toBe(dialogWhileLoading);
+    });
+
+    it('whileFetchPending_clickingDialogOverlayToDismiss_doesNotLaunchPlayer', () => {
+      // Same class of bug as the Enter-key/overlay-click regressions above — this is
+      // PrimeModuleItem's own inline loading-variant dialog (not the standalone
+      // PrimeEvaluationResultDialog), also nested inside the module's clickable header.
+      const launchPlayerHandler = jest.fn();
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn<
+        Promise<PrimeEvaluationResult | null | undefined>,
+        [string, string?]
+      >(() => new Promise(() => {})); // never resolves
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          launchPlayerHandler={launchPlayerHandler}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      act(() => {
+        userEvent.click(
+          document.querySelector(
+            '[data-automationid="Test Module-evaluation-result"]'
+          ) as HTMLButtonElement
+        );
+      });
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="evaluation-result-dialog"]'
+        ) as HTMLElement
+      );
+
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-dialog"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('getEvaluationResultResolvesUndefined_showsNotYetEvaluatedMessage', async () => {
+      // getEvaluationResult resolves to undefined specifically on a 404 (not yet
+      // evaluated) — must render a distinct message from a real fetch error.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue(undefined);
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('[data-automationid="evaluation-result-dialog"]')
+            ?.textContent
+        ).toContain('alm.overview.team.notYetEvaluated');
+      });
+    });
+
+    it('getEvaluationResultResolvesNull_showsGenericErrorMessage', async () => {
+      // getEvaluationResult resolves to null on any non-404 failure — must keep the
+      // generic error message, not the "not yet evaluated" one.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue(null);
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(
+          document.querySelector('[data-automationid="evaluation-result-dialog"]')
+            ?.textContent
+        ).toContain('alm.error.message');
+      });
+    });
+
+    it('loResourceGradeHighestScoreZero_showsScoringSectionAsZeroOverMaxScore', async () => {
+      // highestScore is deliberately 0 here: only maxScore drives scoringEnabled, so the
+      // score line still shows — as "0/100", not hidden just because the achieved score
+      // is falsy.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 0, maxScore: 100 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')?.textContent).toBe(
+        'alm.overview.team.submissionScoreValue: {"score":0,"maxScore":100}'
+      );
+    });
+
+    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroHighestScore', async () => {
+      // highestScore is deliberately non-zero here: maxScore === 0 must still hide the
+      // section (scoring was never actually enabled for this module).
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 67, maxScore: 0 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')).not.toBeInTheDocument();
+    });
+
+    it('resultRemarksPresent_showsRealRemarksNotPlaceholder', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        remarks: 'Nice job',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Nice job')).toBeInTheDocument();
+      });
+      expect(screen.queryByText('alm.overview.team.noComments')).not.toBeInTheDocument();
+    });
+
+    it('resultRemarksAbsent_showsNoCommentsPlaceholder', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(screen.getByText('alm.overview.team.noComments')).toBeInTheDocument();
+    });
+
+    it('submissionUrlEmpty_hidesDownloadButton', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionUrl: '' }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-download"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('submissionUrlPresent_showsDownloadButton', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionUrl: 'https://example.com/report.pdf',
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(
+        document.querySelector('[data-automationid="evaluation-result-download"]')
+      ).toBeInTheDocument();
+    });
+
+    it('scoringEnabledButHighestScoreUndefined_hidesScoreLine', async () => {
+      // maxScore > 0 drives scoringEnabled, but the grade itself may still lack a
+      // resolved highestScore (e.g. not yet computed) — must not render "...score: undefined".
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', maxScore: 100 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')).not.toBeInTheDocument();
+    });
+
+    it('rubricGradesPresent_optionBasedGrade_mapsAnswerViaSelectedOptionTitleAndComments', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          {
+            questionId: 1,
+            questionText: { en_US: 'Was the code readable?' },
+            selectedOptionId: 2,
+            selectedOptionTitle: { en_US: 'Yes' },
+            remark: 'Nice formatting',
+          },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Was the code readable?')).toBeInTheDocument();
+      });
+      // OBJECTIVE answer comes from selectedOptionTitle, not reviewerText.
+      expect(screen.getByText('Yes')).toBeInTheDocument();
+      // selectedOptionId is set -> remark maps to "comments", labeled accordingly.
+      expect(screen.getByText('Nice formatting')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.remarks')).not.toBeInTheDocument();
+    });
+
+    it('rubricGradesPresent_freeTextGrade_mapsAnswerViaReviewerTextAndRemarks', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          {
+            questionId: 1,
+            questionText: { en_US: 'Describe your approach' },
+            selectedOptionId: null,
+            reviewerText: 'Iterative and test-driven',
+            remark: 'Good depth',
+          },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Describe your approach')).toBeInTheDocument();
+      });
+      // SUBJECTIVE answer comes from reviewerText, since selectedOptionTitle is absent.
+      expect(screen.getByText('Iterative and test-driven')).toBeInTheDocument();
+      // selectedOptionId is null -> remark maps to "remarks", labeled accordingly.
+      expect(screen.getByText('Good depth')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.remarks')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.comments')).not.toBeInTheDocument();
+    });
+
+    it('rubricGradesPresentButLoResourceRubricAbsent_stillRendersEvaluationParameters', async () => {
+      // Regression test for a real production bug: when canLearnerSeeEvaluationPlan is
+      // false, the backend omits the loResource.rubric relationship entirely — even when
+      // the submission genuinely was graded against a rubric. Confirmed via a live QE
+      // repro where evaluationResult.rubricGrades came back fully populated with real
+      // Q&A while loResource.rubric was completely absent. The dialog must still show
+      // the Q&A breakdown here, since result.rubricGrades (already fetched, ground truth)
+      // is what actually drives it now — not the unreliable loResource.rubric relationship.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Himanshi Prakash',
+        submissionState: 'APPROVED',
+        remarks: 'Remarks',
+        rubricGrades: [
+          {
+            questionId: 1,
+            questionText: { en_US: 'This is for the case when eval plan is on' },
+            reviewerText: 'Answer for question1 This is for the case when eval plan is on',
+          },
+          {
+            questionId: 2,
+            questionText: {
+              en_US: 'This is for the case when eval plan is on AND learners cannot see eval plan',
+            },
+            reviewerText:
+              'Answer for question 2 This is for the case when eval plan is on AND learners cannot see eval plan',
+          },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByText('This is for the case when eval plan is on')
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText('Answer for question1 This is for the case when eval plan is on')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'This is for the case when eval plan is on AND learners cannot see eval plan'
+        )
+      ).toBeInTheDocument();
+      // Regression guard for the same bug class: the pill must also use rubricGrades
+      // presence (not canSeeEvaluatedRubrics), or it silently disappears for a
+      // genuinely rubric-graded, approved submission in this exact setup.
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('hasRubricTrueButLoResourceRubricAbsent_showsEvaluationResultLabelNotComments', () => {
+      // The backend's fix for the above bug: a dedicated hasRubric flag, always present
+      // regardless of canLearnerSeeEvaluationPlan, so the label no longer depends on the
+      // unreliable `rubric` relationship (which the backend still omits in this exact
+      // scenario — canLearnerSeeEvaluationPlan: false).
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+            hasRubric: true,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('hasRubricFalse_showsCommentsLabelRegardlessOfRubricRelationship', () => {
+      // hasRubric is now authoritative — even if `rubric` were somehow present, a
+      // hasRubric: false should still show "Comments", not "Evaluation result".
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: false,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+
+    it('hasRubricAbsent_fallsBackToRubricRelationshipPresence', () => {
+      // Transition-safety: if a backend hasn't rolled out hasRubric yet (undefined, not
+      // false), fall back to today's `!!loResource.rubric` check instead of defaulting to
+      // "Comments" outright — avoids a regression during rollout.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: undefined,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('approvedWithRubric_showsApprovedPillInsideEvaluationResultDialog', async () => {
+      // Per Figma: the "Submission approved" pill only ever shows in the rubric-based
+      // "Evaluation Result" dialog — never in the comments-only "Comments" dialog (see
+      // the next test), which relies on the module row's own inline label instead. The
+      // pill is driven by actual rubricGrades content (not loResource.rubric), so this
+      // fixture must include real grades — an empty array is equivalent to comments-only.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          { questionId: 1, questionText: { en_US: 'Was the code readable?' }, reviewerText: 'Yes' },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('approvedWithoutRubric_hidesApprovedPillInsideCommentsDialog', async () => {
+      // The comments-only outcome must never repeat the approval pill inside the dialog
+      // — approval status is only communicated inline on the module row in this case.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, rubric: undefined, hasRubric: false }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText('alm.overview.team.submissionApproved')
+      ).not.toBeInTheDocument();
+    });
+
+    it('rubricGradeQuestionTextMissingContentLocale_fallsBackToEnUsThenFirstValue', async () => {
+      mockUseUserContext.mockReturnValue({
+        user: { ...mockUser, contentLocale: 'fr-FR' },
+      });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          // No fr_FR or en_US key -> falls back to the first available value.
+          { questionId: 1, questionText: { de_DE: 'German only question' }, reviewerText: 'A' },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('German only question')).toBeInTheDocument();
+      });
+    });
+
+    it('rejectedSubmission_clearsParametersDespiteRubricGradesPresent', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'REJECTED',
+        rubricGrades: [
+          { questionId: 1, questionText: { en_US: 'Was the code readable?' }, reviewerText: 'A' },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            submissionState: 'REJECTED',
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(screen.queryByText('Was the code readable?')).not.toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noComments')).toBeInTheDocument();
+    });
+
+    it('getEvaluationResultFails_reclickingRetriesTheFetch', async () => {
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest
+        .fn()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          submittedBy: 'Jane Doe',
+          submissionState: 'APPROVED',
+          rubricGrades: [],
+        });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      const evalResultLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLButtonElement;
+
+      userEvent.click(evalResultLink);
+      await waitFor(() => {
+        expect(
+          document.querySelector('[data-automationid="evaluation-result-dialog"]')
+            ?.textContent
+        ).toContain('alm.error.message');
+      });
+      expect(mockGetEvaluationResult).toHaveBeenCalledTimes(1);
+
+      // Re-clicking after a failed fetch (evaluationResult is still falsy) retries.
+      userEvent.click(evalResultLink);
+      expect(mockGetEvaluationResult).toHaveBeenCalledTimes(2);
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
     });
   });
 });

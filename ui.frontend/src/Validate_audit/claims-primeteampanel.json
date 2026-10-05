@@ -1,0 +1,96 @@
+{
+  "//": "PrimeTeamPanel had zero spec file before this, flagged by an almAI review comment alongside the PrimeCourseItemContainer team-banner gap. Closed via the fixing-react-test-gaps skill (new PrimeTeamPanel.spec.tsx, 5 tests); all rows FIXED and mutation-validated.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "team-panel-is-assigned-to-team-derivation",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "const isAssignedToTeam = Boolean(team);",
+      "replace": "const isAssignedToTeam = !Boolean(team);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Audit row: isAssignedToTeam real-data derivation, duplicated from PrimeCourseItemContainer \u2014 was UNCOVERED (no spec file at all). Closed by the teamAbsent/teamPresent pair; inverting the boolean swaps which body variant renders."
+    },
+    {
+      "id": "team-panel-not-started-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "GetTranslation('alm.overview.team.notStarted', true)",
+      "replace": "GetTranslation('alm.overview.team.notStartedWrong', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Audit row: not-assigned message \u2014 was UNCOVERED. Closed by 'teamAbsent_showsNotStartedMessage_hidesAssignedContent' with an exact-string assertion; a wrong-but-similar key survives a substring check, so this asserts .toBe, not .toContain."
+    },
+    {
+      "id": "team-panel-collapse-toggle",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "{!isCollapsed && getTeamPanelBody()}",
+      "replace": "{isCollapsed && getTeamPanelBody()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Audit row: collapse/expand toggle body visibility \u2014 was UNCOVERED. Closed by 'toggleButton_clicked_collapsesBodyAndSwapsChevronDirection' (asserts the body is visible pre-click, hidden post-click); dropping the negation inverts expanded/collapsed."
+    },
+    {
+      "id": "team-panel-chevron-direction",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "return isCollapsed ? <ChevronDown size=\"S\" /> : <ChevronUp size=\"S\" />;",
+      "replace": "return isCollapsed ? <ChevronUp size=\"S\" /> : <ChevronDown size=\"S\" />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Audit row: chevron direction \u2014 was UNCOVERED. Closed by the same toggle test (asserts chevron-up while expanded, chevron-down after collapsing); swapping the ternary branches shows the wrong icon for each state."
+    },
+    {
+      "id": "team-panel-close-members-dialog",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "const closeMembersDialog = () => setShowMembers(false);",
+      "replace": "const closeMembersDialog = () => setShowMembers(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Audit row: members-dialog onClose wiring \u2014 was UNCOVERED. Closed by 'teamMembersDialog_closeInvoked_removesDialog' (opens the dialog, clicks its overlay to trigger onClose, asserts it's gone); flipping the setter to true makes the dialog un-closeable."
+    },
+    {
+      "id": "toggle-aria-label-collapsed-vs-expanded",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "isCollapsed ? 'alm.overview.team.expandAria' : 'alm.overview.team.collapseAria',",
+      "replace": "isCollapsed ? 'alm.overview.team.collapseAria' : 'alm.overview.team.expandAria',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "almAI accessibility review (PR #2709) found this icon-only collapse/expand button had no accessible name at all (WCAG 4.1.2, BLOCKING). Closed by 'toggleButton_hasAccessibleNameAndExpandedState_flipsOnClick' asserting the exact aria-label per state; swapping the ternary branches wrongly announces 'collapse' while expanded and vice versa."
+    },
+    {
+      "id": "toggle-aria-expanded-negation",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamPanel/PrimeTeamPanel.tsx",
+      "find": "aria-expanded={!isCollapsed}",
+      "replace": "aria-expanded={isCollapsed}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "Closed by the same test asserting aria-expanded flips true->false on click; dropping the negation inverts the announced state."
+    },
+    {
+      "id": "dialog-aria-labelledby-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamMembersDialog/PrimeTeamMembersDialog.tsx",
+      "find": "aria-labelledby=\"team-members-dialog-title\"",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "almAI accessibility review (PR #2709) found the dialog root had neither aria-label nor aria-labelledby despite a visible title rendering inside it (WCAG 4.1.2, advisory). Closed by 'viewMembersLink_clicked_dialogRootIsLabelledByItsVisibleTitle' asserting the referenced element's text contains the team name; removing the attribute makes the assertion fail."
+    },
+    {
+      "id": "team-members-dialog-focus-trap-ref",
+      "file": "src/almLib/components/TrainingOverview/PrimeTeamMembersDialog/PrimeTeamMembersDialog.tsx",
+      "find": "        ref={dialogRef}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTeamPanel",
+      "//comment": "almAI 2nd accessibility review (advisory): PrimeTeamMembersDialog had no Escape/focus-trap handling. Closed by wiring useFocusTrap<HTMLDivElement>({isOpen: true, onClose}) since it's only ever mounted while open, with the returned ref attached to its dialog root; 'teamMembersDialog_escapeKeyPressed_closesDialog' asserts Escape closes it. Dropping the ref means the hook's keydown listener is never attached, so Escape does nothing."
+    }
+  ]
+}

@@ -101,9 +101,7 @@ jest.mock('@utils/breadcrumbUtils', () => ({
   getBreadcrumbPath: jest.fn(() => ({ parentPath: [] })),
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  SHARE_ICON: () => '<svg>Share</svg>',
-}));
+jest.mock('../../../almLib/utils/icons/ShareIcon', () => ({ SHARE_ICON: () => '<svg>Share</svg>' }));
 
 Object.assign(navigator, {
   clipboard: {

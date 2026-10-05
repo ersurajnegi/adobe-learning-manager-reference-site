@@ -383,7 +383,7 @@
   "alm.overview.team.notYetEvaluated": "This submission hasn't been evaluated yet.",
   "alm.overview.team.submissionScoreValue": "Submission score: ${score}/${maxScore}",
   "alm.overview.team.submissionDetails.title": "Submission details",
-  "alm.overview.team.submissionDetails.body": "A team member has already submitted on behalf of your team. No further submissions are required. Once the instructor evaluates the submission, the evaluation results and feedback (if provided) will be available to all team members.",
+  "alm.overview.team.submissionDetails.body": "Submission has already been made on the team’s behalf. Once the instructor evaluates the submission, evaluation results and feedback (if provided) will be available to all team members.",
   "alm.overview.team.changeSubmission": "Change submission",
   "alm.overview.team.downloadSubmission": "Download submission",
   "alm.module.upload": "Upload",

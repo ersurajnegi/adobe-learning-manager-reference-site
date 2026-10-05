@@ -132,6 +132,40 @@ describe('PrimeTeamPanel', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('expanded_headerRowHasDividerClass_collapsedHasNone', () => {
+    render(<PrimeTeamPanel team={assignedTeam} />);
+
+    const headerRow = document.querySelector(
+      '[data-automationid="team-panel-header-row"]'
+    ) as HTMLElement;
+
+    // Expanded by default — divider shown below the header, separating it from the body.
+    expect(headerRow.className).toContain('teamTextContainerExpanded');
+
+    userEvent.click(document.querySelector('[data-automationid="toggleShowHide"]') as HTMLElement);
+
+    // Collapsed — nothing left to divide from, so the divider class drops off.
+    expect(headerRow.className).not.toContain('teamTextContainerExpanded');
+  });
+
+  it('teamPresent_rendersDividerAboveViewMembersLink', () => {
+    render(<PrimeTeamPanel team={assignedTeam} />);
+
+    const divider = document.querySelector(
+      '[data-automationid="team-panel-members-divider"]'
+    ) as HTMLElement;
+    const viewMembersLink = document.querySelector(
+      '[data-automationid="team-panel-view-members"]'
+    ) as HTMLElement;
+
+    expect(divider).toBeInTheDocument();
+    // DOCUMENT_POSITION_FOLLOWING means divider precedes viewMembersLink in the DOM — guards
+    // against the divider being moved below/away from the link in a future change.
+    const dividerPrecedesLink =
+      divider.compareDocumentPosition(viewMembersLink) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(dividerPrecedesLink).toBeTruthy();
+  });
+
   it('teamMembersDialog_escapeKeyPressed_closesDialog', () => {
     render(<PrimeTeamPanel team={assignedTeam} />);
 

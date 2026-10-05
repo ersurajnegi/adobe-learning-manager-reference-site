@@ -17,6 +17,11 @@
   justify-content: space-between;
   align-items: center;
 }
+/* Divider below the header, only while expanded — nothing to divide from once collapsed. */
+.teamTextContainerExpanded {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--prime-color-neutral-3);
+}
 .chevron {
   display: flex;
   align-items: center;
@@ -45,4 +50,8 @@
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-link);
   cursor: pointer;
+}
+.membersDivider {
+  margin-top: 12px;
+  border-top: 1px solid var(--prime-color-neutral-3);
 }

@@ -17,14 +17,14 @@
   border-radius: 16px;
   padding: 32px;
   /* Include the 32px padding in max-height so a long roster can't push the dialog
-     taller than the viewport (which would clip the pinned header/close off-screen). */
+     taller than the viewport (which would clip the pinned title/close off-screen). */
   box-sizing: border-box;
   width: 480px;
   min-width: 288px;
   max-width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
-  /* Header (title + close) and intro copy stay pinned; only the members list scrolls,
-     so the close button is always reachable no matter how long the roster is. */
+  /* Only the title (+ close) stays pinned; the rest of the body is one scroll region
+     (per design) — overflow is hidden here so membersDialogBody owns the scrollbar. */
   overflow: hidden;
 }
 .membersDialogClose {
@@ -42,8 +42,8 @@
   padding: 0;
 }
 .membersDialogClose svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 /* Bottom-sheet drag handle — hidden on desktop/tablet; positioned + shown on mobile via
    the max-width:449px block below. */
@@ -54,11 +54,15 @@
   font-size: var(--prime-font-size-22);
   font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-heading);
+  flex: none;
 }
 .membersDialogBody {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .membersDialogText {
   font-size: var(--prime-font-size-16);
@@ -84,11 +88,6 @@
   font-size: var(--prime-font-size-16);
   line-height: 150%;
   color: var(--prime-color-gray-900);
-  /* Keep the dialog compact: the roster shows ~10 rows (240px) then scrolls, so the
-     dialog stays a consistent size instead of growing to fill the viewport. The min()
-     shrinks it further on short screens so the pinned header/close never clip. */
-  max-height: min(240px, calc(100vh - 320px));
-  overflow-y: auto;
 }
 
 /* Mobile: becomes a bottom sheet — full width, top corners rounded, anchored to the

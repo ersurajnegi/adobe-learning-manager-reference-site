@@ -2322,9 +2322,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       : '';
 
   // Shared with PrimeCourseItemContainer's flex-LP picker via isTeamSubmissionSwitchBlocked.
+  // Only relevant when viewing an instance other than the one already enrolled in.
   const isTeamSubmissionInstanceSwitchBlocked =
     hasMultipleInstances &&
     isInstanceSwitchEnabled &&
+    !isEnrolledInPrimaryInstance &&
     isTeamSubmissionSwitchBlocked(primaryEnrollment?.loInstance);
   const submissionInstanceName =
     getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, contentLocale)

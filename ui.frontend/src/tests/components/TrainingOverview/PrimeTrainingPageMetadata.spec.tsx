@@ -1894,6 +1894,35 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockConfirmationAlert).not.toHaveBeenCalled();
     });
 
+    it('viewing own already-enrolled instance (same id as primary enrollment) with a team submission → does not show the blocked banner', () => {
+      // Default trainingInstance id is 'instance1' (see makeInstance), so matching
+      // loInstance.id simulates viewing your own enrolled instance.
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'instance1',
+              localizedMetadata: [{ name: 'Default Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Default Instance"}'
+        )
+      ).not.toBeInTheDocument();
+    });
+
     it('primary instance team activity has no submission yet → switch confirmation still opens, no blocked banner', async () => {
       const hooks = require('@utils/hooks');
       hooks.hasSingleActiveInstance.mockReturnValue(false);

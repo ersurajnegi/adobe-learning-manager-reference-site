@@ -848,10 +848,7 @@ const PrimeModuleItem: React.FC<{
       inputElement!.files!.item(0)!.name,
       inputElement!.files!.item(0)!
     );
-    // Team activities that don't require reviewer approval skip PENDING_APPROVAL
-    // entirely on the backend (e.g. going straight to a rubric-evaluated COMPLETED
-    // state) — capture the real state from the same re-fetch so the label reflects
-    // that outcome instead of always optimistically assuming PENDING_APPROVAL.
+    // Backend may skip PENDING_APPROVAL (e.g. straight to COMPLETED) — capture the real state.
     let realSubmissionState: string | undefined;
     const blFileUrl =
       (await updateFileSubmissionUrl(
@@ -864,14 +861,7 @@ const PrimeModuleItem: React.FC<{
         }
       )) || '';
     if (blFileUrl.length > 0) {
-      // Only team activities are confirmed to skip PENDING_APPROVAL on the backend —
-      // scope the real-state override to them so individual (non-team) uploads keep
-      // their previous, known-correct optimistic "Awaiting Approval" behavior instead
-      // of risking a "Submission Pending"/no-file-link display if the backend ever
-      // returns something else (e.g. COMPLETED) for an individual submission too.
-      setSubmissionState(
-        isTeamActivity ? (realSubmissionState ?? PENDING_APPROVAL) : PENDING_APPROVAL
-      );
+      setSubmissionState(realSubmissionState ?? PENDING_APPROVAL);
       setSubmissionUrl(blFileUrl);
     }
     clearInterval(progressCheck);
@@ -1164,47 +1154,30 @@ const PrimeModuleItem: React.FC<{
       case REJECTED:
         return (
           <>
-            <span
-              className={`${styles.fileSubmissionContainer} ${
-                isTeamActivity ? styles.teamNoSubmissionLabel : ''
-              }`}
-            >
-              {isTeamActivity ? (
-                <span data-automationid={`${name}-submission-rejected`}>
-                  <span className={styles.fileEvaluatedLabel}>
-                    {GetTranslation('alm.overview.team.evaluated', true)}
-                  </span>{' '}
-                  <span className={styles.fileRejected}>
-                    {GetTranslation('alm.overview.team.submissionRejectedInline', true)}
-                  </span>
+            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
+              <span data-automationid={`${name}-submission-rejected`}>
+                <span className={styles.fileEvaluatedLabel}>
+                  {GetTranslation('alm.overview.team.evaluated', true)}
+                </span>{' '}
+                <span className={styles.fileRejected}>
+                  {GetTranslation('alm.overview.team.submissionRejectedInline', true)}
                 </span>
-              ) : (
-                <span
-                  className={styles.fileRejected}
-                  data-automationid={`${name}-submission-rejected`}
-                >
-                  {formatMessage({
-                    id: 'alm.overview.rejected.label',
-                    defaultMessage: 'Submission Rejected',
-                  })}
-                  {' : '}
-                </span>
-              )}
+              </span>
 
               {fileNotAccessibleHtml}
             </span>
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-evaluation-result`}
+              onClick={handleEvaluationResult}
+            >
+              {GetTranslation('alm.overview.team.comments', true)}
+            </button>
+            {getEvaluationResultDialogEl()}
             {isTeamActivity ? (
-              // REJECTED shows both feedback comments and a resubmission option.
+              // Team: dedicated "View/Change Submission" dialog flow.
               <>
-                {getSeparatorDot()}
-                <button
-                  className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-                  data-automationid={`${name}-evaluation-result`}
-                  onClick={handleEvaluationResult}
-                >
-                  {GetTranslation('alm.overview.team.comments', true)}
-                </button>
-                {getEvaluationResultDialogEl()}
                 {getSeparatorDot()}
                 <button
                   className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
@@ -1217,7 +1190,11 @@ const PrimeModuleItem: React.FC<{
                 {getSubmissionDetailsDialog()}
               </>
             ) : (
-              getUploadedFileSection(hasSession, allowFileUpdate)
+              // Individual: just the "Change" button — filename is in the dialog already.
+              <>
+                {getSeparatorDot()}
+                {getUploadFileSection(hasSession, CHANGE)}
+              </>
             )}
           </>
         );
@@ -1268,84 +1245,54 @@ const PrimeModuleItem: React.FC<{
           <>
             {/* APPROVED is only ever reached when reviewer approval was required, so the
                 colored suffix always shows alongside the plain "Evaluated" label. */}
-            <span
-              className={`${styles.fileSubmissionContainer} ${
-                isTeamActivity ? styles.teamNoSubmissionLabel : ''
-              }`}
-            >
-              {isTeamActivity ? (
-                <span data-automationid={`${name}-submission-approved`}>
-                  <span className={styles.fileEvaluatedLabel}>
-                    {GetTranslation('alm.overview.team.evaluated', true)}
-                  </span>{' '}
-                  <span className={styles.fileApproved}>
-                    {GetTranslation('alm.overview.team.submissionApprovedInline', true)}
-                  </span>
+            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
+              <span data-automationid={`${name}-submission-approved`}>
+                <span className={styles.fileEvaluatedLabel}>
+                  {GetTranslation('alm.overview.team.evaluated', true)}
+                </span>{' '}
+                <span className={styles.fileApproved}>
+                  {GetTranslation('alm.overview.team.submissionApprovedInline', true)}
                 </span>
-              ) : (
-                <span
-                  className={styles.fileApproved}
-                  data-automationid={`${name}-submission-approved`}
-                >
-                  {formatMessage({
-                    id: 'alm.overview.approved.label',
-                    defaultMessage: 'Submission Approved',
-                  })}
-                  {submissionUrl ? ' : ' : ''}
-                </span>
-              )}
+              </span>
 
               {fileNotAccessibleHtml}
             </span>
-            {isTeamActivity ? (
-              <>
-                {getSeparatorDot()}
-                <button
-                  className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-                  data-automationid={`${name}-evaluation-result`}
-                  onClick={handleEvaluationResult}
-                >
-                  {reviewOutcomeLabel}
-                </button>
-                {getEvaluationResultDialogEl()}
-              </>
-            ) : (
-              getUploadedFileSection(hasSession, !allowFileUpdate)
-            )}
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-evaluation-result`}
+              onClick={handleEvaluationResult}
+            >
+              {reviewOutcomeLabel}
+            </button>
+            {getEvaluationResultDialogEl()}
           </>
         );
       case COMPLETED:
-        // No reviewer approval required — public-api's getFileSubmissionState returns
-        // COMPLETED directly once evaluated, skipping APPROVED/REJECTED entirely.
-        if (isTeamActivity) {
-          return (
-            <>
-              <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
-                <span
-                  className={styles.fileEvaluatedLabel}
-                  data-automationid={`${name}-submission-evaluated`}
-                >
-                  {GetTranslation('alm.overview.team.evaluated', true)}
-                </span>
-
-                {fileNotAccessibleHtml}
-              </span>
-              {getSeparatorDot()}
-              <button
-                className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-                data-automationid={`${name}-evaluation-result`}
-                onClick={handleEvaluationResult}
+        // No reviewer approval required — COMPLETED skips APPROVED/REJECTED entirely.
+        return (
+          <>
+            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
+              <span
+                className={styles.fileEvaluatedLabel}
+                data-automationid={`${name}-submission-evaluated`}
               >
-                {reviewOutcomeLabel}
-              </button>
-              {getEvaluationResultDialogEl()}
-            </>
-          );
-        }
-        // Individual (non-team) submissions have no dedicated COMPLETED UI yet — renders
-        // the same as PENDING_SUBMISSION/default below (can't use a switch fall-through:
-        // tsc's noFallthroughCasesInSwitch doesn't honor the ESLint "falls through" comment).
-        return renderDefaultSubmissionSection(hasSession);
+                {GetTranslation('alm.overview.team.evaluated', true)}
+              </span>
+
+              {fileNotAccessibleHtml}
+            </span>
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-evaluation-result`}
+              onClick={handleEvaluationResult}
+            >
+              {reviewOutcomeLabel}
+            </button>
+            {getEvaluationResultDialogEl()}
+          </>
+        );
       case PENDING_SUBMISSION:
       default:
         return renderDefaultSubmissionSection(hasSession);

@@ -1222,6 +1222,40 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
     });
 
+    it('submissionStateUndefined_fallsBackToPendingSubmissionDisplay', () => {
+      // displaySubmissionState's `submissionState || PENDING_SUBMISSION` fallback — guards
+      // against a falsy submissionState (e.g. not yet populated) crashing the switch below.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: undefined }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+    });
+
+    it('uploadOutsideTimeSlot_disablesUploadButton', () => {
+      // The upload button must respect the same upload-window gating as the
+      // "Change submission" button inside the dialog.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_SUBMISSION',
+            timeSlot: { startTime: '2020-01-01T10:00:00Z', endTime: '2020-01-01T11:00:00Z' },
+          }}
+        />
+      );
+
+      const uploadButton = document.querySelector(
+        '[data-automationid="Test Module-upload-button"]'
+      ) as HTMLButtonElement;
+      expect(uploadButton.disabled).toBe(true);
+      expect(uploadButton.className).toContain('clickDisabled');
+    });
+
     it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
       // resetMocks:true wipes the jest.mock(...) factory's inline mockResolvedValue
       // before every test, so restore it here rather than relying on the module default.

@@ -1018,7 +1018,7 @@ describe('PrimeModuleItem', () => {
       loResource: { ...mockLoResource, submissionEnabled: true },
     };
 
-    it('submissionRejected_showsRejectedLabel', () => {
+    it('submissionRejected_showsEvaluatedAndRejectedInlineLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1026,11 +1026,80 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      // Text node contains trailing ' : ', so match with regex
-      expect(screen.getByText(/Submission Rejected/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionRejectedInline')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Rejected/)).not.toBeInTheDocument();
     });
 
-    it('submissionPendingApproval_showsAwaitingApprovalLabel', () => {
+    it('submissionRejected_hasSeparatorDotBetweenCommentsButtonAndChangeButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'REJECTED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      const commentsButton = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLElement;
+      const changeButton = document.querySelector(
+        '[data-automationid="Test Module-view-change-submission"]'
+      ) as HTMLElement;
+      const betweenThem = commentsButton.nextElementSibling;
+
+      expect(betweenThem?.className).toContain('metadata_separator');
+      // Confirms the separator sits strictly between the two, not elsewhere.
+      expect(commentsButton.compareDocumentPosition(changeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('submissionRejected_hidesInlineFileLink_usesViewChangeSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'REJECTED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionRejected_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'REJECTED' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.submissionDetails.body')).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.body')
+      ).not.toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_showsEvaluationPendingLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1038,10 +1107,50 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
     });
 
-    it('submissionApproved_showsApprovedLabel', () => {
+    it('submissionPendingApproval_hidesInlineFileLink_usesViewChangeSubmissionButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionApproved_showsEvaluatedAndApprovedInlineLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1049,13 +1158,30 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Approved')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionApprovedInline')).toBeInTheDocument();
+      expect(screen.queryByText('Submission Approved')).not.toBeInTheDocument();
     });
 
-    it('completed_individualSubmission_fallsBackToPendingLabelUnchanged', () => {
-      // Individual (non-team) submissions have no dedicated COMPLETED UI yet — must fall
-      // back to the same rendering as PENDING_SUBMISSION, unchanged from before this state
-      // existed in the switch.
+    it('submissionApproved_hidesInlineFileLink_downloadOnlyViaEvaluationResultDialog', () => {
+      // View-only states don't need the link; REJECTED/PENDING_APPROVAL still need "Change".
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('completed_individualSubmission_showsEvaluatedLabelAndCommentsButton', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1063,46 +1189,29 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+      expect(screen.queryByText('Submission Pending')).not.toBeInTheDocument();
     });
 
-    it('getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension', () => {
+    it('completed_hidesInlineFileLink_downloadOnlyViaEvaluationResultDialog', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
           loResource={{
             ...submissionProps.loResource,
-            submissionState: 'APPROVED',
-            submissionUrl: 'https://example.com/1234567890123456789.pdf',
-          }}
-        />
-      );
-
-      // fileNameWithExtension = "1234567890123456789.pdf" (23 chars, >15) so it
-      // truncates: first 15 chars of the name + "..." + (last-name-char + extension).
-      expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('123456789012345...9.pdf');
-    });
-
-    it('getSubmissionFileName_15CharsOrFewer_returnsFileNameUnchanged', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...submissionProps}
-          loResource={{
-            ...submissionProps.loResource,
-            submissionState: 'APPROVED',
-            submissionUrl: 'https://example.com/short.pdf',
+            submissionState: 'COMPLETED',
+            submissionUrl: 'https://example.com/file.pdf',
           }}
         />
       );
 
       expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('short.pdf');
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
     });
 
-    it('submissionPending_showsPendingLabel', () => {
+    it('submissionPending_showsNoSubmissionsLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1110,7 +1219,41 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+    });
+
+    it('submissionStateUndefined_fallsBackToPendingSubmissionDisplay', () => {
+      // displaySubmissionState's `submissionState || PENDING_SUBMISSION` fallback — guards
+      // against a falsy submissionState (e.g. not yet populated) crashing the switch below.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: undefined }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+    });
+
+    it('uploadOutsideTimeSlot_disablesUploadButton', () => {
+      // The upload button must respect the same upload-window gating as the
+      // "Change submission" button inside the dialog.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_SUBMISSION',
+            timeSlot: { startTime: '2020-01-01T10:00:00Z', endTime: '2020-01-01T11:00:00Z' },
+          }}
+        />
+      );
+
+      const uploadButton = document.querySelector(
+        '[data-automationid="Test Module-upload-button"]'
+      ) as HTMLButtonElement;
+      expect(uploadButton.disabled).toBe(true);
+      expect(uploadButton.className).toContain('clickDisabled');
     });
 
     it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
@@ -1162,7 +1305,7 @@ describe('PrimeModuleItem', () => {
         expect.any(Function)
       );
       // setSubmissionState('PENDING_APPROVAL') should now drive the status label.
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
     });
 
     it('fileSelected_updateFileSubmissionUrlReturnsEmpty_leavesStatePending', async () => {
@@ -1190,8 +1333,8 @@ describe('PrimeModuleItem', () => {
         fireEvent.change(input);
       });
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
-      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.reviewPending')).not.toBeInTheDocument();
     });
   });
 
@@ -2719,11 +2862,8 @@ describe('PrimeModuleItem', () => {
         expect(reloadMock).not.toHaveBeenCalled();
       });
 
-      it('individualActivity_backendReportsCompleted_stillShowsAwaitingApprovalNotRealState', async () => {
-        // Only team activities are confirmed to skip PENDING_APPROVAL on the backend —
-        // individual submissions must keep the known-correct optimistic "Awaiting
-        // Approval" label regardless of what onSubmissionState reports, rather than
-        // risking a "Submission Pending"/no-file-link display that looks like a failure.
+      it('individualActivity_backendReportsCompleted_showsRealEvaluatedState', async () => {
+        // Individual now trusts the real backend state too, same as team.
         const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('COMPLETED');
         renderWithIntl(
           <PrimeModuleItem
@@ -2740,7 +2880,8 @@ describe('PrimeModuleItem', () => {
 
         await selectFile();
 
-        expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+        expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+        expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
         expect(screen.queryByText('Submission Pending')).not.toBeInTheDocument();
       });
     });
@@ -4424,5 +4565,51 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
     });
+
+    // Guards against this wiring being re-gated behind isTeamActivity again.
+    describe.each([['APPROVED'], ['REJECTED'], ['COMPLETED']])(
+      'individual submission — %s',
+      submissionState => {
+        it(`${submissionState}_evaluationResultButtonClicked_fetchesAndRendersRealData`, async () => {
+          mockGetEnrollment.mockReturnValue({
+            state: 'ACTIVE',
+            loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+          });
+          const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+            submittedBy: 'Jane Doe',
+            submissionState,
+            rubricGrades: [],
+          });
+
+          renderWithIntl(
+            <PrimeModuleItem
+              {...defaultProps}
+              loResource={{
+                ...mockLoResource,
+                submissionEnabled: true,
+                teamBasedActivity: false,
+                submissionState,
+                // Explicit precondition: no rubric means the button reads "Comments",
+                // not "Evaluation result".
+                hasRubric: false,
+              }}
+              getEvaluationResult={mockGetEvaluationResult}
+            />
+          );
+
+          expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+          userEvent.click(
+            document.querySelector(
+              '[data-automationid="Test Module-evaluation-result"]'
+            ) as HTMLButtonElement
+          );
+
+          await waitFor(() => {
+            expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+          });
+          expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
+        });
+      }
+    );
   });
 });

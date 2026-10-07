@@ -44,7 +44,11 @@ const PrimeTeamPanel: React.FC<{
     if (isAssignedToTeam) {
       return (
         <div data-automationid="team-panel-assigned">
-          <div className={styles.teamName} data-automationid="team-panel-team-name">
+          <div
+            className={styles.teamName}
+            data-automationid="team-panel-team-name"
+            title={teamName}
+          >
             {teamName}
           </div>
           <div className={styles.message}>

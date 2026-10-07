@@ -51,10 +51,26 @@
   display: none;
 }
 .membersDialogTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
   font-size: var(--prime-font-size-22);
   font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-heading);
   flex: none;
+}
+/* Backend allows names up to 255 chars — clamp to one line with an ellipsis (title
+   attribute carries the full name as a hover tooltip) while keeping the "(Your team)"
+   suffix always visible. */
+.membersDialogTitleName {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.membersDialogTitleSuffix {
+  flex-shrink: 0;
 }
 .membersDialogBody {
   display: flex;
@@ -88,6 +104,14 @@
   font-size: var(--prime-font-size-16);
   line-height: 150%;
   color: var(--prime-color-gray-900);
+}
+/* Backend allows names up to 255 chars — clamp each member to one line with an
+   ellipsis (title attribute carries the full name as a hover tooltip). */
+.memberName {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Mobile: becomes a bottom sheet — full width, top corners rounded, anchored to the

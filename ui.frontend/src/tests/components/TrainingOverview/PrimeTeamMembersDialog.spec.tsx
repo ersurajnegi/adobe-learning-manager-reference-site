@@ -35,6 +35,23 @@ describe('PrimeTeamMembersDialog', () => {
     expect(screen.getByText('alm.overview.team.teamMembers (2)')).toBeInTheDocument();
   });
 
+  it('longTeamNameAndMemberNames_setTitleAttributeForHoverTooltip', () => {
+    const longTeamName = 'A'.repeat(255);
+    const longMemberName = 'B'.repeat(255);
+    render(
+      <PrimeTeamMembersDialog
+        teamName={longTeamName}
+        teamMembers={[longMemberName]}
+        onClose={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText(longTeamName)).toHaveAttribute('title', longTeamName);
+    expect(screen.getByText(longMemberName)).toHaveAttribute('title', longMemberName);
+    // The "(Your team)" suffix stays a separate, always-visible node — not clamped.
+    expect(screen.getByText('(alm.overview.yourTeam)')).toBeInTheDocument();
+  });
+
   it('noMembers_showsEmptyListWithZeroCount', () => {
     render(<PrimeTeamMembersDialog teamName="Team Falcons" teamMembers={[]} onClose={jest.fn()} />);
 

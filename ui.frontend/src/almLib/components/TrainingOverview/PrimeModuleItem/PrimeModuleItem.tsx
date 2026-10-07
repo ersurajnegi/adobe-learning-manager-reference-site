@@ -36,7 +36,6 @@ import {
 import {
   ACTIVITY,
   APPROVED,
-  CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
@@ -750,9 +749,7 @@ const PrimeModuleItem: React.FC<{
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
-  const displaySubmissionState = isTeamActivity
-    ? submissionState || PENDING_SUBMISSION
-    : submissionState;
+  const displaySubmissionState = submissionState || PENDING_SUBMISSION;
   // Hides the submission lifecycle for a team activity inside an LP/certification, or when
   // the learner isn't assigned to a team yet.
   const isNotAssignedToTeam = !trainingInstance?.team;
@@ -872,28 +869,6 @@ const PrimeModuleItem: React.FC<{
     event.stopPropagation();
     cancelUploadFile(store.getState().fileUpload.fileName);
     setIsUploading(false);
-  };
-
-  const getSubmissionFileName = (url: string) => {
-    let fileUrl = url;
-    let fileNameToReturn = '';
-    if (fileUrl) {
-      let dummyUrl = new URL(fileUrl);
-      fileUrl = `${dummyUrl.origin}${dummyUrl.pathname}`;
-      // Extract filename from the URL
-      let fileNameWithExtension = decodeURI(fileUrl).substring(fileUrl.lastIndexOf('/') + 1);
-      if (fileNameWithExtension.length <= 15) {
-        return fileNameWithExtension;
-      }
-      let lastDotIndex = fileNameWithExtension.lastIndexOf('.');
-      let fileName = fileNameWithExtension.substring(0, lastDotIndex);
-      let extension = fileNameWithExtension.substring(lastDotIndex - 1);
-      // Trim filename to 15 characters
-      let trimmedFilename = fileName.substring(0, 15);
-      // Concatenate trimmed filename and extension
-      fileNameToReturn = trimmedFilename + '...' + extension;
-    }
-    return fileNameToReturn;
   };
 
   const showFileSubmission = () => {
@@ -1118,7 +1093,6 @@ const PrimeModuleItem: React.FC<{
     ) : null;
 
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
-    const allowFileUpdate = true;
     let fileNotAccessibleHtml = <></>;
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
@@ -1175,69 +1149,42 @@ const PrimeModuleItem: React.FC<{
               {GetTranslation('alm.overview.team.comments', true)}
             </button>
             {getEvaluationResultDialogEl()}
-            {isTeamActivity ? (
-              // Team: dedicated "View/Change Submission" dialog flow.
-              <>
-                {getSeparatorDot()}
-                <button
-                  className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-                  data-automationid={`${name}-view-change-submission`}
-                  onClick={openSubmissionDialog}
-                >
-                  {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
-                </button>
-                {getTeamFileInput()}
-                {getSubmissionDetailsDialog()}
-              </>
-            ) : (
-              // Individual: just the "Change" button — filename is in the dialog already.
-              <>
-                {getSeparatorDot()}
-                {getUploadFileSection(hasSession, CHANGE)}
-              </>
-            )}
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-view-change-submission`}
+              onClick={openSubmissionDialog}
+            >
+              {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
+            </button>
+            {getTeamFileInput()}
+            {getSubmissionDetailsDialog()}
           </>
         );
 
       case PENDING_APPROVAL:
         return (
           <>
-            <span
-              className={`${styles.fileSubmissionContainer} ${
-                isTeamActivity ? styles.teamNoSubmissionLabel : ''
-              }`}
-            >
+            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
               <span
                 className={styles.fileAwaitingApproval}
                 data-automationid={`${name}-submission-awaiting-approval`}
               >
-                {isTeamActivity
-                  ? GetTranslation('alm.overview.team.reviewPending', true)
-                  : formatMessage({
-                      id: 'alm.overview.submissionAwaitingApproval.label',
-                      defaultMessage: 'Submission Awaiting Approval',
-                    })}
-                {isTeamActivity ? '' : ' : '}
+                {GetTranslation('alm.overview.team.reviewPending', true)}
               </span>
 
               {fileNotAccessibleHtml}
             </span>
-            {isTeamActivity ? (
-              <>
-                {getSeparatorDot()}
-                <button
-                  className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-                  data-automationid={`${name}-view-change-submission`}
-                  onClick={openSubmissionDialog}
-                >
-                  {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
-                </button>
-                {getTeamFileInput()}
-                {getSubmissionDetailsDialog()}
-              </>
-            ) : (
-              getUploadedFileSection(hasSession, allowFileUpdate)
-            )}
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-view-change-submission`}
+              onClick={openSubmissionDialog}
+            >
+              {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
+            </button>
+            {getTeamFileInput()}
+            {getSubmissionDetailsDialog()}
           </>
         );
       case APPROVED:
@@ -1302,19 +1249,12 @@ const PrimeModuleItem: React.FC<{
   const renderDefaultSubmissionSection = (hasSession: Boolean) => (
     <>
       <span
-        className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval} ${
-          isTeamActivity ? styles.teamNoSubmissionLabel : ''
-        }`}
+        className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval} ${styles.teamNoSubmissionLabel}`}
         data-automationid={`${name}-file-submission`}
       >
-        {isTeamActivity
-          ? GetTranslation('alm.overview.team.noSubmissions', true)
-          : formatMessage({
-              id: 'alm.overview.submissionPending.label',
-              defaultMessage: 'Submission Pending',
-            })}
+        {GetTranslation('alm.overview.team.noSubmissions', true)}
       </span>
-      {isTeamActivity && getSeparatorDot()}
+      {getSeparatorDot()}
       {getUploadFileSection(hasSession)}
     </>
   );
@@ -1336,30 +1276,18 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
-  const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+  const getUploadFileSection = (hasSession: Boolean) => {
     const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link} ${
-              isTeamActivity ? styles.teamUploadButton : ''
-            } ${!isUploadEnabled ? styles.clickDisabled : ''}`}
+            className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
             disabled={!isUploadEnabled as boolean}
           >
-            {state === CHANGE
-              ? formatMessage({
-                  id: 'alm.module.change',
-                  defaultMessage: 'Change',
-                })
-              : isTeamActivity
-                ? GetTranslation('alm.module.upload', true)
-                : formatMessage({
-                    id: 'alm.overview.module.uploadFile',
-                    defaultMessage: 'Upload File',
-                  })}
+            {GetTranslation('alm.module.upload', true)}
           </button>
           <input
             type="file"
@@ -1372,26 +1300,6 @@ const PrimeModuleItem: React.FC<{
           />
         </span>
       )
-    );
-  };
-
-  const getUploadedFileSection = (hasSession: Boolean, changeAllowed: Boolean) => {
-    return (
-      <>
-        <div>
-          <a
-            className={styles.submissionLink}
-            href={submissionUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event: any) => stopClickPropagation(event)}
-            data-automationid={`${name}-submission-url`}
-          >
-            {getSubmissionFileName(submissionUrl)}
-          </a>
-          {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
-        </div>
-      </>
     );
   };
 

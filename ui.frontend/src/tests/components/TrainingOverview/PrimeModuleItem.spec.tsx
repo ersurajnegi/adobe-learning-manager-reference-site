@@ -1019,7 +1019,6 @@ describe('PrimeModuleItem', () => {
     };
 
     it('submissionRejected_showsEvaluatedAndRejectedInlineLabel', () => {
-      // Matches team's "Evaluated" + colored suffix style, not plain "Submission Rejected".
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1033,7 +1032,6 @@ describe('PrimeModuleItem', () => {
     });
 
     it('submissionRejected_hasSeparatorDotBetweenCommentsButtonAndChangeButton', () => {
-      // Guards against the Comments-to-Change button gap regressing (no separator dot).
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1049,7 +1047,7 @@ describe('PrimeModuleItem', () => {
         '[data-automationid="Test Module-evaluation-result"]'
       ) as HTMLElement;
       const changeButton = document.querySelector(
-        '[data-automationid="Test Module-upload-button"]'
+        '[data-automationid="Test Module-view-change-submission"]'
       ) as HTMLElement;
       const betweenThem = commentsButton.nextElementSibling;
 
@@ -1058,8 +1056,7 @@ describe('PrimeModuleItem', () => {
       expect(commentsButton.compareDocumentPosition(changeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('submissionRejected_hidesInlineFileLink_downloadOnlyViaEvaluationResultDialog', () => {
-      // Filename is viewable via the dialog; only the "Change" resubmission button stays.
+    it('submissionRejected_hidesInlineFileLink_usesViewChangeSubmissionDialog', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1075,11 +1072,31 @@ describe('PrimeModuleItem', () => {
         document.querySelector('[data-automationid="Test Module-submission-url"]')
       ).not.toBeInTheDocument();
       expect(
-        document.querySelector('[data-automationid="Test Module-upload-button"]')
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
       ).toBeInTheDocument();
     });
 
-    it('submissionPendingApproval_showsAwaitingApprovalLabel', () => {
+    it('submissionRejected_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'REJECTED' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionDetails.body')).toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_showsEvaluationPendingLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1087,11 +1104,50 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_hidesInlineFileLink_usesViewChangeSubmissionButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
     });
 
     it('submissionApproved_showsEvaluatedAndApprovedInlineLabel', () => {
-      // Matches team's "Evaluated" + colored suffix style, not plain "Submission Approved".
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1123,7 +1179,6 @@ describe('PrimeModuleItem', () => {
     });
 
     it('completed_individualSubmission_showsEvaluatedLabelAndCommentsButton', () => {
-      // COMPLETED (no reviewer approval) now shows "Evaluated" for individual too.
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1153,43 +1208,7 @@ describe('PrimeModuleItem', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...submissionProps}
-          loResource={{
-            ...submissionProps.loResource,
-            submissionState: 'PENDING_APPROVAL',
-            submissionUrl: 'https://example.com/1234567890123456789.pdf',
-          }}
-        />
-      );
-
-      // fileNameWithExtension = "1234567890123456789.pdf" (23 chars, >15) so it
-      // truncates: first 15 chars of the name + "..." + (last-name-char + extension).
-      expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('123456789012345...9.pdf');
-    });
-
-    it('getSubmissionFileName_15CharsOrFewer_returnsFileNameUnchanged', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...submissionProps}
-          loResource={{
-            ...submissionProps.loResource,
-            submissionState: 'PENDING_APPROVAL',
-            submissionUrl: 'https://example.com/short.pdf',
-          }}
-        />
-      );
-
-      expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('short.pdf');
-    });
-
-    it('submissionPending_showsPendingLabel', () => {
+    it('submissionPending_showsNoSubmissionsLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1197,7 +1216,7 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
     });
 
     it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
@@ -1249,7 +1268,7 @@ describe('PrimeModuleItem', () => {
         expect.any(Function)
       );
       // setSubmissionState('PENDING_APPROVAL') should now drive the status label.
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
     });
 
     it('fileSelected_updateFileSubmissionUrlReturnsEmpty_leavesStatePending', async () => {
@@ -1277,8 +1296,8 @@ describe('PrimeModuleItem', () => {
         fireEvent.change(input);
       });
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
-      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.reviewPending')).not.toBeInTheDocument();
     });
   });
 

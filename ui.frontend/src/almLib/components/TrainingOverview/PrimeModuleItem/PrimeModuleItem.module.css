@@ -680,12 +680,6 @@ a.details {
   font-size: var(--prime-font-size-12);
 }
 
-.submissionLink {
-  color: var(--prime-color-link);
-  text-decoration: none;
-  display: initial;
-}
-
 .fileApproved {
   color: var(--prime-success-color);
 }

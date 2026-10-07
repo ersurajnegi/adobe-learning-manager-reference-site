@@ -1093,7 +1093,10 @@ describe('PrimeModuleItem', () => {
       expect(
         document.querySelector('[data-automationid="Test Module-submission-dialog"]')
       ).toBeInTheDocument();
-      expect(screen.getByText('alm.overview.team.submissionDetails.body')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.submissionDetails.body')).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.body')
+      ).not.toBeInTheDocument();
     });
 
     it('submissionPendingApproval_showsEvaluationPendingLabel', () => {

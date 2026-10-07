@@ -798,23 +798,23 @@ const PrimeModuleItem: React.FC<{
     setShowSubmissionDialog(true);
   };
   const closeSubmissionDialog = () => setShowSubmissionDialog(false);
-  // Whether the team can still change its submission — same upload-window gating the
-  // normal (non-team) upload button already respects. showUpload/enableUploadButton are
-  // declared further down this component, so this stays a function (not a const boolean
-  // computed here) purely to avoid a use-before-declaration error — it's still one shared
-  // definition reused by the button's className/disabled state and the handler below,
-  // instead of three separately-typed-out copies of the same condition.
+  // Whether the learner/team can still change their submission — same upload-window
+  // gating the normal (non-team) upload button already respects. showUpload/
+  // enableUploadButton are declared further down this component, so this stays a function
+  // (not a const boolean computed here) purely to avoid a use-before-declaration error —
+  // it's still one shared definition reused by the button's className/disabled state and
+  // the handler below, instead of three separately-typed-out copies of the same condition.
   const canChangeSubmission = () => showUpload(isClassroomOrVC) && enableUploadButton();
   const handleChangeSubmission = () => {
     setShowSubmissionDialog(false);
     if (!canChangeSubmission()) {
       return;
     }
-    startFileUpload(); // opens the OS file browser to replace the team submission
+    startFileUpload(); // opens the OS file browser to replace the submission
   };
   const handleDownloadSubmission = () => {
     setShowSubmissionDialog(false);
-    // submissionUrl is teammate-supplied and unsanitized — restrict window.open to http(s).
+    // submissionUrl is learner/teammate-supplied and unsanitized — restrict window.open to http(s).
     const safeSubmissionUrl = safeHttpUrl(submissionUrl);
     if (safeSubmissionUrl) {
       window.open(safeSubmissionUrl, '_blank', 'noopener,noreferrer');
@@ -998,7 +998,12 @@ const PrimeModuleItem: React.FC<{
             </span>
           </div>
           <div className={styles.submissionDialogBody}>
-            {GetTranslation('alm.overview.team.submissionDetails.body', true)}
+            {GetTranslation(
+              isTeamActivity
+                ? 'alm.overview.team.submissionDetails.body'
+                : 'alm.overview.submissionDetails.body',
+              true
+            )}
           </div>
         </div>
         {/* Divider between the body copy and the actions — mobile only. */}

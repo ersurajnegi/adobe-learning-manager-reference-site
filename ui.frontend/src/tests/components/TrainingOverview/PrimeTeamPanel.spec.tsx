@@ -55,6 +55,16 @@ describe('PrimeTeamPanel', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('longTeamName_setsTitleAttributeForHoverTooltip', () => {
+    const longName = 'A'.repeat(255);
+    render(<PrimeTeamPanel team={{ ...assignedTeam, name: longName }} />);
+
+    expect(document.querySelector('[data-automationid="team-panel-team-name"]')).toHaveAttribute(
+      'title',
+      longName
+    );
+  });
+
   it('toggleButton_clicked_collapsesBodyAndSwapsChevronDirection', () => {
     render(<PrimeTeamPanel team={assignedTeam} />);
 

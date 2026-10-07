@@ -52,7 +52,12 @@ const PrimeTeamMembersDialog: React.FC<{
         <CROSS_ICON />
       </button>
       <div className={styles.membersDialogTitle} id={titleId}>
-        {teamName} ({GetTranslation('alm.overview.yourTeam', true)})
+        <span className={styles.membersDialogTitleName} title={teamName}>
+          {teamName}
+        </span>
+        <span className={styles.membersDialogTitleSuffix}>
+          ({GetTranslation('alm.overview.yourTeam', true)})
+        </span>
       </div>
       <div className={styles.membersDialogBody}>
         <div className={styles.membersDialogText}>
@@ -67,7 +72,11 @@ const PrimeTeamMembersDialog: React.FC<{
           </div>
           <ol className={styles.membersList}>
             {teamMembers.map((member, index) => (
-              <li key={index}>{member}</li>
+              <li key={index}>
+                <span className={styles.memberName} title={member}>
+                  {member}
+                </span>
+              </li>
             ))}
           </ol>
         </div>

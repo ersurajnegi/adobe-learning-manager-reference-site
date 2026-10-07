@@ -4530,47 +4530,49 @@ describe('PrimeModuleItem', () => {
     });
 
     // Guards against this wiring being re-gated behind isTeamActivity again.
-    describe.each([
-      ['APPROVED', 'alm.overview.team.comments'],
-      ['REJECTED', 'alm.overview.team.comments'],
-      ['COMPLETED', 'alm.overview.team.comments'],
-    ])('individual submission — %s', (submissionState, buttonText) => {
-      it(`${submissionState}_evaluationResultButtonClicked_fetchesAndRendersRealData`, async () => {
-        mockGetEnrollment.mockReturnValue({
-          state: 'ACTIVE',
-          loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
-        });
-        const mockGetEvaluationResult = jest.fn().mockResolvedValue({
-          submittedBy: 'Jane Doe',
-          submissionState,
-          rubricGrades: [],
-        });
+    describe.each([['APPROVED'], ['REJECTED'], ['COMPLETED']])(
+      'individual submission — %s',
+      submissionState => {
+        it(`${submissionState}_evaluationResultButtonClicked_fetchesAndRendersRealData`, async () => {
+          mockGetEnrollment.mockReturnValue({
+            state: 'ACTIVE',
+            loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+          });
+          const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+            submittedBy: 'Jane Doe',
+            submissionState,
+            rubricGrades: [],
+          });
 
-        renderWithIntl(
-          <PrimeModuleItem
-            {...defaultProps}
-            loResource={{
-              ...mockLoResource,
-              submissionEnabled: true,
-              teamBasedActivity: false,
-              submissionState,
-            }}
-            getEvaluationResult={mockGetEvaluationResult}
-          />
-        );
+          renderWithIntl(
+            <PrimeModuleItem
+              {...defaultProps}
+              loResource={{
+                ...mockLoResource,
+                submissionEnabled: true,
+                teamBasedActivity: false,
+                submissionState,
+                // Explicit precondition: no rubric means the button reads "Comments",
+                // not "Evaluation result".
+                hasRubric: false,
+              }}
+              getEvaluationResult={mockGetEvaluationResult}
+            />
+          );
 
-        expect(screen.getByText(buttonText)).toBeInTheDocument();
-        userEvent.click(
-          document.querySelector(
-            '[data-automationid="Test Module-evaluation-result"]'
-          ) as HTMLButtonElement
-        );
+          expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+          userEvent.click(
+            document.querySelector(
+              '[data-automationid="Test Module-evaluation-result"]'
+            ) as HTMLButtonElement
+          );
 
-        await waitFor(() => {
-          expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+          await waitFor(() => {
+            expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+          });
+          expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
         });
-        expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
-      });
-    });
+      }
+    );
   });
 });

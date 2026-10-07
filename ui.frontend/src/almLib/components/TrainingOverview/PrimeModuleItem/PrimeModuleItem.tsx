@@ -1124,31 +1124,49 @@ const PrimeModuleItem: React.FC<{
         </>
       );
     }
+    // Shared by REJECTED/APPROVED/COMPLETED: all three show the "Evaluated" label
+    // (optionally with a colored suffix) and an evaluation-result button + dialog.
+    const renderEvaluatedRow = (
+      automationSuffix: string,
+      suffix: React.ReactNode,
+      buttonLabel: string
+    ) => (
+      <>
+        <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
+          <span data-automationid={`${name}-${automationSuffix}`}>
+            <span className={styles.fileEvaluatedLabel}>
+              {GetTranslation('alm.overview.team.evaluated', true)}
+            </span>
+            {suffix}
+          </span>
+
+          {fileNotAccessibleHtml}
+        </span>
+        {getSeparatorDot()}
+        <button
+          className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+          data-automationid={`${name}-evaluation-result`}
+          onClick={handleEvaluationResult}
+        >
+          {buttonLabel}
+        </button>
+        {getEvaluationResultDialogEl()}
+      </>
+    );
     switch (state) {
       case REJECTED:
         return (
           <>
-            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
-              <span data-automationid={`${name}-submission-rejected`}>
-                <span className={styles.fileEvaluatedLabel}>
-                  {GetTranslation('alm.overview.team.evaluated', true)}
-                </span>{' '}
+            {renderEvaluatedRow(
+              'submission-rejected',
+              <>
+                {' '}
                 <span className={styles.fileRejected}>
                   {GetTranslation('alm.overview.team.submissionRejectedInline', true)}
                 </span>
-              </span>
-
-              {fileNotAccessibleHtml}
-            </span>
-            {getSeparatorDot()}
-            <button
-              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-              data-automationid={`${name}-evaluation-result`}
-              onClick={handleEvaluationResult}
-            >
-              {GetTranslation('alm.overview.team.comments', true)}
-            </button>
-            {getEvaluationResultDialogEl()}
+              </>,
+              GetTranslation('alm.overview.team.comments', true)
+            )}
             {getSeparatorDot()}
             <button
               className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
@@ -1188,58 +1206,21 @@ const PrimeModuleItem: React.FC<{
           </>
         );
       case APPROVED:
-        return (
+        // APPROVED is only ever reached when reviewer approval was required, so the
+        // colored suffix always shows alongside the plain "Evaluated" label.
+        return renderEvaluatedRow(
+          'submission-approved',
           <>
-            {/* APPROVED is only ever reached when reviewer approval was required, so the
-                colored suffix always shows alongside the plain "Evaluated" label. */}
-            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
-              <span data-automationid={`${name}-submission-approved`}>
-                <span className={styles.fileEvaluatedLabel}>
-                  {GetTranslation('alm.overview.team.evaluated', true)}
-                </span>{' '}
-                <span className={styles.fileApproved}>
-                  {GetTranslation('alm.overview.team.submissionApprovedInline', true)}
-                </span>
-              </span>
-
-              {fileNotAccessibleHtml}
+            {' '}
+            <span className={styles.fileApproved}>
+              {GetTranslation('alm.overview.team.submissionApprovedInline', true)}
             </span>
-            {getSeparatorDot()}
-            <button
-              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-              data-automationid={`${name}-evaluation-result`}
-              onClick={handleEvaluationResult}
-            >
-              {reviewOutcomeLabel}
-            </button>
-            {getEvaluationResultDialogEl()}
-          </>
+          </>,
+          reviewOutcomeLabel
         );
       case COMPLETED:
         // No reviewer approval required — COMPLETED skips APPROVED/REJECTED entirely.
-        return (
-          <>
-            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
-              <span
-                className={styles.fileEvaluatedLabel}
-                data-automationid={`${name}-submission-evaluated`}
-              >
-                {GetTranslation('alm.overview.team.evaluated', true)}
-              </span>
-
-              {fileNotAccessibleHtml}
-            </span>
-            {getSeparatorDot()}
-            <button
-              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
-              data-automationid={`${name}-evaluation-result`}
-              onClick={handleEvaluationResult}
-            >
-              {reviewOutcomeLabel}
-            </button>
-            {getEvaluationResultDialogEl()}
-          </>
-        );
+        return renderEvaluatedRow('submission-evaluated', null, reviewOutcomeLabel);
       case PENDING_SUBMISSION:
       default:
         return renderDefaultSubmissionSection(hasSession);

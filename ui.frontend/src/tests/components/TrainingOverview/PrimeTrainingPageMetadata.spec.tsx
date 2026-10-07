@@ -1894,6 +1894,49 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockConfirmationAlert).not.toHaveBeenCalled();
     });
 
+    it('viewing own already-enrolled instance (same id as primary enrollment) with a team submission → does not show the blocked banner, but the enroll-click alert gate is unaffected', async () => {
+      // Default trainingInstance id is 'instance1' (see makeInstance), so matching
+      // loInstance.id simulates viewing your own enrolled instance.
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+
+      renderComponent({
+        training: makeTraining({
+          instanceSwitchEnabled: true,
+          enrollment: {
+            id: 'e1',
+            state: 'ENROLLED',
+            progressPercent: 20,
+            loInstance: {
+              id: 'instance1',
+              localizedMetadata: [{ name: 'Default Instance' }],
+              loResources: [{ teamBasedActivity: true, submissionState: 'PENDING_APPROVAL' }],
+            },
+          },
+        }),
+      });
+
+      expect(
+        screen.queryByText(
+          'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Default Instance"}'
+        )
+      ).not.toBeInTheDocument();
+
+      // Guards against isTeamSubmissionInstanceSwitchBlocked (the handleEnrollment guard)
+      // being re-coupled to the banner's !isEnrolledInPrimaryInstance condition — the guard
+      // must keep alerting here exactly like it did before the banner was scoped, regardless
+      // of which instance is currently being viewed.
+      fireEvent.click(screen.getByText('alm.overview.button.enroll'));
+      await act(async () => {});
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.overview.team.instanceSwitchBlocked::{"instanceName":"Default Instance"}',
+        AlertType.error
+      );
+      expect(mockConfirmationAlert).not.toHaveBeenCalled();
+    });
+
     it('primary instance team activity has no submission yet → switch confirmation still opens, no blocked banner', async () => {
       const hooks = require('@utils/hooks');
       hooks.hasSingleActiveInstance.mockReturnValue(false);

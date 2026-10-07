@@ -2322,10 +2322,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       : '';
 
   // Shared with PrimeCourseItemContainer's flex-LP picker via isTeamSubmissionSwitchBlocked.
+  // Also gates handleEnrollment's blocked-alert vs switch-confirmation choice below, so its
+  // semantics stay independent of which instance is currently being viewed.
   const isTeamSubmissionInstanceSwitchBlocked =
     hasMultipleInstances &&
     isInstanceSwitchEnabled &&
     isTeamSubmissionSwitchBlocked(primaryEnrollment?.loInstance);
+  // Banner-only: only relevant when viewing an instance other than the one already enrolled in.
+  const showTeamSubmissionBlockedBanner =
+    isTeamSubmissionInstanceSwitchBlocked && !isEnrolledInPrimaryInstance;
   const submissionInstanceName =
     getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, contentLocale)
       ?.name ||
@@ -2340,7 +2345,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     { instanceName: submissionInstanceName },
     true
   );
-  const teamSubmissionInstanceSwitchBlockedText = isTeamSubmissionInstanceSwitchBlocked ? (
+  const teamSubmissionInstanceSwitchBlockedText = showTeamSubmissionBlockedBanner ? (
     <p
       className={`${styles.teamInstanceSwitchBlockedText} ${styles.centerAlign}`}
       data-automationid="team-instance-switch-blocked"

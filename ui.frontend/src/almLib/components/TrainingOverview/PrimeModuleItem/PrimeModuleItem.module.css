@@ -279,6 +279,19 @@ a.details {
   margin-left: 3px;
 }
 
+.popupIcon {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 4px;
+  line-height: 0;
+}
+
+.popupIcon svg {
+  fill: var(--prime-color-link);
+  width: 12px;
+  height: 12px;
+}
+
 .mandatoryModule {
   background-size: contain;
   border-radius: 30px;

@@ -119,6 +119,7 @@ import {
   updateURLParams,
   isAccAltCompletionEnabled,
 } from '../../../utils/global';
+import { CancelPendingModulePopup, LaunchModuleInPopup } from '../../../utils/module-popup';
 import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
@@ -407,8 +408,9 @@ const PrimeTrainingPageMetaData: React.FC<{
             almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
           }
         },
-        setEnrollViaModuleClick([]) // setting empty
+        CancelPendingModulePopup
       );
+      setEnrollViaModuleClick([]); // setting empty
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
@@ -899,6 +901,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
 
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+    } finally {
+      CancelPendingModulePopup();
     }
   };
 
@@ -1496,16 +1500,39 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isAutoPlay, skipPlayerLaunch } = enrollViaModuleClick;
+      const {
+        id,
+        moduleId,
+        instanceId,
+        isAutoPlay,
+        skipPlayerLaunch,
+        launchMode,
+        internalResourceId,
+        moduleType,
+      } = enrollViaModuleClick;
       if (!skipPlayerLaunch) {
         const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-        launchPlayerHandler({
-          id: id,
-          moduleId: moduleId,
-          trainingInstanceId: instanceId,
-          isMultienrolled: isMultienrolled,
-          isAutoPlay: isAutoPlay,
-        });
+        if (launchMode === 'POPUP') {
+          if (internalResourceId) {
+            LaunchModuleInPopup({
+              internalResourceId,
+              courseId: id,
+              instanceId,
+              moduleId,
+              moduleType,
+              userId: user?.id,
+              usePending: true,
+            });
+          }
+        } else {
+          launchPlayerHandler({
+            id: id,
+            moduleId: moduleId,
+            trainingInstanceId: instanceId,
+            isMultienrolled: isMultienrolled,
+            isAutoPlay: isAutoPlay,
+          });
+        }
         if (isAutoPlay) {
           notifyParentToCleanModuleParams();
         }

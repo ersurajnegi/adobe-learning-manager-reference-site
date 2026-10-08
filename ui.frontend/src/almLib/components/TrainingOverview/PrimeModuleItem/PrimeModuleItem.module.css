@@ -103,10 +103,21 @@ governing permissions and limitations under the License.
 }
 
 .instructorNames {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.instructorNameRow {
+  display: flex;
+  min-width: 0;
+}
+
+.instructorName {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .sessionPasscode,
@@ -160,6 +171,7 @@ a.details {
 
 .metadata {
   width: 50%;
+  box-sizing: border-box;
   display: flex;
   margin-bottom: 15px;
   padding-right: 20px;

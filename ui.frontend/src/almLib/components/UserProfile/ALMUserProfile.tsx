@@ -201,7 +201,9 @@ const ALMUserProfile = () => {
                   )}
                 </div>
                 <div className={styles.details}>
-                  <h2 className={styles.name}>{user.name}</h2>
+                  <h2 className={styles.name} title={user.name}>
+                    {user.name}
+                  </h2>
                   <h3 className={styles.email}>{user.email}</h3>
                 </div>
               </div>

@@ -129,7 +129,7 @@ export interface JNLPublicContentConfig {
   nlAllowLoMetadata: boolean;
   nlAutogenerateMetadata: boolean;
   nlEditMetadata: boolean;
-  nlEnableFingerprint: boolean;
+  nlDisableFingerprint: boolean;
 }
 
 export interface JNLAccountConfig {

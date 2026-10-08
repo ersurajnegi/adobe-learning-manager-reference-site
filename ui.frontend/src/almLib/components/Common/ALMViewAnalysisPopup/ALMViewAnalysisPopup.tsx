@@ -9,26 +9,34 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
+import { ToastQueue } from '@react-spectrum/toast';
 import { ActionButton, Button } from '@react-spectrum/button';
 import { ButtonGroup } from '@react-spectrum/buttongroup';
 import { Dialog, DialogTrigger } from '@react-spectrum/dialog';
 import { Provider } from '@react-spectrum/provider';
-import { Heading } from '@react-spectrum/text';
+import { Icon } from '@react-spectrum/icon';
+import { Heading, Text } from '@react-spectrum/text';
 import { Content } from '@react-spectrum/view';
 import { getALMConfig, getModalColorScheme, getModalTheme } from '../../../utils/global';
 import { getGoUrl } from '../../../utils/goUrls';
 import { getAnalysisIframeUrl } from '../../../utils/lo-utils';
+import { downloadFile } from '../../../utils/downloadFile';
 import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
 import { GEN_AI_DISCLAIMER_ICON } from '../../../utils/icons/GenAiDisclaimerIcon';
+import { DOWNLOAD_ICON } from '../../../utils/icons/DownloadIcon';
 import styles from './ALMViewAnalysisPopup.module.css';
 
 const ALMViewAnalysisPopup: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   url: string;
+  analysisDownloadUrl?: string;
   heading: string;
-}> = ({ isOpen, onClose, url, heading }) => {
+}> = ({ isOpen, onClose, url, analysisDownloadUrl, heading }) => {
+  const [isDownloading, setIsDownloading] = useState(false);
+  const downloadInProgress = useRef(false);
   const themeName = getALMConfig().themeData?.name;
   const iframeSrc = getAnalysisIframeUrl(url);
   const aiGuidelinesUrl = getGoUrl('adobe_gen_ai_guidelines');
@@ -64,6 +72,24 @@ const ALMViewAnalysisPopup: React.FC<{
   const dialogOpenChangeHandler = (open: boolean) => {
     if (!open) {
       onClose();
+    }
+  };
+
+  const downloadAnalysis = async () => {
+    if (!analysisDownloadUrl || downloadInProgress.current) {
+      return;
+    }
+    downloadInProgress.current = true;
+    setIsDownloading(true);
+    try {
+      await downloadFile(analysisDownloadUrl, `${heading} - Analysis.pdf`);
+    } catch {
+      ToastQueue.negative(GetTranslation('alm.overview.sessionAnalysis.downloadError'), {
+        timeout: 3000,
+      });
+    } finally {
+      downloadInProgress.current = false;
+      setIsDownloading(false);
     }
   };
 
@@ -113,6 +139,19 @@ const ALMViewAnalysisPopup: React.FC<{
                 </div>
               </Content>
               <ButtonGroup>
+                {analysisDownloadUrl && (
+                  <Button
+                    variant="accent"
+                    onPress={downloadAnalysis}
+                    isDisabled={isDownloading}
+                    aria-busy={isDownloading}
+                  >
+                    <Icon>
+                      <DOWNLOAD_ICON fill="white" aria-hidden="true" focusable="false" />
+                    </Icon>
+                    <Text>{GetTranslation('alm.overview.sessionAnalysis.download', true)}</Text>
+                  </Button>
+                )}
                 <Button variant="secondary" onPress={close} autoFocus>
                   {GetTranslation('text.close', true)}
                 </Button>

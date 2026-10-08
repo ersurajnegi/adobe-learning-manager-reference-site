@@ -36,6 +36,7 @@ jest.mock('../../../almLib/components/Common/ALMViewAnalysisPopup', () => ({
         data-testid="view-analysis-popup"
         data-is-open={String(props.isOpen)}
         data-url={props.url}
+        data-download-url={props.analysisDownloadUrl}
         data-heading={props.heading}
       >
         <button data-testid="mock-popup-close" onClick={props.onClose}>
@@ -86,10 +87,14 @@ describe('ALMSessionAnalysisLink', () => {
     it('passesAnalysisLaunchUrlAndHeadingThroughToPopup', () => {
       renderComponent({
         analysisLaunchUrl: 'https://example.com/analysis/xyz',
+        analysisDownloadUrl: 'https://example.com/analysis.pdf?signature=abc',
         heading: 'Custom Heading',
       });
       const popup = screen.getByTestId('view-analysis-popup');
       expect(popup.getAttribute('data-url')).toBe('https://example.com/analysis/xyz');
+      expect(popup.getAttribute('data-download-url')).toBe(
+        'https://example.com/analysis.pdf?signature=abc'
+      );
       expect(popup.getAttribute('data-heading')).toBe('Custom Heading');
     });
   });

@@ -40,6 +40,7 @@ jest.mock('../../../almLib/components/Common/ALMSessionAnalysisLink', () => ({
     require('react').createElement('div', {
       'data-testid': 'session-analysis-link',
       'data-analysis-launch-url': props.analysisLaunchUrl,
+      'data-analysis-download-url': props.analysisDownloadUrl,
       'data-heading': props.heading,
     }),
 }));
@@ -55,6 +56,7 @@ const makeTraining = (overrides: any = {}): PrimeLearningObject =>
     loType: 'jobAid',
     localizedMetadata: [],
     analysisLaunchUrl: 'https://example.com/analysis/abc',
+    analysisDownloadUrl: 'https://example.com/jobaid-analysis.pdf',
     ...overrides,
   } as any);
 
@@ -229,6 +231,9 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         'https://example.com/analysis/abc'
       );
       expect(link.getAttribute('data-heading')).toBe('Test Job Aid');
+      expect(link.getAttribute('data-analysis-download-url')).toBe(
+        'https://example.com/jobaid-analysis.pdf'
+      );
     });
 
     it('analysisLaunchUrlAbsentButEnrolled_doesNotRenderLink', () => {

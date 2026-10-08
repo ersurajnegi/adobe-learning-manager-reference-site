@@ -1806,6 +1806,7 @@ const PrimeModuleItem: React.FC<{
                         {getSeparatorDot()}
                         <ALMSessionAnalysisLink
                           analysisLaunchUrl={previewAnalysisLaunchUrl}
+                          analysisDownloadUrl={loResource.analysisDownloadUrl}
                           heading={name}
                           className={styles.sessionAnalysisLink}
                         />

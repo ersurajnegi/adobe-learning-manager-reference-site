@@ -85,6 +85,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
       {isEnrolled && previewAnalysisLaunchUrl && (
         <ALMSessionAnalysisLink
           analysisLaunchUrl={previewAnalysisLaunchUrl}
+          analysisDownloadUrl={training.analysisDownloadUrl}
           heading={resource.name}
           className={styles.sessionAnalysisLink}
         />

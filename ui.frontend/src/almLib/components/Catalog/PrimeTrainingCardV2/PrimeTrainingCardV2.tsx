@@ -1175,6 +1175,7 @@ const PrimeTrainingCardV2: React.FC<{
               {isJobAid && previewAnalysisLaunchUrl && isEnrolled && (
                 <ALMSessionAnalysisLink
                   analysisLaunchUrl={previewAnalysisLaunchUrl}
+                  analysisDownloadUrl={training.analysisDownloadUrl}
                   heading={name}
                 />
               )}

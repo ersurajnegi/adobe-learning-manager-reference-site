@@ -17,9 +17,10 @@ import styles from './ALMSessionAnalysisLink.module.css';
 
 const ALMSessionAnalysisLink: React.FC<{
   analysisLaunchUrl: string;
+  analysisDownloadUrl?: string;
   heading: string;
   className?: string;
-}> = ({ analysisLaunchUrl, heading, className }) => {
+}> = ({ analysisLaunchUrl, analysisDownloadUrl, heading, className }) => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   const triggerClickHandler = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -57,6 +58,7 @@ const ALMSessionAnalysisLink: React.FC<{
         isOpen={isPopupOpen}
         onClose={popupCloseHandler}
         url={analysisLaunchUrl}
+        analysisDownloadUrl={analysisDownloadUrl}
         heading={heading}
       />
     </>

@@ -459,6 +459,7 @@ export interface PrimeLearningObject {
   loType: string;
   loSubType: string;
   analysisLaunchUrl?: string;
+  analysisDownloadUrl?: string;
   moduleResetEnabled: boolean;
   multienrollmentEnabled: boolean;
   rootCertificationId: string;
@@ -672,6 +673,7 @@ export interface PrimeLearningObjectResource {
   resourceSubType: string;
   resourceType: string;
   analysisLaunchUrl?: string;
+  analysisDownloadUrl?: string;
   submissionEnabled: boolean;
   submissionState: string;
   submissionUrl: string;

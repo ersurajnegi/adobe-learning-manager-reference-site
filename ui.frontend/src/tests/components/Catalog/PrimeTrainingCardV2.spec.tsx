@@ -116,6 +116,7 @@ jest.mock('../../../almLib/components/Common/ALMSessionAnalysisLink', () => ({
     <div
       data-testid="session-analysis-link"
       data-analysis-launch-url={props.analysisLaunchUrl}
+      data-analysis-download-url={props.analysisDownloadUrl}
       data-heading={props.heading}
     />
   ),
@@ -1202,6 +1203,7 @@ describe('PrimeTrainingCardV2', () => {
               ...mockTraining,
               loType: 'jobAid',
               analysisLaunchUrl: 'https://example.com/analysis/abc',
+              analysisDownloadUrl: 'https://example.com/card-analysis.pdf',
             } as any
           }
         />
@@ -1212,6 +1214,9 @@ describe('PrimeTrainingCardV2', () => {
         'https://example.com/analysis/abc'
       );
       expect(link.getAttribute('data-heading')).toBe('Test Course');
+      expect(link.getAttribute('data-analysis-download-url')).toBe(
+        'https://example.com/card-analysis.pdf'
+      );
     });
 
     it('jobAidWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {

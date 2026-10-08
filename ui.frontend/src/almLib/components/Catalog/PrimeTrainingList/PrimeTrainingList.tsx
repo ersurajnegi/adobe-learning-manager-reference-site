@@ -658,7 +658,11 @@ const PrimeTrainingList: React.FC<{
         </div>
         <div className={styles.actionsContainer}>
           {training.loType === JOBAID && enrollment && previewAnalysisLaunchUrl && (
-            <ALMSessionAnalysisLink analysisLaunchUrl={previewAnalysisLaunchUrl} heading={name} />
+            <ALMSessionAnalysisLink
+              analysisLaunchUrl={previewAnalysisLaunchUrl}
+              analysisDownloadUrl={training.analysisDownloadUrl}
+              heading={name}
+            />
           )}
           <div className={styles.scoreContainer}>
             {showRating && ratingTemplate}

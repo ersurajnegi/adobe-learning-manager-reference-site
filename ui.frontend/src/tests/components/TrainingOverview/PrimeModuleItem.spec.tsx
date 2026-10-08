@@ -224,6 +224,7 @@ jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({
     <div
       data-testid="session-analysis-link"
       data-analysis-launch-url={props.analysisLaunchUrl}
+      data-analysis-download-url={props.analysisDownloadUrl}
       data-heading={props.heading}
     />
   ),
@@ -2569,6 +2570,7 @@ describe('PrimeModuleItem', () => {
           loResource={{
             ...mockLoResource,
             analysisLaunchUrl: 'https://example.com/analysis/abc',
+            analysisDownloadUrl: 'https://example.com/module-analysis.pdf',
           }}
         />
       );
@@ -2578,6 +2580,9 @@ describe('PrimeModuleItem', () => {
         'https://example.com/analysis/abc'
       );
       expect(link.getAttribute('data-heading')).toBe('Test Module');
+      expect(link.getAttribute('data-analysis-download-url')).toBe(
+        'https://example.com/module-analysis.pdf'
+      );
     });
 
     it('aiCoachWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {

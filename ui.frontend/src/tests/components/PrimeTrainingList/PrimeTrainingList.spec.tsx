@@ -101,6 +101,7 @@ jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({
     <div
       data-testid="session-analysis-link"
       data-analysis-launch-url={props.analysisLaunchUrl}
+      data-analysis-download-url={props.analysisDownloadUrl}
       data-heading={props.heading}
     />
   ),
@@ -520,6 +521,7 @@ describe('PrimeTrainingList', () => {
         loType: 'jobAid',
         enrollment: enrollment as any,
         analysisLaunchUrl: 'https://example.com/analysis/abc',
+        analysisDownloadUrl: 'https://example.com/list-analysis.pdf',
       } as any);
 
       const link = screen.getByTestId('session-analysis-link');
@@ -527,6 +529,9 @@ describe('PrimeTrainingList', () => {
         'https://example.com/analysis/abc'
       );
       expect(link.getAttribute('data-heading')).toBe('Test Training');
+      expect(link.getAttribute('data-analysis-download-url')).toBe(
+        'https://example.com/list-analysis.pdf'
+      );
     });
 
     it('jobAidWithoutAnalysisLaunchUrlButEnrolled_doesNotRenderLink', () => {

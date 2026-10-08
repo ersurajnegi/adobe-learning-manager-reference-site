@@ -34,6 +34,8 @@ const mockShouldResetAttempt = jest.fn();
 const mockExtractTrainingIdNum = jest.fn();
 const mockNavigateToLoggedInLO = jest.fn();
 const mockLaunchContentUrlInNewWindow = jest.fn();
+const mockLaunchModuleInPopup = jest.fn();
+const mockOpenPendingModulePopup = jest.fn();
 const mockCheckIfLinkedIn = jest.fn();
 const mockStoreActionInNonLoggedMode = jest.fn();
 const mockDisplayPendingRequirements = jest.fn();
@@ -67,6 +69,11 @@ jest.mock('@utils/global', () => ({
   launchContentUrlInNewWindow: (...args: any[]) => mockLaunchContentUrlInNewWindow(...args),
   navigateToLoggedInLO: (...args: any[]) => mockNavigateToLoggedInLO(...args),
   isStructuredLocationEnabled: (...args: any[]) => mockIsStructuredLocationEnabled(...args),
+}));
+
+jest.mock('@utils/module-popup', () => ({
+  LaunchModuleInPopup: (...args: any[]) => mockLaunchModuleInPopup(...args),
+  OpenPendingModulePopup: (...args: any[]) => mockOpenPendingModulePopup(...args),
 }));
 
 jest.mock('@utils/overview', () => ({
@@ -232,6 +239,7 @@ const mockTrainingInstance = { id: 'instance-1', state: 'ACTIVE' } as any;
 
 const mockLoResource = {
   id: 'resource-1',
+  launchMode: 'EMBED',
   resourceType: 'Elearning',
   resourceSubType: '',
   loResourceType: 'content',
@@ -517,6 +525,154 @@ describe('PrimeModuleItem', () => {
       });
     });
 
+    it('enrolledModule_popupLaunchMode_opensLtiLaunchUrlAndSkipsPlayer', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+      mockLaunchModuleInPopup.mockReturnValue(true);
+      const launchPlayerHandler = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockLaunchModuleInPopup).toHaveBeenCalledTimes(1);
+      expect(mockLaunchModuleInPopup).toHaveBeenCalledWith({
+        internalResourceId: '1635138',
+        courseId: 'training-1',
+        instanceId: 'instance-1',
+        moduleId: 'resource-1',
+        moduleType: 'Elearning',
+        userId: 'user-1',
+        reportStart: true,
+      });
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('enrolledModule_popupBlocked_doesNotFallBackToPlayer', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+      mockLaunchModuleInPopup.mockReturnValue(false);
+      const launchPlayerHandler = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockLaunchModuleInPopup).toHaveBeenCalledTimes(1);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('enrolledModule_popupModeWithoutInternalResourceId_launchesNothing', () => {
+      const launchPlayerHandler = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it.each(['EMBED', undefined])(
+      'enrolledModule_launchModeIs_%s_launchesPlayerNotPopup',
+      launchMode => {
+        mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+        const launchPlayerHandler = jest.fn();
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{ ...mockLoResource, launchMode }}
+            launchPlayerHandler={launchPlayerHandler}
+          />
+        );
+
+        userEvent.click(screen.getByRole('button'));
+
+        expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+        expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    it('unenrolledModule_popupMode_savesLaunchModeAndInternalResourceIdForPostEnrollmentLaunch', () => {
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+      const setEnrollViaModuleClick = jest.fn();
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ launchMode: 'POPUP', internalResourceId: '1635138' })
+      );
+    });
+
+    it('popupLaunchMode_showsOpensInNewWindowIcon', () => {
+      renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource, launchMode: 'POPUP' }} />
+      );
+
+      expect(screen.getByRole('img', { name: 'Opens in a new window' })).toBeInTheDocument();
+    });
+
+    it.each(['EMBED', undefined])('launchMode_%s_hidesOpensInNewWindowIcon', launchMode => {
+      renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={{ ...mockLoResource, launchMode }} />
+      );
+
+      expect(screen.queryByRole('img', { name: 'Opens in a new window' })).not.toBeInTheDocument();
+    });
+
+    it('unenrolledModule_popupMode_opensBlankPopupInsideTheClick', () => {
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+          setEnrollViaModuleClick={jest.fn()}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+    });
+
+    it('unenrolledModule_embedMode_doesNotOpenBlankPopup', () => {
+      mockCheckIsEnrolled.mockReturnValue(false);
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, launchMode: 'EMBED' }}
+          setEnrollViaModuleClick={jest.fn()}
+        />
+      );
+
+      userEvent.click(screen.getByRole('button'));
+
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+    });
+
     it('partOfLP_rootEnrolled_immediateParentNotEnrolled_launchPlayerNotCalled', () => {
       const launchPlayerHandler = jest.fn();
       renderWithIntl(
@@ -556,6 +712,8 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: false,
         skipPlayerLaunch: false,
+        launchMode: 'EMBED',
+        moduleType: 'Elearning',
       });
     });
 
@@ -939,6 +1097,58 @@ describe('PrimeModuleItem', () => {
 
       expect(screen.queryByText('lti.grades.banner.header')).not.toBeInTheDocument();
     });
+
+    describe('popup module', () => {
+      const dispatchPopupEvent = (type: string, moduleId = 'resource-1') =>
+        act(() => {
+          document.dispatchEvent(new CustomEvent(type, { detail: { moduleId } }));
+        });
+
+      it('popupNeverOpened_bannerNotShown', () => {
+        renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+        expect(screen.queryByText('lti.grades.banner.header')).not.toBeInTheDocument();
+      });
+
+      it('popupOpened_bannerShownBeforeAnyGradeExists', () => {
+        renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+        dispatchPopupEvent('MODULE_POPUP_OPENED');
+
+        expect(screen.getByText('lti.grades.banner.header')).toBeInTheDocument();
+      });
+
+      it('popupClosedAfterOpening_bannerPersists', () => {
+        renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+        dispatchPopupEvent('MODULE_POPUP_OPENED');
+        dispatchPopupEvent('MODULE_POPUP_CLOSED');
+
+        expect(screen.getByText('lti.grades.banner.header')).toBeInTheDocument();
+      });
+
+      it('popupOpenedForAnotherModule_bannerNotShown', () => {
+        renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+        dispatchPopupEvent('MODULE_POPUP_OPENED', 'resource-2');
+
+        expect(screen.queryByText('lti.grades.banner.header')).not.toBeInTheDocument();
+      });
+
+      it('popupOpened_moduleLaterPassed_bannerHidden', () => {
+        mockGetEnrollment.mockReturnValue({
+          state: 'COMPLETED',
+          loResourceGrades: [
+            { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true },
+          ],
+        });
+        renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+        dispatchPopupEvent('MODULE_POPUP_OPENED');
+
+        expect(screen.queryByText('lti.grades.banner.header')).not.toBeInTheDocument();
+      });
+    });
   });
 
   describe('Access time section', () => {
@@ -1219,6 +1429,8 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: true,
         skipPlayerLaunch: false,
+        launchMode: 'EMBED',
+        moduleType: 'Elearning',
       });
     });
 
@@ -1367,6 +1579,8 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: true,
         skipPlayerLaunch: false,
+        launchMode: 'EMBED',
+        moduleType: 'Elearning',
       });
     });
 
@@ -1391,6 +1605,8 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: true,
         skipPlayerLaunch: false,
+        launchMode: 'EMBED',
+        moduleType: 'Elearning',
       });
     });
 

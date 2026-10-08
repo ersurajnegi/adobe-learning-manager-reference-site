@@ -237,6 +237,13 @@ jest.mock('@utils/mobileAppUtils/downloadUtils', () => ({
 
 jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
 
+const mockLaunchModuleInPopup = jest.fn();
+const mockCancelPendingModulePopup = jest.fn();
+jest.mock('@utils/module-popup', () => ({
+  LaunchModuleInPopup: (...args: any[]) => mockLaunchModuleInPopup(...args),
+  CancelPendingModulePopup: (...args: any[]) => mockCancelPendingModulePopup(...args),
+}));
+
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const makeInstance = (overrides: any = {}): any => ({
@@ -905,6 +912,110 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(mockLaunchPlayer).not.toHaveBeenCalled();
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Post-enrollment module launch (enrollViaModuleClick)', () => {
+    const popupState = {
+      id: 'course1',
+      moduleId: 'course1_inst_mod_0',
+      instanceId: 'instance1',
+      isMultienrolled: false,
+      isAutoPlay: true,
+      launchMode: 'POPUP',
+      internalResourceId: '1635138',
+      moduleType: 'Elearning',
+    };
+
+    beforeEach(() => {
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+    });
+
+    it('popupMode_afterEnrollment_opensPopupAndSkipsPlayer', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+      mockLaunchModuleInPopup.mockReturnValue(true);
+
+      renderComponent({
+        enrollViaModuleClick: popupState,
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).toHaveBeenCalledWith({
+        internalResourceId: '1635138',
+        courseId: 'course1',
+        instanceId: 'instance1',
+        moduleId: 'course1_inst_mod_0',
+        moduleType: 'Elearning',
+        userId: 'user123',
+        usePending: true,
+      });
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_withoutInternalResourceId_launchesNothing', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, internalResourceId: undefined },
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_skipPlayerLaunch_opensNothing', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, skipPlayerLaunch: true },
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_confirmationDialogShown_cancelClosesPendingPopupAndStateClearsAtOnce', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+      const onCancel = mockConfirmationAlert.mock.calls[0][5];
+      onCancel();
+      expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+    });
+
+    it('popupMode_enrollmentFails_closesPendingPopup', async () => {
+      renderComponent({
+        enrollViaModuleClick: popupState,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.reject(new Error('boom'))),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockCancelPendingModulePopup).toHaveBeenCalled();
     });
   });
 

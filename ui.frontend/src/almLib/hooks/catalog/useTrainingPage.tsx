@@ -27,6 +27,7 @@ import {
   PrimeNote,
 } from '../../models/PrimeModels';
 import { getJobaidUrl, isJobaidContentTypeUrl } from '../../utils/catalog';
+import { PrimeEvent } from '../../utils/widgets/common';
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
@@ -618,6 +619,13 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
+
+  // A popup module reports completion out of band, so reload the overview once it closes.
+  useEffect(() => {
+    const refreshOnPopupClose = () => setRefreshTraining(prevState => !prevState);
+    document.addEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
+    return () => document.removeEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
+  }, []);
 
   const launchPlayerHandler = useCallback(
     async ({

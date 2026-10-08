@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import ALMViewAnalysisPopup from '../../../almLib/components/Common/ALMViewAnalysisPopup/ALMViewAnalysisPopup';
@@ -271,7 +272,7 @@ describe('ALMViewAnalysisPopup', () => {
         expect(mockDownloadFile).not.toHaveBeenCalled();
       });
 
-      it('disablesDownloadWhilePendingAndAllowsAnotherDownloadAfterCompletion', async () => {
+      it('downloadAnalysis_rapidRepeatClicks_startsOnceAndResetsAfterCompletion', async () => {
         let resolveDownload!: () => void;
         mockDownloadFile.mockReturnValueOnce(
           new Promise<void>(resolve => {
@@ -282,11 +283,18 @@ describe('ALMViewAnalysisPopup', () => {
         const button = screen.getByRole('button', {
           name: 'alm.overview.sessionAnalysis.download',
         });
-        fireEvent.click(button);
+        act(() => {
+          userEvent.click(button);
+          userEvent.click(button);
+        });
         expect(button).toBeDisabled();
         expect(button.getAttribute('aria-busy')).toBe('true');
-        fireEvent.click(button);
+        userEvent.click(button);
         expect(mockDownloadFile).toHaveBeenCalledTimes(1);
+        expect(mockDownloadFile).toHaveBeenCalledWith(
+          defaultProps.analysisDownloadUrl,
+          'Test Job Aid - Analysis.pdf'
+        );
         await act(async () => {
           resolveDownload();
         });
@@ -294,7 +302,7 @@ describe('ALMViewAnalysisPopup', () => {
         expect(button.getAttribute('aria-busy')).toBe('false');
         mockDownloadFile.mockResolvedValueOnce();
         await act(async () => {
-          fireEvent.click(button);
+          userEvent.click(button);
         });
         expect(mockDownloadFile).toHaveBeenCalledTimes(2);
       });

@@ -10,19 +10,17 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import ALMViewAnalysisPopup from '../../../almLib/components/Common/ALMViewAnalysisPopup/ALMViewAnalysisPopup';
 import { getGoUrl } from '../../../almLib/utils/goUrls';
 import { getAnalysisIframeUrl } from '../../../almLib/utils/lo-utils';
-import { downloadFile } from '@utils/downloadFile';
 import { ToastQueue } from '@react-spectrum/toast';
 
 const GEN_AI_USER_GUIDELINES_URL = 'https://www.adobe.com/go/adobe_gen_ai_guidelines_en';
 
-jest.mock('@utils/downloadFile', () => ({ downloadFile: jest.fn() }));
 jest.mock('@react-spectrum/toast', () => ({ ToastQueue: { negative: jest.fn() } }));
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
@@ -126,7 +124,8 @@ const defaultProps = {
   isOpen: true,
   onClose: jest.fn(),
   url: 'https://example.com/analysis/abc',
-  analysisDownloadUrl: 'https://example.com/analysis.pdf?signature=abc',
+  analysisDownloadUrl:
+    'https://s3.us-east-1.amazonaws.com/bucket/analysis.pdf?response-content-disposition=attachment%3B%20filename%3D%22analysis.pdf%22&X-Amz-Signature=abc',
   heading: 'Test Job Aid',
 };
 
@@ -214,7 +213,17 @@ describe('ALMViewAnalysisPopup', () => {
     });
 
     describe('Downloading analysis', () => {
-      const mockDownloadFile = downloadFile as jest.MockedFunction<typeof downloadFile>;
+      let clickSpy: jest.SpyInstance;
+      let fetchSpy: jest.SpyInstance;
+
+      beforeEach(() => {
+        clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        fetchSpy = jest.spyOn(global, 'fetch');
+      });
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
 
       it('rendersAccentDownloadBeforeSecondaryClose', () => {
         renderComponent();
@@ -242,8 +251,16 @@ describe('ALMViewAnalysisPopup', () => {
         );
       });
 
-      it('downloadsTheUnmodifiedSignedUrlAsAPdfWithoutClosingOrBubbling', async () => {
-        mockDownloadFile.mockResolvedValueOnce();
+      it('downloadAnalysis_signedUrl_startsNativeDownloadWithoutFetchOrBubbling', () => {
+        let clickedLink: HTMLAnchorElement | undefined;
+        clickSpy.mockImplementation(function (this: HTMLAnchorElement) {
+          clickedLink = this;
+          expect(this.getAttribute('href')).toBe(defaultProps.analysisDownloadUrl);
+          expect(this.getAttribute('download')).toBe('');
+          expect(this.target).toBe('_blank');
+          expect(this.rel).toBe('noopener noreferrer');
+          expect(this.parentElement).toBe(document.body);
+        });
         const onClose = jest.fn();
         const ancestorClick = jest.fn();
         render(
@@ -253,13 +270,12 @@ describe('ALMViewAnalysisPopup', () => {
             </div>
           </IntlProvider>
         );
-        await act(async () => {
-          fireEvent.click(screen.getByText('alm.overview.sessionAnalysis.download'));
-        });
-        expect(mockDownloadFile).toHaveBeenCalledWith(
-          defaultProps.analysisDownloadUrl,
-          'Test Job Aid - Analysis.pdf'
+        userEvent.click(
+          screen.getByRole('button', { name: 'alm.overview.sessionAnalysis.download' })
         );
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        expect(clickedLink?.isConnected).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
         expect(onClose).not.toHaveBeenCalled();
         expect(ancestorClick).not.toHaveBeenCalled();
         expect(ToastQueue.negative).not.toHaveBeenCalled();
@@ -269,53 +285,37 @@ describe('ALMViewAnalysisPopup', () => {
         renderComponent({ analysisDownloadUrl });
         expect(screen.queryByText('alm.overview.sessionAnalysis.download')).not.toBeInTheDocument();
         expect(screen.getByText('text.close')).toBeInTheDocument();
-        expect(mockDownloadFile).not.toHaveBeenCalled();
+        expect(clickSpy).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
       });
 
-      it('downloadAnalysis_rapidRepeatClicks_startsOnceAndResetsAfterCompletion', async () => {
-        let resolveDownload!: () => void;
-        mockDownloadFile.mockReturnValueOnce(
-          new Promise<void>(resolve => {
-            resolveDownload = resolve;
-          })
-        );
+      it.each(['http://example.com/analysis.pdf', 's3://bucket/analysis.pdf', 'not-a-url'])(
+        'downloadAnalysis_invalidUrl_showsErrorWithoutNavigation (%s)',
+        analysisDownloadUrl => {
+          renderComponent({ analysisDownloadUrl });
+          userEvent.click(
+            screen.getByRole('button', { name: 'alm.overview.sessionAnalysis.download' })
+          );
+          expect(clickSpy).not.toHaveBeenCalled();
+          expect(fetchSpy).not.toHaveBeenCalled();
+          expect(ToastQueue.negative).toHaveBeenCalledWith(
+            'alm.overview.sessionAnalysis.downloadError',
+            { timeout: 3000 }
+          );
+        }
+      );
+
+      it('downloadAnalysis_clickFailure_showsErrorAndRemovesTemporaryLink', () => {
+        clickSpy.mockImplementationOnce(() => {
+          throw new Error('Download initiation failed');
+        });
         renderComponent();
         const button = screen.getByRole('button', {
           name: 'alm.overview.sessionAnalysis.download',
         });
-        act(() => {
-          userEvent.click(button);
-          userEvent.click(button);
-        });
-        expect(button).toBeDisabled();
-        expect(button.getAttribute('aria-busy')).toBe('true');
         userEvent.click(button);
-        expect(mockDownloadFile).toHaveBeenCalledTimes(1);
-        expect(mockDownloadFile).toHaveBeenCalledWith(
-          defaultProps.analysisDownloadUrl,
-          'Test Job Aid - Analysis.pdf'
-        );
-        await act(async () => {
-          resolveDownload();
-        });
-        expect(button).not.toBeDisabled();
-        expect(button.getAttribute('aria-busy')).toBe('false');
-        mockDownloadFile.mockResolvedValueOnce();
-        await act(async () => {
-          userEvent.click(button);
-        });
-        expect(mockDownloadFile).toHaveBeenCalledTimes(2);
-      });
-
-      it('showsLocalizedErrorAndReenablesDownloadOnFailure', async () => {
-        mockDownloadFile.mockRejectedValueOnce(new Error('Download failed: 403'));
-        renderComponent();
-        const button = screen.getByRole('button', {
-          name: 'alm.overview.sessionAnalysis.download',
-        });
-        await act(async () => {
-          fireEvent.click(button);
-        });
+        expect(document.querySelector('a[download]')).toBeNull();
+        expect(fetchSpy).not.toHaveBeenCalled();
         expect(ToastQueue.negative).toHaveBeenCalledWith(
           'alm.overview.sessionAnalysis.downloadError',
           { timeout: 3000 }

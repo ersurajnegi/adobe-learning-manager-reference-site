@@ -657,13 +657,15 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
-          {training.loType === JOBAID && enrollment && previewAnalysisLaunchUrl && (
-            <ALMSessionAnalysisLink
-              analysisLaunchUrl={previewAnalysisLaunchUrl}
-              analysisDownloadUrl={training.analysisDownloadUrl}
-              heading={name}
-            />
-          )}
+          {training.loType === JOBAID &&
+            enrollment &&
+            (previewAnalysisLaunchUrl || training.analysisDownloadUrl) && (
+              <ALMSessionAnalysisLink
+                analysisLaunchUrl={previewAnalysisLaunchUrl}
+                analysisDownloadUrl={training.analysisDownloadUrl}
+                heading={name}
+              />
+            )}
           <div className={styles.scoreContainer}>
             {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}

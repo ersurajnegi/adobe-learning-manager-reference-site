@@ -221,18 +221,22 @@ describe('PrimeTrainingPageExtraJobAid', () => {
   });
 
   describe('Session Analysis Link', () => {
-    it('analysisLaunchUrlPresentAndEnrolled_rendersLinkWithUrlAndResourceNameAsHeading', () => {
+    it.each([
+      ['https://example.com/analysis/abc', 'https://example.com/jobaid-analysis.pdf'],
+      ['https://example.com/analysis/abc', undefined],
+      [undefined, 'https://example.com/jobaid-analysis.pdf'],
+    ])('analysisUrlsPresentAndEnrolled_rendersLink (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
       useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
 
-      renderComponent({ training: makeTraining() });
+      renderComponent({ training: makeTraining({ analysisLaunchUrl, analysisDownloadUrl }) });
       const link = screen.getByTestId('session-analysis-link');
       expect(link.getAttribute('data-analysis-launch-url')).toBe(
-        'https://example.com/analysis/abc'
+        analysisLaunchUrl || null
       );
       expect(link.getAttribute('data-heading')).toBe('Test Job Aid');
       expect(link.getAttribute('data-analysis-download-url')).toBe(
-        'https://example.com/jobaid-analysis.pdf'
+        analysisDownloadUrl || null
       );
     });
 
@@ -240,7 +244,9 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
       useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
 
-      renderComponent({ training: makeTraining({ analysisLaunchUrl: undefined }) });
+      renderComponent({
+        training: makeTraining({ analysisLaunchUrl: undefined, analysisDownloadUrl: undefined }),
+      });
       expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
 
@@ -248,7 +254,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
       useJobAids.mockReturnValue({ ...defaultHookReturn, isEnrolled: true });
 
-      renderComponent({ training: makeTraining({ analysisLaunchUrl: '' }) });
+      renderComponent({ training: makeTraining({ analysisLaunchUrl: '', analysisDownloadUrl: '' }) });
       expect(screen.queryByTestId('session-analysis-link')).toBeNull();
     });
 

@@ -10,13 +10,16 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useState } from 'react';
+import { ToastQueue } from '@react-spectrum/toast';
 import { GetTranslation } from '../../../utils/translationService';
+import { downloadFileInBrowser } from '../../../utils/downloadFile';
+import { DOWNLOAD_ICON } from '../../../utils/icons/DownloadIcon';
 import { SESSION_ANALYSIS_ARROW_ICON } from '../../../utils/icons/SessionAnalysisArrowIcon';
 import { ALMViewAnalysisPopup } from '../ALMViewAnalysisPopup';
 import styles from './ALMSessionAnalysisLink.module.css';
 
 const ALMSessionAnalysisLink: React.FC<{
-  analysisLaunchUrl: string;
+  analysisLaunchUrl?: string;
   analysisDownloadUrl?: string;
   heading: string;
   className?: string;
@@ -28,7 +31,17 @@ const ALMSessionAnalysisLink: React.FC<{
     // (e.g. PrimeModuleItem's resourceClickHandler, which would otherwise
     // launch the player instead of opening this popup).
     event.stopPropagation();
-    setIsPopupOpen(true);
+    if (analysisLaunchUrl) {
+      setIsPopupOpen(true);
+    } else if (analysisDownloadUrl) {
+      try {
+        downloadFileInBrowser(analysisDownloadUrl);
+      } catch {
+        ToastQueue.negative(GetTranslation('alm.overview.sessionAnalysis.downloadError'), {
+          timeout: 3000,
+        });
+      }
+    }
   };
 
   const triggerKeyDownHandler = (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -43,24 +56,33 @@ const ALMSessionAnalysisLink: React.FC<{
     setIsPopupOpen(false);
   };
 
+  if (!analysisLaunchUrl && !analysisDownloadUrl) {
+    return null;
+  }
+
   return (
     <>
       <button
         className={`${styles.sessionAnalysisLink} ${className ?? ''}`}
-        aria-haspopup="dialog"
+        aria-haspopup={analysisLaunchUrl ? 'dialog' : undefined}
         onClick={triggerClickHandler}
         onKeyDown={triggerKeyDownHandler}
       >
-        {GetTranslation('alm.session.analysis', true)}
+        {GetTranslation(
+          analysisLaunchUrl ? 'alm.session.analysis' : 'alm.overview.sessionAnalysis.download',
+          true
+        )}
         <SESSION_ANALYSIS_ARROW_ICON className={styles.sessionAnalysisIcon} aria-hidden="true" />
       </button>
-      <ALMViewAnalysisPopup
-        isOpen={isPopupOpen}
-        onClose={popupCloseHandler}
-        url={analysisLaunchUrl}
-        analysisDownloadUrl={analysisDownloadUrl}
-        heading={heading}
-      />
+      {analysisLaunchUrl && (
+        <ALMViewAnalysisPopup
+          isOpen={isPopupOpen}
+          onClose={popupCloseHandler}
+          url={analysisLaunchUrl}
+          analysisDownloadUrl={analysisDownloadUrl}
+          heading={heading}
+        />
+      )}
     </>
   );
 };

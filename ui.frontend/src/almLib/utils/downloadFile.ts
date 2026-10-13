@@ -32,3 +32,20 @@ export const downloadFile = async (url: string, fileName: string): Promise<void>
     URL.revokeObjectURL(objectUrl);
   }
 };
+
+export const downloadFileInBrowser = (url: string): void => {
+  if (new URL(url).protocol !== 'https:') {
+    throw new Error('Downloads require an HTTPS URL');
+  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  try {
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+  }
+};

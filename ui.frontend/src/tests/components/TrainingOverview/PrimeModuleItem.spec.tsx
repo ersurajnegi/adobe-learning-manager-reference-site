@@ -2561,7 +2561,11 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Session Analysis Link', () => {
-    it('aiCoachWithAnalysisLaunchUrl_rendersLinkWithUrlAndNameAsHeading', () => {
+    it.each([
+      ['https://example.com/analysis/abc', 'https://example.com/module-analysis.pdf'],
+      ['https://example.com/analysis/abc', undefined],
+      [undefined, 'https://example.com/module-analysis.pdf'],
+    ])('aiCoachWithAnalysisUrls_rendersLink (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
       mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
 
       renderWithIntl(
@@ -2569,19 +2573,19 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            analysisLaunchUrl: 'https://example.com/analysis/abc',
-            analysisDownloadUrl: 'https://example.com/module-analysis.pdf',
+            analysisLaunchUrl,
+            analysisDownloadUrl,
           }}
         />
       );
 
       const link = screen.getByTestId('session-analysis-link');
       expect(link.getAttribute('data-analysis-launch-url')).toBe(
-        'https://example.com/analysis/abc'
+        analysisLaunchUrl || null
       );
       expect(link.getAttribute('data-heading')).toBe('Test Module');
       expect(link.getAttribute('data-analysis-download-url')).toBe(
-        'https://example.com/module-analysis.pdf'
+        analysisDownloadUrl || null
       );
     });
 

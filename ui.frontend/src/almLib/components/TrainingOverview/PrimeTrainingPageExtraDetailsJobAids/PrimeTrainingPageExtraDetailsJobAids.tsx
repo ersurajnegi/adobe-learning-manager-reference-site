@@ -82,7 +82,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
           )}
         </span>
       </div>
-      {isEnrolled && previewAnalysisLaunchUrl && (
+      {isEnrolled && (previewAnalysisLaunchUrl || training.analysisDownloadUrl) && (
         <ALMSessionAnalysisLink
           analysisLaunchUrl={previewAnalysisLaunchUrl}
           analysisDownloadUrl={training.analysisDownloadUrl}

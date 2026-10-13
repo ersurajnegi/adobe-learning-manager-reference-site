@@ -1172,13 +1172,15 @@ const PrimeTrainingCardV2: React.FC<{
                   )}
                 </span>
               )}
-              {isJobAid && previewAnalysisLaunchUrl && isEnrolled && (
-                <ALMSessionAnalysisLink
-                  analysisLaunchUrl={previewAnalysisLaunchUrl}
-                  analysisDownloadUrl={training.analysisDownloadUrl}
-                  heading={name}
-                />
-              )}
+              {isJobAid &&
+                (previewAnalysisLaunchUrl || training.analysisDownloadUrl) &&
+                isEnrolled && (
+                  <ALMSessionAnalysisLink
+                    analysisLaunchUrl={previewAnalysisLaunchUrl}
+                    analysisDownloadUrl={training.analysisDownloadUrl}
+                    heading={name}
+                  />
+                )}
             </div>
           )}
           {/* Author Row Ends */}

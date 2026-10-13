@@ -1191,7 +1191,11 @@ describe('PrimeTrainingCardV2', () => {
   });
 
   describe('Session Analysis Link', () => {
-    it('jobAidWithAnalysisLaunchUrl_rendersLinkWithUrlAndNameAsHeading', () => {
+    it.each([
+      ['https://example.com/analysis/abc', 'https://example.com/card-analysis.pdf'],
+      ['https://example.com/analysis/abc', undefined],
+      [undefined, 'https://example.com/card-analysis.pdf'],
+    ])('jobAidWithAnalysisUrls_rendersLink (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
       mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
       mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
 
@@ -1202,8 +1206,8 @@ describe('PrimeTrainingCardV2', () => {
             {
               ...mockTraining,
               loType: 'jobAid',
-              analysisLaunchUrl: 'https://example.com/analysis/abc',
-              analysisDownloadUrl: 'https://example.com/card-analysis.pdf',
+              analysisLaunchUrl,
+              analysisDownloadUrl,
             } as any
           }
         />
@@ -1211,11 +1215,11 @@ describe('PrimeTrainingCardV2', () => {
 
       const link = screen.getByTestId('session-analysis-link');
       expect(link.getAttribute('data-analysis-launch-url')).toBe(
-        'https://example.com/analysis/abc'
+        analysisLaunchUrl || null
       );
       expect(link.getAttribute('data-heading')).toBe('Test Course');
       expect(link.getAttribute('data-analysis-download-url')).toBe(
-        'https://example.com/card-analysis.pdf'
+        analysisDownloadUrl || null
       );
     });
 

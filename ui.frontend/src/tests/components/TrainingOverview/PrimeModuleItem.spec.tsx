@@ -2269,6 +2269,39 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
     };
 
+    describe('instructor names', () => {
+      it('rendersEachInstructorOnItsOwnTruncatedRow_commaOutsideNameExceptLast', () => {
+        const longName = 'Pemberton Kensington Alexander '.repeat(8).trim();
+        mockUseResource.mockReturnValue({
+          ...classroomResource,
+          instructorNames: [longName, 'Bjørn Håkon Larsen'],
+        });
+        const { container } = renderWithIntl(
+          <PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />
+        );
+
+        const rows = container.querySelectorAll('.instructorNames > .instructorNameRow');
+        expect(rows).toHaveLength(2);
+        const [first, last] = Array.from(rows);
+        expect(first.querySelector('.instructorName')).toHaveAttribute('title', longName);
+        expect(first.querySelector('.instructorName')).toHaveTextContent(longName);
+        expect(first).toHaveTextContent(`${longName},`);
+        expect(last.querySelector('.instructorName')).toHaveAttribute('title', 'Bjørn Håkon Larsen');
+        expect(last.textContent).toBe('Bjørn Håkon Larsen');
+      });
+
+      it('noInstructors_showsNotAvailableWithoutRows', () => {
+        mockUseResource.mockReturnValue({ ...classroomResource, instructorNames: [] });
+        const { container } = renderWithIntl(
+          <PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />
+        );
+
+        const list = container.querySelector('.instructorNames');
+        expect(list?.querySelectorAll('.instructorNameRow')).toHaveLength(0);
+        expect(list?.textContent).not.toBe('');
+      });
+    });
+
     it('renders the country > state > city breadcrumb when structured location is enabled', () => {
       mockIsStructuredLocationEnabled.mockReturnValue(true);
       renderClassroom();

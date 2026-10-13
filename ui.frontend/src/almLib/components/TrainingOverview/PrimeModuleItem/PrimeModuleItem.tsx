@@ -2048,9 +2048,7 @@ const getSessionsTemplate = (
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return '';
   }
-  const instructorNames = resource.instructorNames?.length
-    ? resource.instructorNames.join(', ')
-    : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' });
+  const instructorNames: string[] = resource.instructorNames || [];
 
   const getSessionMetaDataIcon = (iconSvg: JSX.Element, automationid: string) => {
     return (
@@ -2201,12 +2199,17 @@ const getSessionsTemplate = (
           >
             {GetTranslation('alm.overview.session.instructor.header')}
           </span>
-          <span
-            className={styles.instructorNames}
-            data-automationid={`${moduleName}-instructor`}
-            title={instructorNames}
-          >
-            {instructorNames}
+          <span className={styles.instructorNames} data-automationid={`${moduleName}-instructor`}>
+            {instructorNames.length
+              ? instructorNames.map((name, index) => (
+                  <span key={`${name}-${index}`} className={styles.instructorNameRow}>
+                    <span className={styles.instructorName} title={name}>
+                      {name}
+                    </span>
+                    {index < instructorNames.length - 1 && <span>,</span>}
+                  </span>
+                ))
+              : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' })}
           </span>
         </div>
       </div>

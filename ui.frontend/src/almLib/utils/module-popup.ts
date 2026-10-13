@@ -203,18 +203,20 @@ export function GetModuleLaunchUrl({
   courseId,
   instanceId,
   moduleId,
+  contentLocale,
 }: {
   internalResourceId: string;
   courseId: string;
   instanceId?: string;
   moduleId?: string;
+  contentLocale?: string;
 }): string {
   const config = getALMConfig();
-  const locale = getLocale(config.pageLocale) || config.pageLocale || 'en_US';
+  const locale = contentLocale || getLocale(config.pageLocale) || config.pageLocale || 'en_US';
   const params = new URLSearchParams({
     resourceId: String(internalResourceId),
     preview: 'false',
-    locale: locale.replace('-', '_'),
+    locale: locale.replace(/-/g, '_'),
     courseId: numericIdPart(courseId, 0),
     launchMode: 'POPUP',
   });
@@ -240,6 +242,7 @@ export function LaunchModuleInPopup({
   moduleId,
   moduleType,
   userId,
+  contentLocale,
   usePending = false,
   reportStart = true,
 }: {
@@ -249,10 +252,17 @@ export function LaunchModuleInPopup({
   moduleId: string;
   moduleType?: string;
   userId?: string;
+  contentLocale?: string;
   usePending?: boolean;
   reportStart?: boolean;
 }): boolean {
-  const url = GetModuleLaunchUrl({ internalResourceId, courseId, instanceId, moduleId });
+  const url = GetModuleLaunchUrl({
+    internalResourceId,
+    courseId,
+    instanceId,
+    moduleId,
+    contentLocale,
+  });
   const opened = usePending
     ? CompleteModulePopupLaunch(url, moduleId)
     : LaunchModulePopup(url, moduleId);

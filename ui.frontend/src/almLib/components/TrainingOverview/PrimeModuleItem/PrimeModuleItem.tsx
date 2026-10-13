@@ -575,6 +575,7 @@ const PrimeModuleItem: React.FC<{
             moduleId: loResource.id,
             moduleType: loResource.resourceType,
             userId: user?.id,
+            contentLocale,
             reportStart: isEnrolled,
           });
         }

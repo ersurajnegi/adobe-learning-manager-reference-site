@@ -547,6 +547,7 @@ describe('PrimeModuleItem', () => {
         moduleId: 'resource-1',
         moduleType: 'Elearning',
         userId: 'user-1',
+        contentLocale: 'en-US',
         reportStart: true,
       });
       expect(launchPlayerHandler).not.toHaveBeenCalled();

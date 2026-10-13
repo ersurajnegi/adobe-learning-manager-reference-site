@@ -951,6 +951,7 @@ describe('PrimeTrainingPageMetaData', () => {
         moduleId: 'course1_inst_mod_0',
         moduleType: 'Elearning',
         userId: 'user123',
+        contentLocale: 'en-US',
         usePending: true,
       });
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();

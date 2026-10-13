@@ -53,7 +53,16 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
-  GetTranslationsReplaced: (key: string, params: any) => `${key} ${JSON.stringify(params)}`,
+  // alm.overview.team.assigned.banner needs a realistic (non-JSON.stringify-escaped)
+  // interpolation so the production sentinel-based .split() in
+  // getTeamAssignedBannerText actually runs against a real NUL byte, the same as it
+  // would in production — JSON.stringify would otherwise escape \u0000 into 6 literal
+  // characters, making the split a no-op and masking a broken split (see
+  // assignedToTeam_boldsOnlyTheTeamNameWithinTheBannerSentence below).
+  GetTranslationsReplaced: (key: string, params: any) =>
+    key === 'alm.overview.team.assigned.banner'
+      ? `prefix${params.teamName}suffix`
+      : `${key} ${JSON.stringify(params)}`,
   getPreferredLocalizedMetadata: (metadata: any) => metadata?.[0] || {},
 }));
 
@@ -585,6 +594,11 @@ describe('PrimeCourseItemContainer', () => {
       const boldedName = container.querySelector('.teamActivityBannerText strong');
       expect(boldedName).not.toBeNull();
       expect(boldedName?.textContent).toBe('Team Falcons');
+      // Proves the sentinel-based .split() in getTeamAssignedBannerText actually ran and
+      // placed "before"/"after" around the name — not just that <strong> happens to
+      // contain the right text regardless of the split (see almAI review on 1156c048).
+      const bannerText = container.querySelector('.teamActivityBannerText');
+      expect(bannerText?.textContent).toContain('prefixTeam Falconssuffix');
     });
 
     it('assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount', () => {

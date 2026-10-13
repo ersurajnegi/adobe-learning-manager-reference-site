@@ -114,7 +114,7 @@ export function OpenPendingModulePopup(): boolean {
   const popup = openPopupWindow('about:blank');
   pendingPopup = popup;
   if (popup) {
-    // A dismissed enrollment dialog never reaches the launch, so don't leave a blank window behind.
+    // Safety net for flows that never navigate it, so no blank window is left behind.
     pendingTimer = setTimeout(CancelPendingModulePopup, PENDING_POPUP_TIMEOUT_MS);
   }
   return !!popup;

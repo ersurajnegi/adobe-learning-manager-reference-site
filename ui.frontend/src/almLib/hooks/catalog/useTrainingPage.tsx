@@ -622,7 +622,11 @@ export const useTrainingPage = (
 
   // A popup module reports completion out of band, so reload the overview once it closes.
   useEffect(() => {
-    const refreshOnPopupClose = () => setRefreshTraining(prevState => !prevState);
+    const refreshOnPopupClose = (event: Event) => {
+      if (!(event as CustomEvent).detail?.preview) {
+        setRefreshTraining(prevState => !prevState);
+      }
+    };
     document.addEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
     return () => document.removeEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
   }, []);

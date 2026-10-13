@@ -497,15 +497,19 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const launchMode: 'EMBED' | 'POPUP' = loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
-  const opensInNewWindowLabel = formatMessage({
-    id: 'alm.module.opens.in.new.window',
-    defaultMessage: 'Opens in a new window',
-  });
+  // The per-module launch mode is only honoured when the account has the launch-mode feature on.
+  const launchMode: 'EMBED' | 'POPUP' =
+    account?.enableLaunchMode && loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
+  const opensInNewWindowLabel = GetTranslation('alm.module.opens.in.new.window');
 
   const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
-    // Opened now, inside the click, so the browser allows it; navigated after enrollment completes.
-    if (launchMode === 'POPUP' && resource.internalResourceId && !skipPlayerLaunch) {
+    // With the enroll confirmation dialog the popup is opened on its Continue click instead.
+    if (
+      launchMode === 'POPUP' &&
+      resource.internalResourceId &&
+      !skipPlayerLaunch &&
+      (user?.enrollOnClick || isAutoPlay)
+    ) {
       OpenPendingModulePopup();
     }
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;
@@ -575,7 +579,9 @@ const PrimeModuleItem: React.FC<{
             moduleId: loResource.id,
             moduleType: loResource.resourceType,
             userId: user?.id,
+            contentLocale,
             reportStart: isEnrolled,
+            preview: !isEnrolled,
           });
         }
         if (isAutoPlay) {
@@ -653,7 +659,8 @@ const PrimeModuleItem: React.FC<{
   // Set only when the popup really opened, and kept after it closes: progress is reported out of band.
   useEffect(() => {
     const onPopupOpened = (event: Event) => {
-      if ((event as CustomEvent).detail?.moduleId === loResource.id) {
+      const { moduleId, preview } = (event as CustomEvent).detail || {};
+      if (moduleId === loResource.id && !preview) {
         setHasModulePopupOpened(true);
       }
     };

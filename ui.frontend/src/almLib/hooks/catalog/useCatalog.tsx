@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import store from '../../../store/APIStore';
 import APIServiceInstance from '../../common/APIService';
@@ -50,6 +50,10 @@ export const useCatalog = () => {
     getPageAttributes('catalogContainer', 'catalogAttributes')
   );
   const updatedCatalogAttributed = getPageAttributes('catalogContainer', 'catalogAttributes');
+  useLayoutEffect(() => {
+    // A React-rendered mounting element is only available after the DOM is committed.
+    setCatalogAttributes(getPageAttributes('catalogContainer', 'catalogAttributes'));
+  }, []);
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;

@@ -572,6 +572,21 @@ describe('PrimeCourseItemContainer', () => {
       expect(container.querySelector('img')).toBeNull();
     });
 
+    it('assignedToTeam_boldsOnlyTheTeamNameWithinTheBannerSentence', () => {
+      // Figma bolds only the team name inside the sentence, not the rest of the copy.
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const boldedName = container.querySelector('.teamActivityBannerText strong');
+      expect(boldedName).not.toBeNull();
+      expect(boldedName?.textContent).toBe('Team Falcons');
+    });
+
     it('assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount', () => {
       // Content is static after mount (no polling/refetch) so role="status" would be
       // misleading — protects against reintroducing it.

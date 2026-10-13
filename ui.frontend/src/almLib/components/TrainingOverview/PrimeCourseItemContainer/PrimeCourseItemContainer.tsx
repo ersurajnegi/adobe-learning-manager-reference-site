@@ -175,6 +175,22 @@ const PrimeCourseItemContainer: React.FC<{
   const teamMembers = team?.memberNames ?? [];
   const [showTeamMembers, setShowTeamMembers] = useState(false);
 
+  const getTeamAssignedBannerText = () => {
+    const SENTINEL = '\u0000';
+    const [before, after] = GetTranslationsReplaced(
+      'alm.overview.team.assigned.banner',
+      { teamName: SENTINEL },
+      true
+    ).split(SENTINEL);
+    return (
+      <>
+        {before}
+        <strong>{teamName}</strong>
+        {after}
+      </>
+    );
+  };
+
   //For ongoing session, once you complete the training, enrollment state takes some time to update to COMPLETED. For that case, we will be checking progress percent.
   const isCompleted = state === COMPLETED || primaryEnrollment?.progressPercent === 100;
 
@@ -617,11 +633,7 @@ const PrimeCourseItemContainer: React.FC<{
                 />
                 {isAssignedToTeam ? (
                   <span className={styles.teamActivityBannerText}>
-                    {GetTranslationsReplaced(
-                      'alm.overview.team.assigned.banner',
-                      { teamName },
-                      true
-                    )}{' '}
+                    {getTeamAssignedBannerText()}{' '}
                     <button
                       className={styles.teamActivityBannerLink}
                       data-automationid="team-activity-banner-view-team"

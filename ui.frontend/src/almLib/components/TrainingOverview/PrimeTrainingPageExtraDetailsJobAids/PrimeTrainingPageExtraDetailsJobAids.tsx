@@ -47,6 +47,7 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
   } = useJobAids(training, enrollmentHandler, () => {}, unEnrollmentHandler);
   const [almAlert] = useAlert();
   const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   useEffect(() => {
     if (showAlert) {
       almAlert(true, GetTranslation('alm.overview.job.aid.not.in.list', true), AlertType.error);
@@ -82,10 +83,10 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
           )}
         </span>
       </div>
-      {isEnrolled && previewAnalysisLaunchUrl && (
+      {isEnrolled && (previewAnalysisLaunchUrl || DownloadAnalysisurl) && (
         <ALMSessionAnalysisLink
           analysisLaunchUrl={previewAnalysisLaunchUrl}
-          analysisDownloadUrl={training.analysisDownloadUrl}
+          analysisDownloadUrl={DownloadAnalysisurl}
           heading={resource.name}
           className={styles.sessionAnalysisLink}
         />

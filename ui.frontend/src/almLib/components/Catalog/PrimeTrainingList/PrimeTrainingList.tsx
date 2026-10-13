@@ -160,6 +160,7 @@ const PrimeTrainingList: React.FC<{
   );
   const { formatMessage, locale } = useIntl();
   const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
   const [almAlert] = useAlert();
@@ -657,13 +658,15 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
-          {training.loType === JOBAID && enrollment && previewAnalysisLaunchUrl && (
-            <ALMSessionAnalysisLink
-              analysisLaunchUrl={previewAnalysisLaunchUrl}
-              analysisDownloadUrl={training.analysisDownloadUrl}
-              heading={name}
-            />
-          )}
+          {training.loType === JOBAID &&
+            enrollment &&
+            (previewAnalysisLaunchUrl || DownloadAnalysisurl) && (
+              <ALMSessionAnalysisLink
+                analysisLaunchUrl={previewAnalysisLaunchUrl}
+                analysisDownloadUrl={DownloadAnalysisurl}
+                heading={name}
+              />
+            )}
           <div className={styles.scoreContainer}>
             {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}

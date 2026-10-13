@@ -510,7 +510,11 @@ describe('PrimeTrainingList', () => {
   });
 
   describe('Session Analysis Link', () => {
-    it('jobAidWithAnalysisLaunchUrlAndEnrolled_rendersLinkWithUrlAndNameAsHeading', () => {
+    it.each([
+      ['https://example.com/analysis/abc', 'https://example.com/list-analysis.pdf'],
+      ['https://example.com/analysis/abc', undefined],
+      [undefined, 'https://example.com/list-analysis.pdf'],
+    ])('jobAidWithAnalysisUrlsAndEnrolled_rendersLink (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
       const enrollment = { state: 'STARTED', loInstance: { id: 'instance1' } };
       (useTrainingCard as jest.Mock).mockReturnValue({
         ...defaultTrainingCardReturn(),
@@ -520,17 +524,17 @@ describe('PrimeTrainingList', () => {
       renderComponent({
         loType: 'jobAid',
         enrollment: enrollment as any,
-        analysisLaunchUrl: 'https://example.com/analysis/abc',
-        analysisDownloadUrl: 'https://example.com/list-analysis.pdf',
+        analysisLaunchUrl,
+        analysisDownloadUrl,
       } as any);
 
       const link = screen.getByTestId('session-analysis-link');
       expect(link.getAttribute('data-analysis-launch-url')).toBe(
-        'https://example.com/analysis/abc'
+        analysisLaunchUrl || null
       );
       expect(link.getAttribute('data-heading')).toBe('Test Training');
       expect(link.getAttribute('data-analysis-download-url')).toBe(
-        'https://example.com/list-analysis.pdf'
+        analysisDownloadUrl || null
       );
     });
 

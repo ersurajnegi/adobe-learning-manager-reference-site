@@ -21,6 +21,7 @@ import { Content } from '@react-spectrum/view';
 import { getALMConfig, getModalColorScheme, getModalTheme } from '../../../utils/global';
 import { getGoUrl } from '../../../utils/goUrls';
 import { getAnalysisIframeUrl } from '../../../utils/lo-utils';
+import { downloadFileInBrowser } from '../../../utils/downloadFile';
 import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
 import { GEN_AI_DISCLAIMER_ICON } from '../../../utils/icons/GenAiDisclaimerIcon';
 import { DOWNLOAD_ICON } from '../../../utils/icons/DownloadIcon';
@@ -73,20 +74,7 @@ const ALMViewAnalysisPopup: React.FC<{
 
   const downloadAnalysis = (downloadUrl: string) => {
     try {
-      if (new URL(downloadUrl).protocol !== 'https:') {
-        throw new Error('Downloads require an HTTPS URL');
-      }
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = '';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      try {
-        document.body.appendChild(link);
-        link.click();
-      } finally {
-        link.remove();
-      }
+      downloadFileInBrowser(downloadUrl);
     } catch {
       ToastQueue.negative(GetTranslation('alm.overview.sessionAnalysis.downloadError'), {
         timeout: 3000,

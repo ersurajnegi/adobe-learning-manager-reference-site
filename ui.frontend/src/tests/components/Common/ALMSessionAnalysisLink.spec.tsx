@@ -11,10 +11,14 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ToastQueue } from '@react-spectrum/toast';
 import '@testing-library/jest-dom';
 import ALMSessionAnalysisLink from '../../../almLib/components/Common/ALMSessionAnalysisLink/ALMSessionAnalysisLink';
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
+
+jest.mock('@react-spectrum/toast', () => ({ ToastQueue: { negative: jest.fn() } }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (key: string) => key,
@@ -61,6 +65,7 @@ const renderComponent = (props: any = {}) =>
 
 describe('ALMSessionAnalysisLink', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     mockPopupOnCloseCalls.length = 0;
   });
 
@@ -96,6 +101,93 @@ describe('ALMSessionAnalysisLink', () => {
         'https://example.com/analysis.pdf?signature=abc'
       );
       expect(popup.getAttribute('data-heading')).toBe('Custom Heading');
+    });
+
+    it.each([
+      [undefined, undefined],
+      ['', ''],
+    ])('render_noAnalysisUrls_rendersNothing (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
+      const { container } = renderComponent({ analysisLaunchUrl, analysisDownloadUrl });
+      expect(container.firstChild).toBeNull();
+    });
+  });
+
+  describe('Download-only analysis', () => {
+    const downloadUrl =
+      'https://s3.us-east-1.amazonaws.com/bucket/analysis.pdf?X-Amz-Signature=abc';
+    let clickSpy: jest.SpyInstance;
+    let fetchSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      fetchSpy = jest.spyOn(global, 'fetch');
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('render_bothUrls_opensPopupInsteadOfStartingDownload', () => {
+      renderComponent({ analysisDownloadUrl: downloadUrl });
+      userEvent.click(screen.getByRole('button', { name: 'alm.session.analysis' }));
+      const popup = screen.getByTestId('view-analysis-popup');
+      expect(popup).toHaveAttribute('data-is-open', 'true');
+      expect(popup).toHaveAttribute('data-download-url', downloadUrl);
+      expect(clickSpy).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([undefined, ''])(
+      'render_downloadOnly_downloadsWithoutPopupOrAncestorEvents (%s)',
+      analysisLaunchUrl => {
+        let clickedLink: HTMLAnchorElement | undefined;
+        clickSpy.mockImplementation(function (this: HTMLAnchorElement) {
+          clickedLink = this;
+          expect(this.getAttribute('href')).toBe(downloadUrl);
+          expect(this.getAttribute('download')).toBe('');
+          expect(this.target).toBe('_blank');
+          expect(this.rel).toBe('noopener noreferrer');
+        });
+        const ancestorClick = jest.fn();
+        const ancestorKeyDown = jest.fn();
+        render(
+          <div onClick={ancestorClick} onKeyDown={ancestorKeyDown}>
+            <ALMSessionAnalysisLink
+              heading="Download-only analysis"
+              analysisLaunchUrl={analysisLaunchUrl}
+              analysisDownloadUrl={downloadUrl}
+            />
+          </div>
+        );
+        const button = screen.getByRole('button', {
+          name: 'alm.overview.sessionAnalysis.download',
+        });
+        expect(button).not.toHaveAttribute('aria-haspopup');
+        expect(screen.queryByText('alm.session.analysis')).toBeNull();
+        expect(screen.queryByTestId('view-analysis-popup')).toBeNull();
+        fireEvent.keyDown(button, { key: 'Enter' });
+        userEvent.click(button);
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        expect(clickedLink?.isConnected).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(ancestorClick).not.toHaveBeenCalled();
+        expect(ancestorKeyDown).not.toHaveBeenCalled();
+        expect(ToastQueue.negative).not.toHaveBeenCalled();
+      }
+    );
+
+    it('downloadAnalysis_invalidUrl_showsErrorWithoutDownloadOrPopup', () => {
+      renderComponent({ analysisLaunchUrl: undefined, analysisDownloadUrl: 's3://bucket/file.pdf' });
+      userEvent.click(
+        screen.getByRole('button', { name: 'alm.overview.sessionAnalysis.download' })
+      );
+      expect(clickSpy).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('view-analysis-popup')).toBeNull();
+      expect(ToastQueue.negative).toHaveBeenCalledWith(
+        'alm.overview.sessionAnalysis.downloadError',
+        { timeout: 3000 }
+      );
     });
   });
 

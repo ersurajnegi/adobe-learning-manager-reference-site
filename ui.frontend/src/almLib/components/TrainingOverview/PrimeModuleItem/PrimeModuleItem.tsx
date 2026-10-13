@@ -1800,7 +1800,7 @@ const PrimeModuleItem: React.FC<{
                     {displayFormatLabel}
                   </span>
                   {resource.contentType === CONTENT_TYPES.AI_COACH &&
-                    previewAnalysisLaunchUrl &&
+                    (previewAnalysisLaunchUrl || loResource.analysisDownloadUrl) &&
                     enrollment && (
                       <>
                         {getSeparatorDot()}

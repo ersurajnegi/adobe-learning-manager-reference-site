@@ -24,7 +24,8 @@ const PENDING_POPUP_TIMEOUT_MS = 60000;
 let activePopup: Window | null = null;
 let pendingPopup: Window | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | undefined;
-let watched: { moduleId: string; timer: ReturnType<typeof setInterval> } | null = null;
+let watched: { moduleId: string; preview: boolean; timer: ReturnType<typeof setInterval> } | null =
+  null;
 
 const toHttpHref = (url: string): string | null => {
   try {
@@ -35,16 +36,17 @@ const toHttpHref = (url: string): string | null => {
   }
 };
 
-const dispatchPopupEvent = (event: PrimeEvent, moduleId: string) =>
-  PrimeDispatchEvent(document, event, true, { moduleId });
+// `preview` is only sent for preview launches, so listeners can ignore them (no banner, no refresh).
+const dispatchPopupEvent = (event: PrimeEvent, moduleId: string, preview = false) =>
+  PrimeDispatchEvent(document, event, true, preview ? { moduleId, preview } : { moduleId });
 
 // Closing the previous popup reports it as closed right away, so its module's progress still refreshes.
 function closeActivePopup() {
   if (watched) {
-    const { moduleId, timer } = watched;
+    const { moduleId, preview, timer } = watched;
     clearInterval(timer);
     watched = null;
-    dispatchPopupEvent(PrimeEvent.MODULE_POPUP_CLOSED, moduleId);
+    dispatchPopupEvent(PrimeEvent.MODULE_POPUP_CLOSED, moduleId, preview);
   }
   if (activePopup && !activePopup.closed) {
     activePopup.close();
@@ -72,8 +74,8 @@ function openPopupWindow(href: string): Window | null {
   return popup;
 }
 
-function announcePopupOpened(popup: Window, moduleId: string) {
-  dispatchPopupEvent(PrimeEvent.MODULE_POPUP_OPENED, moduleId);
+function announcePopupOpened(popup: Window, moduleId: string, preview = false) {
+  dispatchPopupEvent(PrimeEvent.MODULE_POPUP_OPENED, moduleId, preview);
   const timer = setInterval(() => {
     if (!popup.closed) {
       return;
@@ -82,19 +84,19 @@ function announcePopupOpened(popup: Window, moduleId: string) {
     if (watched?.timer === timer) {
       watched = null;
     }
-    dispatchPopupEvent(PrimeEvent.MODULE_POPUP_CLOSED, moduleId);
+    dispatchPopupEvent(PrimeEvent.MODULE_POPUP_CLOSED, moduleId, preview);
   }, POPUP_CLOSE_POLL_MS);
-  watched = { moduleId, timer };
+  watched = { moduleId, preview, timer };
 }
 
 // Returns false when the URL is rejected or the browser blocks the popup.
-export function LaunchModulePopup(url: string, moduleId = ''): boolean {
+export function LaunchModulePopup(url: string, moduleId = '', preview = false): boolean {
   const href = toHttpHref(url);
   const popup = href ? openPopupWindow(href) : null;
   if (!popup) {
     return false;
   }
-  announcePopupOpened(popup, moduleId);
+  announcePopupOpened(popup, moduleId, preview);
   return true;
 }
 
@@ -204,18 +206,20 @@ export function GetModuleLaunchUrl({
   instanceId,
   moduleId,
   contentLocale,
+  preview = false,
 }: {
   internalResourceId: string;
   courseId: string;
   instanceId?: string;
   moduleId?: string;
   contentLocale?: string;
+  preview?: boolean;
 }): string {
   const config = getALMConfig();
   const locale = contentLocale || getLocale(config.pageLocale) || config.pageLocale || 'en_US';
   const params = new URLSearchParams({
     resourceId: String(internalResourceId),
-    preview: 'false',
+    preview: String(preview),
     locale: locale.replace(/-/g, '_'),
     courseId: numericIdPart(courseId, 0),
     launchMode: 'POPUP',
@@ -245,6 +249,7 @@ export function LaunchModuleInPopup({
   contentLocale,
   usePending = false,
   reportStart = true,
+  preview = false,
 }: {
   internalResourceId: string;
   courseId: string;
@@ -255,6 +260,7 @@ export function LaunchModuleInPopup({
   contentLocale?: string;
   usePending?: boolean;
   reportStart?: boolean;
+  preview?: boolean;
 }): boolean {
   const url = GetModuleLaunchUrl({
     internalResourceId,
@@ -262,10 +268,11 @@ export function LaunchModuleInPopup({
     instanceId,
     moduleId,
     contentLocale,
+    preview,
   });
   const opened = usePending
     ? CompleteModulePopupLaunch(url, moduleId)
-    : LaunchModulePopup(url, moduleId);
+    : LaunchModulePopup(url, moduleId, preview);
   if (opened && reportStart) {
     ReportModuleStarted({ userId, loId: courseId, instanceId, moduleId, moduleType });
   }

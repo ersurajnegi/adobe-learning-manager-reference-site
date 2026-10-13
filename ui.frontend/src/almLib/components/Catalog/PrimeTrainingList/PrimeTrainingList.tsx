@@ -160,6 +160,7 @@ const PrimeTrainingList: React.FC<{
   );
   const { formatMessage, locale } = useIntl();
   const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
   const [almAlert] = useAlert();
@@ -659,10 +660,10 @@ const PrimeTrainingList: React.FC<{
         <div className={styles.actionsContainer}>
           {training.loType === JOBAID &&
             enrollment &&
-            (previewAnalysisLaunchUrl || training.analysisDownloadUrl) && (
+            (previewAnalysisLaunchUrl || DownloadAnalysisurl) && (
               <ALMSessionAnalysisLink
                 analysisLaunchUrl={previewAnalysisLaunchUrl}
-                analysisDownloadUrl={training.analysisDownloadUrl}
+                analysisDownloadUrl={DownloadAnalysisurl}
                 heading={name}
               />
             )}

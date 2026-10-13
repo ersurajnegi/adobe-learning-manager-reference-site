@@ -222,6 +222,7 @@ const PrimeTrainingCardV2: React.FC<{
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
   const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
   const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
@@ -1172,15 +1173,13 @@ const PrimeTrainingCardV2: React.FC<{
                   )}
                 </span>
               )}
-              {isJobAid &&
-                (previewAnalysisLaunchUrl || training.analysisDownloadUrl) &&
-                isEnrolled && (
-                  <ALMSessionAnalysisLink
-                    analysisLaunchUrl={previewAnalysisLaunchUrl}
-                    analysisDownloadUrl={training.analysisDownloadUrl}
-                    heading={name}
-                  />
-                )}
+              {isJobAid && (previewAnalysisLaunchUrl || DownloadAnalysisurl) && isEnrolled && (
+                <ALMSessionAnalysisLink
+                  analysisLaunchUrl={previewAnalysisLaunchUrl}
+                  analysisDownloadUrl={DownloadAnalysisurl}
+                  heading={name}
+                />
+              )}
             </div>
           )}
           {/* Author Row Ends */}

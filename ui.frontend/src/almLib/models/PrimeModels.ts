@@ -21,6 +21,7 @@ export interface PrimeAccount {
   enableCardIcons: boolean;
   enableEnhancedLp: boolean;
   enableExternalSkills: boolean;
+  enableLaunchMode?: boolean;
   enableOffline: boolean;
   enableSidebar: boolean;
   enableSocialAsHome: boolean;

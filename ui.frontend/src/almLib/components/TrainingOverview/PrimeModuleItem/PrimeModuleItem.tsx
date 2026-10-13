@@ -497,7 +497,9 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const launchMode: 'EMBED' | 'POPUP' = loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
+  // The per-module launch mode is only honoured when the account has the launch-mode feature on.
+  const launchMode: 'EMBED' | 'POPUP' =
+    account?.enableLaunchMode && loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
   const opensInNewWindowLabel = formatMessage({
     id: 'alm.module.opens.in.new.window',
     defaultMessage: 'Opens in a new window',
@@ -577,6 +579,7 @@ const PrimeModuleItem: React.FC<{
             userId: user?.id,
             contentLocale,
             reportStart: isEnrolled,
+            preview: !isEnrolled,
           });
         }
         if (isAutoPlay) {
@@ -654,7 +657,8 @@ const PrimeModuleItem: React.FC<{
   // Set only when the popup really opened, and kept after it closes: progress is reported out of band.
   useEffect(() => {
     const onPopupOpened = (event: Event) => {
-      if ((event as CustomEvent).detail?.moduleId === loResource.id) {
+      const { moduleId, preview } = (event as CustomEvent).detail || {};
+      if (moduleId === loResource.id && !preview) {
         setHasModulePopupOpened(true);
       }
     };

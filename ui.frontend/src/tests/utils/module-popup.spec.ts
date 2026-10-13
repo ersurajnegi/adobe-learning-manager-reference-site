@@ -126,6 +126,21 @@ describe('LaunchModulePopup', () => {
     expect(PrimeDispatchEvent).not.toHaveBeenCalled();
   });
 
+  it('previewLaunch_eventsCarryThePreviewFlag', () => {
+    LaunchModulePopup('https://www.google.com', 'mod-1', true);
+    popup.closed = true;
+    jest.advanceTimersByTime(500);
+
+    expect(PrimeDispatchEvent).toHaveBeenCalledWith(document, 'MODULE_POPUP_OPENED', true, {
+      moduleId: 'mod-1',
+      preview: true,
+    });
+    expect(PrimeDispatchEvent).toHaveBeenCalledWith(document, 'MODULE_POPUP_CLOSED', true, {
+      moduleId: 'mod-1',
+      preview: true,
+    });
+  });
+
   it('opened_dispatchesOpenedEventWithModuleId', () => {
     LaunchModulePopup('https://www.google.com', 'mod-1');
 
@@ -320,6 +335,14 @@ describe('GetModuleLaunchUrl', () => {
     expect(parsed.searchParams.get('access_token')).toBe('test-token');
   });
 
+  it('preview_isReflectedInTheUrl', () => {
+    const params = new URL(
+      GetModuleLaunchUrl({ internalResourceId: '1', courseId: 'course:1', preview: true })
+    ).searchParams;
+
+    expect(params.get('preview')).toBe('true');
+  });
+
   it('contentLocale_overridesPageLocaleAndUsesUnderscores', () => {
     const params = new URL(
       GetModuleLaunchUrl({ internalResourceId: '1', courseId: 'course:1', contentLocale: 'fr-FR' })
@@ -477,6 +500,12 @@ describe('LaunchModuleInPopup', () => {
     expect(open.mock.calls[0][0]).toContain('/lti/launch/oidcLoginParams?');
     expect(mockAjax).toHaveBeenCalledTimes(1);
     expect(mockAjax.mock.calls[0][0].url).toContain('/users/user-1/playerStatement');
+  });
+
+  it('preview_launchesPreviewUrl', () => {
+    expect(LaunchModuleInPopup({ ...args, preview: true, reportStart: false })).toBe(true);
+
+    expect(new URL(open.mock.calls[0][0]).searchParams.get('preview')).toBe('true');
   });
 
   it('reportStartFalse_opensWithoutReporting', () => {

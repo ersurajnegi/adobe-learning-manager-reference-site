@@ -1521,6 +1521,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               moduleId,
               moduleType,
               userId: user?.id,
+              contentLocale,
               usePending: true,
             });
           }

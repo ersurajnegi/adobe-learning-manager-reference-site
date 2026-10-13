@@ -320,6 +320,14 @@ describe('GetModuleLaunchUrl', () => {
     expect(parsed.searchParams.get('access_token')).toBe('test-token');
   });
 
+  it('contentLocale_overridesPageLocaleAndUsesUnderscores', () => {
+    const params = new URL(
+      GetModuleLaunchUrl({ internalResourceId: '1', courseId: 'course:1', contentLocale: 'fr-FR' })
+    ).searchParams;
+
+    expect(params.get('locale')).toBe('fr_FR');
+  });
+
   it('emptyLocale_fallsBackToEnUnderscoreUs', () => {
     mockGetLocale.mockReturnValue('');
     mockGetALMConfig.mockReturnValue({

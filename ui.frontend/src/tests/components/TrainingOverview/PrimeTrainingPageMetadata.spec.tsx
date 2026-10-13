@@ -239,9 +239,11 @@ jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
 
 const mockLaunchModuleInPopup = jest.fn();
 const mockCancelPendingModulePopup = jest.fn();
+const mockOpenPendingModulePopup = jest.fn();
 jest.mock('@utils/module-popup', () => ({
   LaunchModuleInPopup: (...args: any[]) => mockLaunchModuleInPopup(...args),
   CancelPendingModulePopup: (...args: any[]) => mockCancelPendingModulePopup(...args),
+  OpenPendingModulePopup: (...args: any[]) => mockOpenPendingModulePopup(...args),
 }));
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -987,7 +989,7 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('popupMode_confirmationDialogShown_cancelClosesPendingPopupAndStateClearsAtOnce', async () => {
+    it('popupMode_confirmationDialogShown_popupOpensOnlyOnContinue', async () => {
       const setEnrollViaModuleClick = jest.fn();
 
       renderComponent({
@@ -1001,9 +1003,50 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(mockConfirmationAlert).toHaveBeenCalled();
       expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
-      const onCancel = mockConfirmationAlert.mock.calls[0][5];
-      onCancel();
-      expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+
+      const onContinue = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        onContinue();
+      });
+
+      expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+    });
+
+    it('popupMode_confirmationDialogShown_cancelOpensNoPopup', async () => {
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+        setEnrollViaModuleClick: jest.fn(),
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockConfirmationAlert.mock.calls[0][5]).toBeUndefined();
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['embedMode', { launchMode: 'EMBED' }],
+      ['withoutInternalResourceId', { internalResourceId: undefined }],
+      ['skipPlayerLaunch', { skipPlayerLaunch: true }],
+    ])('%s_confirmationDialogContinue_opensNoPopup', async (_name, override) => {
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false, ...override },
+        setEnrollViaModuleClick: jest.fn(),
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      const onContinue = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        onContinue();
+      });
+
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
     });
 
     it('popupMode_enrollmentFails_closesPendingPopup', async () => {
@@ -1017,6 +1060,120 @@ describe('PrimeTrainingPageMetaData', () => {
 
       expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
       expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+    });
+
+    describe('further confirmation dialogs after Continue', () => {
+      // Real state so the first dialog appears once, as in the app where the module click is cleared.
+      const StatefulMetaData = ({ initial, ...props }: any) => {
+        const [enrollViaModuleClick, setEnrollViaModuleClick] = React.useState(initial);
+        return (
+          <PrimeTrainingPageMetaData
+            {...defaultProps}
+            {...props}
+            enrollViaModuleClick={enrollViaModuleClick}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
+          />
+        );
+      };
+
+      const renderAndContinue = async (props: any = {}, initial: any = {}) => {
+        render(
+          <Provider store={mockStore}>
+            <IntlProvider locale="en-US">
+              <StatefulMetaData
+                initial={{ ...popupState, isAutoPlay: false, ...initial }}
+                launchPlayerHandler={jest.fn()}
+                enrollmentHandler={jest.fn(() => Promise.resolve({ id: 'enrollment1' }))}
+                isCourseEnrollable={true}
+                {...props}
+              />
+            </IntlProvider>
+          </Provider>
+        );
+        await act(async () => {});
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(1);
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[0][4]();
+        });
+      };
+
+      const enrolledElsewhere = {
+        id: 'enr1',
+        state: 'ENROLLED',
+        progressPercent: 10,
+        loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+      };
+
+      const SessionConflictDialog = () =>
+        require('@components/SessionConflict/SessionConflictDialog').default;
+
+      it('sessionConflict_popupClosedForDialogAndReopenedOnItsEnrollClick', async () => {
+        require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+        await renderAndContinue();
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+        const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+        const onEnroll = jest.fn();
+        confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+
+        mockConfirmationAlert.mock.calls[1][4]();
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+        expect(onEnroll).toHaveBeenCalledTimes(1);
+      });
+
+      it('sessionConflict_embedMode_enrollClickOpensNoPopup', async () => {
+        require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+        await renderAndContinue({}, { launchMode: 'EMBED' });
+
+        const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+        const onEnroll = jest.fn();
+        confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+        mockConfirmationAlert.mock.calls[1][4]();
+
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+        expect(onEnroll).toHaveBeenCalledTimes(1);
+      });
+
+      it('multiEnrollmentDialog_popupClosedForDialogAndReopenedOnConfirm', async () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+        await renderAndContinue({
+          training: makeTraining({ multienrollmentEnabled: true, enrollment: enrolledElsewhere }),
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[1][4]();
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+      });
+
+      it('instanceSwitchDialog_popupClosedAndNotReopenedOnConfirm', async () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+        await renderAndContinue({
+          training: makeTraining({ instanceSwitchEnabled: true, enrollment: enrolledElsewhere }),
+        });
+
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[1][4]();
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      });
     });
   });
 

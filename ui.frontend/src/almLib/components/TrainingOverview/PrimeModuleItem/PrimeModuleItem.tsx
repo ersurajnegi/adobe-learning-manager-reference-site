@@ -500,14 +500,16 @@ const PrimeModuleItem: React.FC<{
   // The per-module launch mode is only honoured when the account has the launch-mode feature on.
   const launchMode: 'EMBED' | 'POPUP' =
     account?.enableLaunchMode && loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
-  const opensInNewWindowLabel = formatMessage({
-    id: 'alm.module.opens.in.new.window',
-    defaultMessage: 'Opens in a new window',
-  });
+  const opensInNewWindowLabel = GetTranslation('alm.module.opens.in.new.window');
 
   const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
-    // Opened now, inside the click, so the browser allows it; navigated after enrollment completes.
-    if (launchMode === 'POPUP' && resource.internalResourceId && !skipPlayerLaunch) {
+    // With the enroll confirmation dialog the popup is opened on its Continue click instead.
+    if (
+      launchMode === 'POPUP' &&
+      resource.internalResourceId &&
+      !skipPlayerLaunch &&
+      (user?.enrollOnClick || isAutoPlay)
+    ) {
       OpenPendingModulePopup();
     }
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;

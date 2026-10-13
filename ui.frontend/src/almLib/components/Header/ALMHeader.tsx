@@ -94,11 +94,13 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
       aria-label={GetTranslation('alm.header.companyLogo', true)}
     >
       {showLogo && companyLogo && (
-        <img
-          src={companyLogo}
-          alt={companyName || GetTranslation('alm.header.companyLogo', true)}
-          className={styles.companyLogo}
-        />
+        <span className={styles.logoSlot}>
+          <img
+            src={companyLogo}
+            alt={companyName || GetTranslation('alm.header.companyLogo', true)}
+            className={styles.companyLogo}
+          />
+        </span>
       )}
       {showName && companyName && <span className={styles.companyName}>{companyName}</span>}
     </button>

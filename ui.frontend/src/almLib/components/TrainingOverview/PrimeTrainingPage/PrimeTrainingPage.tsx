@@ -116,6 +116,8 @@ import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { useFeedback } from '../../../hooks/feedback/useFeedback';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+// @ts-ignore
+import DOMPurify from 'dompurify';
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -390,10 +392,17 @@ const PrimeTrainingPage = (props: any) => {
   const showExtensionErrorPopup = (message: string) => {
     let messageToDisplay = GetTranslation('native.extension.enrollment.failed.header');
     if (message) {
+      // message originates from the extToken JWT (URL param or native-extension postMessage),
+      // which is attacker-controllable and never signature-verified — strip any markup before
+      // it is interpolated into the trusted translation template below.
+      const sanitizedMessage = DOMPurify.sanitize(message, {
+        ALLOWED_TAGS: [],
+        ALLOWED_ATTR: [],
+      });
       messageToDisplay += GetTranslationsReplaced(
         'native.extension.enrollment.failed.custom.message',
         {
-          x: message,
+          x: sanitizedMessage,
         },
         true
       );

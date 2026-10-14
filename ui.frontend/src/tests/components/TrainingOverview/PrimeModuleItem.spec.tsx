@@ -125,6 +125,7 @@ jest.mock('@utils/lo-utils', () => ({
 jest.mock('@utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn((s: number) => `${s}s`),
   GetFormattedDate: jest.fn((date: string) => date || '2024-01-01'),
+  GetFormattedDateDayFirst: jest.fn((date: string) => date || '2024-01-01'),
 }));
 
 jest.mock('@utils/timezoneUtils', () => ({
@@ -216,6 +217,17 @@ jest.mock('../../../almLib/utils/icons/VirtualCoachModuleIcon', () => ({ VIRTUAL
 
 jest.mock('@components/Common/ALMTooltip', () => ({
   ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
+}));
+
+jest.mock('@components/Common/ALMSessionAnalysisLink', () => ({
+  ALMSessionAnalysisLink: (props: any) => (
+    <div
+      data-testid="session-analysis-link"
+      data-analysis-launch-url={props.analysisLaunchUrl}
+      data-analysis-download-url={props.analysisDownloadUrl}
+      data-heading={props.heading}
+    />
+  ),
 }));
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -321,6 +333,9 @@ describe('PrimeModuleItem', () => {
     timezoneUtils.isSameDayInTimezone.mockReturnValue(true);
     timezoneUtils.formatDateWithTimezone.mockImplementation((date: string) => date || '2024-01-01');
     require('@utils/dateTime').GetFormattedDate.mockImplementation(
+      (date: string) => date || '2024-01-01'
+    );
+    require('@utils/dateTime').GetFormattedDateDayFirst.mockImplementation(
       (date: string) => date || '2024-01-01'
     );
     mockGetEnrolledInstancesCount.mockReturnValue(1);
@@ -1004,7 +1019,7 @@ describe('PrimeModuleItem', () => {
       loResource: { ...mockLoResource, submissionEnabled: true },
     };
 
-    it('submissionRejected_showsRejectedLabel', () => {
+    it('submissionRejected_showsEvaluatedAndRejectedInlineLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1012,11 +1027,80 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      // Text node contains trailing ' : ', so match with regex
-      expect(screen.getByText(/Submission Rejected/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionRejectedInline')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Rejected/)).not.toBeInTheDocument();
     });
 
-    it('submissionPendingApproval_showsAwaitingApprovalLabel', () => {
+    it('submissionRejected_hasSeparatorDotBetweenCommentsButtonAndChangeButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'REJECTED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      const commentsButton = document.querySelector(
+        '[data-automationid="Test Module-evaluation-result"]'
+      ) as HTMLElement;
+      const changeButton = document.querySelector(
+        '[data-automationid="Test Module-view-change-submission"]'
+      ) as HTMLElement;
+      const betweenThem = commentsButton.nextElementSibling;
+
+      expect(betweenThem?.className).toContain('metadata_separator');
+      // Confirms the separator sits strictly between the two, not elsewhere.
+      expect(commentsButton.compareDocumentPosition(changeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('submissionRejected_hidesInlineFileLink_usesViewChangeSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'REJECTED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionRejected_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'REJECTED' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.submissionDetails.body')).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.body')
+      ).not.toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_showsEvaluationPendingLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1024,10 +1108,50 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
+      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
     });
 
-    it('submissionApproved_showsApprovedLabel', () => {
+    it('submissionPendingApproval_hidesInlineFileLink_usesViewChangeSubmissionButton', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_APPROVAL',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-view-change-submission"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionPendingApproval_viewChangeSubmissionClicked_opensSubmissionDialog', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: 'PENDING_APPROVAL' }}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-view-change-submission"]'
+        ) as HTMLElement
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-dialog"]')
+      ).toBeInTheDocument();
+    });
+
+    it('submissionApproved_showsEvaluatedAndApprovedInlineLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1035,13 +1159,30 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Approved')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.submissionApprovedInline')).toBeInTheDocument();
+      expect(screen.queryByText('Submission Approved')).not.toBeInTheDocument();
     });
 
-    it('completed_individualSubmission_fallsBackToPendingLabelUnchanged', () => {
-      // Individual (non-team) submissions have no dedicated COMPLETED UI yet — must fall
-      // back to the same rendering as PENDING_SUBMISSION, unchanged from before this state
-      // existed in the switch.
+    it('submissionApproved_hidesInlineFileLink_downloadOnlyViaEvaluationResultDialog', () => {
+      // View-only states don't need the link; REJECTED/PENDING_APPROVAL still need "Change".
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'APPROVED',
+            submissionUrl: 'https://example.com/file.pdf',
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('completed_individualSubmission_showsEvaluatedLabelAndCommentsButton', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1049,46 +1190,29 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+      expect(screen.queryByText('Submission Pending')).not.toBeInTheDocument();
     });
 
-    it('getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension', () => {
+    it('completed_hidesInlineFileLink_downloadOnlyViaEvaluationResultDialog', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
           loResource={{
             ...submissionProps.loResource,
-            submissionState: 'APPROVED',
-            submissionUrl: 'https://example.com/1234567890123456789.pdf',
-          }}
-        />
-      );
-
-      // fileNameWithExtension = "1234567890123456789.pdf" (23 chars, >15) so it
-      // truncates: first 15 chars of the name + "..." + (last-name-char + extension).
-      expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('123456789012345...9.pdf');
-    });
-
-    it('getSubmissionFileName_15CharsOrFewer_returnsFileNameUnchanged', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...submissionProps}
-          loResource={{
-            ...submissionProps.loResource,
-            submissionState: 'APPROVED',
-            submissionUrl: 'https://example.com/short.pdf',
+            submissionState: 'COMPLETED',
+            submissionUrl: 'https://example.com/file.pdf',
           }}
         />
       );
 
       expect(
-        document.querySelector('[data-automationid="Test Module-submission-url"]')?.textContent
-      ).toBe('short.pdf');
+        document.querySelector('[data-automationid="Test Module-submission-url"]')
+      ).not.toBeInTheDocument();
     });
 
-    it('submissionPending_showsPendingLabel', () => {
+    it('submissionPending_showsNoSubmissionsLabel', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...submissionProps}
@@ -1096,7 +1220,41 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+    });
+
+    it('submissionStateUndefined_fallsBackToPendingSubmissionDisplay', () => {
+      // displaySubmissionState's `submissionState || PENDING_SUBMISSION` fallback — guards
+      // against a falsy submissionState (e.g. not yet populated) crashing the switch below.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{ ...submissionProps.loResource, submissionState: undefined }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+    });
+
+    it('uploadOutsideTimeSlot_disablesUploadButton', () => {
+      // The upload button must respect the same upload-window gating as the
+      // "Change submission" button inside the dialog.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...submissionProps}
+          loResource={{
+            ...submissionProps.loResource,
+            submissionState: 'PENDING_SUBMISSION',
+            timeSlot: { startTime: '2020-01-01T10:00:00Z', endTime: '2020-01-01T11:00:00Z' },
+          }}
+        />
+      );
+
+      const uploadButton = document.querySelector(
+        '[data-automationid="Test Module-upload-button"]'
+      ) as HTMLButtonElement;
+      expect(uploadButton.disabled).toBe(true);
+      expect(uploadButton.className).toContain('clickDisabled');
     });
 
     it('fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl', async () => {
@@ -1148,7 +1306,7 @@ describe('PrimeModuleItem', () => {
         expect.any(Function)
       );
       // setSubmissionState('PENDING_APPROVAL') should now drive the status label.
-      expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.reviewPending')).toBeInTheDocument();
     });
 
     it('fileSelected_updateFileSubmissionUrlReturnsEmpty_leavesStatePending', async () => {
@@ -1176,8 +1334,8 @@ describe('PrimeModuleItem', () => {
         fireEvent.change(input);
       });
 
-      expect(screen.getByText('Submission Pending')).toBeInTheDocument();
-      expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.reviewPending')).not.toBeInTheDocument();
     });
   });
 
@@ -2111,6 +2269,39 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
     };
 
+    describe('instructor names', () => {
+      it('rendersEachInstructorOnItsOwnTruncatedRow_commaOutsideNameExceptLast', () => {
+        const longName = 'Pemberton Kensington Alexander '.repeat(8).trim();
+        mockUseResource.mockReturnValue({
+          ...classroomResource,
+          instructorNames: [longName, 'Bjørn Håkon Larsen'],
+        });
+        const { container } = renderWithIntl(
+          <PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />
+        );
+
+        const rows = container.querySelectorAll('.instructorNames > .instructorNameRow');
+        expect(rows).toHaveLength(2);
+        const [first, last] = Array.from(rows);
+        expect(first.querySelector('.instructorName')).toHaveAttribute('title', longName);
+        expect(first.querySelector('.instructorName')).toHaveTextContent(longName);
+        expect(first).toHaveTextContent(`${longName},`);
+        expect(last.querySelector('.instructorName')).toHaveAttribute('title', 'Bjørn Håkon Larsen');
+        expect(last.textContent).toBe('Bjørn Håkon Larsen');
+      });
+
+      it('noInstructors_showsNotAvailableWithoutRows', () => {
+        mockUseResource.mockReturnValue({ ...classroomResource, instructorNames: [] });
+        const { container } = renderWithIntl(
+          <PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />
+        );
+
+        const list = container.querySelector('.instructorNames');
+        expect(list?.querySelectorAll('.instructorNameRow')).toHaveLength(0);
+        expect(list?.textContent).not.toBe('');
+      });
+    });
+
     it('renders the country > state > city breadcrumb when structured location is enabled', () => {
       mockIsStructuredLocationEnabled.mockReturnValue(true);
       renderClassroom();
@@ -2402,6 +2593,82 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Session Analysis Link', () => {
+    it.each([
+      ['https://example.com/analysis/abc', 'https://example.com/module-analysis.pdf'],
+      ['https://example.com/analysis/abc', undefined],
+      [undefined, 'https://example.com/module-analysis.pdf'],
+    ])('aiCoachWithAnalysisUrls_rendersLink (%s, %s)', (analysisLaunchUrl, analysisDownloadUrl) => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl,
+            analysisDownloadUrl,
+          }}
+        />
+      );
+
+      const link = screen.getByTestId('session-analysis-link');
+      expect(link.getAttribute('data-analysis-launch-url')).toBe(
+        analysisLaunchUrl || null
+      );
+      expect(link.getAttribute('data-heading')).toBe('Test Module');
+      expect(link.getAttribute('data-analysis-download-url')).toBe(
+        analysisDownloadUrl || null
+      );
+    });
+
+    it('aiCoachWithoutAnalysisLaunchUrl_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, analysisLaunchUrl: undefined }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('aiCoachWithAnalysisLaunchUrlButNotEnrolled_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+      mockGetEnrollment.mockReturnValue(null);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+
+    it('nonAiCoachWithAnalysisLaunchUrl_doesNotRenderLink', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            analysisLaunchUrl: 'https://example.com/analysis/abc',
+          }}
+        />
+      );
+
+      expect(screen.queryByTestId('session-analysis-link')).toBeNull();
+    });
+  });
+
   describe('Seat limit', () => {
     // showSeatLimit = resource.seatLimit >= 0 — 0 means "0 seats left", which is meaningfully
     // different from a negative/unset seatLimit ("no limit configured"). The boundary at
@@ -2464,6 +2731,44 @@ describe('PrimeModuleItem', () => {
       );
 
       expect(screen.getByText('alm.module.teamActivity')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.team.noSubmissions')).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')
+      ).not.toBeInTheDocument();
+    });
+
+    it('partOfLP_assignedToTeam_showsSubmissionUi', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentLOEnrolled={true}
+          loResource={teamLoResource}
+          trainingInstance={{
+            ...mockTrainingInstance,
+            team: { id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] },
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')?.textContent
+      ).toBe('alm.module.upload');
+    });
+
+    it('partOfLP_notAssignedToTeam_stillHidesSubmissionUi', () => {
+      // isNotAssignedToTeam must still apply inside an LP.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentLOEnrolled={true}
+          loResource={teamLoResource}
+          trainingInstance={{ ...mockTrainingInstance, team: null }}
+        />
+      );
+
       expect(screen.queryByText('alm.overview.team.noSubmissions')).not.toBeInTheDocument();
       expect(
         document.querySelector('[data-automationid="Test Module-upload-button"]')
@@ -2637,11 +2942,8 @@ describe('PrimeModuleItem', () => {
         expect(reloadMock).not.toHaveBeenCalled();
       });
 
-      it('individualActivity_backendReportsCompleted_stillShowsAwaitingApprovalNotRealState', async () => {
-        // Only team activities are confirmed to skip PENDING_APPROVAL on the backend —
-        // individual submissions must keep the known-correct optimistic "Awaiting
-        // Approval" label regardless of what onSubmissionState reports, rather than
-        // risking a "Submission Pending"/no-file-link display that looks like a failure.
+      it('individualActivity_backendReportsCompleted_showsRealEvaluatedState', async () => {
+        // Individual now trusts the real backend state too, same as team.
         const updateFileSubmissionUrl = mockUpdateFileSubmissionUrl('COMPLETED');
         renderWithIntl(
           <PrimeModuleItem
@@ -2658,7 +2960,8 @@ describe('PrimeModuleItem', () => {
 
         await selectFile();
 
-        expect(screen.getByText(/Submission Awaiting Approval/)).toBeInTheDocument();
+        expect(screen.getByText('alm.overview.team.evaluated')).toBeInTheDocument();
+        expect(screen.queryByText(/Submission Awaiting Approval/)).not.toBeInTheDocument();
         expect(screen.queryByText('Submission Pending')).not.toBeInTheDocument();
       });
     });
@@ -2936,7 +3239,10 @@ describe('PrimeModuleItem', () => {
     });
 
     it('rejected_showsViewChangeSubmissionLink_allowsResubmission', () => {
-      // A team must be able to correct and resubmit after a REJECTED verdict.
+      // A team must be able to correct and resubmit after a REJECTED verdict. The dialog
+      // always shows the standard body copy now, regardless of REJECTED — a dedicated
+      // rejected-specific message was removed per product decision (same dialog/buttons
+      // for every reviewed state, just the standard "already submitted" copy).
       renderWithIntl(
         <PrimeModuleItem
           {...teamAssignedProps}
@@ -2955,8 +3261,11 @@ describe('PrimeModuleItem', () => {
         document.querySelector('[data-automationid="Test Module-submission-dialog"]')
       ).toBeInTheDocument();
       expect(
-        screen.getByText('alm.overview.team.submissionDetails.rejectedBody')
+        screen.getByText('alm.overview.team.submissionDetails.body')
       ).toBeInTheDocument();
+      expect(
+        screen.queryByText('alm.overview.team.submissionDetails.rejectedBody')
+      ).not.toBeInTheDocument();
     });
 
     it('completed_reviewerApprovalNotRequired_showsPlainEvaluatedLabelWithoutColoredSuffix', () => {
@@ -3387,8 +3696,9 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
       expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
-      // GetFormattedDate is mocked to echo its input — asserts the epoch-seconds value was
-      // actually multiplied by 1000 before being handed to Date, not passed through raw.
+      // GetFormattedDateDayFirst is mocked to echo its input — asserts the epoch-seconds
+      // value was actually multiplied by 1000 before being handed to Date, not passed
+      // through raw.
       expect(screen.getByText('2023-11-14T22:13:20.000Z')).toBeInTheDocument();
       expect(screen.getByText('2023-11-16T02:00:00.000Z')).toBeInTheDocument();
     });
@@ -3705,11 +4015,13 @@ describe('PrimeModuleItem', () => {
       });
     });
 
-    it('loResourceGradeMaxScorePositive_showsScoringSectionUsingMaxScoreNotScore', async () => {
-      // score is deliberately 0 here: only maxScore drives scoringEnabled, so this still shows.
+    it('loResourceGradeHighestScoreZero_showsScoringSectionAsZeroOverMaxScore', async () => {
+      // highestScore is deliberately 0 here: only maxScore drives scoringEnabled, so the
+      // score line still shows — as "0/100", not hidden just because the achieved score
+      // is falsy.
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', score: 0, maxScore: 100 }],
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 0, maxScore: 100 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -3731,15 +4043,16 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
       expect(document.querySelector('.score')?.textContent).toBe(
-        'alm.overview.team.submissionScoreValue: {"score":0}'
+        'alm.overview.team.submissionScoreValue: {"score":0,"maxScore":100}'
       );
     });
 
-    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroScore', async () => {
-      // score is deliberately non-zero here: maxScore === 0 must still hide the section.
+    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroHighestScore', async () => {
+      // highestScore is deliberately non-zero here: maxScore === 0 must still hide the
+      // section (scoring was never actually enabled for this module).
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', score: 67, maxScore: 0 }],
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 67, maxScore: 0 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -3887,9 +4200,9 @@ describe('PrimeModuleItem', () => {
       ).toBeInTheDocument();
     });
 
-    it('scoringEnabledButScoreUndefined_hidesScoreLine', async () => {
+    it('scoringEnabledButHighestScoreUndefined_hidesScoreLine', async () => {
       // maxScore > 0 drives scoringEnabled, but the grade itself may still lack a
-      // resolved score (e.g. not yet computed) — must not render "...score: undefined".
+      // resolved highestScore (e.g. not yet computed) — must not render "...score: undefined".
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
         loResourceGrades: [{ id: 'resource-1_grade', maxScore: 100 }],
@@ -4010,6 +4323,213 @@ describe('PrimeModuleItem', () => {
       expect(screen.queryByText('alm.overview.team.comments')).not.toBeInTheDocument();
     });
 
+    it('rubricGradesPresentButLoResourceRubricAbsent_stillRendersEvaluationParameters', async () => {
+      // Regression test for a real production bug: when canLearnerSeeEvaluationPlan is
+      // false, the backend omits the loResource.rubric relationship entirely — even when
+      // the submission genuinely was graded against a rubric. Confirmed via a live QE
+      // repro where evaluationResult.rubricGrades came back fully populated with real
+      // Q&A while loResource.rubric was completely absent. The dialog must still show
+      // the Q&A breakdown here, since result.rubricGrades (already fetched, ground truth)
+      // is what actually drives it now — not the unreliable loResource.rubric relationship.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Himanshi Prakash',
+        submissionState: 'APPROVED',
+        remarks: 'Remarks',
+        rubricGrades: [
+          {
+            questionId: 1,
+            questionText: { en_US: 'This is for the case when eval plan is on' },
+            reviewerText: 'Answer for question1 This is for the case when eval plan is on',
+          },
+          {
+            questionId: 2,
+            questionText: {
+              en_US: 'This is for the case when eval plan is on AND learners cannot see eval plan',
+            },
+            reviewerText:
+              'Answer for question 2 This is for the case when eval plan is on AND learners cannot see eval plan',
+          },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByText('This is for the case when eval plan is on')
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText('Answer for question1 This is for the case when eval plan is on')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'This is for the case when eval plan is on AND learners cannot see eval plan'
+        )
+      ).toBeInTheDocument();
+      // Regression guard for the same bug class: the pill must also use rubricGrades
+      // presence (not canSeeEvaluatedRubrics), or it silently disappears for a
+      // genuinely rubric-graded, approved submission in this exact setup.
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('hasRubricTrueButLoResourceRubricAbsent_showsEvaluationResultLabelNotComments', () => {
+      // The backend's fix for the above bug: a dedicated hasRubric flag, always present
+      // regardless of canLearnerSeeEvaluationPlan, so the label no longer depends on the
+      // unreliable `rubric` relationship (which the backend still omits in this exact
+      // scenario — canLearnerSeeEvaluationPlan: false).
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            canLearnerSeeEvaluationPlan: false,
+            rubric: undefined,
+            hasRubric: true,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('hasRubricFalse_showsCommentsLabelRegardlessOfRubricRelationship', () => {
+      // hasRubric is now authoritative — even if `rubric` were somehow present, a
+      // hasRubric: false should still show "Comments", not "Evaluation result".
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: false,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.comments');
+    });
+
+    it('hasRubricAbsent_fallsBackToRubricRelationshipPresence', () => {
+      // Transition-safety: if a backend hasn't rolled out hasRubric yet (undefined, not
+      // false), fall back to today's `!!loResource.rubric` check instead of defaulting to
+      // "Comments" outright — avoids a regression during rollout.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: undefined,
+          }}
+        />
+      );
+
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-result"]')?.textContent
+      ).toBe('alm.overview.team.evaluationResult');
+    });
+
+    it('approvedWithRubric_showsApprovedPillInsideEvaluationResultDialog', async () => {
+      // Per Figma: the "Submission approved" pill only ever shows in the rubric-based
+      // "Evaluation Result" dialog — never in the comments-only "Comments" dialog (see
+      // the next test), which relies on the module row's own inline label instead. The
+      // pill is driven by actual rubricGrades content (not loResource.rubric), so this
+      // fixture must include real grades — an empty array is equivalent to comments-only.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [
+          { questionId: 1, questionText: { en_US: 'Was the code readable?' }, reviewerText: 'Yes' },
+        ],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{
+            ...teamAssignedProps.loResource,
+            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(screen.getByText('alm.overview.team.submissionApproved')).toBeInTheDocument();
+    });
+
+    it('approvedWithoutRubric_hidesApprovedPillInsideCommentsDialog', async () => {
+      // The comments-only outcome must never repeat the approval pill inside the dialog
+      // — approval status is only communicated inline on the module row in this case.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, rubric: undefined, hasRubric: false }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByText('alm.overview.team.submissionApproved')
+      ).not.toBeInTheDocument();
+    });
+
     it('rubricGradeQuestionTextMissingContentLocale_fallsBackToEnUsThenFirstValue', async () => {
       mockUseUserContext.mockReturnValue({
         user: { ...mockUser, contentLocale: 'fr-FR' },
@@ -4125,5 +4645,51 @@ describe('PrimeModuleItem', () => {
         expect(screen.getByText('Jane Doe')).toBeInTheDocument();
       });
     });
+
+    // Guards against this wiring being re-gated behind isTeamActivity again.
+    describe.each([['APPROVED'], ['REJECTED'], ['COMPLETED']])(
+      'individual submission — %s',
+      submissionState => {
+        it(`${submissionState}_evaluationResultButtonClicked_fetchesAndRendersRealData`, async () => {
+          mockGetEnrollment.mockReturnValue({
+            state: 'ACTIVE',
+            loResourceGrades: [{ id: 'resource-1_grade', score: 88 }],
+          });
+          const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+            submittedBy: 'Jane Doe',
+            submissionState,
+            rubricGrades: [],
+          });
+
+          renderWithIntl(
+            <PrimeModuleItem
+              {...defaultProps}
+              loResource={{
+                ...mockLoResource,
+                submissionEnabled: true,
+                teamBasedActivity: false,
+                submissionState,
+                // Explicit precondition: no rubric means the button reads "Comments",
+                // not "Evaluation result".
+                hasRubric: false,
+              }}
+              getEvaluationResult={mockGetEvaluationResult}
+            />
+          );
+
+          expect(screen.getByText('alm.overview.team.comments')).toBeInTheDocument();
+          userEvent.click(
+            document.querySelector(
+              '[data-automationid="Test Module-evaluation-result"]'
+            ) as HTMLButtonElement
+          );
+
+          await waitFor(() => {
+            expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+          });
+          expect(mockGetEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
+        });
+      }
+    );
   });
 });

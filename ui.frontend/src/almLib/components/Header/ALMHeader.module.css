@@ -59,13 +59,18 @@ governing permissions and limitations under the License.
   margin: 0 20px;
 }
 
+.logoSlot {
+  flex: 0 0 210px;
+  width: 210px;
+  height: 42px;
+}
+
 .companyLogo {
-  max-height: 42px;
-  max-width: 210px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  width: auto;
-  display: inline-block;
-  vertical-align: middle;
+  object-position: left center;
+  display: block;
 }
 
 .companyName {

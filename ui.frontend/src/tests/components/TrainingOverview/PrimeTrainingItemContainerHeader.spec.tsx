@@ -375,12 +375,24 @@ describe('PrimeTrainingItemContainerHeader', () => {
   describe('Navigation — Title Button Click', () => {
     it('titleClick_withParentLoName_callsPushToBreadcrumbPath', () => {
       const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
-      (window as any).location.href = 'http://localhost/learningProgram/lp123';
+      delete (global as any).window.location;
+      (global as any).window.location = new URL('http://localhost/learningProgram/lp123');
 
       renderComponent({ parentLoName: 'Parent LP' });
       fireEvent.click(screen.getByLabelText('Test Course'));
 
-      expect(pushToBreadcrumbPath).toHaveBeenCalled();
+      expect(pushToBreadcrumbPath).toHaveBeenCalledWith('learningProgram:lp123::Parent LP', 'course123');
+    });
+
+    it('titleClick_onPersonalizedPathUrl_pushesPersonalizedPathParentId', () => {
+      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
+      delete (global as any).window.location;
+      (global as any).window.location = new URL('http://localhost/personalizedPath/pp123');
+
+      renderComponent({ parentLoName: 'Parent Path' });
+      fireEvent.click(screen.getByLabelText('Test Course'));
+
+      expect(pushToBreadcrumbPath).toHaveBeenCalledWith('personalizedPath:pp123::Parent Path', 'course123');
     });
 
     it('singleInstance_singleEnrollment_navigatesToOverviewPage', () => {

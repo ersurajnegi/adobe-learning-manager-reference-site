@@ -44,7 +44,11 @@ const PrimeTeamPanel: React.FC<{
     if (isAssignedToTeam) {
       return (
         <div data-automationid="team-panel-assigned">
-          <div className={styles.teamName} data-automationid="team-panel-team-name">
+          <div
+            className={styles.teamName}
+            data-automationid="team-panel-team-name"
+            title={teamName}
+          >
             {teamName}
           </div>
           <div className={styles.message}>
@@ -53,6 +57,7 @@ const PrimeTeamPanel: React.FC<{
           <div className={styles.message}>
             {GetTranslation('alm.overview.team.assigned.submitInfo', true)}
           </div>
+          <div className={styles.membersDivider} data-automationid="team-panel-members-divider" />
           <button
             className={styles.viewMembersLink}
             data-automationid="team-panel-view-members"
@@ -76,7 +81,14 @@ const PrimeTeamPanel: React.FC<{
         className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}
         data-automationid="team-panel-container"
       >
-        <div className={styles.teamTextContainer}>
+        <div
+          className={
+            isCollapsed
+              ? styles.teamTextContainer
+              : `${styles.teamTextContainer} ${styles.teamTextContainerExpanded}`
+          }
+          data-automationid="team-panel-header-row"
+        >
           <div className={styles.teamText} data-automationid="team-panel-header">
             {GetTranslation('alm.overview.yourTeam', true)}
           </div>

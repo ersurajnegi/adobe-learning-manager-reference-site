@@ -57,8 +57,8 @@
   padding: 0;
 }
 .close svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .meta {
   display: flex;
@@ -118,6 +118,11 @@
   width: 20px;
   height: 20px;
 }
+/* DownloadIconWithoutCircle hardcodes blue fill for its other (catalog) consumer —
+   override to Figma's neutral dark fill scoped to just this dialog. */
+.downloadButton svg path {
+  fill: var(--prime-color-gray-900);
+}
 .body {
   flex: 1;
   min-height: 0;
@@ -146,9 +151,10 @@
 /* Body sections (params / additional remarks) are separated by the body's 36px
    gap, so .additionalRemarks needs no extra top padding. */
 .noCommentsPlaceholder {
-  font-size: var(--prime-font-size-16);
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
   font-style: italic;
-  line-height: 150%;
+  line-height: 20px;
   color: var(--prime-color-neutral-1);
 }
 .footer {

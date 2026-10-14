@@ -458,6 +458,8 @@ export interface PrimeLearningObject {
   loFormat: string;
   loType: string;
   loSubType: string;
+  analysisLaunchUrl?: string;
+  analysisDownloadUrl?: string;
   moduleResetEnabled: boolean;
   multienrollmentEnabled: boolean;
   rootCertificationId: string;
@@ -672,6 +674,8 @@ export interface PrimeLearningObjectResource {
   multipleAttemptEnabled: boolean;
   resourceSubType: string;
   resourceType: string;
+  analysisLaunchUrl?: string;
+  analysisDownloadUrl?: string;
   submissionEnabled: boolean;
   submissionState: string;
   submissionUrl: string;
@@ -679,8 +683,13 @@ export interface PrimeLearningObjectResource {
   teamBasedActivity?: boolean;
   /** Pre-submission rubric-plan visibility; gates the "(Evaluation plan)" link/dialog. */
   canLearnerSeeEvaluationPlan?: boolean;
-  /** The rubric assessment block for this module (requires `include=...loResources.rubric`). */
+  /** The rubric assessment block for this module (requires `include=...loResources.rubric`).
+   *  Backend omits this entirely when canLearnerSeeEvaluationPlan is false, even if a
+   *  rubric was used to grade the submission — prefer hasRubric below instead. */
   rubric?: PrimeRubricAssessment | null;
+  /** Whether a rubric is attached, independent of canLearnerSeeEvaluationPlan — always
+   *  present unlike `rubric` above, so it's the reliable signal post-evaluation. */
+  hasRubric?: boolean;
   type: string;
   version: number;
   learnerAttemptInfo: LearnerAttemptInfo;

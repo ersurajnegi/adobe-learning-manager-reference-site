@@ -53,7 +53,11 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
-  GetTranslationsReplaced: (key: string, params: any) => `${key} ${JSON.stringify(params)}`,
+  // Raw interpolation (no JSON.stringify) so the NUL sentinel survives.
+  GetTranslationsReplaced: (key: string, params: any) =>
+    key === 'alm.overview.team.assigned.banner'
+      ? `prefix${params.teamName}suffix`
+      : `${key} ${JSON.stringify(params)}`,
   getPreferredLocalizedMetadata: (metadata: any) => metadata?.[0] || {},
 }));
 
@@ -570,6 +574,75 @@ describe('PrimeCourseItemContainer', () => {
       expect(banner?.textContent).toContain('Team Falcons');
       expect(banner?.textContent).not.toContain('alm.overview.team.notStarted');
       expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('assignedToTeam_boldsOnlyTheTeamNameWithinTheBannerSentence', () => {
+      // Figma bolds only the team name inside the sentence, not the rest of the copy.
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const boldedName = container.querySelector('.teamActivityBannerText strong');
+      expect(boldedName).not.toBeNull();
+      expect(boldedName?.textContent).toBe('Team Falcons');
+      // Asserts the split placed before/after, not just that <strong> has the right text.
+      const bannerText = container.querySelector('.teamActivityBannerText');
+      expect(bannerText?.textContent).toContain('prefixTeam Falconssuffix');
+    });
+
+    describe('getTeamAssignedBannerText — translation placeholder-count edge cases', () => {
+      // Not a jest.fn(), so resetMocks won't restore it automatically.
+      let translationService: any;
+      let defaultGetTranslationsReplaced: any;
+
+      beforeEach(() => {
+        translationService = require('@utils/translationService');
+        defaultGetTranslationsReplaced = translationService.GetTranslationsReplaced;
+      });
+
+      afterEach(() => {
+        translationService.GetTranslationsReplaced = defaultGetTranslationsReplaced;
+      });
+
+      it('noPlaceholderInTranslation_rendersStringAsIsWithoutAppendingBoldName', () => {
+        translationService.GetTranslationsReplaced = () => 'You are part of a team. View team';
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        expect(container.querySelector('.teamActivityBannerText strong')).toBeNull();
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'You are part of a team. View team'
+        );
+      });
+
+      it('twoPlaceholdersInTranslation_boldsBothOccurrencesWithoutDroppingTrailingContent', () => {
+        translationService.GetTranslationsReplaced = (_key: string, params: any) =>
+          `Team ${params.teamName} - you are part of ${params.teamName} for this course`;
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        const boldedNames = container.querySelectorAll('.teamActivityBannerText strong');
+        expect(boldedNames).toHaveLength(2);
+        expect(boldedNames[0].textContent).toBe('Team Falcons');
+        expect(boldedNames[1].textContent).toBe('Team Falcons');
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'Team Team Falcons - you are part of Team Falcons for this course'
+        );
+      });
     });
 
     it('assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount', () => {

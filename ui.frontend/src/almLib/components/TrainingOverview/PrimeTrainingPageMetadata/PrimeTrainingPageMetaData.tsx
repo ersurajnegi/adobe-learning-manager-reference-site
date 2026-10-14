@@ -211,6 +211,53 @@ import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConsta
 import { useSelector } from 'react-redux';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
+// Renders the author name as a button (non-navigating click action) and only
+// surfaces a native tooltip (full name) when the name is actually clamped to two
+// lines by CSS (-webkit-line-clamp).
+const AuthorNameLink: React.FC<{
+  authorName: string;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}> = ({ authorName, onClick }) => {
+  // The clamp lives on the inner span (not the button): -webkit-line-clamp is
+  // unreliable when applied directly to a flex item, and the button is one.
+  const authorNameRef = useRef<HTMLSpanElement>(null);
+  const [isNameTruncated, setIsNameTruncated] = useState(false);
+
+  useEffect(() => {
+    const nameElement = authorNameRef.current;
+    if (!nameElement) {
+      return;
+    }
+    // When the name is clamped, its full content overflows the 2-line clientHeight.
+    const checkTruncation = () => {
+      setIsNameTruncated(nameElement.scrollHeight > nameElement.clientHeight + 1);
+    };
+    checkTruncation();
+    // ResizeObserver may be unavailable in non-DOM environments (e.g. unit tests).
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const resizeObserver = new ResizeObserver(checkTruncation);
+    resizeObserver.observe(nameElement);
+    return () => resizeObserver.disconnect();
+  }, [authorName]);
+
+  return (
+    <button
+      type="button"
+      className={styles.authorNames}
+      data-automationid={`author-name- ${authorName}`}
+      onClick={onClick}
+      aria-label={authorName}
+      title={isNameTruncated ? authorName : undefined}
+    >
+      <span ref={authorNameRef} className={styles.authorNameClamp}>
+        {authorName}
+      </span>
+    </button>
+  );
+};
+
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   skills: Skill[];
@@ -2275,10 +2322,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       : '';
 
   // Shared with PrimeCourseItemContainer's flex-LP picker via isTeamSubmissionSwitchBlocked.
+  // Also gates handleEnrollment's blocked-alert vs switch-confirmation choice below, so its
+  // semantics stay independent of which instance is currently being viewed.
   const isTeamSubmissionInstanceSwitchBlocked =
     hasMultipleInstances &&
     isInstanceSwitchEnabled &&
     isTeamSubmissionSwitchBlocked(primaryEnrollment?.loInstance);
+  // Banner-only: only relevant when viewing an instance other than the one already enrolled in.
+  const showTeamSubmissionBlockedBanner =
+    isTeamSubmissionInstanceSwitchBlocked && !isEnrolledInPrimaryInstance;
   const submissionInstanceName =
     getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, contentLocale)
       ?.name ||
@@ -2293,7 +2345,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     { instanceName: submissionInstanceName },
     true
   );
-  const teamSubmissionInstanceSwitchBlockedText = isTeamSubmissionInstanceSwitchBlocked ? (
+  const teamSubmissionInstanceSwitchBlockedText = showTeamSubmissionBlockedBanner ? (
     <p
       className={`${styles.teamInstanceSwitchBlockedText} ${styles.centerAlign}`}
       data-automationid="team-instance-switch-blocked"
@@ -2612,19 +2664,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               alt={GetTranslation('author.avatar.text')}
             />
           )}
-          <a
-            className={styles.authorNames}
-            data-automationid={`author-name- ${authorName}`}
+          <AuthorNameLink
+            authorName={authorName}
             onClick={event => {
               event.preventDefault();
               navigateToAuthorPage(author);
             }}
-            href="#"
-            aria-label={authorName}
-            tabIndex={0}
-          >
-            {authorName}
-          </a>
+          />
         </div>
       </div>
     );

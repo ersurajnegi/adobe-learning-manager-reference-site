@@ -18,6 +18,7 @@ import {
   COMPLETED,
   COURSE,
   LEARNING_PROGRAM,
+  PERSONALIZED_PATH,
   PREVIEW,
   STARTED,
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
@@ -210,6 +211,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       } else if (window.location.href.includes(`${COURSE}/`)) {
         parentLoId = splitStringIntoArray(window.location.href, `${COURSE}/`)[1];
         parentLoId = `${COURSE}:${splitStringIntoArray(parentLoId, '/')[0]}`;
+      } else if (window.location.href.includes(`${PERSONALIZED_PATH}/`)) {
+        parentLoId = splitStringIntoArray(window.location.href, `${PERSONALIZED_PATH}/`)[1];
+        parentLoId = `${PERSONALIZED_PATH}:${splitStringIntoArray(parentLoId, '/')[0]}`;
       }
       const parentDetails = parentLoName ? parentLoId + '::' + parentLoName : '';
       pushToBreadcrumbPath(parentDetails, training.id);

@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
@@ -498,6 +498,109 @@ describe('PrimeTrainingPage', () => {
   });
 
   describe('Feedback Wrapper', () => {
+    it('keeps only the mounted guest player-close listener after repeated route mounts', async () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn().mockResolvedValue({
+        enrollment: { progressPercent: 0 },
+      });
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: true });
+      getItemFromStorage.mockReturnValue(undefined);
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+
+      for (let i = 0; i < 4; i++) {
+        renderComponent().unmount();
+      }
+      const mountedPage = renderComponent();
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).toHaveBeenCalledTimes(1);
+      expect(updateLearningObject).toHaveBeenCalledWith('training1');
+
+      mountedPage.unmount();
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([true, false])('removes the listener for malformed feedback with guest=%s', async guest => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn();
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest });
+      getItemFromStorage.mockReturnValue('{');
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        renderComponent().unmount();
+        await act(async () => {
+          document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+            detail: { loId: 'training1' },
+          }));
+        });
+        expect(log).toHaveBeenCalledWith(
+          'Error in handleEmailFeedbackLaunch',
+          expect.any(SyntaxError)
+        );
+        expect(updateLearningObject).not.toHaveBeenCalled();
+      } finally {
+        log.mockRestore();
+      }
+    });
+
+    it.each([true, false])('processes saved feedback and removes the listener with guest=%s', async guest => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { useFeedback } = require('@hooks/feedback/useFeedback');
+      const { getALMConfig, getItemFromStorage, removeItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn();
+      const handleL1FeedbackLaunch = useFeedback().handleL1FeedbackLaunch;
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest });
+      getItemFromStorage.mockReturnValue(JSON.stringify({ notificationId: 'notification1' }));
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+
+      renderComponent().unmount();
+      expect(handleL1FeedbackLaunch).toHaveBeenCalledWith(
+        'training1', 'instance1', 0, 'notification1'
+      );
+      expect(removeItemFromStorage).toHaveBeenCalledWith('ALM_LO_FEEDBACK_DATA');
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).not.toHaveBeenCalled();
+    });
+
+    it('preserves the logged-in early return when no saved feedback data exists', () => {
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: false });
+      getItemFromStorage.mockReturnValue(undefined);
+      const addListener = jest.spyOn(document, 'addEventListener');
+      const removeListener = jest.spyOn(document, 'removeEventListener');
+      let closeListener: EventListenerOrEventListenerObject | undefined;
+      try {
+        const page = renderComponent();
+        closeListener = addListener.mock.calls.find(([name]) => name === 'PLAYER_CLOSE')?.[1];
+        expect(closeListener).toBeDefined();
+        page.unmount();
+        expect(removeListener.mock.calls.some(([name, listener]) =>
+          name === 'PLAYER_CLOSE' && listener === closeListener
+        )).toBe(false);
+      } finally {
+        if (closeListener) {
+          document.removeEventListener('PLAYER_CLOSE', closeListener);
+        }
+        addListener.mockRestore();
+        removeListener.mockRestore();
+      }
+    });
+
     it('shouldLaunchFeedback_false_wrapperNotShown', () => {
       renderComponent();
       expect(screen.queryByTestId('feedback-wrapper')).toBeNull();

@@ -541,13 +541,15 @@ const PrimeTrainingPage = (props: any) => {
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     try {
       const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-      if (!feedbackData) {
+      if (!feedbackData && !getALMConfig().guest) {
         return;
       }
-      const parsedData = JSON.parse(feedbackData);
-      const notificationId = parsedData.notificationId;
-      handleEmailFeedbackLaunch(notificationId);
-      removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      if (feedbackData) {
+        const parsedData = JSON.parse(feedbackData);
+        const notificationId = parsedData.notificationId;
+        handleEmailFeedbackLaunch(notificationId);
+        removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      }
     } catch (e) {
       console.error('Error in handleEmailFeedbackLaunch', e);
     }

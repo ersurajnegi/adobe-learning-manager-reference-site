@@ -106,6 +106,12 @@ const PrimeCatalogContainer = (props: any) => {
     removeBookmarkHandler,
     hydrateSelectedCatalogs,
   } = useCatalog();
+  const onLoadComplete: (() => void) | undefined = props.onLoadComplete;
+  useEffect(() => {
+    if (!isLoading && !areFiltersLoading) {
+      onLoadComplete?.();
+    }
+  }, [isLoading, areFiltersLoading, onLoadComplete]);
   const { formatMessage } = useIntl();
 
   const dispatch = useDispatch();

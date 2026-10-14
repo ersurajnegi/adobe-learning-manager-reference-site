@@ -210,7 +210,8 @@ const renderCatalog = (
       </DialogProvider>
     </DeviceTypeProvider>
   );
-  return render(withProviders(Comp, {}));
+  const result = render(withProviders(Comp, {}));
+  return { ...result, rerenderCatalog: () => result.rerender(withProviders(Comp, {})) };
 };
 
 describe('PrimeCatalogContainer', () => {
@@ -257,6 +258,38 @@ describe('PrimeCatalogContainer', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it.each([
+    { isLoading: true, areFiltersLoading: false },
+    { isLoading: false, areFiltersLoading: true },
+    { isLoading: true, areFiltersLoading: true },
+  ])('does not report loading complete while data is pending: %j', pending => {
+    const onLoadComplete = jest.fn();
+    mockUseCatalog.mockReturnValue({ ...baseCatalogReturn, ...pending } as any);
+    renderCatalog({ onLoadComplete });
+    expect(onLoadComplete).not.toHaveBeenCalled();
+  });
+
+  it('reports loading complete for settled empty results', () => {
+    const onLoadComplete = jest.fn();
+    renderCatalog({ onLoadComplete });
+    expect(onLoadComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports loading complete only after both results and filters finish', () => {
+    const onLoadComplete = jest.fn();
+    mockUseCatalog.mockReturnValue({
+      ...baseCatalogReturn, isLoading: true, areFiltersLoading: true,
+    } as any);
+    const { rerenderCatalog } = renderCatalog({ onLoadComplete });
+    mockUseCatalog.mockReturnValue({ ...baseCatalogReturn, areFiltersLoading: true } as any);
+    rerenderCatalog();
+    expect(onLoadComplete).not.toHaveBeenCalled();
+
+    mockUseCatalog.mockReturnValue(baseCatalogReturn as any);
+    rerenderCatalog();
+    expect(onLoadComplete).toHaveBeenCalledTimes(1);
   });
 
   describe('Page heading', () => {

@@ -53,12 +53,8 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
-  // alm.overview.team.assigned.banner needs a realistic (non-JSON.stringify-escaped)
-  // interpolation so the production sentinel-based .split() in
-  // getTeamAssignedBannerText actually runs against a real NUL byte, the same as it
-  // would in production — JSON.stringify would otherwise escape \u0000 into 6 literal
-  // characters, making the split a no-op and masking a broken split (see
-  // assignedToTeam_boldsOnlyTheTeamNameWithinTheBannerSentence below).
+  // Raw interpolation (no JSON.stringify) so the NUL sentinel survives and the banner
+  // split is exercised.
   GetTranslationsReplaced: (key: string, params: any) =>
     key === 'alm.overview.team.assigned.banner'
       ? `prefix${params.teamName}suffix`
@@ -594,11 +590,67 @@ describe('PrimeCourseItemContainer', () => {
       const boldedName = container.querySelector('.teamActivityBannerText strong');
       expect(boldedName).not.toBeNull();
       expect(boldedName?.textContent).toBe('Team Falcons');
-      // Proves the sentinel-based .split() in getTeamAssignedBannerText actually ran and
-      // placed "before"/"after" around the name — not just that <strong> happens to
-      // contain the right text regardless of the split (see almAI review on 1156c048).
+      // Asserts the split placed before/after around the name, not just that <strong>
+      // has the right text.
       const bannerText = container.querySelector('.teamActivityBannerText');
       expect(bannerText?.textContent).toContain('prefixTeam Falconssuffix');
+    });
+
+    describe('getTeamAssignedBannerText — translation placeholder-count edge cases', () => {
+      // resetMocks:true doesn't reset this factory (it's not a jest.fn()), so restore
+      // the default mock manually after overriding it per test.
+      let translationService: any;
+      let defaultGetTranslationsReplaced: any;
+
+      beforeEach(() => {
+        translationService = require('@utils/translationService');
+        defaultGetTranslationsReplaced = translationService.GetTranslationsReplaced;
+      });
+
+      afterEach(() => {
+        translationService.GetTranslationsReplaced = defaultGetTranslationsReplaced;
+      });
+
+      it('noPlaceholderInTranslation_rendersStringAsIsWithoutAppendingBoldName', () => {
+        // A translation/override missing ${teamName} entirely never produces the
+        // sentinel, so there's nothing to split — must render as plain text, not
+        // awkwardly append the bolded name to a sentence that never referenced it.
+        translationService.GetTranslationsReplaced = () => 'You are part of a team. View team';
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        expect(container.querySelector('.teamActivityBannerText strong')).toBeNull();
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'You are part of a team. View team'
+        );
+      });
+
+      it('twoPlaceholdersInTranslation_boldsBothOccurrencesWithoutDroppingTrailingContent', () => {
+        // A translation/override with two ${teamName} occurrences must bold both and
+        // keep every surrounding segment — not just the first two parts of the split.
+        translationService.GetTranslationsReplaced = (_key: string, params: any) =>
+          `Team ${params.teamName} - you are part of ${params.teamName} for this course`;
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        const boldedNames = container.querySelectorAll('.teamActivityBannerText strong');
+        expect(boldedNames).toHaveLength(2);
+        expect(boldedNames[0].textContent).toBe('Team Falcons');
+        expect(boldedNames[1].textContent).toBe('Team Falcons');
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'Team Team Falcons - you are part of Team Falcons for this course'
+        );
+      });
     });
 
     it('assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount', () => {

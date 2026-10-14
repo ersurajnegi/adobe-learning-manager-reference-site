@@ -176,17 +176,32 @@ const PrimeCourseItemContainer: React.FC<{
   const [showTeamMembers, setShowTeamMembers] = useState(false);
 
   const getTeamAssignedBannerText = () => {
+    // A non-printable sentinel (never a real team name) stands in for ${teamName}
+    // during interpolation so only the team name itself can be isolated and bolded —
+    // the translation/override is plain text, so this avoids needing HTML markup in
+    // the translation string or a dangerouslySetInnerHTML render.
     const SENTINEL = '\u0000';
-    const [before, after] = GetTranslationsReplaced(
+    const parts = GetTranslationsReplaced(
       'alm.overview.team.assigned.banner',
       { teamName: SENTINEL },
       true
     ).split(SENTINEL);
+    // A translation/override with no ${teamName} at all never produced the sentinel,
+    // so there's nothing to bold — render the string as-is rather than awkwardly
+    // appending the team name to a sentence that never referenced it.
+    if (parts.length < 2) {
+      return <>{parts[0]}</>;
+    }
+    // Bolds the team name between every part, correctly handling any number of
+    // ${teamName} occurrences instead of assuming exactly one.
     return (
       <>
-        {before}
-        <strong>{teamName}</strong>
-        {after}
+        {parts.map((part, index) => (
+          <React.Fragment key={index}>
+            {index > 0 && <strong>{teamName}</strong>}
+            {part}
+          </React.Fragment>
+        ))}
       </>
     );
   };

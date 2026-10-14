@@ -351,4 +351,59 @@ describe('useTrainingPage', () => {
       unmount();
     });
   });
+
+  describe('module popup close', () => {
+    const flush = () =>
+      act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+    it('refetchesTheTrainingWhenAModulePopupCloses', async () => {
+      mockGetTraining.mockResolvedValue({ id: 'course:123' } as any);
+      const { unmount } = renderTrainingPageHook('course:123');
+      await flush();
+      const callsBefore = mockGetTraining.mock.calls.length;
+
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('MODULE_POPUP_CLOSED', { detail: { moduleId: 'm' } }));
+      });
+      await flush();
+
+      expect(mockGetTraining.mock.calls.length).toBeGreaterThan(callsBefore);
+      unmount();
+    });
+
+    it('doesNotRefetchWhenAPreviewPopupCloses', async () => {
+      mockGetTraining.mockResolvedValue({ id: 'course:123' } as any);
+      const { unmount } = renderTrainingPageHook('course:123');
+      await flush();
+      const callsBefore = mockGetTraining.mock.calls.length;
+
+      await act(async () => {
+        document.dispatchEvent(
+          new CustomEvent('MODULE_POPUP_CLOSED', { detail: { moduleId: 'm', preview: true } })
+        );
+      });
+      await flush();
+
+      expect(mockGetTraining.mock.calls.length).toBe(callsBefore);
+      unmount();
+    });
+
+    it('stopsListeningAfterUnmount', async () => {
+      mockGetTraining.mockResolvedValue({ id: 'course:123' } as any);
+      const { unmount } = renderTrainingPageHook('course:123');
+      await flush();
+      unmount();
+      const callsBefore = mockGetTraining.mock.calls.length;
+
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('MODULE_POPUP_CLOSED', { detail: { moduleId: 'm' } }));
+      });
+      await flush();
+
+      expect(mockGetTraining.mock.calls.length).toBe(callsBefore);
+    });
+  });
 });

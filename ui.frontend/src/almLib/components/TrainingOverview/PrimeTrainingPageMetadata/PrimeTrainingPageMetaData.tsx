@@ -120,6 +120,11 @@ import {
   isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
+  CancelPendingModulePopup,
+  LaunchModuleInPopup,
+  OpenPendingModulePopup,
+} from '../../../utils/module-popup';
+import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
   hasSingleActiveInstance,
@@ -368,6 +373,28 @@ const PrimeTrainingPageMetaData: React.FC<{
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
+  const popupAfterEnroll =
+    enrollViaModuleClick.launchMode === 'POPUP' &&
+    !!enrollViaModuleClick.internalResourceId &&
+    !enrollViaModuleClick.skipPlayerLaunch;
+
+  // A pending popup would cover the dialog, so close it and reopen it inside the confirm click.
+  const confirmReopeningModulePopup = (
+    title: any,
+    body: any,
+    primaryLabel: any,
+    secondaryLabel: any,
+    onPrimary: Function
+  ) => {
+    CancelPendingModulePopup();
+    almConfirmationAlert(title, body, primaryLabel, secondaryLabel, () => {
+      if (popupAfterEnroll) {
+        OpenPendingModulePopup();
+      }
+      onPrimary();
+    });
+  };
+
   useEffect(() => {
     if (
       enrollViaModuleClick.id &&
@@ -400,15 +427,19 @@ const PrimeTrainingPageMetaData: React.FC<{
           id: 'alm.overview.cancel',
         }),
         async () => {
+          // Opened inside the Continue click so the browser allows it; navigated once enrollment completes.
+          if (popupAfterEnroll) {
+            OpenPendingModulePopup();
+          }
           try {
             makeEnrollmentCall();
             updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
           } catch (e) {
             almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
           }
-        },
-        setEnrollViaModuleClick([]) // setting empty
+        }
       );
+      setEnrollViaModuleClick([]); // setting empty
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
@@ -899,6 +930,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
 
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+    } finally {
+      CancelPendingModulePopup();
     }
   };
 
@@ -1189,6 +1222,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }
 
   const flexLpEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.training.flexLp.enrollment.new',
@@ -1206,6 +1240,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceSwitchConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
@@ -1230,7 +1265,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const multiEnrollmentConfirmationClickHandler = () => {
-    almConfirmationAlert(
+    confirmReopeningModulePopup(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
         defaultMessage: 'Confirmation Required',
@@ -1247,6 +1282,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const updateEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.update.enrollment.confirmationRequired',
@@ -1496,16 +1532,40 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isAutoPlay, skipPlayerLaunch } = enrollViaModuleClick;
+      const {
+        id,
+        moduleId,
+        instanceId,
+        isAutoPlay,
+        skipPlayerLaunch,
+        launchMode,
+        internalResourceId,
+        moduleType,
+      } = enrollViaModuleClick;
       if (!skipPlayerLaunch) {
         const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-        launchPlayerHandler({
-          id: id,
-          moduleId: moduleId,
-          trainingInstanceId: instanceId,
-          isMultienrolled: isMultienrolled,
-          isAutoPlay: isAutoPlay,
-        });
+        if (launchMode === 'POPUP') {
+          if (internalResourceId) {
+            LaunchModuleInPopup({
+              internalResourceId,
+              courseId: id,
+              instanceId,
+              moduleId,
+              moduleType,
+              userId: user?.id,
+              contentLocale,
+              usePending: true,
+            });
+          }
+        } else {
+          launchPlayerHandler({
+            id: id,
+            moduleId: moduleId,
+            trainingInstanceId: instanceId,
+            isMultienrolled: isMultienrolled,
+            isAutoPlay: isAutoPlay,
+          });
+        }
         if (isAutoPlay) {
           notifyParentToCleanModuleParams();
         }
@@ -1992,7 +2052,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       conflictingSessionsList: conflictingSessions,
       locale: locale,
       handleEnrollment: handleEnrollment,
-      confirmationDialog: almConfirmationAlert,
+      confirmationDialog: confirmReopeningModulePopup,
       delay: 300,
     });
   };

@@ -14,6 +14,7 @@ import Asterisk from '@spectrum-icons/workflow/Asterisk';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
+import LinkOut from '@spectrum-icons/workflow/LinkOut';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Info from '@spectrum-icons/workflow/Info';
 import { useIntl } from 'react-intl';
@@ -69,6 +70,8 @@ import {
   launchContentUrlInNewWindow,
 } from '../../../utils/global';
 import { formatStructuredGeography } from '../../../utils/locationCompound';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { LaunchModuleInPopup, OpenPendingModulePopup } from '../../../utils/module-popup';
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -494,7 +497,21 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
+  // The per-module launch mode is only honoured when the account has the launch-mode feature on.
+  const launchMode: 'EMBED' | 'POPUP' =
+    account?.enableLaunchMode && loResource.launchMode === 'POPUP' ? 'POPUP' : 'EMBED';
+  const opensInNewWindowLabel = GetTranslation('alm.module.opens.in.new.window');
+
   const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
+    // With the enroll confirmation dialog the popup is opened on its Continue click instead.
+    if (
+      launchMode === 'POPUP' &&
+      resource.internalResourceId &&
+      !skipPlayerLaunch &&
+      (user?.enrollOnClick || isAutoPlay)
+    ) {
+      OpenPendingModulePopup();
+    }
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;
     setEnrollViaModuleClick({
       id: training.id,
@@ -503,6 +520,9 @@ const PrimeModuleItem: React.FC<{
       isMultienrolled: isMultienrolled,
       isAutoPlay: isAutoPlay,
       skipPlayerLaunch: skipPlayerLaunch,
+      launchMode: launchMode,
+      internalResourceId: resource.internalResourceId,
+      moduleType: loResource.resourceType,
     });
     updatePlayerState();
   };
@@ -550,6 +570,25 @@ const PrimeModuleItem: React.FC<{
         : shouldResetAttempt(training, loResource, enrollment);
 
       updatePlayerState();
+      if (launchMode === 'POPUP') {
+        if (resource.internalResourceId) {
+          LaunchModuleInPopup({
+            internalResourceId: resource.internalResourceId,
+            courseId: training.id,
+            instanceId: trainingInstance.id,
+            moduleId: loResource.id,
+            moduleType: loResource.resourceType,
+            userId: user?.id,
+            contentLocale,
+            reportStart: isEnrolled,
+            preview: !isEnrolled,
+          });
+        }
+        if (isAutoPlay) {
+          notifyParentToCleanModuleParams();
+        }
+        return;
+      }
 
       launchPlayerHandler({
         id: training.id,
@@ -615,6 +654,19 @@ const PrimeModuleItem: React.FC<{
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const autoPlayTriggered = useRef(false);
+  const [hasModulePopupOpened, setHasModulePopupOpened] = useState(false);
+
+  // Set only when the popup really opened, and kept after it closes: progress is reported out of band.
+  useEffect(() => {
+    const onPopupOpened = (event: Event) => {
+      const { moduleId, preview } = (event as CustomEvent).detail || {};
+      if (moduleId === loResource.id && !preview) {
+        setHasModulePopupOpened(true);
+      }
+    };
+    document.addEventListener(PrimeEvent.MODULE_POPUP_OPENED, onPopupOpened);
+    return () => document.removeEventListener(PrimeEvent.MODULE_POPUP_OPENED, onPopupOpened);
+  }, [loResource.id]);
   const startFileUpload = (event: any) => {
     event?.stopPropagation();
     (inputRef?.current as HTMLInputElement)?.click();
@@ -1304,9 +1356,10 @@ const PrimeModuleItem: React.FC<{
   };
 
   const showLtiBanner =
-    resource.contentType === CONTENT_TYPES.LTI &&
-    !!loResourceGrade.dateStarted &&
-    !loResourceGrade.hasPassed;
+    (hasModulePopupOpened && !loResourceGrade.hasPassed) ||
+    (resource.contentType === CONTENT_TYPES.LTI &&
+      !!loResourceGrade.dateStarted &&
+      !loResourceGrade.hasPassed);
   return (
     <>
       <div
@@ -1366,6 +1419,17 @@ const PrimeModuleItem: React.FC<{
                 >
                   <span aria-label={moduleTypeAriaLabel}></span>
                   {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                  {launchMode === 'POPUP' && (
+                    <span
+                      className={styles.popupIcon}
+                      role="img"
+                      aria-label={opensInNewWindowLabel}
+                      title={opensInNewWindowLabel}
+                      data-automationid={`${name}-opens-in-popup`}
+                    >
+                      <LinkOut aria-hidden="true" />
+                    </span>
+                  )}
                 </span>
 
                 {isModulePreviewAble && (

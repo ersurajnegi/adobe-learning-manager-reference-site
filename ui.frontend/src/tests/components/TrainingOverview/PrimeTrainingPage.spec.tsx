@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, wait } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
@@ -503,6 +503,122 @@ describe('PrimeTrainingPage', () => {
   });
 
   describe('Feedback Wrapper', () => {
+    it('keeps only the mounted guest player-close listener after repeated route mounts', async () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn().mockResolvedValue({
+        enrollment: { progressPercent: 0 },
+      });
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: true });
+      getItemFromStorage.mockReturnValue(undefined);
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+
+      for (let i = 0; i < 4; i++) {
+        const page = renderComponent();
+        act(() => {
+          page.unmount();
+        });
+      }
+      const mountedPage = renderComponent();
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).toHaveBeenCalledTimes(1);
+      expect(updateLearningObject).toHaveBeenCalledWith('training1');
+
+      act(() => {
+        mountedPage.unmount();
+      });
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([true, false])('removes the listener for malformed feedback with guest=%s', async guest => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn();
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest });
+      getItemFromStorage.mockReturnValue('{');
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+      const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        const page = renderComponent();
+        act(() => {
+          page.unmount();
+        });
+        await act(async () => {
+          document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+            detail: { loId: 'training1' },
+          }));
+        });
+        expect(log).toHaveBeenCalledWith(
+          'Error in handleEmailFeedbackLaunch',
+          expect.any(SyntaxError)
+        );
+        expect(updateLearningObject).not.toHaveBeenCalled();
+      } finally {
+        log.mockRestore();
+      }
+    });
+
+    it.each([true, false])('processes saved feedback and removes the listener with guest=%s', async guest => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      const { useFeedback } = require('@hooks/feedback/useFeedback');
+      const { getALMConfig, getItemFromStorage, removeItemFromStorage } = require('@utils/global');
+      const updateLearningObject = jest.fn();
+      const handleL1FeedbackLaunch = useFeedback().handleL1FeedbackLaunch;
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest });
+      getItemFromStorage.mockReturnValue(JSON.stringify({ notificationId: 'notification1' }));
+      useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
+
+      const page = renderComponent();
+      act(() => {
+        page.unmount();
+      });
+      expect(handleL1FeedbackLaunch).toHaveBeenCalledWith(
+        'training1', 'instance1', 0, 'notification1'
+      );
+      expect(removeItemFromStorage).toHaveBeenCalledWith('ALM_LO_FEEDBACK_DATA');
+      await act(async () => {
+        document.dispatchEvent(new CustomEvent('PLAYER_CLOSE', {
+          detail: { loId: 'training1' },
+        }));
+      });
+      expect(updateLearningObject).not.toHaveBeenCalled();
+    });
+
+    it('preserves the logged-in early return when no saved feedback data exists', () => {
+      const { getALMConfig, getItemFromStorage } = require('@utils/global');
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: false });
+      getItemFromStorage.mockReturnValue(undefined);
+      const addListener = jest.spyOn(document, 'addEventListener');
+      const removeListener = jest.spyOn(document, 'removeEventListener');
+      let closeListener: EventListenerOrEventListenerObject | undefined;
+      try {
+        const page = renderComponent();
+        closeListener = addListener.mock.calls.find(([name]) => name === 'PLAYER_CLOSE')?.[1];
+        expect(closeListener).toBeDefined();
+        act(() => {
+          page.unmount();
+        });
+        expect(removeListener.mock.calls.some(([name, listener]) =>
+          name === 'PLAYER_CLOSE' && listener === closeListener
+        )).toBe(false);
+      } finally {
+        if (closeListener) {
+          document.removeEventListener('PLAYER_CLOSE', closeListener);
+        }
+        addListener.mockRestore();
+        removeListener.mockRestore();
+      }
+    });
+
     it('shouldLaunchFeedback_false_wrapperNotShown', () => {
       renderComponent();
       expect(screen.queryByTestId('feedback-wrapper')).toBeNull();
@@ -636,7 +752,7 @@ describe('PrimeTrainingPage', () => {
     // CPRIME-121682: extToken is an unauthenticated, unsigned JWT (URL query param or
     // native-extension postMessage) — its extError field must never reach the alert
     // dialog's dangerouslySetInnerHTML unsanitized.
-    it('extErrorFromUrlToken_containingMarkup_isSanitizedBeforeBeingDisplayed', async () => {
+    it('extErrorFromUrlToken_containingMarkup_isSanitizedBeforeBeingDisplayed', () => {
       const globalUtils = require('@utils/global');
       globalUtils.getQueryParamsFromUrl.mockReturnValue({ extToken: 'header.payload.sig' });
 
@@ -649,14 +765,19 @@ describe('PrimeTrainingPage', () => {
 
       const DOMPurify = require('dompurify').default;
 
-      renderComponent();
-
-      await wait(() => {
+      jest.useFakeTimers();
+      try {
+        renderComponent();
+        act(() => {
+          jest.runOnlyPendingTimers();
+        });
         expect(DOMPurify.sanitize).toHaveBeenCalledWith('<img src=x onerror=alert(1)>', {
           ALLOWED_TAGS: [],
           ALLOWED_ATTR: [],
         });
-      });
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 });

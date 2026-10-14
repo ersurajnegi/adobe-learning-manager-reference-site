@@ -472,6 +472,8 @@ export interface PrimeLearningObject {
   uniqueId: string;
   catalogLabels: PrimeCatalogLables[];
   seoMetadata?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
     socialTitle?: string;
     socialDescription?: string;
     jsonLd?: string;

@@ -2758,8 +2758,7 @@ describe('PrimeModuleItem', () => {
     });
 
     it('partOfLP_notAssignedToTeam_stillHidesSubmissionUi', () => {
-      // The other half of hideTeamSubmission (isNotAssignedToTeam) must still apply
-      // inside an LP — only the isPartOfParentLO clause was removed.
+      // isNotAssignedToTeam must still apply inside an LP.
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}

@@ -53,8 +53,7 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
-  // Raw interpolation (no JSON.stringify) so the NUL sentinel survives and the banner
-  // split is exercised.
+  // Raw interpolation (no JSON.stringify) so the NUL sentinel survives.
   GetTranslationsReplaced: (key: string, params: any) =>
     key === 'alm.overview.team.assigned.banner'
       ? `prefix${params.teamName}suffix`
@@ -590,15 +589,13 @@ describe('PrimeCourseItemContainer', () => {
       const boldedName = container.querySelector('.teamActivityBannerText strong');
       expect(boldedName).not.toBeNull();
       expect(boldedName?.textContent).toBe('Team Falcons');
-      // Asserts the split placed before/after around the name, not just that <strong>
-      // has the right text.
+      // Asserts the split placed before/after, not just that <strong> has the right text.
       const bannerText = container.querySelector('.teamActivityBannerText');
       expect(bannerText?.textContent).toContain('prefixTeam Falconssuffix');
     });
 
     describe('getTeamAssignedBannerText — translation placeholder-count edge cases', () => {
-      // resetMocks:true doesn't reset this factory (it's not a jest.fn()), so restore
-      // the default mock manually after overriding it per test.
+      // Not a jest.fn(), so resetMocks won't restore it automatically.
       let translationService: any;
       let defaultGetTranslationsReplaced: any;
 
@@ -612,9 +609,6 @@ describe('PrimeCourseItemContainer', () => {
       });
 
       it('noPlaceholderInTranslation_rendersStringAsIsWithoutAppendingBoldName', () => {
-        // A translation/override missing ${teamName} entirely never produces the
-        // sentinel, so there's nothing to split — must render as plain text, not
-        // awkwardly append the bolded name to a sentence that never referenced it.
         translationService.GetTranslationsReplaced = () => 'You are part of a team. View team';
 
         const training = createMockTraining({
@@ -631,8 +625,6 @@ describe('PrimeCourseItemContainer', () => {
       });
 
       it('twoPlaceholdersInTranslation_boldsBothOccurrencesWithoutDroppingTrailingContent', () => {
-        // A translation/override with two ${teamName} occurrences must bold both and
-        // keep every surrounding segment — not just the first two parts of the split.
         translationService.GetTranslationsReplaced = (_key: string, params: any) =>
           `Team ${params.teamName} - you are part of ${params.teamName} for this course`;
 

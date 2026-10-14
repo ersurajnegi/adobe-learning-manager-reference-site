@@ -2736,6 +2736,44 @@ describe('PrimeModuleItem', () => {
         document.querySelector('[data-automationid="Test Module-upload-button"]')
       ).not.toBeInTheDocument();
     });
+
+    it('partOfLP_assignedToTeam_showsSubmissionUi', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentLOEnrolled={true}
+          loResource={teamLoResource}
+          trainingInstance={{
+            ...mockTrainingInstance,
+            team: { id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] },
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.overview.team.noSubmissions')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')?.textContent
+      ).toBe('alm.module.upload');
+    });
+
+    it('partOfLP_notAssignedToTeam_stillHidesSubmissionUi', () => {
+      // isNotAssignedToTeam must still apply inside an LP.
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentLOEnrolled={true}
+          loResource={teamLoResource}
+          trainingInstance={{ ...mockTrainingInstance, team: null }}
+        />
+      );
+
+      expect(screen.queryByText('alm.overview.team.noSubmissions')).not.toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="Test Module-upload-button"]')
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('Team submission-state branches', () => {

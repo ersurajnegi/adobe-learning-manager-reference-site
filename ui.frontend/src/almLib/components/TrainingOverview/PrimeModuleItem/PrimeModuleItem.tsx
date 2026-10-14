@@ -750,10 +750,9 @@ const PrimeModuleItem: React.FC<{
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
   const displaySubmissionState = submissionState || PENDING_SUBMISSION;
-  // Hides the submission lifecycle for a team activity inside an LP/certification, or when
-  // the learner isn't assigned to a team yet.
+  // Hides submission UI for a team activity until the learner is assigned to a team.
   const isNotAssignedToTeam = !trainingInstance?.team;
-  const hideTeamSubmission = isTeamActivity && (isPartOfParentLO || isNotAssignedToTeam);
+  const hideTeamSubmission = isTeamActivity && isNotAssignedToTeam;
   const [submissionUrl, setSubmissionUrl] = useState(loResource.submissionUrl);
   const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
   const [showSubmissionDialog, setShowSubmissionDialog] = useState(false);

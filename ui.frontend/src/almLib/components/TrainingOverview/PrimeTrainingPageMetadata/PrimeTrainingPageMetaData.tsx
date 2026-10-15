@@ -440,6 +440,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       );
       setEnrollViaModuleClick([]); // setting empty
+    } else if (enrollViaModuleClick.id && (isEnrollButtonDisabled || isPricingEnabled)) {
+      // isCourseNotEnrollable is left out: it is true until enrollmentMeta loads, then the enrollment proceeds.
+      CancelPendingModulePopup();
+      setEnrollViaModuleClick([]);
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 

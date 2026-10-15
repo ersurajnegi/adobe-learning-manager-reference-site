@@ -1418,7 +1418,9 @@ const PrimeModuleItem: React.FC<{
                   title={name}
                 >
                   <span aria-label={moduleTypeAriaLabel}></span>
-                  {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                  <span className={styles.titleText}>
+                    {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                  </span>
                   {launchMode === 'POPUP' && (
                     <span
                       className={styles.popupIcon}

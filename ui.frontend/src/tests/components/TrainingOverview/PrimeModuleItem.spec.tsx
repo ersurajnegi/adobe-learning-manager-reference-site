@@ -29,6 +29,7 @@ const mockCheckIsEnrolled = jest.fn();
 const mockGetPreferredLocalizedMetadata = jest.fn();
 const mockGetTranslation = jest.fn();
 const mockGetEnrolledInstancesCount = jest.fn();
+const mockHasSingleActiveInstance = jest.fn();
 const mockArePrereqsEnforcedAndCompleted = jest.fn();
 const mockShouldResetAttempt = jest.fn();
 const mockExtractTrainingIdNum = jest.fn();
@@ -60,6 +61,7 @@ jest.mock('@utils/hooks', () => ({
   useResource: (loResource: any, locale: string) => mockUseResource(loResource, locale),
   getEnrollment: (training: any, instance: any) => mockGetEnrollment(training, instance),
   getEnrolledInstancesCount: (training: any) => mockGetEnrolledInstancesCount(training),
+  hasSingleActiveInstance: (training: any) => mockHasSingleActiveInstance(training),
 }));
 
 jest.mock('@utils/global', () => ({
@@ -751,6 +753,55 @@ describe('PrimeModuleItem', () => {
         expect.objectContaining({ launchMode: 'POPUP', internalResourceId: '1635138' })
       );
       expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+    });
+
+    describe('enrollOnClick with a later confirmation dialog', () => {
+      const multiEnrollmentTraining = {
+        ...mockTraining,
+        multienrollmentEnabled: true,
+        enrollment: { state: 'ENROLLED', loInstance: { id: 'instance-2' } },
+      };
+
+      const clickPopupModule = (props: any = {}) => {
+        mockCheckIsEnrolled.mockReturnValue(false);
+        mockHasSingleActiveInstance.mockReturnValue(false);
+        mockUseUserContext.mockReturnValue({ user: { ...mockUser, enrollOnClick: true } });
+        mockUseResource.mockReturnValue({ ...mockResource, internalResourceId: '1635138' });
+        const setEnrollViaModuleClick = jest.fn();
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{ ...mockLoResource, launchMode: 'POPUP' }}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
+            {...props}
+          />
+        );
+        userEvent.click(screen.getByRole('button'));
+        return setEnrollViaModuleClick;
+      };
+
+      it('multiEnrollmentDialogFollows_doesNotOpenPopupEarly', () => {
+        const setEnrollViaModuleClick = clickPopupModule({ training: multiEnrollmentTraining });
+
+        expect(setEnrollViaModuleClick).toHaveBeenCalledWith(
+          expect.objectContaining({ launchMode: 'POPUP', internalResourceId: '1635138' })
+        );
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+      });
+
+      it('noDialogFollows_stillOpensPopupInsideTheClick', () => {
+        clickPopupModule({
+          training: { ...multiEnrollmentTraining, multienrollmentEnabled: false },
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      });
+
+      it('modulePartOfLP_keepsOpeningPopupEarly', () => {
+        clickPopupModule({ training: multiEnrollmentTraining, isPartOfLP: true });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('unenrolledModule_embedMode_doesNotOpenBlankPopup', () => {

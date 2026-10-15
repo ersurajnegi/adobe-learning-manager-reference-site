@@ -124,6 +124,7 @@ import {
   LaunchModuleInPopup,
   OpenPendingModulePopup,
 } from '../../../utils/module-popup';
+import { isInstanceSwitchEnabledFor } from '../../../utils/module-enrollment';
 import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
@@ -501,9 +502,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     </>
   );
 
-  const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled &&
-    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
+  const isInstanceSwitchEnabled = isInstanceSwitchEnabledFor(training);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 

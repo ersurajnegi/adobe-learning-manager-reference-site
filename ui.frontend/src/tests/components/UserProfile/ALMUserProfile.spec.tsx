@@ -108,6 +108,22 @@ describe('ALMUserProfile', () => {
     expect(img.getAttribute('alt')).toBe('profile');
   });
 
+  it('userName_longName_exposesFullNameAsTooltipOnClampedHeading', () => {
+    const longName = 'Alexander Maximilian de Villeneuve-Esclapon-Fontenille-Villeneu '
+      .repeat(4)
+      .trim();
+    hooks.useProfile.mockReturnValue({
+      profileAttributes: { user: { ...defaultUser, name: longName } },
+      updateProfileImage: mockUpdateProfileImage,
+      deleteProfileImage: mockDeleteProfileImage,
+    });
+    renderComponent();
+
+    const heading = screen.getByRole('heading', { level: 2, name: longName });
+    expect(heading).toHaveClass('name');
+    expect(heading).toHaveAttribute('title', longName);
+  });
+
   describe('image state transitions', () => {
     it('initialState_onRender_showsChangeImageButtonOnly', () => {
       const { container } = renderComponent();

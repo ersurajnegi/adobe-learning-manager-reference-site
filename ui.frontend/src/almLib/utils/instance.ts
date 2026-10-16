@@ -18,7 +18,7 @@ import {
   PrimeLocalizationMetadata,
   PrimeResource,
 } from '../models/PrimeModels';
-import { PAPI_ERROR_CODES } from './constants';
+import { PAPI_ERROR_CODES, PENDING_SUBMISSION } from './constants';
 import { GetTranslation } from './translationService';
 
 export interface EnrollmentWindowState {
@@ -117,6 +117,21 @@ export const getEnrollmentErrorMessage = (error: any): string =>
 
 //training actions for “active” learner enrollment */
 const OFFLINE_DOWNLOAD_ENROLLMENT_STATES = new Set(['ENROLLED', 'STARTED', 'COMPLETED']);
+
+/** Whether any module on this instance is a team-based activity. */
+export const hasTeamBasedActivity = (trainingInstance?: PrimeLearningObjectInstance): boolean =>
+  trainingInstance?.loResources?.some((res: any) => res.teamBasedActivity ?? false) ?? false;
+
+/** Whether switching away from this instance should be blocked due to an existing team submission. */
+export const isTeamSubmissionSwitchBlocked = (
+  currentInstance?: PrimeLearningObjectInstance
+): boolean =>
+  !!currentInstance?.loResources?.some(
+    (loResource: any) =>
+      loResource.teamBasedActivity &&
+      loResource.submissionState &&
+      loResource.submissionState !== PENDING_SUBMISSION
+  );
 
 /**
  * Instance ids to include in offline download (multi-enrollment: all active instance enrollments).

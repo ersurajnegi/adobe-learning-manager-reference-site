@@ -41,7 +41,7 @@ import styles from './PrimeTrainingList.module.css';
 import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
 import { splitStringIntoArray } from '../../../utils/catalog';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
-
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
 import { ADD_ICON } from '../../../utils/icons/AddIcon';
 import { DOWNLOAD_ICON_WITHOUT_CIRCLE } from '../../../utils/icons/DownloadIconWithoutCircle';
 import { REMOVE_ICON } from '../../../utils/icons/RemoveIcon';
@@ -159,6 +159,8 @@ const PrimeTrainingList: React.FC<{
     removeTrainingFromListById
   );
   const { formatMessage, locale } = useIntl();
+  const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
   const [almAlert] = useAlert();
@@ -656,6 +658,15 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
+          {training.loType === JOBAID &&
+            enrollment &&
+            (previewAnalysisLaunchUrl || DownloadAnalysisurl) && (
+              <ALMSessionAnalysisLink
+                analysisLaunchUrl={previewAnalysisLaunchUrl}
+                analysisDownloadUrl={DownloadAnalysisurl}
+                heading={name}
+              />
+            )}
           <div className={styles.scoreContainer}>
             {showRating && ratingTemplate}
             {showEffectivenessIndex && getEffectivenessIndexTemplate()}

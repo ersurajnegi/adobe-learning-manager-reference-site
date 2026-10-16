@@ -1,0 +1,108 @@
+{
+  "//": "Branch rows for PrimeModuleItem, from ui.frontend/src/test-audit-progress.md (PrimeModuleItem detail table). All 10 originally UNCOVERED/EXECUTED-ONLY (predictSurvives=true) — 7 from the original audit, 3 more (is-parent-flex-lp-unenrolled-formula, attempt-description-infinite-started-show-reattempt-button, vc-session-recordings-is-hidden-filter) from an independent from-scratch re-audit. All 10 have since been closed via the fixing-react-test-gaps skill and re-validated (predictSurvives=false).",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "file-upload-submission-state",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "setSubmissionState('PENDING_APPROVAL');",
+      "replace": "setSubmissionState('DRAFT');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: fileSelected upload flow — was UNCOVERED. Closed by 'fileSelected_uploadSucceeds_flipsStateToPendingApprovalAndStoresUrl' (fires a real change event on the hidden file input with a stubbed FileList) and its empty-URL sibling."
+    },
+    {
+      "id": "submission-filename-truncation",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "let trimmedFilename = fileName.substring(0, 15);",
+      "replace": "let trimmedFilename = fileName.substring(0, 5);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: getSubmissionFileName >15-char truncation — was UNCOVERED. Closed by 'getSubmissionFileName_over15Chars_truncatesTo15PlusEllipsisPlusExtension' (exact-string assertion on the truncated filename) and its <=15-chars sibling."
+    },
+    {
+      "id": "vc-session-passed-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "if (isConnectorTypeModule && isSessionPassed) {",
+      "replace": "if (isConnectorTypeModule && !isSessionPassed) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: getSessionsTemplate cluster / handleVcUrlClick isSessionPassed guard — was UNCOVERED. Closed by the 'VC session link — completion-deadline guard' describe block (past vs future completionDeadline)."
+    },
+    {
+      "id": "seat-limit-no-limit-fallback",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const showSeatLimit = resource.seatLimit >= 0;",
+      "replace": "const showSeatLimit = resource.seatLimit > 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: seat-limit 'no limit' fallback (showSeatLimit = seatLimit >= 0) — was UNCOVERED. Closed by the 'Seat limit' describe block, specifically the seatLimit===0 boundary test."
+    },
+    {
+      "id": "time-info-same-day-vs-multiday",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "if (isSameDayInTimezone(dateStart, completionDeadline, user, locale, user?.account)) {",
+      "replace": "if (!isSameDayInTimezone(dateStart, completionDeadline, user, locale, user?.account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: getTimeInfo same-day vs multi-day date — was UNCOVERED. Closed by 'getTimeInfo — same-day vs multi-day date formatting' (isSameDayInTimezone converted from a static mock to jest.fn() to make this overridable per test)."
+    },
+    {
+      "id": "calculate-attempts-left-player-close",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "    if (attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) {\n      return 1;\n    }",
+      "replace": "    if (attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) {\n      return 0;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: calculateAttemptsLeft PLAYER_CLOSE→1 — was UNCOVERED. Closed by 'PLAYER_CLOSE criteria with attempts over the max -> 1 attempt left, reattempt button shown', which asserts the exact 'alm.mqa.attemptsLeft: 1' text."
+    },
+    {
+      "id": "attempt-description-no-attempt-left-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "{GetTranslation('alm.mqa.noAttemptLeft', true)}",
+      "replace": "{GetTranslation('alm.mqa.reattempt', true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: attemptDescription noAttemptLeft label — was EXECUTED-ONLY. Closed by 'non-PLAYER_CLOSE criteria with attempts exhausted exactly -> shows the no-attempts-left label', which reaches attemptsLeft<=0 via a direct maxAttemptCount===attemptsFinished path and asserts the label text."
+    },
+    {
+      "id": "is-parent-flex-lp-unenrolled-formula",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;",
+      "replace": "const isNotEnrolled = isCourse ? !isEnrolled : !isRootLOEnrolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: isParentFlexLP was never set to true anywhere in the spec, so the LP-specific isNotEnrolled formula was indistinguishable from the course formula — was UNCOVERED. Closed by the 'resourceClickHandler — isParentFlexLP / LP-unenrolled formula' describe block (isParentFlexLP=false vs true with isRootLOEnrolled=false held constant)."
+    },
+    {
+      "id": "attempt-description-infinite-started-show-reattempt-button",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "loResource.learnerAttemptInfo ? (",
+      "replace": "!loResource.learnerAttemptInfo ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: attemptDescription's infiniteAttempts && dateStarted branch (which calls showReattemptButton()) was never reached because every prior infinite-attempt test left dateStarted unset — was UNCOVERED. Closed by 'multipleAttempt_hasQuiz_infinite_startedWithAttemptInfo_showsReattemptButtonViaShowReattemptButton'."
+    },
+    {
+      "id": "vc-session-recordings-is-hidden-filter",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "return recordings.filter(rec => !rec.isHidden);",
+      "replace": "return recordings;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleItem",
+      "//comment": "Audit row: no test ever set loResource.sessionRecordingInfo, so the whole VC recordings block (incl. the isHidden filter) was untested — was UNCOVERED. Closed by the 'VC session recordings' describe block, which asserts a hidden recording is excluded."
+    }
+  ]
+}

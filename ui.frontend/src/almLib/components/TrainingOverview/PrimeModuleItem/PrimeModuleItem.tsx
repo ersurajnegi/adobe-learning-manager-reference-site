@@ -27,11 +27,15 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeResource,
+  PrimeRubricAssessment,
+  PrimeEvaluationResult as PrimeEvaluationResultData,
+  UpdateFileSubmissionUrlFn,
+  GetRubricAssessmentFn,
+  GetEvaluationResultFn,
 } from '../../../models/PrimeModels';
 import {
   ACTIVITY,
   APPROVED,
-  CHANGE,
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
@@ -54,7 +58,11 @@ import {
   RETIRED,
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
-import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
+import {
+  convertSecondsToHourAndMinsText,
+  GetFormattedDate,
+  GetFormattedDateDayFirst,
+} from '../../../utils/dateTime';
 import {
   buildRecordingLaunchUrl,
   isALMVC,
@@ -116,9 +124,14 @@ import {
   GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
+import { safeHttpUrl } from '../../../utils/urlUtils';
 import styles from './PrimeModuleItem.module.css';
 import Refresh from '@spectrum-icons/workflow/Refresh';
 import { ALMTooltip } from '../../Common/ALMTooltip';
+import { ALMSessionAnalysisLink } from '../../Common/ALMSessionAnalysisLink';
+import { CROSS_ICON } from '../../../utils/icons/CrossIcon';
+import { PrimeEvaluationResultDialog } from '../PrimeEvaluationResultDialog';
+import { ALMDialog } from '../../ALMDialog';
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
@@ -183,7 +196,10 @@ const PrimeModuleItem: React.FC<{
   isContent?: boolean;
   isPreviewEnabled: boolean;
   canPlay?: boolean;
-  updateFileSubmissionUrl: Function;
+  updateFileSubmissionUrl: UpdateFileSubmissionUrlFn;
+  getRubricAssessment?: GetRubricAssessmentFn;
+  getEvaluationResult?: GetEvaluationResultFn;
+  isNLModulePreviewable?: boolean;
   isPartOfLP?: boolean;
   isPartOfCertification?: boolean;
   isParentLOEnrolled: boolean;
@@ -207,7 +223,10 @@ const PrimeModuleItem: React.FC<{
     loResource,
     isPreviewEnabled,
     canPlay,
+    isNLModulePreviewable,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     isPartOfLP = false,
     isPartOfCertification = false,
     isParentLOEnrolled = false,
@@ -294,7 +313,9 @@ const PrimeModuleItem: React.FC<{
   const isRootLoUnenrolled =
     (isPartOfParentLO && !isRootLOEnrolled) || (!isPartOfParentLO && !isEnrolled);
 
-  const isModulePreviewAble = isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
+  const isModulePreviewAble = getALMConfig().guest
+    ? !!isNLModulePreviewable
+    : isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
   const isClassroomOrVC =
     loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM;
@@ -564,6 +585,10 @@ const PrimeModuleItem: React.FC<{
     }
   };
   const keyDownHandler = (event: any) => {
+    // Ignore keydowns that bubbled up from nested controls (dialogs/links) inside the header.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
     if (event.key === 'Enter') {
       itemClickHandler(event);
     }
@@ -574,6 +599,8 @@ const PrimeModuleItem: React.FC<{
   };
 
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
+
+  const previewAnalysisLaunchUrl = loResource.analysisLaunchUrl;
 
   const formatLabel =
     resource.contentType === CONTENT_TYPES.AI_COACH
@@ -588,6 +615,121 @@ const PrimeModuleItem: React.FC<{
             true
           )
         : '';
+
+  // course_module field on loResource (real, exposed by backend).
+  const isTeamActivity = loResource.teamBasedActivity ?? false;
+  // Pre-submission "(Evaluation plan)" link needs the full rubric object, so derive from
+  // rubric presence (no dedicated backend field exists for this).
+  const enableEvaluationPlan = !!loResource.rubric;
+  const canLearnerSeeEvaluationPlan = loResource.canLearnerSeeEvaluationPlan ?? false;
+  const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;
+  // Post-review: prefer hasRubric over rubric's mere presence, since the backend omits
+  // that relationship when canLearnerSeeEvaluationPlan is false. Falls back to the old
+  // check if hasRubric isn't rolled out yet.
+  const canSeeEvaluatedRubrics = loResource.hasRubric ?? enableEvaluationPlan;
+  const reviewOutcomeLabel = canSeeEvaluatedRubrics
+    ? GetTranslation('alm.overview.team.evaluationResult', true)
+    : GetTranslation('alm.overview.team.comments', true);
+  const displayFormatLabel = isTeamActivity
+    ? GetTranslation('alm.module.teamActivity', true)
+    : formatLabel;
+  const handleEvaluationPlan = (event?: any) => {
+    event?.stopPropagation();
+    setShowEvaluationPlanDialog(true);
+    setRubricAssessmentError(null);
+    const hasFullRubricQuestions =
+      (rubricAssessment?.rubricDetails?.rubricQuestions?.length ?? 0) > 0;
+    if (
+      !loResource.rubric ||
+      hasFullRubricQuestions ||
+      isLoadingRubricAssessment ||
+      !getRubricAssessment
+    ) {
+      return;
+    }
+    setIsLoadingRubricAssessment(true);
+    getRubricAssessment(training.id, loResource.id, contentLocale.replace('-', '_'))
+      .then(result => {
+        if (result) {
+          setRubricAssessment(result);
+        } else {
+          // Don't overwrite the seeded (stub) rubric with the failed re-fetch's
+          // null/undefined — keep whatever loResource.rubric already gave us and
+          // just surface the error alongside it.
+          setRubricAssessmentError(result === undefined ? 'notAvailable' : 'error');
+        }
+      })
+      .finally(() => setIsLoadingRubricAssessment(false));
+  };
+  const closeEvaluationPlanDialog = () => setShowEvaluationPlanDialog(false);
+  const getRubricLocaleText = (textMap: Record<string, string> | undefined): string => {
+    if (!textMap) {
+      return '';
+    }
+    const normalizedLocale = contentLocale.replace('-', '_');
+    return (
+      textMap[normalizedLocale] ??
+      textMap[ENGLISH_LOCALE.replace('-', '_')] ??
+      Object.values(textMap)[0] ??
+      ''
+    );
+  };
+  const handleEvaluationResult = (event?: any) => {
+    event?.stopPropagation();
+    setShowEvaluationResult(true);
+    if (
+      evaluationResult ||
+      isLoadingEvaluationResult ||
+      !getEvaluationResult ||
+      !loResourceGrade?.id
+    ) {
+      return;
+    }
+    setIsLoadingEvaluationResult(true);
+    getEvaluationResult(loResourceGrade.id, contentLocale.replace('-', '_'))
+      .then((result: PrimeEvaluationResultData | null | undefined) => setEvaluationResult(result))
+      .finally(() => setIsLoadingEvaluationResult(false));
+  };
+  const mapToEvaluationResultViewModel = (result: PrimeEvaluationResultData) => {
+    // REJECTED is comments-only. Otherwise derive "was this rubric-graded" from
+    // result.rubricGrades directly (already fetched) rather than canSeeEvaluatedRubrics —
+    // the backend can omit loResource.rubric when canLearnerSeeEvaluationPlan is false
+    // even if a rubric was genuinely used to grade the submission.
+    const isRubricGraded =
+      displaySubmissionState !== REJECTED && (result.rubricGrades?.length ?? 0) > 0;
+    return {
+      submittedBy: result.submittedBy ?? '',
+      // Day-first per this dialog's Figma spec — distinct from GetFormattedDate's
+      // month-first order used elsewhere. submissionDate/reviewDate are epoch seconds.
+      submittedOn: result.submissionDate
+        ? GetFormattedDateDayFirst(new Date(result.submissionDate * 1000).toISOString(), locale)
+        : '',
+      evaluatedOn: result.reviewDate
+        ? GetFormattedDateDayFirst(new Date(result.reviewDate * 1000).toISOString(), locale)
+        : '',
+      parameters: (isRubricGraded ? (result.rubricGrades ?? []) : []).map(grade => ({
+        question: getRubricLocaleText(grade.questionText),
+        // OBJECTIVE grades answer via selectedOptionTitle; SUBJECTIVE ones via reviewerText.
+        answer: grade.selectedOptionTitle
+          ? getRubricLocaleText(grade.selectedOptionTitle)
+          : (grade.reviewerText ?? ''),
+        comments: grade.selectedOptionId != null ? grade.remark : undefined,
+        remarks: grade.selectedOptionId == null ? grade.remark : undefined,
+      })),
+      additionalRemarks: result.remarks,
+      // Approval pill only shows for rubric-based outcomes per Figma — comments-only
+      // outcomes show approval inline on the module row instead. Must use the same
+      // isRubricGraded signal as `parameters` above, not canSeeEvaluatedRubrics, or the
+      // pill can disappear for a genuinely rubric-graded/approved outcome whenever
+      // loResource.rubric is unreliable (see note above).
+      reviewerApprovalEnabled: reviewerApprovalEnabled && isRubricGraded,
+      scoringEnabled: enableGradeScoring && displaySubmissionState !== REJECTED,
+      // highestScore (not the per-attempt score) shown as achievedScore/maxScore per Figma.
+      achievedScore: loResourceGrade?.highestScore,
+      maxScore: loResourceGrade?.maxScore,
+      submissionUrl,
+    };
+  };
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {
@@ -607,14 +749,75 @@ const PrimeModuleItem: React.FC<{
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
+  const displaySubmissionState = submissionState || PENDING_SUBMISSION;
+  // Hides submission UI for a team activity until the learner is assigned to a team.
+  const isNotAssignedToTeam = !trainingInstance?.team;
+  const hideTeamSubmission = isTeamActivity && isNotAssignedToTeam;
   const [submissionUrl, setSubmissionUrl] = useState(loResource.submissionUrl);
   const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
+  const [showSubmissionDialog, setShowSubmissionDialog] = useState(false);
+  const [showEvaluationResult, setShowEvaluationResult] = useState(false);
+  const [showEvaluationPlanDialog, setShowEvaluationPlanDialog] = useState(false);
+  const [rubricAssessment, setRubricAssessment] = useState<PrimeRubricAssessment | null>(
+    // Seed from the already-included loResource.rubric to avoid a redundant re-fetch.
+    loResource.rubric ?? null
+  );
+  const [isLoadingRubricAssessment, setIsLoadingRubricAssessment] = useState(false);
+  // Set only when a re-fetch (triggered because the seeded rubric had no full questions)
+  // fails, so the dialog can show a real message instead of silently falling back to the
+  // seeded stub's empty question list. 'notAvailable' = 404 (no rubric to show), 'error'
+  // = any other failure — mirrors evaluationResult's null/undefined distinction below.
+  const [rubricAssessmentError, setRubricAssessmentError] = useState<
+    'notAvailable' | 'error' | null
+  >(null);
+  const [evaluationResult, setEvaluationResult] = useState<
+    PrimeEvaluationResultData | null | undefined
+    // undefined (distinct from the initial/error null) means getEvaluationResult resolved
+    // a 404 — the submission genuinely hasn't been evaluated yet.
+  >(null);
+  const [isLoadingEvaluationResult, setIsLoadingEvaluationResult] = useState(false);
+  // Focus trap + Escape-to-close + scroll lock for the 3 inline team dialogs below are
+  // now handled by ALMDialog itself (each renders through <ALMDialog isOpen ...>).
+  // submissionState already encodes reviewer approval: APPROVED/REJECTED are only
+  // reachable when it was required (public-api's getFileSubmissionState).
+  const reviewerApprovalEnabled =
+    displaySubmissionState === APPROVED || displaySubmissionState === REJECTED;
+  // maxScore > 0 signals scoring was enabled for the module (0 when scoring is off).
+  const enableGradeScoring = (loResourceGrade?.maxScore ?? 0) > 0;
 
   const inputRef = useRef<null | HTMLInputElement>(null);
   const autoPlayTriggered = useRef(false);
-  const startFileUpload = (event: any) => {
+  const startFileUpload = (event?: any) => {
     event?.stopPropagation();
     (inputRef?.current as HTMLInputElement)?.click();
+  };
+
+  const openSubmissionDialog = (event?: any) => {
+    event?.stopPropagation();
+    setShowSubmissionDialog(true);
+  };
+  const closeSubmissionDialog = () => setShowSubmissionDialog(false);
+  // Whether the learner/team can still change their submission — same upload-window
+  // gating the normal (non-team) upload button already respects. showUpload/
+  // enableUploadButton are declared further down this component, so this stays a function
+  // (not a const boolean computed here) purely to avoid a use-before-declaration error —
+  // it's still one shared definition reused by the button's className/disabled state and
+  // the handler below, instead of three separately-typed-out copies of the same condition.
+  const canChangeSubmission = () => showUpload(isClassroomOrVC) && enableUploadButton();
+  const handleChangeSubmission = () => {
+    setShowSubmissionDialog(false);
+    if (!canChangeSubmission()) {
+      return;
+    }
+    startFileUpload(); // opens the OS file browser to replace the submission
+  };
+  const handleDownloadSubmission = () => {
+    setShowSubmissionDialog(false);
+    // submissionUrl is learner/teammate-supplied and unsanitized — restrict window.open to http(s).
+    const safeSubmissionUrl = safeHttpUrl(submissionUrl);
+    if (safeSubmissionUrl) {
+      window.open(safeSubmissionUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const updateFileUpdateProgress = () => {
@@ -641,11 +844,20 @@ const PrimeModuleItem: React.FC<{
       inputElement!.files!.item(0)!.name,
       inputElement!.files!.item(0)!
     );
-    let blFileUrl =
-      (await updateFileSubmissionUrl(fileUrl, training.id, trainingInstance.id, loResource.id)) ||
-      '';
+    // Backend may skip PENDING_APPROVAL (e.g. straight to COMPLETED) — capture the real state.
+    let realSubmissionState: string | undefined;
+    const blFileUrl =
+      (await updateFileSubmissionUrl(
+        fileUrl,
+        training.id,
+        trainingInstance.id,
+        loResource.id,
+        state => {
+          realSubmissionState = state;
+        }
+      )) || '';
     if (blFileUrl.length > 0) {
-      setSubmissionState('PENDING_APPROVAL');
+      setSubmissionState(realSubmissionState ?? PENDING_APPROVAL);
       setSubmissionUrl(blFileUrl);
     }
     clearInterval(progressCheck);
@@ -658,30 +870,10 @@ const PrimeModuleItem: React.FC<{
     setIsUploading(false);
   };
 
-  const getSubmissionFileName = (url: string) => {
-    let fileUrl = url;
-    let fileNameToReturn = '';
-    if (fileUrl) {
-      let dummyUrl = new URL(fileUrl);
-      fileUrl = `${dummyUrl.origin}${dummyUrl.pathname}`;
-      // Extract filename from the URL
-      let fileNameWithExtension = decodeURI(fileUrl).substring(fileUrl.lastIndexOf('/') + 1);
-      if (fileNameWithExtension.length <= 15) {
-        return fileNameWithExtension;
-      }
-      let lastDotIndex = fileNameWithExtension.lastIndexOf('.');
-      let fileName = fileNameWithExtension.substring(0, lastDotIndex);
-      let extension = fileNameWithExtension.substring(lastDotIndex - 1);
-      // Trim filename to 15 characters
-      let trimmedFilename = fileName.substring(0, 15);
-      // Concatenate trimmed filename and extension
-      fileNameToReturn = trimmedFilename + '...' + extension;
-    }
-    return fileNameToReturn;
-  };
-
   const showFileSubmission = () => {
-    return isEnrolled && loResource.submissionEnabled && canPlay;
+    // submissionEnabled is confirmed reliable for team-based modules too, per public-api's
+    // LOResourceTeamSubmissionFunctionalTest.
+    return isEnrolled && canPlay && loResource.submissionEnabled;
   };
 
   // A completed + passed classroom/VC module with no in-app player is inert:
@@ -743,8 +935,168 @@ const PrimeModuleItem: React.FC<{
       </>
     );
   };
+  // Hidden file input for team resubmission (Change submission).
+  const getTeamFileInput = () => (
+    <input
+      type="file"
+      id={inputElementId}
+      className={styles.uploadFileSubmission}
+      onChange={(event: any) => fileSelected(event)}
+      onClick={(event: any) => stopClickPropagation(event)}
+      ref={inputRef}
+      data-automationid={`${name}-upload-file-input`}
+    />
+  );
+
+  const getEvaluationResultDialogEl = () => {
+    if (!showEvaluationResult) {
+      return null;
+    }
+    return (
+      <PrimeEvaluationResultDialog
+        result={evaluationResult ? mapToEvaluationResultViewModel(evaluationResult) : undefined}
+        isLoading={isLoadingEvaluationResult}
+        errorMessage={GetTranslation(
+          evaluationResult === undefined
+            ? 'alm.overview.team.notYetEvaluated'
+            : 'alm.error.message',
+          true
+        )}
+        onClose={() => setShowEvaluationResult(false)}
+        onDownload={handleDownloadSubmission}
+      />
+    );
+  };
+
+  // "Submission details" dialog (View/Change Submission).
+  const getSubmissionDetailsDialog = () =>
+    showSubmissionDialog ? (
+      <ALMDialog
+        isOpen
+        onClose={closeSubmissionDialog}
+        unstyled
+        overlayClassName={styles.submissionDialogOverlay}
+        className={styles.submissionDialog}
+        ariaLabel={GetTranslation('alm.overview.team.submissionDetails.title', true)}
+        automationId={`${name}-submission-dialog`}
+      >
+        {/* Bottom-sheet drag handle — mobile only (hidden on desktop/tablet via CSS). */}
+        <div className={styles.submissionDialogHandle} aria-hidden="true" />
+        <button
+          className={styles.submissionDialogClose}
+          aria-label={GetTranslation('alm.overview.cancel', true)}
+          data-automationid={`${name}-submission-dialog-close`}
+          onClick={closeSubmissionDialog}
+        >
+          <CROSS_ICON />
+        </button>
+        <div className={styles.submissionDialogHeaderBody}>
+          <div className={styles.submissionDialogHeader}>
+            <span className={styles.submissionDialogTitle}>
+              {GetTranslation('alm.overview.team.submissionDetails.title', true)}
+            </span>
+          </div>
+          <div className={styles.submissionDialogBody}>
+            {GetTranslation(
+              isTeamActivity
+                ? 'alm.overview.team.submissionDetails.body'
+                : 'alm.overview.submissionDetails.body',
+              true
+            )}
+          </div>
+        </div>
+        {/* Divider between the body copy and the actions — mobile only. */}
+        <hr className={styles.submissionDialogDivider} />
+        {/* Desktop/tablet order: Change submission (left) • Cancel, Download (right).
+            Mobile order (via CSS `order`, see the max-width:449px block below):
+            Download submission, Change Submission, Cancel — each full-width/centered. */}
+        <div className={styles.submissionDialogFooter}>
+          <button
+            className={`${styles.submissionDialogChangeLink} ${
+              !canChangeSubmission() ? styles.clickDisabled : ''
+            }`}
+            data-automationid={`${name}-change-submission`}
+            onClick={handleChangeSubmission}
+            disabled={!canChangeSubmission()}
+          >
+            {GetTranslation('alm.overview.team.changeSubmission', true)}
+          </button>
+          <div className={styles.submissionDialogActions}>
+            <button
+              className={`almButton secondary ${styles.submissionDialogCancelButton}`}
+              data-automationid={`${name}-cancel-submission`}
+              onClick={closeSubmissionDialog}
+            >
+              {GetTranslation('alm.overview.cancel', true)}
+            </button>
+            <button
+              className={`almButton primary ${styles.submissionDialogDownloadButton}`}
+              data-automationid={`${name}-download-submission`}
+              onClick={handleDownloadSubmission}
+            >
+              {GetTranslation('alm.overview.team.downloadSubmission', true)}
+            </button>
+          </div>
+        </div>
+      </ALMDialog>
+    ) : null;
+
+  const getEvaluationPlanDialog = () =>
+    showEvaluationPlanDialog ? (
+      <ALMDialog
+        isOpen
+        onClose={closeEvaluationPlanDialog}
+        unstyled
+        overlayClassName={styles.evalPlanOverlay}
+        className={styles.evalPlanDialog}
+        ariaLabel={GetTranslation('alm.overview.team.evaluationPlanTitle', true)}
+        automationId={`${name}-evaluation-plan-dialog`}
+      >
+        {/* Bottom-sheet drag handle — mobile only (hidden on desktop/tablet via CSS). */}
+        <div className={styles.evalPlanHandle} aria-hidden="true" />
+        <div className={styles.evalPlanHeader}>
+          <span className={styles.evalPlanTitle}>
+            {GetTranslation('alm.overview.team.evaluationPlanTitle', true)}
+          </span>
+          <button
+            className={styles.evalPlanClose}
+            aria-label={GetTranslation('alm.overview.cancel', true)}
+            data-automationid={`${name}-evaluation-plan-close`}
+            onClick={closeEvaluationPlanDialog}
+          >
+            <CROSS_ICON />
+          </button>
+        </div>
+        <div className={styles.evalPlanBody}>
+          <div className={styles.evalPlanCriteriaHeading}>
+            {GetTranslation('alm.overview.team.assessmentCriteria', true)}
+          </div>
+          {/* aria-live="polite" so screen readers announce the Loading -> criteria
+              list/error/empty-state swap even though focus is already inside the
+              dialog and doesn't move when the fetch settles. */}
+          <div aria-live="polite">
+            {isLoadingRubricAssessment ? (
+              <div>{GetTranslation('alm.loading.label', true)}</div>
+            ) : rubricAssessmentError === 'error' ? (
+              <div>{GetTranslation('alm.error.message', true)}</div>
+            ) : (rubricAssessment?.rubricDetails?.rubricQuestions?.length ?? 0) === 0 ? (
+              // Covers both an explicit "not available" (404) failure and a real
+              // response that simply came back with no questions — either way, an
+              // empty <ol> with no explanation looks broken to the learner.
+              <div>{GetTranslation('alm.overview.team.noCriteriaAvailable', true)}</div>
+            ) : (
+              <ol className={styles.evalPlanCriteriaList}>
+                {rubricAssessment?.rubricDetails?.rubricQuestions.map(question => (
+                  <li key={question.questionId}>{getRubricLocaleText(question.questionText)}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      </ALMDialog>
+    ) : null;
+
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
-    const allowFileUpdate = true;
     let fileNotAccessibleHtml = <></>;
     if (loResource.isExpiredSubmission) {
       fileNotAccessibleHtml = (
@@ -776,86 +1128,121 @@ const PrimeModuleItem: React.FC<{
         </>
       );
     }
+    // Shared by REJECTED/APPROVED/COMPLETED: all three show the "Evaluated" label
+    // (optionally with a colored suffix) and an evaluation-result button + dialog.
+    const renderEvaluatedRow = (
+      automationSuffix: string,
+      suffix: React.ReactNode,
+      buttonLabel: string
+    ) => (
+      <>
+        <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
+          <span data-automationid={`${name}-${automationSuffix}`}>
+            <span className={styles.fileEvaluatedLabel}>
+              {GetTranslation('alm.overview.team.evaluated', true)}
+            </span>
+            {suffix}
+          </span>
+
+          {fileNotAccessibleHtml}
+        </span>
+        {getSeparatorDot()}
+        <button
+          className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+          data-automationid={`${name}-evaluation-result`}
+          onClick={handleEvaluationResult}
+        >
+          {buttonLabel}
+        </button>
+        {getEvaluationResultDialogEl()}
+      </>
+    );
     switch (state) {
       case REJECTED:
         return (
           <>
-            <span className={styles.fileSubmissionContainer}>
-              <span
-                className={styles.fileRejected}
-                data-automationid={`${name}-submission-rejected`}
-              >
-                {formatMessage({
-                  id: 'alm.overview.rejected.label',
-                  defaultMessage: 'Submission Rejected',
-                })}
-                {' : '}
-              </span>
-
-              {fileNotAccessibleHtml}
-            </span>
-            {getUploadedFileSection(hasSession, allowFileUpdate)}
+            {renderEvaluatedRow(
+              'submission-rejected',
+              <>
+                {' '}
+                <span className={styles.fileRejected}>
+                  {GetTranslation('alm.overview.team.submissionRejectedInline', true)}
+                </span>
+              </>,
+              GetTranslation('alm.overview.team.comments', true)
+            )}
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-view-change-submission`}
+              onClick={openSubmissionDialog}
+            >
+              {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
+            </button>
+            {getTeamFileInput()}
+            {getSubmissionDetailsDialog()}
           </>
         );
 
       case PENDING_APPROVAL:
         return (
           <>
-            <span className={styles.fileSubmissionContainer}>
+            <span className={`${styles.fileSubmissionContainer} ${styles.teamNoSubmissionLabel}`}>
               <span
                 className={styles.fileAwaitingApproval}
                 data-automationid={`${name}-submission-awaiting-approval`}
               >
-                {formatMessage({
-                  id: 'alm.overview.submissionAwaitingApproval.label',
-                  defaultMessage: 'Submission Awaiting Approval',
-                })}
-                {' : '}
+                {GetTranslation('alm.overview.team.reviewPending', true)}
               </span>
 
               {fileNotAccessibleHtml}
             </span>
-            {getUploadedFileSection(hasSession, allowFileUpdate)}
+            {getSeparatorDot()}
+            <button
+              className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton}`}
+              data-automationid={`${name}-view-change-submission`}
+              onClick={openSubmissionDialog}
+            >
+              {GetTranslation('alm.overview.team.viewChangeSubmission', true)}
+            </button>
+            {getTeamFileInput()}
+            {getSubmissionDetailsDialog()}
           </>
         );
       case APPROVED:
-        return (
+        // APPROVED is only ever reached when reviewer approval was required, so the
+        // colored suffix always shows alongside the plain "Evaluated" label.
+        return renderEvaluatedRow(
+          'submission-approved',
           <>
-            <span className={styles.fileSubmissionContainer}>
-              <span
-                className={styles.fileApproved}
-                data-automationid={`${name}-submission-approved`}
-              >
-                {formatMessage({
-                  id: 'alm.overview.approved.label',
-                  defaultMessage: 'Submission Approved',
-                })}
-                {submissionUrl ? ' : ' : ''}
-              </span>
-
-              {fileNotAccessibleHtml}
+            {' '}
+            <span className={styles.fileApproved}>
+              {GetTranslation('alm.overview.team.submissionApprovedInline', true)}
             </span>
-            {getUploadedFileSection(hasSession, !allowFileUpdate)}
-          </>
+          </>,
+          reviewOutcomeLabel
         );
+      case COMPLETED:
+        // No reviewer approval required — COMPLETED skips APPROVED/REJECTED entirely.
+        return renderEvaluatedRow('submission-evaluated', null, reviewOutcomeLabel);
       case PENDING_SUBMISSION:
       default:
-        return (
-          <>
-            <span
-              className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval}`}
-              data-automationid={`${name}-file-submission`}
-            >
-              {formatMessage({
-                id: 'alm.overview.submissionPending.label',
-                defaultMessage: 'Submission Pending',
-              })}
-            </span>
-            {getUploadFileSection(hasSession)}
-          </>
-        );
+        return renderDefaultSubmissionSection(hasSession);
     }
   };
+
+  const renderDefaultSubmissionSection = (hasSession: Boolean) => (
+    <>
+      <span
+        className={`${styles.fileSubmissionContainer} ${styles.fileAwaitingApproval} ${styles.teamNoSubmissionLabel}`}
+        data-automationid={`${name}-file-submission`}
+      >
+        {GetTranslation('alm.overview.team.noSubmissions', true)}
+      </span>
+      {getSeparatorDot()}
+      {getUploadFileSection(hasSession)}
+    </>
+  );
 
   const showUpload = (hasSession: Boolean) => {
     if (hasSession) {
@@ -874,26 +1261,18 @@ const PrimeModuleItem: React.FC<{
     );
   };
 
-  const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+  const getUploadFileSection = (hasSession: Boolean) => {
     const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
+            className={`${styles.uploadButton} ${styles.link} ${styles.teamUploadButton} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
             disabled={!isUploadEnabled as boolean}
           >
-            {state === CHANGE
-              ? formatMessage({
-                  id: 'alm.module.change',
-                  defaultMessage: 'Change',
-                })
-              : formatMessage({
-                  id: 'alm.overview.module.uploadFile',
-                  defaultMessage: 'Upload File',
-                })}
+            {GetTranslation('alm.module.upload', true)}
           </button>
           <input
             type="file"
@@ -906,26 +1285,6 @@ const PrimeModuleItem: React.FC<{
           />
         </span>
       )
-    );
-  };
-
-  const getUploadedFileSection = (hasSession: Boolean, changeAllowed: Boolean) => {
-    return (
-      <>
-        <div>
-          <a
-            className={styles.submissionLink}
-            href={submissionUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event: any) => stopClickPropagation(event)}
-            data-automationid={`${name}-submission-url`}
-          >
-            {getSubmissionFileName(submissionUrl)}
-          </a>
-          {changeAllowed && getUploadFileSection(hasSession, CHANGE)}
-        </div>
-      </>
     );
   };
 
@@ -983,7 +1342,17 @@ const PrimeModuleItem: React.FC<{
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
 
     if (getALMConfig().guest) {
-      navigateToLoggedInLO();
+      if (isModulePreviewAble) {
+        const isInstanceRoute = window.location.pathname.includes('/instance/');
+        getALMObject().navigateToModulePage(
+          training.id,
+          loResource.id,
+          isInstanceRoute ? trainingInstance.id : undefined,
+          isPartOfLP || isPartOfCertification ? childLpId : undefined
+        );
+      } else {
+        navigateToLoggedInLO();
+      }
       return;
     }
 
@@ -1382,7 +1751,9 @@ const PrimeModuleItem: React.FC<{
             <div className={styles.titleContainer}>
               <div className={styles.titleLeft}>
                 <span
-                  className={styles.title}
+                  className={`${styles.title} ${
+                    getALMConfig().guest && isModulePreviewAble ? styles.link : ''
+                  }`}
                   data-automationid={`${name}-module-title`}
                   title={name}
                 >
@@ -1412,19 +1783,53 @@ const PrimeModuleItem: React.FC<{
                 </span>
               )}
             </div>
-            <div className={styles.resourceAndDuration}>
+            <div
+              className={`${styles.resourceAndDuration} ${
+                isTeamActivity ? styles.teamActivityMetaRow : ''
+              }`}
+            >
               <div className={styles.resourceAndDurationContent}>
-                <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
-                  <span className={styles.moduleFormat} title={formatLabel}>
-                    {formatLabel}
+                <span
+                  className={`${styles.resourceType} ${
+                    isTeamActivity ? styles.teamResourceType : ''
+                  }`}
+                  data-automationid={`${name}-resource-type`}
+                >
+                  <span className={styles.moduleFormat} title={displayFormatLabel}>
+                    {displayFormatLabel}
                   </span>
+                  {resource.contentType === CONTENT_TYPES.AI_COACH &&
+                    (previewAnalysisLaunchUrl || loResource.analysisDownloadUrl) &&
+                    enrollment && (
+                      <>
+                        {getSeparatorDot()}
+                        <ALMSessionAnalysisLink
+                          analysisLaunchUrl={previewAnalysisLaunchUrl}
+                          analysisDownloadUrl={loResource.analysisDownloadUrl}
+                          heading={name}
+                          className={styles.sessionAnalysisLink}
+                        />
+                      </>
+                    )}
+                  {canViewEvaluationPlan && (
+                    <>
+                      <button
+                        className={styles.evaluationPlanLink}
+                        data-automationid={`${name}-evaluation-plan`}
+                        onClick={handleEvaluationPlan}
+                      >
+                        {GetTranslation('alm.module.evaluationPlan', true)}
+                      </button>
+                      {getEvaluationPlanDialog()}
+                    </>
+                  )}
                   {isParentEnrollmentValid && (
                     <>
-                      {!isUploading && showFileSubmission() && (
+                      {!isUploading && showFileSubmission() && !hideTeamSubmission && (
                         <>
                           {getSeparatorDot()}
                           <div className={styles.fileSubmissionParent}>
-                            {getFileUploadSection(isClassroomOrVC, submissionState)}
+                            {getFileUploadSection(isClassroomOrVC, displaySubmissionState)}
                           </div>
                         </>
                       )}
@@ -1642,9 +2047,7 @@ const getSessionsTemplate = (
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return '';
   }
-  const instructorNames = resource.instructorNames?.length
-    ? resource.instructorNames.join(', ')
-    : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' });
+  const instructorNames: string[] = resource.instructorNames || [];
 
   const getSessionMetaDataIcon = (iconSvg: JSX.Element, automationid: string) => {
     return (
@@ -1795,7 +2198,18 @@ const getSessionsTemplate = (
           >
             {GetTranslation('alm.overview.session.instructor.header')}
           </span>
-          <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
+          <span className={styles.instructorNames} data-automationid={`${moduleName}-instructor`}>
+            {instructorNames.length
+              ? instructorNames.map((name, index) => (
+                  <span key={`${name}-${index}`} className={styles.instructorNameRow}>
+                    <span className={styles.instructorName} title={name}>
+                      {name}
+                    </span>
+                    {index < instructorNames.length - 1 && <span>,</span>}
+                  </span>
+                ))
+              : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' })}
+          </span>
         </div>
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (

@@ -233,6 +233,78 @@ describe('ALMCustomHooks', () => {
     });
   });
 
+  describe('getRubricAssessment', () => {
+    it('getRubricAssessment_localePresent_callsUrlWithLocaleParam', async () => {
+      const mockRubricAssessment = { rubricAssessmentId: 1 };
+      mockJsonApiParse.mockReturnValue({ rubricAssessment: mockRubricAssessment });
+
+      const result = await ALMCustomHooksInstance.getRubricAssessment(
+        'course:123',
+        'resource:456',
+        'en_US'
+      );
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith({
+        url: `${PRIME_API_URL}learningObjects/course:123/loResources/resource:456/rubric`,
+        params: { locale: 'en_US' },
+      });
+      expect(result).toEqual(mockRubricAssessment);
+    });
+
+    it('getRubricAssessment_localeAbsent_callsUrlWithUndefinedParams', async () => {
+      mockJsonApiParse.mockReturnValue({ rubricAssessment: { rubricAssessmentId: 1 } });
+
+      await ALMCustomHooksInstance.getRubricAssessment('course:123', 'resource:456');
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith({
+        url: `${PRIME_API_URL}learningObjects/course:123/loResources/resource:456/rubric`,
+        params: undefined,
+      });
+    });
+
+    it('getRubricAssessment_responseHasNoRubricAssessment_returnsNull', async () => {
+      mockJsonApiParse.mockReturnValue({});
+
+      const result = await ALMCustomHooksInstance.getRubricAssessment('course:123', 'resource:456');
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getEvaluationResult', () => {
+    it('getEvaluationResult_localePresent_callsUrlWithLocaleParam', async () => {
+      const mockEvaluationResult = { submittedBy: 'Jane Doe' };
+      mockJsonApiParse.mockReturnValue({ evaluationResult: mockEvaluationResult });
+
+      const result = await ALMCustomHooksInstance.getEvaluationResult('resource-1_grade', 'en_US');
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith({
+        url: `${PRIME_API_URL}loResourceGrades/resource-1_grade/evaluationResult`,
+        params: { locale: 'en_US' },
+      });
+      expect(result).toEqual(mockEvaluationResult);
+    });
+
+    it('getEvaluationResult_localeAbsent_callsUrlWithUndefinedParams', async () => {
+      mockJsonApiParse.mockReturnValue({ evaluationResult: { submittedBy: 'Jane Doe' } });
+
+      await ALMCustomHooksInstance.getEvaluationResult('resource-1_grade');
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith({
+        url: `${PRIME_API_URL}loResourceGrades/resource-1_grade/evaluationResult`,
+        params: undefined,
+      });
+    });
+
+    it('getEvaluationResult_responseHasNoEvaluationResult_returnsNull', async () => {
+      mockJsonApiParse.mockReturnValue({});
+
+      const result = await ALMCustomHooksInstance.getEvaluationResult('resource-1_grade');
+
+      expect(result).toBeNull();
+    });
+  });
+
   describe('enrollToTraining', () => {
     it('enrollToTraining_callsEnrollmentsEndpoint_withCorrectParamsAndHeaders', async () => {
       const params = { loId: 'course:123' };

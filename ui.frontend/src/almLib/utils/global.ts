@@ -46,7 +46,7 @@ import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
 import { initWidgetHelperALM } from './widgetHelperALM';
-import { JNLExperienceBuilderConfig } from '../models';
+import { JNLExperienceBuilderConfig, JNLPublicContentConfig } from '../models';
 import { storeActionInNonLoggedMode } from './overview';
 const _fontLoading = require('./fontLoading');
 
@@ -137,6 +137,8 @@ export interface PrimeConfig {
   customLoaderImage?: string;
   guest?: boolean;
   nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
+  nlPublicContentConfig?: JNLPublicContentConfig;
+  customDomain: string;
 }
 
 export interface HomePageLayoutConfig {
@@ -177,6 +179,8 @@ export interface ALM {
   navigateToCustomPage: Function;
   navigateToTrainingOverviewPage: Function;
   navigateToInstancePage: Function;
+  navigateToModulePage: Function;
+  updateModuleIdInUrl: Function;
   navigateToBoardDetailsPage: Function;
   navigateToBoardsPage: Function;
   navigateToBadgesPage: Function;
@@ -522,18 +526,14 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   const epId = queryParams['groupid'];
   const ipId = queryParams['ipId'];
   const accesskey = queryParams['accesskey'];
-  let domain = window.location.origin;
-  if (domain.indexOf('localhost') !== -1) {
-    domain = almDomain;
-  }
   let signUpURL = '';
   let signInURL = '';
   if (ipId) {
-    signUpURL = `${domain}/accountiplogin?ipId=${ipId}&accesskey=${accesskey}`;
+    signUpURL = `${almDomain}/accountiplogin?ipId=${ipId}&accesskey=${accesskey}`;
     signInURL = signUpURL;
   } else if (epId) {
-    signUpURL = `${domain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;
-    signInURL = `${domain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;
+    signUpURL = `${almDomain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;
+    signInURL = `${almDomain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;
   } else {
     signUpURL = registrationProfile.signUpURL;
     signInURL = registrationProfile.signInURL;

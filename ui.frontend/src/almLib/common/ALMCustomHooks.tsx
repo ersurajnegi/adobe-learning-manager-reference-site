@@ -14,7 +14,9 @@ import {
   MaxPrice,
   PaginationParams,
   PrimeCatalog,
+  PrimeEvaluationResult,
   PrimeLearningObject,
+  PrimeRubricAssessment,
   PrimeUser,
   PrimeUserBadge,
   PRLCriteria,
@@ -641,6 +643,29 @@ class ALMCustomHooks implements ICustomHooks {
       url: `${this.primeApiURL}learningObjects/${trainingId}/instances/${instanceId}/summary`,
     });
     return JsonApiParse(response);
+  }
+  async getRubricAssessment(
+    loId: string,
+    loResourceId: string,
+    locale?: string
+  ): Promise<PrimeRubricAssessment | null> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}learningObjects/${loId}/loResources/${loResourceId}/rubric`,
+      params: locale ? { locale } : undefined,
+    });
+    const parsedResponse = JsonApiParse(response);
+    return (parsedResponse as any).rubricAssessment || null;
+  }
+  async getEvaluationResult(
+    loResourceGradeId: string,
+    locale?: string
+  ): Promise<PrimeEvaluationResult | null> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}loResourceGrades/${loResourceGradeId}/evaluationResult`,
+      params: locale ? { locale } : undefined,
+    });
+    const parsedResponse = JsonApiParse(response);
+    return (parsedResponse as any).evaluationResult || null;
   }
   async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {
     const response = await RestAdapter.post({

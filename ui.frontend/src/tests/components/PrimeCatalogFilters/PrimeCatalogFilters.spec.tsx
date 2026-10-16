@@ -100,11 +100,18 @@ jest.mock('../../../almLib/store', () => ({
   updateShowFilterLists: jest.fn(() => ({ type: 'UPDATE_SHOW_FILTER_LISTS' })),
 }));
 
-// Mock DialogProvider as a passthrough; control useDialog per test
-jest.mock('@contextProviders/ALMDialogContextProvider', () => ({
-  DialogProvider: ({ children }: any) => <>{children}</>,
-  useDialog: jest.fn(),
-}));
+// Mock DialogProvider as a passthrough; control useDialog per test. useOptionalDialog
+// shares the same mock fn as useDialog so a test's mockReturnValue(...) on useDialog
+// also covers the real (unmocked-here) ALMDialog's internal useOptionalDialog() call
+// when PrimeCatalogFiltersMobile renders it.
+jest.mock('@contextProviders/ALMDialogContextProvider', () => {
+  const mockDialogHook = jest.fn();
+  return {
+    DialogProvider: ({ children }: any) => <>{children}</>,
+    useDialog: mockDialogHook,
+    useOptionalDialog: mockDialogHook,
+  };
+});
 
 // --- Fixtures ---
 

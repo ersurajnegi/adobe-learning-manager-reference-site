@@ -24,6 +24,7 @@ import {
   getEnrollmentWindowState,
   getEnrollmentErrorCode,
   getEnrollmentErrorMessage,
+  hasTeamBasedActivity,
 } from '@almLib/utils/instance';
 import { GetTranslation } from '@almLib/utils/translationService';
 
@@ -87,6 +88,27 @@ describe('instance', () => {
     const result = getLanguageDropdownObject(contentLocales, loInstanceLocales);
     expect(typeof result).toBe('object');
     expect(result.all).toBe('alm.instance.all');
+  });
+
+  describe('hasTeamBasedActivity', () => {
+    it('hasTeamBasedActivity_anyLoResourceTeamBased_returnsTrue', () => {
+      const trainingInstance = {
+        loResources: [{ teamBasedActivity: false }, { teamBasedActivity: true }],
+      } as any;
+      expect(hasTeamBasedActivity(trainingInstance)).toBe(true);
+    });
+
+    it('hasTeamBasedActivity_noLoResourceTeamBased_returnsFalse', () => {
+      const trainingInstance = {
+        loResources: [{ teamBasedActivity: false }, { teamBasedActivity: undefined }],
+      } as any;
+      expect(hasTeamBasedActivity(trainingInstance)).toBe(false);
+    });
+
+    it('hasTeamBasedActivity_trainingInstanceOrLoResourcesAbsent_returnsFalse', () => {
+      expect(hasTeamBasedActivity(undefined)).toBe(false);
+      expect(hasTeamBasedActivity({} as any)).toBe(false);
+    });
   });
 });
 

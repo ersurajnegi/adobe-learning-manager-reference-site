@@ -121,8 +121,8 @@ describe('useCompliance', () => {
   const mockUser = {
     user: {
       id: 'user-123',
+      account: mockAccount,
     },
-    account: mockAccount,
   };
 
   const mockConfig = {
@@ -528,6 +528,102 @@ describe('useCompliance', () => {
           url: 'https://api.example.com/primeapi/v2/enrollments',
         })
       );
+    });
+  });
+
+  describe('Multi-instance enrollments param', () => {
+    // Returns the params of the first listing call (the compliance /enrollments
+    // GET), ignoring any later per-id hydration calls.
+    const getListingCallParams = () => {
+      const call = mockRestAdapterGet.mock.calls.find(
+        ([arg]: any[]) => arg?.url === 'https://api.example.com/primeapi/v2/enrollments'
+      );
+      return call?.[0]?.params;
+    };
+
+    it('should omit includeMultiInstanceEnrollments when account flag is false', async () => {
+      mockUseUserContext.mockReturnValue({
+        user: { id: 'user-123', account: { ...mockAccount, multienrollmentEnabled: false } },
+      });
+
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBeUndefined();
+    });
+
+    it('should omit includeMultiInstanceEnrollments when account flag is undefined', async () => {
+      // Default mockUser.account has no multienrollmentEnabled property.
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBeUndefined();
+    });
+
+    it('should add includeMultiInstanceEnrollments=true when account flag is enabled', async () => {
+      mockUseUserContext.mockReturnValue({
+        user: { id: 'user-123', account: { ...mockAccount, multienrollmentEnabled: true } },
+      });
+
+      await act(async () => {
+        renderHook(() => useCompliance(false));
+      });
+
+      const params = getListingCallParams();
+      expect(params).toBeDefined();
+      expect(params.includeMultiInstanceEnrollments).toBe(true);
+    });
+  });
+
+  describe('Instance name display (course enrollments)', () => {
+    const past = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+
+    it('showInstanceName is true for the course loType', async () => {
+      let result: any;
+      await act(async () => {
+        result = renderHook(() => useCompliance(false)).result;
+      });
+
+      expect(result.current.showInstanceName('course')).toBe(true);
+    });
+
+    it('showInstanceName is false for learningProgram and certification loTypes', async () => {
+      let result: any;
+      await act(async () => {
+        result = renderHook(() => useCompliance(false)).result;
+      });
+
+      expect(result.current.showInstanceName('learningProgram')).toBe(false);
+      expect(result.current.showInstanceName('certification')).toBe(false);
+    });
+
+    it('batch (ids) fetch requests the loInstance include so the instance name is available', async () => {
+      mockJsonApiParse.mockReturnValue({
+        learningObjectInstanceEnrollmentList: [
+          { id: 'course:100_1_5', completionDeadline: past },
+          { id: 'course:100_2_5', completionDeadline: past },
+        ],
+      });
+
+      let hook: any;
+      await act(async () => {
+        hook = renderHook(() => useCompliance(false));
+      });
+      await act(async () => {
+        await hook.result.current.fetchBatchEnrollments('OVERDUE');
+      });
+
+      const batchCall = mockRestAdapterGet.mock.calls.find(
+        ([arg]: any[]) => arg?.params?.include === 'learningObject,loInstance'
+      );
+      expect(batchCall).toBeDefined();
+      expect(batchCall[0].params.ids).toBeDefined();
     });
   });
 

@@ -224,6 +224,41 @@ describe('useCatalog', () => {
     jest.useRealTimers();
   });
 
+  it.each(['true', 'false'])('resolves mounted filter configuration before paint: %s', showFilters => {
+    const getPageAttributes = require('@utils/global').getPageAttributes as jest.Mock;
+    getPageAttributes.mockImplementation(
+      () => document.querySelector<HTMLElement>('.catalog__container')?.dataset
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    function CatalogProbe() {
+      const { catalogAttributes } = useCatalog();
+      return (
+        <div className="catalog__container" data-show-filters={showFilters}>
+          <output>{catalogAttributes?.showFilters}</output>
+        </div>
+      );
+    }
+
+    try {
+      act(() => {
+        ReactDOM.render(
+          <Provider store={createMockStore()}>
+            <CatalogProbe />
+          </Provider>,
+          container
+        );
+      });
+
+      expect(container.querySelector('output')?.textContent).toBe(showFilters);
+      expect(mockGetTrainings).not.toHaveBeenCalled();
+    } finally {
+      act(() => { ReactDOM.unmountComponentAtNode(container); });
+      container.remove();
+    }
+  });
+
   describe('fetchTrainings', () => {
     it('fetchTrainings_onMount_callsGetTrainings', async () => {
       renderHook();

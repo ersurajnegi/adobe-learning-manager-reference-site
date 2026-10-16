@@ -116,6 +116,8 @@ import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { useFeedback } from '../../../hooks/feedback/useFeedback';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+// @ts-ignore
+import DOMPurify from 'dompurify';
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -123,6 +125,7 @@ const PrimeTrainingPage = (props: any) => {
 
   // Prefer props, fallback to params
   let { trainingId, trainingInstanceId } = props;
+  const { moduleId, childCourseId, childCourseInstanceId } = props;
 
   if (!trainingId || !trainingInstanceId) {
     const pathParams = getPathParams(trainingOverviewPath, [
@@ -166,6 +169,8 @@ const PrimeTrainingPage = (props: any) => {
     isFlexLPValidationEnabled,
     alternateLanguages,
     updateFileSubmissionUrl,
+    getRubricAssessment,
+    getEvaluationResult,
     updateRating,
     updateBookMark,
     notes,
@@ -207,7 +212,23 @@ const PrimeTrainingPage = (props: any) => {
     alternateLoName,
     getNotes,
     isLoadingNotes,
-  } = useTrainingPage(trainingId, trainingInstanceId);
+  } = useTrainingPage(
+    trainingId,
+    trainingInstanceId,
+    undefined,
+    undefined,
+    moduleId,
+    childCourseId,
+    childCourseInstanceId
+  );
+
+  useEffect(() => {
+    // Forward the loaded training/name/description/moduleId to the consumer (e.g. the
+    // non-logged-in-experience app's Overview wrapper) so it can derive page metadata
+    // (SEO tags, structured data, etc.) at the app level — this component (shared almLib)
+    // stays agnostic of what that data is used for.
+    props.onTrainingDataChange?.(training, name, description, moduleId);
+  }, [training, name, description, moduleId]);
 
   const {
     feedbackTrainingId,
@@ -371,10 +392,17 @@ const PrimeTrainingPage = (props: any) => {
   const showExtensionErrorPopup = (message: string) => {
     let messageToDisplay = GetTranslation('native.extension.enrollment.failed.header');
     if (message) {
+      // message originates from the extToken JWT (URL param or native-extension postMessage),
+      // which is attacker-controllable and never signature-verified — strip any markup before
+      // it is interpolated into the trusted translation template below.
+      const sanitizedMessage = DOMPurify.sanitize(message, {
+        ALLOWED_TAGS: [],
+        ALLOWED_ATTR: [],
+      });
       messageToDisplay += GetTranslationsReplaced(
         'native.extension.enrollment.failed.custom.message',
         {
-          x: message,
+          x: sanitizedMessage,
         },
         true
       );
@@ -522,13 +550,15 @@ const PrimeTrainingPage = (props: any) => {
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     try {
       const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-      if (!feedbackData) {
+      if (!feedbackData && !getALMConfig().guest) {
         return;
       }
-      const parsedData = JSON.parse(feedbackData);
-      const notificationId = parsedData.notificationId;
-      handleEmailFeedbackLaunch(notificationId);
-      removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      if (feedbackData) {
+        const parsedData = JSON.parse(feedbackData);
+        const notificationId = parsedData.notificationId;
+        handleEmailFeedbackLaunch(notificationId);
+        removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
+      }
     } catch (e) {
       console.error('Error in handleEmailFeedbackLaunch', e);
     }
@@ -1277,6 +1307,8 @@ const PrimeTrainingPage = (props: any) => {
                   trainingInstance={trainingInstance}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  getRubricAssessment={getRubricAssessment}
+                  getEvaluationResult={getEvaluationResult}
                   isParentLOEnrolled={isEnrolled}
                   isRootLOEnrolled={isEnrolled}
                   isRootLoPreviewEnabled={hasPreview}
@@ -1306,6 +1338,8 @@ const PrimeTrainingPage = (props: any) => {
                   launchPlayerHandler={launchPlayerHandler}
                   isPreviewEnabled={isPreviewEnabled}
                   updateFileSubmissionUrl={updateFileSubmissionUrl}
+                  getRubricAssessment={getRubricAssessment}
+                  getEvaluationResult={getEvaluationResult}
                   isParentLOEnrolled={Boolean(enrollment)}
                   isRootLOEnrolled={Boolean(enrollment)}
                   isRootLoPreviewEnabled={hasPreview}
@@ -1377,6 +1411,8 @@ const PrimeTrainingPage = (props: any) => {
                           isPreviewEnabled={isPreviewEnabled}
                           isFlexLPValidationEnabled={isFlexLPValidationEnabled}
                           updateFileSubmissionUrl={updateFileSubmissionUrl}
+                          getRubricAssessment={getRubricAssessment}
+                          getEvaluationResult={getEvaluationResult}
                           isParentLOEnrolled={isEnrolled}
                           isRootLOEnrolled={isEnrolled}
                           isRootLoPreviewEnabled={hasPreview}

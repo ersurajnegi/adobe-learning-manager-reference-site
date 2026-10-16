@@ -1,0 +1,56 @@
+{
+  "//": "PrimeCourseItemContainer team-banner branch rows, added by an almAI review comment: 'no test in the repo renders the team banner (showTeamBanner) in either the assigned or not-assigned state'. All were UNCOVERED. Closed via the fixing-react-test-gaps skill (new 'Team activity banner' describe block); all now FIXED and mutation-validated.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "show-team-banner-or-vs-and",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "const showTeamBanner = (isPartOfLP || isPartOfCertification) && hasTeamActivity;",
+      "replace": "const showTeamBanner = (isPartOfLP && isPartOfCertification) && hasTeamActivity;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Audit row: showTeamBanner's (isPartOfLP || isPartOfCertification) gate \u2014 was UNCOVERED. Closed by 'assignedToTeam_showsBannerWithTeamNameAndViewTeamLink_noIllustration' et al (isPartOfLP=true, isPartOfCertification=false); flipping || to && wrongly hides the banner for an LP-only course."
+    },
+    {
+      "id": "is-assigned-to-team-derivation",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "const isAssignedToTeam = Boolean(team);",
+      "replace": "const isAssignedToTeam = !Boolean(team);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Audit row: isAssignedToTeam real-data derivation \u2014 was UNCOVERED. Closed by the assigned vs not-assigned pair (real trainingInstance.team present vs null); inverting the boolean swaps which banner variant renders for a real learner."
+    },
+    {
+      "id": "team-banner-not-started-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "GetTranslation('alm.overview.team.notStarted', true)",
+      "replace": "GetTranslation('alm.overview.team.notStartedWrong', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Audit row: not-assigned banner text \u2014 was UNCOVERED. Closed by 'notAssignedToTeam_showsNotStartedMessageAndIllustration' (exact translation-key assertion); a wrong key would ship undetected without this test, exactly as the review comment warned."
+    },
+    {
+      "id": "team-banner-illustration-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "{!isAssignedToTeam && (",
+      "replace": "{isAssignedToTeam && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Audit row: illustration-image gating \u2014 was UNCOVERED. Closed by the assigned test (asserts no img) and the not-assigned test (asserts an img); dropping the negation shows the illustration to an assigned learner instead of an unassigned one."
+    },
+    {
+      "id": "team-activity-banner-role-status-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "<div className={styles.teamActivityBanner} data-automationid=\"team-activity-banner\">",
+      "replace": "<div\n              className={styles.teamActivityBanner}\n              role=\"status\"\n              data-automationid=\"team-activity-banner\"\n            >",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "almAI 2nd accessibility review (advisory): the team-activity banner had role=\"status\" even though its content never changes after mount (no polling/refetch exists), which is misleading to AT users. Closed by removing the role entirely; 'assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount' asserts the banner has no role attribute. Reintroducing role=\"status\" is caught by this test."
+    }
+  ]
+}

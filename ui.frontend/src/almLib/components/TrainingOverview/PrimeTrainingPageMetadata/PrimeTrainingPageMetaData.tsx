@@ -148,6 +148,8 @@ import { ALMTooltip } from '../../Common/ALMTooltip';
 import { PrimeTrainingPageExtraJobAid } from '../PrimeTrainingPageExtraDetailsJobAids';
 import { PrimeTrainingRelatedLoList } from '../PrimeTrainingRelatedLoList';
 import { PrimeLoLeaderBoard } from '../../ALMLpLeaderBoard';
+import { PrimeTeamPanel } from '../PrimeTeamPanel';
+import { hasTeamBasedActivity, isTeamSubmissionSwitchBlocked } from '../../../utils/instance';
 import styles from './PrimeTrainingPageMetadata.module.css';
 import React from 'react';
 import {
@@ -210,6 +212,53 @@ import {
 import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConstants';
 import { useSelector } from 'react-redux';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+
+// Renders the author name as a button (non-navigating click action) and only
+// surfaces a native tooltip (full name) when the name is actually clamped to two
+// lines by CSS (-webkit-line-clamp).
+const AuthorNameLink: React.FC<{
+  authorName: string;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}> = ({ authorName, onClick }) => {
+  // The clamp lives on the inner span (not the button): -webkit-line-clamp is
+  // unreliable when applied directly to a flex item, and the button is one.
+  const authorNameRef = useRef<HTMLSpanElement>(null);
+  const [isNameTruncated, setIsNameTruncated] = useState(false);
+
+  useEffect(() => {
+    const nameElement = authorNameRef.current;
+    if (!nameElement) {
+      return;
+    }
+    // When the name is clamped, its full content overflows the 2-line clientHeight.
+    const checkTruncation = () => {
+      setIsNameTruncated(nameElement.scrollHeight > nameElement.clientHeight + 1);
+    };
+    checkTruncation();
+    // ResizeObserver may be unavailable in non-DOM environments (e.g. unit tests).
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const resizeObserver = new ResizeObserver(checkTruncation);
+    resizeObserver.observe(nameElement);
+    return () => resizeObserver.disconnect();
+  }, [authorName]);
+
+  return (
+    <button
+      type="button"
+      className={styles.authorNames}
+      data-automationid={`author-name- ${authorName}`}
+      onClick={onClick}
+      aria-label={authorName}
+      title={isNameTruncated ? authorName : undefined}
+    >
+      <span ref={authorNameRef} className={styles.authorNameClamp}>
+        {authorName}
+      </span>
+    </button>
+  );
+};
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -1366,7 +1415,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (primaryEnrollment.state === WAITING) {
         updateEnrollmentConfirmationClickHandler();
       } else if (isInstanceSwitchEnabled) {
-        instanceSwitchConfirmationClickHandler();
+        if (isTeamSubmissionInstanceSwitchBlocked) {
+          almAlert(true, teamSubmissionInstanceSwitchBlockedMessage, AlertType.error);
+        } else {
+          instanceSwitchConfirmationClickHandler();
+        }
       } else if (isMultiEnrollmentEnabled) {
         multiEnrollmentConfirmationClickHandler();
       }
@@ -2329,6 +2382,40 @@ const PrimeTrainingPageMetaData: React.FC<{
             'This feature is currently not available on teams app, please login to ALM to access this feature.',
         })
       : '';
+
+  // Shared with PrimeCourseItemContainer's flex-LP picker via isTeamSubmissionSwitchBlocked.
+  // Also gates handleEnrollment's blocked-alert vs switch-confirmation choice below, so its
+  // semantics stay independent of which instance is currently being viewed.
+  const isTeamSubmissionInstanceSwitchBlocked =
+    hasMultipleInstances &&
+    isInstanceSwitchEnabled &&
+    isTeamSubmissionSwitchBlocked(primaryEnrollment?.loInstance);
+  // Banner-only: only relevant when viewing an instance other than the one already enrolled in.
+  const showTeamSubmissionBlockedBanner =
+    isTeamSubmissionInstanceSwitchBlocked && !isEnrolledInPrimaryInstance;
+  const submissionInstanceName =
+    getPreferredLocalizedMetadata(primaryEnrollment?.loInstance?.localizedMetadata, contentLocale)
+      ?.name ||
+    getPreferredLocalizedMetadata(training.localizedMetadata, contentLocale)?.name ||
+    // Neither the instance nor the training has a name for contentLocale — fall back to
+    // whatever locale the training's own metadata was authored in, rather than showing
+    // an empty "...in ''" in the message below.
+    training.localizedMetadata?.[0]?.name ||
+    '';
+  const teamSubmissionInstanceSwitchBlockedMessage = GetTranslationsReplaced(
+    'alm.overview.team.instanceSwitchBlocked',
+    { instanceName: submissionInstanceName },
+    true
+  );
+  const teamSubmissionInstanceSwitchBlockedText = showTeamSubmissionBlockedBanner ? (
+    <p
+      className={`${styles.teamInstanceSwitchBlockedText} ${styles.centerAlign}`}
+      data-automationid="team-instance-switch-blocked"
+    >
+      {teamSubmissionInstanceSwitchBlockedMessage}
+    </p>
+  ) : null;
+
   const showCoreContent =
     isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath);
   const getTranslatedStringsForCompletionCriteria = (
@@ -2639,19 +2726,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               alt={GetTranslation('author.avatar.text')}
             />
           )}
-          <a
-            className={styles.authorNames}
-            data-automationid={`author-name- ${authorName}`}
+          <AuthorNameLink
+            authorName={authorName}
             onClick={event => {
               event.preventDefault();
               navigateToAuthorPage(author);
             }}
-            href="#"
-            aria-label={authorName}
-            tabIndex={0}
-          >
-            {authorName}
-          </a>
+          />
         </div>
       </div>
     );
@@ -3008,6 +3089,21 @@ const PrimeTrainingPageMetaData: React.FC<{
       return;
     }
     return <PrimeLoLeaderBoard training={training} trainingInstanceId={trainingInstance} />;
+  };
+
+  const showTeamPanel = () => {
+    if (guest || !isEnrolled) {
+      return;
+    }
+    // The "Your team" card only belongs on the standalone course overview — an LP/certification
+    // course shows an inline banner per course instead (PrimeCourseItemContainer).
+    if (!isCourse) {
+      return;
+    }
+    if (!hasTeamBasedActivity(trainingInstance)) {
+      return;
+    }
+    return <PrimeTeamPanel team={trainingInstance?.team} />;
   };
   const showCartButton = [
     ADD_TO_CART_ACTION,
@@ -3502,7 +3598,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       {(isDesktop || isTablet) && showLoActionHTML()}
       {/* Enrollment information */}
       {!isCertification && !isMobile && (
-        <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
+        <div className={styles.actionContainer}>
+          {teamSubmissionInstanceSwitchBlockedText}
+          {showEnrollmentInfoText()}
+        </div>
       )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
@@ -3538,6 +3637,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </div>
       )}
+      {/* Show "Your team" panel for team-based courses */}
+      {showTeamPanel()}
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
@@ -3701,6 +3802,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 gap="size-75"
                 UNSAFE_className={styles.almEnrollPopupText}
               >
+                {teamSubmissionInstanceSwitchBlockedText}
                 {!isCertification && showEnrollmentInfoText()}
                 {showLoActionButton && waitListText}
                 {showLoActionButton && prerequisiteCompletionText}

@@ -464,6 +464,134 @@ describe('PrimeTrainingPageMetaData', () => {
     mockUseDeviceTypeContext.mockReturnValue({ isDesktop: true, isTablet: false, isMobile: false });
   });
 
+  describe('Metadata CSS customization', () => {
+    it('render_courseMetadata_exposesUniqueSelectorsOnWholeSections', async () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+      hooks.getEnrollment.mockReturnValue({ state: 'STARTED', dateEnrolled: '2024-01-01' });
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        enableECommerce: true,
+        contentLocales: [],
+        extensions: [],
+      });
+      require('@utils/native-extensibility').getExtension.mockReturnValue({
+        localizedMetadata: [{ label: 'My Extension' }],
+      });
+      mockIsExtensionAllowed.mockReturnValue(true);
+
+      const { container } = renderComponent({
+        training: makeTraining({
+          price: 10,
+          loResourceCompletionCount: 1,
+          whoShouldTake: ['Developers'],
+          authorNames: ['Metadata Author'],
+          supplementaryLOs: [{ id: 'job-aid-1' }],
+          supplementaryResources: [{ id: 'resource-1', name: 'Reference Guide' }],
+          products: [{ id: 'product-1', name: 'Photoshop', levels: [] }],
+          roles: undefined,
+        }),
+        trainingInstance: makeInstance({ completionDeadline: '2099-01-01' }),
+        skills: [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }],
+        badge: { badgeUrl: 'https://example.com/badge.png' },
+        alternateLanguages: Promise.resolve(['Spanish']),
+      });
+      expect(await screen.findByText('Spanish')).toBeInTheDocument();
+      expect(await screen.findByText('alm.purchase.details')).toBeInTheDocument();
+
+      const sections = [
+        ['purchase-details', 'alm.purchase.details'],
+        ['instance-configuration', 'Default Instance'],
+        ['alternate-languages', 'Spanish'],
+        ['completion-status', 'alm.minimum.module.required'],
+        ['who-should-attend', 'Developers'],
+        ['skills', 'React'],
+        ['deadlines', 'alm.overview.deadline'],
+        ['badges', 'alm.overview.badge'],
+        ['recommendations', 'Photoshop'],
+        ['native-extensions', 'My Extension'],
+        ['job-aids', 'alm.training.jobAid'],
+        ['resources', 'Reference Guide'],
+        ['authors', 'Metadata Author'],
+      ];
+      expect(
+        Array.from(container.querySelectorAll('[data-id]')).map(section =>
+          section.getAttribute('data-id')
+        )
+      ).toEqual(sections.map(([id]) => id));
+      sections.forEach(([id, text]) => {
+        const section = container.querySelector(`[data-id="${id}"]`);
+        expect(section).toHaveClass('paddingSeperator');
+        expect(section).toHaveTextContent(text);
+      });
+    });
+
+    it('render_autoInstance_exposesOneInstanceConfigurationSelector', () => {
+      const hooks = require('@utils/hooks');
+      const actualHooks = jest.requireActual('@utils/hooks');
+      const autoEnrollmentSpy = jest
+        .spyOn(hooks, 'isEnrolledInAutoInstance')
+        .mockImplementation(actualHooks.isEnrolledInAutoInstance);
+      const autoInstanceSpy = jest
+        .spyOn(hooks, 'isEnrolledInstanceAutoInstance')
+        .mockImplementation(actualHooks.isEnrolledInstanceAutoInstance);
+      try {
+        const { container } = renderComponent({
+          training: makeTraining({
+            enrollment: { enrollmentSource: 'AUTO_ENROLL', loInstance: { isAET: true } },
+            instances: [makeInstance(), makeInstance({ id: 'instance2' }), makeInstance({ id: 'instance3' })],
+          }),
+        });
+
+        expect(container.querySelectorAll('[data-id="instance-configuration"]')).toHaveLength(1);
+        expect(container.querySelector('[data-id="instance-configuration"]')).toHaveTextContent(
+          'alm.text.autoInstance'
+        );
+      } finally {
+        autoEnrollmentSpy.mockRestore();
+        autoInstanceSpy.mockRestore();
+      }
+    });
+
+    it('render_unavailableMetadata_doesNotExposeEmptySectionWrappers', async () => {
+      const { container } = renderComponent({
+        training: makeTraining({ products: undefined, roles: undefined }),
+      });
+      await act(async () => {
+        await defaultProps.alternateLanguages;
+      });
+
+      expect(container.querySelector('[data-id]')).toBeNull();
+    });
+
+    it.each([
+      ['skills', 'React', 'authors', 'Metadata Author'],
+      ['authors', 'Metadata Author', 'skills', 'React'],
+    ])('render_customCss_hidesOnlyTheTargetedMetadataSection_%s', (id, text, otherId, otherText) => {
+      const { container } = renderComponent({
+        training: makeTraining({ authorNames: ['Metadata Author'] }),
+        skills: [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }],
+      });
+      const section = container.querySelector(`[data-id="${id}"]`);
+      const otherSection = container.querySelector(`[data-id="${otherId}"]`);
+      expect(section).toBeVisible();
+      expect(otherSection).toBeVisible();
+
+      const stylesheet = document.createElement('style');
+      stylesheet.textContent = `[data-id="${id}"] { display: none; }`;
+      document.head.appendChild(stylesheet);
+      try {
+        expect(section).not.toBeVisible();
+        expect(screen.getByText(text, { exact: false })).not.toBeVisible();
+        expect(otherSection).toBeVisible();
+        expect(screen.getByText(otherText, { exact: false })).toBeVisible();
+      } finally {
+        stylesheet.remove();
+      }
+      expect(section).toBeVisible();
+    });
+  });
+
   describe('Skills Section', () => {
     it('skills_nonEmpty_skillsSectionShown', () => {
       const skills = [
@@ -471,6 +599,7 @@ describe('PrimeTrainingPageMetaData', () => {
       ];
       const { container } = renderComponent({ skills });
       expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="skills"]')).toHaveTextContent('React');
       expect(container.querySelector('[data-automationid="React"]')).toBeInTheDocument();
     });
 
@@ -486,6 +615,10 @@ describe('PrimeTrainingPageMetaData', () => {
         badge: { badgeUrl: 'https://example.com/badge.png' },
       });
       expect(container.querySelector('[data-automationid="badgeUrl"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="badges"] img')).toHaveAttribute(
+        'src',
+        'https://example.com/badge.png'
+      );
     });
 
     it('badge_noBadgeUrl_badgeSectionHidden', () => {
@@ -496,9 +629,17 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Certification Sections', () => {
     it('certification_showsCertificationTypeSections', () => {
-      renderComponent({ training: makeTraining({ loType: 'certification' }) });
+      const { container } = renderComponent({ training: makeTraining({ loType: 'certification' }) });
       expect(screen.getByText('alm.overview.certification.type')).toBeInTheDocument();
       expect(screen.getByText('alm.overview.certification.validity')).toBeInTheDocument();
+      expect(container.querySelectorAll('[data-id="certification-type"]')).toHaveLength(1);
+      expect(container.querySelector('[data-id="certification-type"]')).toHaveTextContent(
+        'alm.overview.certification.type'
+      );
+      expect(container.querySelectorAll('[data-id="certification-validity"]')).toHaveLength(1);
+      expect(container.querySelector('[data-id="certification-validity"]')).toHaveTextContent(
+        'alm.overview.certification.validity'
+      );
     });
 
     it('notCertification_certificationSectionsHidden', () => {
@@ -510,11 +651,12 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Author Section', () => {
     it('showAuthorInfo_true_withAuthors_authorsShown', () => {
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({ authorNames: ['John Doe'] }),
         showAuthorInfo: 'true',
       });
       expect(screen.getByText('John Doe')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="authors"]')).toHaveTextContent('John Doe');
     });
 
     it('showAuthorInfo_false_authorsSectionHidden', () => {
@@ -2593,10 +2735,13 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Who Should Attend', () => {
     it('whoShouldTake_nonEmpty_sectionShown', () => {
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({ whoShouldTake: ['Developers', 'Designers'] }),
       });
       expect(screen.getByText('Developers, Designers')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="who-should-attend"]')).toHaveTextContent(
+        'Developers, Designers'
+      );
     });
 
     it('whoShouldTake_absent_sectionHidden', () => {
@@ -3006,8 +3151,13 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Recommendations / job-aids / alternate-languages / native-extensions / instance-configuration sections', () => {
     describe('Job aids (showJobAidsForLO)', () => {
       it('course with supplementary LOs → shows the job-aids section', () => {
-        renderComponent({ training: makeTraining({ supplementaryLOs: [{ id: 'jobaid-1' }] }) });
+        const { container } = renderComponent({
+          training: makeTraining({ supplementaryLOs: [{ id: 'jobaid-1' }] }),
+        });
         expect(screen.getByText('alm.training.jobAid')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="job-aids"]')).toHaveTextContent(
+          'alm.training.jobAid'
+        );
       });
 
       it('learning program with a sub-LO that has its own supplementaryLOs → shows the job-aids section', () => {
@@ -3032,12 +3182,17 @@ describe('PrimeTrainingPageMetaData', () => {
 
     describe('Alternate languages (showAlternateLanguages)', () => {
       it('alternateLanguages resolves to a non-empty list → shows each language', async () => {
-        renderComponent({ alternateLanguages: Promise.resolve(['English', 'Spanish']) });
+        const { container } = renderComponent({
+          alternateLanguages: Promise.resolve(['English', 'Spanish']),
+        });
         await act(async () => {});
 
         expect(
           document.querySelector('[data-automationid="alternate-languages-available"]')
         ).toBeInTheDocument();
+        expect(container.querySelector('[data-id="alternate-languages"]')).toHaveTextContent(
+          'Spanish'
+        );
         expect(screen.getByText('English')).toBeInTheDocument();
         expect(screen.getByText('Spanish')).toBeInTheDocument();
       });
@@ -3058,10 +3213,13 @@ describe('PrimeTrainingPageMetaData', () => {
         nativeExt.getExtension.mockReturnValue({ localizedMetadata: [{ label: 'My Extension' }] });
         mockIsExtensionAllowed.mockReturnValue(true);
 
-        renderComponent();
+        const { container } = renderComponent();
         await act(async () => {});
 
         expect(screen.getByText('My Extension')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="native-extensions"]')).toHaveTextContent(
+          'My Extension'
+        );
       });
 
       it('no allowed overview extension (default) → hides the native-extensions section', async () => {
@@ -3078,11 +3236,14 @@ describe('PrimeTrainingPageMetaData', () => {
       it('multiple active instances (course) → shows the instance-configuration block with the instance name', () => {
         const hooks = require('@utils/hooks');
         hooks.hasSingleActiveInstance.mockReturnValue(false);
-        renderComponent({
+        const { container } = renderComponent({
           trainingInstance: makeInstance({ localizedMetadata: [{ name: 'Spring Cohort' }] }),
         });
 
         expect(document.querySelector('[data-automationid="instance-name"]')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="instance-configuration"]')).toHaveTextContent(
+          'Spring Cohort'
+        );
         expect(screen.getByText('Spring Cohort')).toBeInTheDocument();
       });
 
@@ -3245,13 +3406,16 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       it('products present with a level → shows the products card with name and level text', () => {
-        renderComponent({
+        const { container } = renderComponent({
           training: makeTraining({
             products: [{ id: 'p1', name: 'Photoshop', levels: ['INTERMEDIATE'] }],
             roles: undefined, // isolate from the default roles:[] (also truthy → would render its own header)
           }),
         });
         expect(screen.getByText('alm.lo.recommended.for')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="recommendations"]')).toHaveTextContent(
+          'Photoshop'
+        );
         // showLevels(products)=true here, so the header renders "alm.lo.products alm.level" —
         // match on the automationid attribute (set to just headerText) instead of full text.
         expect(document.querySelector('[data-automationid="alm.lo.products"]')).toBeInTheDocument();

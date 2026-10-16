@@ -10,13 +10,15 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeTrainingCardV2 from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
-import type { PrimeAccount, PrimeLearningObject, PrimeUser } from '@models/PrimeModels';
+import type { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance, PrimeUser } from '@models/PrimeModels';
 import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
+import messages from '@almLib/i18n/en_US.json';
 
 jest.mock('../../../almLib/hooks/catalog/useTrainingCard', () => ({
   useTrainingCard: jest.fn(),
@@ -32,6 +34,11 @@ jest.mock('../../../almLib/common/Alert/useConfirmationAlert', () => ({
 
 jest.mock('../../../almLib/common/Alert/useAlert', () => ({
   useAlert: jest.fn(),
+}));
+
+jest.mock('@common/APIService', () => ({
+  __esModule: true,
+  default: { getTrainingInstanceSummary: jest.fn() },
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
@@ -155,7 +162,10 @@ import {
   getAuthorName,
   checkIfRecoOrCPENEWDiscoveryStrip,
   getActionTextForDisabledLinks,
+  getActiveInstance,
 } from '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import APIServiceInstance from '@common/APIService';
+import SessionConflictDialog from '@components/SessionConflict/SessionConflictDialog';
 
 const mockUseTrainingCard = useTrainingCard as jest.Mock;
 const mockUseJobAids = useJobAids as jest.Mock;
@@ -674,6 +684,296 @@ describe('PrimeTrainingCardV2', () => {
       );
       const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
       expect(actionBtn?.textContent).toBe('lo.strip.view');
+    });
+  });
+
+  describe('quick enrollment preflight', () => {
+    const instance = {
+      id: 'course:123_1',
+      seatLimit: 10,
+      state: 'Active',
+    } as PrimeLearningObjectInstance;
+    const summary = { seatLimit: 4, enrollmentCount: 1, inReservedGroup: false };
+    const confirmation = jest.fn();
+    const alert = jest.fn();
+    const enroll = jest.fn();
+    const launch = jest.fn();
+    const fetchSummary = APIServiceInstance.getTrainingInstanceSummary as jest.Mock;
+
+    const showCard = (instanceOverrides = {}) => {
+      const activeInstance = { ...instance, ...instanceOverrides };
+      (getActiveInstance as jest.Mock).mockReturnValue(activeInstance);
+      return render(
+        <IntlProvider locale="en" messages={messages}>
+          <PrimeTrainingCardV2
+            {...defaultProps}
+            training={{ ...mockTraining, instances: [activeInstance] }}
+            handleLoEnrollment={enroll}
+            handlePlayerLaunch={launch}
+          />
+        </IntlProvider>
+      );
+    };
+    const click = async (action = 'enroll') => {
+      userEvent.click(
+        document.querySelector(`[data-automationid="Test Course-${action}"]`) as HTMLElement
+      );
+      await waitFor(() => expect(confirmation).toHaveBeenCalled());
+    };
+    const confirm = async () => {
+      await act(async () => {
+        await confirmation.mock.calls[0][4]();
+      });
+    };
+
+    beforeEach(() => {
+      mockUseConfirmationAlert.mockReturnValue([confirmation]);
+      mockUseAlert.mockReturnValue([alert]);
+      fetchSummary.mockResolvedValue({ loInstanceSummary: summary });
+      enroll.mockResolvedValue({ state: 'ENROLLED' });
+      (SessionConflictDialog as jest.Mock).mockImplementation(props =>
+        props.confirmationDialog(
+          'text.warning',
+          props.enrollmentInfo,
+          'Enroll',
+          'Cancel',
+          props.handleEnrollment,
+          props.handleCancel
+        )
+      );
+    });
+
+    it('fetches only on click and confirms personalized seats before enrolling', async () => {
+      showCard();
+      expect(fetchSummary).not.toHaveBeenCalled();
+      await click();
+      expect(fetchSummary).toHaveBeenCalledWith('course:123', instance.id);
+      expect(enroll).not.toHaveBeenCalled();
+      const { getByText } = render(confirmation.mock.calls[0][1]);
+      expect(getByText('Seats available to you : 3')).toBeTruthy();
+      await confirm();
+      expect(enroll).toHaveBeenCalledWith('course:123', instance.id);
+      expect(launch).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith(true, 'You have successfully enrolled in Test Course.', 'success');
+    });
+
+    it('cancels without enrolling and allows another attempt', async () => {
+      showCard();
+      await click();
+      act(() => confirmation.mock.calls[0][5]());
+      confirmation.mockClear();
+      await click();
+      expect(fetchSummary).toHaveBeenCalledTimes(2);
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('blocks a nonmember until the open-for-all date', async () => {
+      showCard({
+        enrollmentOpenDateForAll: '2099-10-17T00:00:00Z',
+        enrollmentOpenDateForGroups: '2000-10-17T00:00:00Z',
+      });
+      await click();
+      expect(confirmation.mock.calls[0][1]).toContain('Enrollment opens on');
+      expect(confirmation.mock.calls[0][1]).toContain('2099');
+      expect(confirmation.mock.calls[0][4]).toBeUndefined();
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('uses the reserved-group opening date for a member', async () => {
+      fetchSummary.mockResolvedValue({
+        loInstanceSummary: { ...summary, inReservedGroup: true },
+      });
+      showCard({
+        enrollmentOpenDateForAll: '2099-10-17T00:00:00Z',
+        enrollmentOpenDateForGroups: '2000-10-17T00:00:00Z',
+      });
+      await click();
+      await confirm();
+      expect(enroll).toHaveBeenCalled();
+    });
+
+    it('explains the reserved-group date when the group window is closed', async () => {
+      fetchSummary.mockResolvedValue({
+        loInstanceSummary: { ...summary, inReservedGroup: true },
+      });
+      showCard({ enrollmentOpenDateForGroups: '2099-10-17T00:00:00Z' });
+      await click();
+      expect(confirmation.mock.calls[0][1]).toContain("Your group's enrollment opens on");
+      expect(confirmation.mock.calls[0][1]).toContain('2099');
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('confirms waitlisting even for a zero-capacity personalized pool and never launches', async () => {
+      fetchSummary.mockResolvedValue({
+        loInstanceSummary: { ...summary, seatLimit: 0, enrollmentCount: 0 },
+      });
+      enroll.mockResolvedValue({ enrollment: { state: 'WAITING' } });
+      showCard();
+      await click('view');
+      const { getByText } = render(confirmation.mock.calls[0][1]);
+      expect(getByText('alm.overview.to.be.waitlisted')).toBeTruthy();
+      await confirm();
+      expect(enroll).toHaveBeenCalled();
+      expect(launch).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith(true, 'You have been placed on the waitlist for Test Course.', 'success');
+    });
+
+    it('confirms no seat limit without treating absent capacity as a full pool', async () => {
+      fetchSummary.mockResolvedValue({ loInstanceSummary: { enrollmentCount: 0 } });
+      showCard({ seatLimit: undefined });
+      await click();
+      const { getByText } = render(confirmation.mock.calls[0][1]);
+      expect(getByText('alm.overview.no.seat.limit')).toBeTruthy();
+      await confirm();
+      expect(enroll).toHaveBeenCalled();
+    });
+
+    it.each([undefined, { loInstanceSummary: undefined }, { loInstanceSummary: {} }])(
+      'blocks missing or incomplete summary data and permits retry',
+      async response => {
+        fetchSummary.mockResolvedValue(response);
+        showCard();
+        userEvent.click(document.querySelector('#enroll') as HTMLElement);
+        await waitFor(() => expect(alert).toHaveBeenCalled());
+        expect(enroll).not.toHaveBeenCalled();
+        expect(confirmation).not.toHaveBeenCalled();
+        expect(document.querySelector('#enroll')).toBeTruthy();
+      }
+    );
+
+    it('reports summary API failure without enrolling', async () => {
+      fetchSummary.mockRejectedValue(new Error('unavailable'));
+      showCard();
+      userEvent.click(document.querySelector('#enroll') as HTMLElement);
+      await waitFor(() => expect(alert).toHaveBeenCalled());
+      expect(enroll).not.toHaveBeenCalled();
+      expect(launch).not.toHaveBeenCalled();
+    });
+
+    it('launches Start only after confirmation and successful enrollment', async () => {
+      let complete!: (value: object) => void;
+      enroll.mockReturnValue(new Promise(resolve => { complete = resolve; }));
+      showCard();
+      await click('view');
+      expect(launch).not.toHaveBeenCalled();
+      let pending!: Promise<void>;
+      act(() => { pending = confirmation.mock.calls[0][4](); });
+      await waitFor(() => expect(enroll).toHaveBeenCalled());
+      expect(launch).not.toHaveBeenCalled();
+      await act(async () => {
+        complete({ enrollment: { state: 'ENROLLED' } });
+        await pending;
+      });
+      expect(launch).toHaveBeenCalledTimes(1);
+      expect(launch).toHaveBeenCalledWith(expect.objectContaining({
+        enrollment: expect.objectContaining({ state: 'ENROLLED' }),
+      }));
+    });
+
+    it.each(['WAITING', 'PENDING_APPROVAL'])('does not launch after a %s result', async state => {
+      enroll.mockResolvedValue({ state });
+      showCard();
+      await click('view');
+      await confirm();
+      expect(launch).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith(
+        true,
+        state === 'WAITING'
+          ? 'You have been placed on the waitlist for Test Course.'
+          : 'Your enrollment in Test Course is pending approval.',
+        'success'
+      );
+    });
+
+    it('reports backend enrollment rejection and does not launch', async () => {
+      enroll.mockRejectedValue(new Error('Enrollment is not open'));
+      showCard();
+      await click('view');
+      await confirm();
+      expect(alert).toHaveBeenCalled();
+      expect(launch).not.toHaveBeenCalled();
+      expect(alert).not.toHaveBeenCalledWith(true, expect.any(String), 'success');
+    });
+
+    it('preserves the selected instance through conflict confirmation', async () => {
+      mockGetConflictingSessions.mockResolvedValue([{}]);
+      showCard();
+      await click('view');
+      const conflictProps = (SessionConflictDialog as jest.Mock).mock.calls[0][0];
+      expect(enroll).not.toHaveBeenCalled();
+      expect(launch).not.toHaveBeenCalled();
+      expect(confirmation).toHaveBeenCalledTimes(1);
+      expect(render(conflictProps.enrollmentInfo).getByText('Seats available to you : 3')).toBeTruthy();
+      await confirm();
+      expect(enroll).toHaveBeenCalledWith('course:123', instance.id);
+      expect(launch).toHaveBeenCalledTimes(1);
+      expect(confirmation).toHaveBeenCalledTimes(1);
+    });
+
+    it('releases the in-flight guard after cancelling a conflict dialog', async () => {
+      mockGetConflictingSessions.mockResolvedValue([{}]);
+      showCard();
+      await click();
+      const conflictProps = (SessionConflictDialog as jest.Mock).mock.calls[0][0];
+      act(() => conflictProps.handleCancel());
+      confirmation.mockClear();
+      await click();
+      expect(fetchSummary).toHaveBeenCalledTimes(2);
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('shows waitlist information in the same conflict confirmation', async () => {
+      mockGetConflictingSessions.mockResolvedValue([{}]);
+      fetchSummary.mockResolvedValue({
+        loInstanceSummary: { ...summary, seatLimit: 0, enrollmentCount: 0 },
+      });
+      enroll.mockResolvedValue({ state: 'WAITING' });
+      showCard();
+      await click('view');
+      expect(confirmation).toHaveBeenCalledTimes(1);
+      expect(render(confirmation.mock.calls[0][1]).getByText('alm.overview.to.be.waitlisted')).toBeTruthy();
+      await confirm();
+      expect(enroll).toHaveBeenCalledTimes(1);
+      expect(launch).not.toHaveBeenCalled();
+      expect(confirmation).toHaveBeenCalledTimes(1);
+    });
+
+    it('blocks enrollment when the conflict check fails', async () => {
+      mockGetConflictingSessions.mockRejectedValue(new Error('unavailable'));
+      showCard();
+      userEvent.click(document.querySelector('#enroll') as HTMLElement);
+      await waitFor(() => expect(alert).toHaveBeenCalled());
+      expect(confirmation).not.toHaveBeenCalled();
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('uses overall counts for courses without reservation membership data', async () => {
+      fetchSummary.mockResolvedValue({
+        loInstanceSummary: { seatLimit: 10, enrollmentCount: 8 },
+      });
+      showCard();
+      await click();
+      const { getByText } = render(confirmation.mock.calls[0][1]);
+      expect(getByText('Seats Available : 2')).toBeTruthy();
+    });
+
+    it('does not repeat enrollment when instance-level enrollment is already present', async () => {
+      showCard({ enrollment: { state: 'ENROLLED' } });
+      userEvent.click(document.querySelector('#enroll') as HTMLElement);
+      expect(fetchSummary).not.toHaveBeenCalled();
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('prevents duplicate clicks and repeated confirmation from enrolling twice', async () => {
+      showCard();
+      const button = document.querySelector('#enroll') as HTMLElement;
+      userEvent.click(button);
+      userEvent.click(button);
+      await waitFor(() => expect(confirmation).toHaveBeenCalled());
+      await confirm();
+      await confirm();
+      expect(fetchSummary).toHaveBeenCalledTimes(1);
+      expect(enroll).toHaveBeenCalledTimes(1);
     });
   });
 

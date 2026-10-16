@@ -4,6 +4,10 @@ Each entry: what breaks, why the fix must not be reverted, file + approximate li
 
 ---
 
+## Quick enrollment must resolve the learner's instance summary
+
+`PrimeTrainingCardV2.tsx`: course quick Enroll and unenrolled Start fetch the instance summary on click, not while rendering cards. Catalog payloads do not expose a reliable course reservation flag; missing group dates do not mean reservations are disabled. Use the summary's `inReservedGroup` with `getEnrollmentWindowState`, and its personalized counts for the confirmation. Fetch conflicts before showing the confirmation; pass seat/waitlist content as `enrollmentInfo` to the conflict dialog so learners confirm only once. A failed/missing summary blocks enrollment with a retryable error. Cancellation, waitlisting, pending approval, and enrollment failure must never launch the player. Keep the selected instance in the session-conflict callback and release the in-flight guard on cancellation. Show a nonblocking result toast using the actual enrollment state, not the predicted seat availability.
+
 ## 1. `getALMConfig is not a function` in tests
 
 **`src/almLib/utils/global.ts` ~line 1**

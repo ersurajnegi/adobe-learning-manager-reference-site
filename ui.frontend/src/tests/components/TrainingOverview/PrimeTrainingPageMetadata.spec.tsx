@@ -216,6 +216,7 @@ jest.mock('@utils/lo-utils', () => ({
 }));
 
 jest.mock('@utils/instance', () => ({
+  ...jest.requireActual('@utils/instance'),
   checkIfEnrollmentDeadlineNotPassed: () => true,
   checkIfUnenrollmentDeadlinePassed: () => false,
 }));
@@ -514,17 +515,19 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(screen.queryByText(OPENS_ON)).toBeNull();
     });
 
-    it('inReservedGroup_noGroupDate_fallsBackToOpenForAll_stillReservedGroupLabel', () => {
-      // Group learner with no group-specific date falls back to the open-for-all
-      // date, but the label still reflects reserved-group membership.
-      renderComponent({
+    it('inReservedGroup_noGroupDate_fallsBackToOpenForAll_windowNotOpen', () => {
+      // server-core EnrollmentWindowPolicy: without an open-for-groups date, reserved-group
+      // members are gated on open-for-all like everyone else.
+      const { container } = renderComponent({
         trainingInstance: makeInstance({
           enrollmentOpenDateForGroups: undefined,
           enrollmentOpenDateForAll: FUTURE_DATE,
         }),
         instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
       });
-      expect(screen.getByText(OPENS_ON_GROUP)).toBeInTheDocument();
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(enrollButton(container)).toBeDisabled();
     });
 
     it('inReservedGroup_groupOpensEarlier_windowOpen_noMessage_enrollEnabled', () => {
@@ -572,6 +575,27 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary: { enrollmentCount: 2, seatLimit: 10 },
       });
       expect(container.querySelector('[data-automationid="seats-available"]')).toBeInTheDocument();
+    });
+
+    it('groupEnrollment_zeroPersonalSeats_showsNoSeatsInsteadOfZero', () => {
+      // Pool-reconciled seatLimit of 0 (all seats reserved for other groups) must render the
+      // "no seats" message, not a bare "0".
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10 }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: false },
+      });
+      expect(container.querySelector('[data-automationid="seats-unavailable"]')).toBeInTheDocument();
+      expect(screen.queryByText('0')).toBeNull();
+    });
+
+    it('groupEnrollment_seatsAvailable_usesPersonalSeatLabel', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10 }),
+        instanceSummary: { enrollmentCount: 1, seatLimit: 4, inReservedGroup: true },
+      });
+      expect(container.querySelector('[data-automationid="seats-available"]')?.textContent).toBe(
+        'alm.overview.seatsAvailable.personal'
+      );
     });
 
     it('instanceRetired_windowMessageHidden', () => {

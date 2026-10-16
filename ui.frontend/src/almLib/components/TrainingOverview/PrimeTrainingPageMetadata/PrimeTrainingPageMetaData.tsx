@@ -153,6 +153,8 @@ import React from 'react';
 import {
   checkIfEnrollmentDeadlineNotPassed,
   checkIfUnenrollmentDeadlinePassed,
+  getEnrollmentWindowErrorMessage,
+  getEnrollmentWindowState,
 } from '../../../utils/instance';
 import {
   InvocationType,
@@ -618,15 +620,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
-  // Reserved-group learners open earlier - fall back to the general open-for-all date when
-  // no group-specific date is set (or the learner isn't in a reserved group).
-  const inReservedGroup = instanceSummary?.inReservedGroup;
-  const effectiveOpenDate = inReservedGroup
-    ? (enrollmentOpenDateForGroups ?? enrollmentOpenDateForAll)
-    : enrollmentOpenDateForAll;
-  const hasEnrollmentWindowNotOpen = effectiveOpenDate
-    ? new Date(effectiveOpenDate) > new Date()
-    : false;
+  const {
+    isOpen: isEnrollmentWindowOpen,
+    opensOn: effectiveOpenDate,
+    isGroupOpenDate,
+  } = getEnrollmentWindowState(
+    { enrollmentOpenDateForAll, enrollmentOpenDateForGroups },
+    instanceSummary
+  );
+  const hasEnrollmentWindowNotOpen = !isEnrollmentWindowOpen;
+  // inReservedGroup is only returned when the course has group enrollment on - counts are then
+  // personalised to the learner's eligible pools
+  const isGroupEnrollmentActive = instanceSummary?.inReservedGroup !== undefined;
 
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
   const hasCompletedPrimaryEnrollment =
@@ -634,16 +639,21 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isSwitchToOtherInstanceDisabled =
     training.instanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
 
+  // Enrolled in a different instance and neither multi-enrollment nor instance switch is allowed
+  const isEnrolledInOtherInstanceOnly = Boolean(
+    !isInstanceSwitchEnabled &&
+    !isMultiEnrollmentEnabled &&
+    primaryEnrollment &&
+    primaryEnrollment.loInstance &&
+    !isEnrolledInPrimaryInstance &&
+    !isPrimaryEnrollmentWaitlisted
+  );
+
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
     hasEnrollmentWindowNotOpen ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
-    (!isInstanceSwitchEnabled &&
-      !isMultiEnrollmentEnabled &&
-      primaryEnrollment &&
-      primaryEnrollment.loInstance &&
-      !isEnrolledInPrimaryInstance &&
-      !isPrimaryEnrollmentWaitlisted) ||
+    isEnrolledInOtherInstanceOnly ||
     isPendingApproval ||
     isSwitchToOtherInstanceDisabled;
   const purchasedDate = enrollment?.dateEnrolled || '';
@@ -682,13 +692,18 @@ const PrimeTrainingPageMetaData: React.FC<{
         <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
           {formatMessage(
             {
-              id: `alm.overview.seatsAvailable`,
+              id: isGroupEnrollmentActive
+                ? `alm.overview.seatsAvailable.personal`
+                : `alm.overview.seatsAvailable`,
             },
             { x: seatsAvailable }
           )}
         </p>
       ) : (
-        seatLimit &&
+        // Personal (pool-reconciled) seatLimit can legitimately be 0, e.g. all seats are reserved
+        // for groups the learner is not part of - must not short-circuit-render the number 0
+        seatLimit !== undefined &&
+        seatLimit !== null &&
         seatsAvailable <= 0 && (
           <>
             <p
@@ -717,7 +732,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     enrollment && enrollment.state === WAITING ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="waitlist-position">
         {formatMessage({
-          id: `alm.overview.waitlist.position`,
+          id: isGroupEnrollmentActive
+            ? `alm.overview.waitlist.position.enrollmentOrder`
+            : `alm.overview.waitlist.position`,
         })}
         {waitlistPosition}
       </p>
@@ -916,7 +933,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       }
 
-      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+      almAlert(
+        true,
+        getEnrollmentWindowErrorMessage(error.message) || GetTranslation('alm.enrollment.error'),
+        AlertType.error
+      );
     }
   };
 
@@ -1090,7 +1111,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           });
         }
       } catch (error: any) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(
+          true,
+          getEnrollmentWindowErrorMessage(error?.message) || GetTranslation('alm.enrollment.error'),
+          AlertType.error
+        );
       }
       return;
     }
@@ -1874,7 +1899,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <p className={`${styles.errorText} ${styles.centerAlign}`}>
         {formatMessage(
           {
-            id: inReservedGroup
+            id: isGroupOpenDate
               ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
               : 'alm.training.overview.enrollmentOpensOn',
           },
@@ -3030,17 +3055,18 @@ const PrimeTrainingPageMetaData: React.FC<{
             {actionText}
           </button>
         )}
-        {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
-          <button
-            className={`almButton primary ${styles.commonButton}`}
-            onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
-            disabled={isEnrollButtonDisabled || false}
-            data-automationid={actionText}
-            id={actionButtonId}
-          >
-            {actionText}
-          </button>
-        )}
+        {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) &&
+          !isEnrolledInOtherInstanceOnly && (
+            <button
+              className={`almButton primary ${styles.commonButton}`}
+              onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
+              disabled={isEnrollButtonDisabled || false}
+              data-automationid={actionText}
+              id={actionButtonId}
+            >
+              {actionText}
+            </button>
+          )}
         {showLoActionButton && (
           <>
             <button

@@ -49,6 +49,7 @@ jest.mock('@utils/translationService', () => ({
   getPreferredLocalizedMetadata: () => ({ name: 'Instance Name' }),
 }));
 jest.mock('@utils/instance', () => ({
+  getEnrollmentWindowState: jest.requireActual('@utils/instance').getEnrollmentWindowState,
   filterInstanceList: (list: any[]) => list,
   getLanguageDropdownObject: () => ({ all: 'All' }),
   getLoInstanceLocales: () => new Set([undefined]),

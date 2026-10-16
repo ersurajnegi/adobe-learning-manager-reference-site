@@ -25,7 +25,9 @@ import {
   PrimeAccount,
   PrimeExtension,
   PrimeLearningObjectResource,
+  PrimeLoInstanceSummary,
 } from '../../../models/PrimeModels';
+import { modifyTime } from '../../../utils/dateTime';
 import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   containsElement,
@@ -46,6 +48,7 @@ import { SORT_ORDER_SVG } from '../../../utils/icons/SortOrderSvg';
 import {
   filterInstanceList,
   getLanguageDropdownObject,
+  getEnrollmentWindowState,
   getLoInstanceLocales,
   getResourceBasedOnLocale,
 } from '../../../utils/instance';
@@ -222,6 +225,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
       Promise.all(
         activeInstances.map(async instance => {
           let item: any = {};
+          let instanceSummary: PrimeLoInstanceSummary | void;
           item.id = instance.id;
           item.name = getPreferredLocalizedMetadata(
             instance.localizedMetadata,
@@ -244,13 +248,31 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
 
             for (const loResource of instance.loResources) {
               if (isClassroomOrVC(loResource)) {
-                const instanceSummary = await getSummary(instance);
+                instanceSummary = await getSummary(instance);
                 const enrollmentCount = instanceSummary?.enrollmentCount;
                 item.seatLimit = instanceSummary?.seatLimit;
                 item.seatsAvailable =
                   item.seatLimit !== undefined ? item.seatLimit - (enrollmentCount || 0) : -1;
+                item.isPersonalSeatCount = instanceSummary?.inReservedGroup !== undefined;
                 break;
               }
+            }
+          }
+          if (!item.enrollment && !getEnrollmentWindowState(instance).isOpen) {
+            // Open-for-all is still in the future; reserved-group membership may open it earlier
+            if (!instanceSummary && instance.enrollmentOpenDateForGroups) {
+              instanceSummary = await getSummary(instance);
+            }
+            const windowState = getEnrollmentWindowState(instance, instanceSummary || undefined);
+            if (!windowState.isOpen) {
+              item.enrollmentOpensOnText = formatMessage(
+                {
+                  id: windowState.isGroupOpenDate
+                    ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
+                    : 'alm.training.overview.enrollmentOpensOn',
+                },
+                { x: modifyTime(windowState.opensOn!, locale) }
+              );
             }
           }
           return item;
@@ -684,6 +706,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                                 showStartDateAndInstructor ? item.instructorsName : null
                               }
                               seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                              isPersonalSeatCount={item.isPersonalSeatCount}
+                              enrollmentOpensOnText={item.enrollmentOpensOnText}
                               seatsAvailable={
                                 showStartDateAndInstructor ? item.seatsAvailable : null
                               }
@@ -725,6 +749,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                             extension={loInstanceExtension}
                             instanceLanguage={languageDropdownObject[item.locale]}
                             seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                            isPersonalSeatCount={item.isPersonalSeatCount}
+                            enrollmentOpensOnText={item.enrollmentOpensOnText}
                             seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
                             hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
                             waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
@@ -766,6 +792,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                         location={showStartDateAndInstructor ? item.location : null}
                         instructorsName={showStartDateAndInstructor ? item.instructorsName : null}
                         seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                        isPersonalSeatCount={item.isPersonalSeatCount}
+                        enrollmentOpensOnText={item.enrollmentOpensOnText}
                         seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
                         hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
                         waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
@@ -797,6 +825,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                           extension={loInstanceExtension}
                           instanceLanguage={languageDropdownObject[item.locale]}
                           seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                          isPersonalSeatCount={item.isPersonalSeatCount}
+                          enrollmentOpensOnText={item.enrollmentOpensOnText}
                           seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
                           hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
                           waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}

@@ -187,22 +187,38 @@ const getEnrollment = (
   training: PrimeLearningObject,
   trainingInstance: PrimeLearningObjectInstance
 ) => {
-  return training.loType === COURSE && trainingInstance
-    ? trainingInstance.enrollment
-    : training.enrollment;
+  if (training.loType !== COURSE || !trainingInstance) {
+    return training.enrollment;
+  }
+  // instance.enrollment may be absent (e.g. enrolled instance not returned in instances.enrollment);
+  // fall back to the primary enrollment when it belongs to this instance
+  const primaryEnrollment = training.enrollment;
+  if (
+    !trainingInstance.enrollment &&
+    trainingInstance.id &&
+    primaryEnrollment?.loInstance?.id === trainingInstance.id
+  ) {
+    return primaryEnrollment;
+  }
+  return trainingInstance.enrollment;
 };
 
 const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = '') => {
-  // If there is only one active instance, navigate to that instance only
+  const primaryEnrollment = training.enrollment;
+  const isValidEnrollment = checkIfEntityIsValid(primaryEnrollment);
+  const enrolledInstanceId = isValidEnrollment ? primaryEnrollment?.loInstance?.id : undefined;
+
+  // If there is only one active instance, navigate to that instance only,
+  // unless that would hide the instance the learner is enrolled in
   const activeInstances = getActiveInstances(training);
-  if (activeInstances.length === 1) {
+  if (
+    activeInstances?.length === 1 &&
+    (!enrolledInstanceId || (instanceId && instanceId !== enrolledInstanceId))
+  ) {
     return activeInstances[0];
   }
 
-  const primaryEnrollment = training.enrollment;
-
   let instances = training.instances;
-  const isValidEnrollment = checkIfEntityIsValid(primaryEnrollment);
   if (primaryEnrollment && isValidEnrollment) {
     instances = [...instances, primaryEnrollment.loInstance];
   }

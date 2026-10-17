@@ -9,7 +9,24 @@ AEM-integrated React LMS frontend for Adobe Learning Manager. **NOT a SPA** — 
 ### Portal Mounting
 App.tsx mounts React trees into AEM DOM elements. If the AEM template omits a target element, the portal silently fails to mount — no error thrown. Always verify the AEM template when a portal-based component doesn't render.
 
+### Local AEM Deployment
+When deploying core/UI apps without the full package to preserve authored pages,
+also install `ui.config`: it supplies the `alm-components-configuration` service-user
+mapping. Without it, config reads fail with `Cannot derive user name`, followed by
+authentication errors. The full `ui.content` package replaces `/content/learning`.
+Keep `ui.apps` filters scoped to its owned subtrees, not `/apps/learning`:
+`/apps/learning/osgiconfig` belongs to `ui.config`. A broad parent filter removes
+the mapping on reinstall and renders empty `cp-config`, triggering malformed login
+redirects. Application packages cannot use filter include/exclude rules.
+
 ### Pluggable API Adapter
+
+Anonymous `/categories` requests rely on backend-enforced public-catalog
+eligibility without a frontend opt-in flag. In anonymous `aem-es` catalog widgets,
+selected IDs are already sliced by the hook: request
+page zero for each slice, skip successful empty slices while IDs remain, and
+propagate failures rather than skipping failed slices. Keep this behavior gated
+to anonymous catalog sources; authoring and other sources are unchanged.
 `APIService` (`src/almLib/common/APIService.ts`) selects the active backend at init time via `getALMConfig().usageType`:
 - `"default"` → `ALMCustomHooks` (Prime REST + JSON:API)
 - `"commerce"` → `CommerceCustomHooks` (GraphQL)
@@ -25,6 +42,19 @@ App.tsx mounts React trees into AEM DOM elements. If the AEM template omits a ta
 
 ### Navigation
 Cross-feature navigation uses `getALMObject().navigate*()`. React Router (`<Link>`, `useNavigate`) is for in-feature navigation only. `BrowserRouter` is never added — AEM controls page-level navigation.
+
+### Anonymous Overview
+Use the host's learner login callback, not `ALMConfig.guest`, for anonymous
+overview decisions across all integrations. Anonymous playback requires both
+account `nlContentConsumption` and module `publicallyConsumable`; legacy
+`previewEnabled` is not an anonymous permission. Only anonymous non-author
+ES/commerce startup awaits public account settings; `aem-sites` must not depend
+on a guest CDN URL. Failures keep browsing/login available, clear anonymous
+permissions, and show a localized retry alert. AEM supplies module navigation
+through `site-base.js`.
+Preserve parent/child instance context in AEM overview suffixes.
+The local native app's `src/almLib` points to its own nested component checkout;
+changes in a sibling checkout do not automatically reach that app.
 
 ## State Ownership Rules
 

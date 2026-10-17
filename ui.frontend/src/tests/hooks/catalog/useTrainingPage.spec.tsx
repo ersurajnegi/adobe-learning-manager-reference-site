@@ -478,6 +478,10 @@ describe('useTrainingPage', () => {
   });
 
   describe('guest module-route auto-launch', () => {
+    beforeEach(() => {
+      almObject.isPrimeUserLoggedIn.mockReturnValue(false);
+    });
+
     const loResource = { id: 'resource:1_2_2001_0', publicallyConsumable: true } as any;
 
     function mockMainResponse(extraLoResource: any = loResource, subLOs: any[] = []) {
@@ -501,10 +505,9 @@ describe('useTrainingPage', () => {
       return response;
     }
 
-    it('auto-launches the player when guest mode and the module is previewable', async () => {
+    it('auto-launches for an anonymous visitor without a guest flag', async () => {
       mockGetALMConfig.mockReturnValue({
         primeApiURL: 'https://test.api.com/primeapi/v2',
-        guest: true,
         nlPublicContentConfig: { nlContentConsumption: true },
       } as any);
       mockMainResponse();
@@ -528,10 +531,11 @@ describe('useTrainingPage', () => {
       unmount();
     });
 
-    it('does not auto-launch when not in guest mode', async () => {
+    it('does not auto-launch for a logged-in visitor even with a stale guest flag', async () => {
+      almObject.isPrimeUserLoggedIn.mockReturnValue(true);
       mockGetALMConfig.mockReturnValue({
         primeApiURL: 'https://test.api.com/primeapi/v2',
-        guest: false,
+        guest: true,
         nlPublicContentConfig: { nlContentConsumption: true },
       } as any);
       mockMainResponse();

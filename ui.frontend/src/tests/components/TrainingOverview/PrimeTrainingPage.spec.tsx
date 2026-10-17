@@ -368,6 +368,7 @@ describe('PrimeTrainingPage', () => {
 
     // Restore @utils/global
     const global = require('@utils/global');
+    global.getPathParams.mockReturnValue({});
     global.getALMConfig.mockReturnValue({
       trainingOverviewPath: '/training-overview',
       instancePath: '/instance',
@@ -399,6 +400,28 @@ describe('PrimeTrainingPage', () => {
   });
 
   describe('Loading State', () => {
+    it('passes AEM module suffix parameters to the shared training hook', () => {
+      require('@utils/global').getPathParams.mockReturnValue({
+        moduleId: '99',
+        childCourseId: '123',
+        childCourseInstanceId: 'course:123_456',
+      });
+      renderComponent();
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      expect(useTrainingPage.mock.calls.slice(-1)[0].slice(4, 7)).toEqual([
+        '99',
+        '123',
+        'course:123_456',
+      ]);
+    });
+
+    it('prefers native router props over AEM module suffix parameters', () => {
+      require('@utils/global').getPathParams.mockReturnValue({ moduleId: '99' });
+      renderComponent({ moduleId: '100', childCourseId: '456' });
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      expect(useTrainingPage.mock.calls.slice(-1)[0].slice(4, 6)).toEqual(['100', '456']);
+    });
+
     it('isLoading_true_loaderShownContentHidden', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       useTrainingPage.mockReturnValue(createMockHookReturn({ isLoading: true }));

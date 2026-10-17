@@ -75,6 +75,7 @@ const mockIsLoadedInsideApp = appUtils.isLoadedInsideApp as jest.MockedFunction<
 
 function setupDefaultMocks() {
   mockGetALMConfig.mockReturnValue({
+    accountId: '70496',
     almBaseURL: 'https://learningmanager.adobe.com',
     primeApiURL: 'https://learningmanager.adobe.com/primeapi/v2',
     pageLocale: 'en-US',
@@ -279,18 +280,37 @@ describe('GetPlayerURl', () => {
       expect(url).toContain('instance_id=instance:789');
     });
 
-    it('GetPlayerURl_anonymousMode_missingAccountData_defaultsAccountIdToEmpty', () => {
+    it('GetPlayerURl_anonymousMode_usesConfiguredAEMAccountId', () => {
       mockGetALMConfig.mockReturnValue({
         almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountId: '70496',
         pageLocale: '',
         csrfToken: '',
       } as any);
 
       const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
-      expect(url).toContain('account_id=&');
+      expect(url).toContain('account_id=70496&');
     });
 
-    it('GetPlayerURl_anonymousMode_malformedAccountData_doesNotThrowAndDefaultsAccountIdToEmpty', () => {
+    it('GetPlayerURl_anonymousMode_usesJsonApiAccountId', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+        accountData: JSON.stringify({ data: { id: '70496' } }),
+      } as any);
+      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
+      expect(url).toContain('account_id=70496&');
+    });
+
+    it('GetPlayerURl_anonymousMode_missingAccountId_throws', () => {
+      mockGetALMConfig.mockReturnValue({
+        almBaseURL: 'https://learningmanagerstage1.adobe.com',
+      } as any);
+      expect(() => GetPlayerURl('course:123', '', '', false, '', '', false, true)).toThrow(
+        'An account ID is required for anonymous playback'
+      );
+    });
+
+    it('GetPlayerURl_anonymousMode_malformedAccountData_throws', () => {
       mockGetALMConfig.mockReturnValue({
         almBaseURL: 'https://learningmanagerstage1.adobe.com',
         accountData: '{not valid json',
@@ -298,9 +318,7 @@ describe('GetPlayerURl', () => {
         csrfToken: '',
       } as any);
 
-      expect(() => GetPlayerURl('course:123', '', '', false, '', '', false, true)).not.toThrow();
-      const url = GetPlayerURl('course:123', '', '', false, '', '', false, true);
-      expect(url).toContain('account_id=&');
+      expect(() => GetPlayerURl('course:123', '', '', false, '', '', false, true)).toThrow();
     });
   });
 });

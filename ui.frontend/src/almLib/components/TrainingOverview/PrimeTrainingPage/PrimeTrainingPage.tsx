@@ -125,7 +125,15 @@ const PrimeTrainingPage = (props: any) => {
 
   // Prefer props, fallback to params
   let { trainingId, trainingInstanceId } = props;
-  const { moduleId, childCourseId, childCourseInstanceId } = props;
+  const modulePathParams = getPathParams(trainingOverviewPath, [
+    'moduleId',
+    'childCourseId',
+    'childCourseInstanceId',
+  ]);
+  const moduleId = props.moduleId ?? modulePathParams.moduleId;
+  const childCourseId = props.childCourseId ?? modulePathParams.childCourseId;
+  const childCourseInstanceId =
+    props.childCourseInstanceId ?? modulePathParams.childCourseInstanceId;
 
   if (!trainingId || !trainingInstanceId) {
     const pathParams = getPathParams(trainingOverviewPath, [

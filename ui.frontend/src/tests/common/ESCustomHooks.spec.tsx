@@ -515,6 +515,77 @@ describe('ESCustomHooks', () => {
   });
 
   describe('getCategoryWidgetData', () => {
+    describe('anonymous public catalog requests', () => {
+      beforeEach(() => {
+        mockGetALMConfig.mockReturnValue({ ...mockConfig, usageType: 'aem-es' });
+        ESCustomHooksInstance.setConfigUrls();
+        mockRestAdapterPost.mockResolvedValue(JSON.stringify({ catalogInfo: [] }));
+      });
+
+      it('requests all catalogs with normal server pagination and backend visibility filtering', async () => {
+        await ESCustomHooksInstance.getCategoryWidgetData(
+          { source: WIDGET_SOURCE.CATALOG_SOURCE },
+          { page: 2, pageLimit: 10 }
+        );
+        const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+        expect(body).toEqual({
+          lang: mockConfig.locale || 'en-US',
+          includeCatalogInfo: true,
+          page: 2,
+          size: 10,
+        });
+        expect(body.catalogIds).toBeUndefined();
+      });
+
+      it('requests page zero for an already sliced selection', async () => {
+        await ESCustomHooksInstance.getCategoryWidgetData(
+          { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceIds: ['11', '12'] },
+          { page: 1, pageLimit: 10 }
+        );
+        expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body)).toEqual({
+          lang: mockConfig.locale || 'en-US',
+          includeCatalogInfo: true,
+          catalogIds: ['catalog:11', 'catalog:12'],
+          page: 0,
+          size: 10,
+        });
+      });
+
+      it('propagates public catalog errors instead of returning empty success', async () => {
+        const error = new Error('Public catalog request failed');
+        mockRestAdapterPost.mockRejectedValue(error);
+        await expect(
+          ESCustomHooksInstance.getCategoryWidgetData(
+            { source: WIDGET_SOURCE.CATALOG_SOURCE },
+            { pageLimit: 10 }
+          )
+        ).rejects.toBe(error);
+      });
+
+      it.each([WIDGET_SOURCE.PRODUCT_SOURCE, WIDGET_SOURCE.ROLE_SOURCE])(
+        'leaves %s requests unchanged',
+        async source => {
+          await ESCustomHooksInstance.getCategoryWidgetData(
+            { source, sourceIds: ['11'] },
+            { page: 1, pageLimit: 10 }
+          );
+          const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+          expect(body.page).toBe(1);
+        }
+      );
+
+      it('does not send an ES request for logged-in visitors', async () => {
+        mockIsUserLoggedIn.mockReturnValue(true);
+        mockALM.getCategoryWidgetData.mockResolvedValue({ categories: [], next: '', meta: {} });
+        await ESCustomHooksInstance.getCategoryWidgetData(
+          { source: WIDGET_SOURCE.CATALOG_SOURCE },
+          { pageLimit: 10 }
+        );
+        expect(mockRestAdapterPost).not.toHaveBeenCalled();
+        expect(mockALM.getCategoryWidgetData).toHaveBeenCalled();
+      });
+    });
+
     it('getCategoryWidgetData_loggedIn_delegatesToALM', async () => {
       mockIsUserLoggedIn.mockReturnValue(true);
       const mockResult = { categories: [], next: '', meta: {} };

@@ -46,6 +46,44 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     return window.ALM.ALMConfig;
   };
 
+  let publicContentConfigRequest;
+  const initializePublicContentConfig = async () => {
+    const config = getALMConfig();
+    if (config.nlPublicContentConfig) {
+      return;
+    }
+    if (!publicContentConfigRequest) {
+      publicContentConfigRequest = (async () => {
+        const cdnUrl = new URL(config.almCdnBaseUrl);
+        const publicGuestPath = "/public/guest/";
+        const publicPathIndex = cdnUrl.pathname.indexOf(publicGuestPath);
+        if (publicPathIndex < 0 || !config.accountId) {
+          throw new Error("Public account configuration requires a guest CDN URL and account ID");
+        }
+        cdnUrl.pathname =
+          cdnUrl.pathname.slice(0, publicPathIndex) +
+          "/public/nl/" + encodeURIComponent(config.accountId) + "/account.json";
+        cdnUrl.search = "";
+        cdnUrl.hash = "";
+        const response = await window.fetch(cdnUrl.href, { credentials: "omit" });
+        if (!response.ok) {
+          throw new Error("Public account configuration request failed: " + response.status);
+        }
+        const account = await response.json();
+        if (typeof account.nlPublicContentConfig?.nlContentConsumption !== "boolean") {
+          throw new Error("Public account configuration is missing anonymous consumption settings");
+        }
+        config.nlPublicContentConfig = account.nlPublicContentConfig;
+        config.customDomain = account.customDomain;
+      })().catch(error => {
+        publicContentConfigRequest = undefined;
+        console.error("Unable to initialize anonymous learning content", error);
+        throw error;
+      });
+    }
+    await publicContentConfigRequest;
+  };
+
   const navigateToTrainingOverviewPage = (
     trainingId,
     trainingInstanceId = "",
@@ -64,9 +102,45 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     trainingOverviewPath = trainingInstanceId
       ? getUrl(trainingOverviewPath, { trainingInstanceId: trainingInstanceId })
       : trainingOverviewPath;
-    window.location = queryParams
+    const targetUrl = typeof queryParams === "string" && queryParams
       ? trainingOverviewPath + "?" + queryParams
       : trainingOverviewPath;
+    if (queryParams === true) {
+      window.location.replace(targetUrl);
+    } else {
+      window.location = targetUrl;
+    }
+  };
+
+  const getModuleNumericId = moduleId => moduleId.split("_")[2] || moduleId;
+
+  const navigateToModulePage = (trainingId, moduleId, instanceId, parentId) => {
+    const pathParams = { trainingId: parentId || trainingId };
+    const currentPathParams = window.location.pathname.split("/").filter(Boolean);
+    const instanceIndex = currentPathParams.indexOf("trainingInstanceId");
+    if (parentId) {
+      if (instanceIndex >= 0) {
+        pathParams.trainingInstanceId = currentPathParams[instanceIndex + 1];
+      }
+      pathParams.childCourseId = trainingId.split(":")[1];
+      if (instanceId) {
+        pathParams.childCourseInstanceId = instanceId;
+      }
+    } else if (instanceId) {
+      pathParams.trainingInstanceId = instanceId;
+    }
+    pathParams.moduleId = encodeURIComponent(getModuleNumericId(moduleId));
+    const query = window.location.search || "";
+    window.location = getUrl(getALMConfig().trainingOverviewPath, pathParams) + query;
+  };
+
+  const updateModuleIdInUrl = moduleId => {
+    const url = new URL(window.location.href);
+    url.pathname = url.pathname.replace(
+      /\/moduleId\/[^/]+/,
+      "/moduleId/" + encodeURIComponent(getModuleNumericId(moduleId))
+    );
+    window.history.replaceState(window.history.state, "", url.href);
   };
 
   const navigateToInstancePage = (trainingId) => {
@@ -249,6 +323,9 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   init();
 
   window.ALM.getALMConfig = getALMConfig;
+  window.ALM.initializePublicContentConfig = initializePublicContentConfig;
+  window.ALM.navigateToModulePage = navigateToModulePage;
+  window.ALM.updateModuleIdInUrl = updateModuleIdInUrl;
   window.ALM.navigateToTrainingOverviewPage = navigateToTrainingOverviewPage;
   window.ALM.navigateToInstancePage = navigateToInstancePage;
   window.ALM.navigateToCatalogPage = navigateToCatalogPage;

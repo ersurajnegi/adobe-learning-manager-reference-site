@@ -674,7 +674,7 @@ export const useTrainingPage = (
   );
 
   useEffect(() => {
-    if (!moduleIdFromRoute || !getALMConfig().guest) {
+    if (!moduleIdFromRoute || isUserLoggedIn) {
       // Left the module route (e.g. player closed and navigated back to the parent
       // overview page, or the user hit the browser back button while the player
       // was open) — clear the marker so the same module can auto-launch again
@@ -732,6 +732,7 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     moduleIdFromRoute,
+    isUserLoggedIn,
     childCourseId,
     childCourseInstanceId,
     isLoading,

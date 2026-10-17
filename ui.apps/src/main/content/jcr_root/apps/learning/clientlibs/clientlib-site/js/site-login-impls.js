@@ -20,7 +20,23 @@
 
          getCpOauthUrl () {
             const { almBaseURL, clientId, accountId } = window.ALM.ALMConfig;
-            return `${almBaseURL}/oauth/o/authorize?account=${accountId}&client_id=${clientId}&redirect_uri=${window.location.href}&state=${CP_OAUTH_STATE}&scope=learner:read,learner:write&response_type=CODE&client_identifier=aemsite&logoutAfterAuthorize=true`;
+            if (!almBaseURL || !clientId || !accountId) {
+                const error = new Error("Cannot start ALM login: base URL, client ID, and account ID are required");
+                console.error(error.message);
+                throw error;
+            }
+            const oauthUrl = new URL(`${almBaseURL.replace(/\/$/, "")}/oauth/o/authorize`);
+            oauthUrl.search = new URLSearchParams({
+                account: accountId,
+                client_id: clientId,
+                redirect_uri: window.location.href,
+                state: CP_OAUTH_STATE,
+                scope: "learner:read,learner:write",
+                response_type: "CODE",
+                client_identifier: "aemsite",
+                logoutAfterAuthorize: "true",
+            }).toString();
+            return oauthUrl.href;
           };
 
         makeAjaxRequest(url, method, data) {

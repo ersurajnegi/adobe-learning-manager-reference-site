@@ -230,12 +230,16 @@ export function ClosePlayerFromOutside() {
 }
 
 function getAnonymousAccountId(): string {
-  try {
-    const accountData = JSON.parse(getALMConfig().accountData || '{}');
-    return accountData?.id || '';
-  } catch (error) {
-    return '';
+  const config = getALMConfig();
+  if (config.accountId) {
+    return config.accountId;
   }
+  const accountData = JSON.parse(config.accountData || '{}');
+  const accountId = accountData?.id || accountData?.data?.id;
+  if (!accountId) {
+    throw new Error('An account ID is required for anonymous playback');
+  }
+  return accountId;
 }
 
 export function GetPlayerURl(

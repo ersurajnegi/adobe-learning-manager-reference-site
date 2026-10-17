@@ -499,12 +499,15 @@ class ESCustomHooks implements ICustomHooks {
       this.setConfigUrls();
     }
 
+    const publicCatalogRequest =
+      this.almConfig.usageType === 'aem-es' && source === WIDGET_SOURCE.CATALOG_SOURCE;
+
     try {
       const requestedSize = pageLimit ?? DEFAULT_PAGE_LIMIT;
       const requestBody: any = {
         lang: this.almConfig.locale || 'en-US',
         size: requestedSize,
-        page: page ?? 0,
+        page: publicCatalogRequest && sourceIds?.length ? 0 : (page ?? 0),
       };
 
       // Set the appropriate flag based on source
@@ -560,6 +563,9 @@ class ESCustomHooks implements ICustomHooks {
       };
     } catch (error) {
       console.error('Error fetching category data from ES:', error);
+      if (publicCatalogRequest) {
+        throw error;
+      }
       return {
         categories: [],
         next: '',

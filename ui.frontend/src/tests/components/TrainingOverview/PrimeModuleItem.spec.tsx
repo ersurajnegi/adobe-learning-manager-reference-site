@@ -775,6 +775,7 @@ describe('PrimeModuleItem', () => {
   describe('resourceClickHandler', () => {
     it('guestMode_navigateToLoggedInLOCalled_launchPlayerNotCalled', () => {
       mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: () => false });
       const launchPlayerHandler = jest.fn();
 
       renderWithIntl(
@@ -786,9 +787,9 @@ describe('PrimeModuleItem', () => {
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('guestMode_NLModulePreviewable_navigatesToModulePage_standaloneCourse', () => {
+    it('anonymousWithoutGuestFlag_previewableModule_navigatesToModulePage', () => {
       const mockNavigateToModulePage = jest.fn();
-      mockGetALMConfig.mockReturnValue({ guest: true });
+      mockGetALMConfig.mockReturnValue({});
       mockGetALMObject.mockReturnValue({
         isPrimeUserLoggedIn: jest.fn(() => false),
         navigateToModulePage: mockNavigateToModulePage,
@@ -806,6 +807,7 @@ describe('PrimeModuleItem', () => {
       );
       userEvent.click(screen.getByRole('button'));
 
+      expect(screen.getByText('Preview')).toBeInTheDocument();
       expect(mockNavigateToModulePage).toHaveBeenCalledWith(
         mockTraining.id,
         mockLoResource.id,
@@ -946,7 +948,7 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('itemClickHandler — preview not logged in', () => {
-    it('previewableModule_notLoggedIn_storeActionCalledAndPlayerLaunchedNoArgs', () => {
+    it('legacyPreviewFlagAlone_doesNotPermitAnonymousPlayback', () => {
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: jest.fn(() => false) });
       // training.hasPreview=true so unenrolled branch does NOT call enrollOnModuleClick
@@ -964,12 +966,13 @@ describe('PrimeModuleItem', () => {
       );
       userEvent.click(screen.getByRole('button'));
 
-      expect(mockStoreActionInNonLoggedMode).toHaveBeenCalledTimes(1);
-      expect(launchPlayerHandler).toHaveBeenCalledWith();
+      expect(mockNavigateToLoggedInLO).toHaveBeenCalledTimes(1);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
     it('previewableModule_loggedIn_playerLaunchedWithArgs_storeActionNotCalled', () => {
       mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetALMConfig.mockReturnValue({ guest: true });
       // isPrimeUserLoggedIn=true (default)
       const training = { ...mockTraining, hasPreview: true };
       const launchPlayerHandler = jest.fn();

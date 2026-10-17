@@ -90,6 +90,8 @@ export interface PrimeThemeData {
 }
 
 export interface PrimeConfig {
+  accountId?: string;
+  authorMode?: boolean;
   almBaseURL: string;
   primeApiURL: string;
   primeCdnTrainingBaseEndpoint: string;
@@ -175,6 +177,7 @@ export interface WidgetConfig {
 }
 
 export interface ALM {
+  initializePublicContentConfig?: () => Promise<void>;
   getALMConfig: Function;
   navigateToCustomPage: Function;
   navigateToTrainingOverviewPage: Function;

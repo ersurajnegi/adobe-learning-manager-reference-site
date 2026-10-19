@@ -817,7 +817,7 @@ const PrimeTrainingCardV2: React.FC<{
       return getEnrolledIconTemplate();
     }
     if (loadingType === LOADING_TYPE.enroll) {
-      return getLoadingIconTemplate();
+      return getLoadingIconTemplate(styles.actionLoader);
     }
     if (enrollErrorMssage) {
       return getErrorIconTemplate(enrollErrorMssage);

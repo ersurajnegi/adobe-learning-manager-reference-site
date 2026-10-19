@@ -797,6 +797,15 @@ describe('PrimeTrainingCardV2', () => {
       expect(alert).toHaveBeenCalledWith(true, 'You have successfully enrolled in Test Course.', 'success');
     });
 
+    it('reads state from JSON:API wrapper results whose fields are not own properties', async () => {
+      const wrapped = new Proxy({}, { get: (_target, key) => (key === 'state' ? 'ENROLLED' : undefined) });
+      enroll.mockResolvedValue(wrapped);
+      showCard();
+      await click();
+      await confirm();
+      expect(alert).toHaveBeenCalledWith(true, 'You have successfully enrolled in Test Course.', 'success');
+    });
+
     it('cancels without enrolling and allows another attempt', async () => {
       showCard();
       await click();

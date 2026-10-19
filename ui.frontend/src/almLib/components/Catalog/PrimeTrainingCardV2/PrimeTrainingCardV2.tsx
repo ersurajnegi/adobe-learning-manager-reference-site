@@ -902,12 +902,17 @@ const PrimeTrainingCardV2: React.FC<{
     try {
       const result: PrimeLearningObject | PrimeLearningObjectInstanceEnrollment | undefined =
         await handleLoEnrollment(training.id, instance.id);
-      const enrolled = result && ('enrollment' in result ? result.enrollment : result);
-      const instanceEnrollment = enrolled && 'state' in enrolled ? enrolled : training.enrollment;
+      // JsonApiParse returns ObjectWrapper proxies; the `in` operator does not see their fields.
+      const updatedTraining = (result as PrimeLearningObject | undefined)?.loType
+        ? (result as PrimeLearningObject)
+        : undefined;
+      const enrolled = (result as PrimeLearningObjectInstanceEnrollment | undefined)?.state
+        ? (result as PrimeLearningObjectInstanceEnrollment)
+        : (result as PrimeLearningObject | undefined)?.enrollment;
+      const instanceEnrollment = enrolled?.state ? enrolled : training.enrollment;
       latestEnrollment.current = instanceEnrollment;
       setShowEnrolledButton(true);
-      const enrolledTraining =
-        result && 'loType' in result ? result : { ...training, enrollment: instanceEnrollment };
+      const enrolledTraining = updatedTraining || { ...training, enrollment: instanceEnrollment };
       const enrollmentState = instanceEnrollment?.state;
       if (enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState)) {
         almAlert(

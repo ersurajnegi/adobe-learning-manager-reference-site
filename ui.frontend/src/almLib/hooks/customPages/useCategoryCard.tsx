@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { CategorySource, PrimeCatalog } from '../../models';
 import { CATALOG } from '../../utils/constants';
-import { getALMConfig, getALMObject } from '../../utils/global';
+import { getALMConfig, getALMObject, isUserLoggedIn } from '../../utils/global';
 import { getLocalizedData } from '../../utils/hooks';
 import { GetTileColor } from '../../utils/themes';
 
@@ -40,8 +40,9 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
   const color = GetTileColor(id);
 
   const navigateToCatalog = () => {
+    const catalogFilter = getALMConfig().usageType === 'aem-es' && !isUserLoggedIn() ? name : id;
     const params = {
-      catalogs: source === CategorySource.CATALOGS ? id : '',
+      catalogs: source === CategorySource.CATALOGS ? catalogFilter : '',
       roles: source === CategorySource.ROLES ? name : '',
       products: source === CategorySource.PRODUCTS ? name : '',
       convertParams: true,

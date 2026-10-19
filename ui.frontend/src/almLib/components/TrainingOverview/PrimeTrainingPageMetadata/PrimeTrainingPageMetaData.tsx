@@ -2528,7 +2528,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getAutoInstanceDetails = useMemo(
     () =>
       training?.instances.length > 2 ? (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="instance-configuration">
           {getInstanceDetailsHeader}
           <div className={styles.bodyText} data-automationid="instance-name">
             {GetTranslation(`alm.text.autoInstance`, true)}
@@ -2555,7 +2555,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="instance-configuration">
             {getInstanceDetailsHeader}
             <div className={styles.bodyText} data-automationid="instance-name">
               {
@@ -2594,7 +2594,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showBadgeContainer = () => {
     return (
       showBadges && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="badges">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<BADGES_RECIEVED_ICON />}</div>
             <div
@@ -2614,7 +2614,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLOSkills = () => {
     return (
       doLoSkillsExist && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="skills">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_SKILLS_ICON />}</div>
             <div className={styles.headerText} data-automationid="skills-achieved">
@@ -2678,7 +2678,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showAuthorDetails = () => {
     return (
       showAuthors && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="authors">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_AUTHORS_ICON />}</div>
             <div
@@ -2699,7 +2699,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       training.loType === COURSE && training?.whoShouldTake && training.whoShouldTake.join(', ');
     return (
       whoShouldTake && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="who-should-attend">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<WHO_SHOULD_ATTEND_ICON />}</div>
             <div className={styles.headerText} data-automationid="who-should-attend">
@@ -2824,7 +2824,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="job-aids">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_JOBAID_ICON />}</div>
             <div className={styles.headerText} data-automationid="JobAids">
@@ -2856,7 +2856,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLOResources = () => {
     return (
       showResource && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="resources">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_RESOURCES_ICON />}</div>
             <div
@@ -2883,7 +2883,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showNativeExtensions = () => {
     return (
       overviewExtension && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="native-extensions">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>
             <div className={styles.headerText}>
@@ -2906,7 +2906,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showAlternateLanguages = () => {
     return (
       alternativesLangAvailable.length > 0 && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="alternate-languages">
           <div className={styles.headerContainer} data-automationid="alternate-languages-available">
             <div className={styles.metadataIcons}>{<LO_LANGUAGES_AVAILABLE_ICON />}</div>
             <div className={styles.headerText}>
@@ -3584,7 +3584,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <section className={` ${styles.borderContainer} ${styles.container} ${styles.emptySection}`}>
         {/* purchase details for LO container*/}
         {showPriceDetails && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="purchase-details">
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>{<PURCHASE_DETAILS_ICON />}</div>
               <div
@@ -3604,7 +3604,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showAlternateLanguages()}
         {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="completion-status">
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>{<MODULE_COMPLETION_STATUS_ICON />}</div>
               <div
@@ -3620,11 +3620,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
         {/* Certificate Type container */}
         {isCertification && (
-          <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
+          <div className={styles.paddingSeperator} data-id="certification-type">
+            {showTypeOfCertification()}
+          </div>
         )}
         {/* Certificate Validity container */}
         {isCertification && (
-          <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
+          <div className={styles.paddingSeperator} data-id="certification-validity">
+            {showValidityOfCertification()}
+          </div>
         )}
         {/* Who should Attend */}
         {showWhoShouldAttend()}
@@ -3633,7 +3637,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/*Deadline container */}
         {!isInstanceRetired &&
           (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-            <div className={styles.paddingSeperator}>
+            <div className={styles.paddingSeperator} data-id="deadlines">
               <div className={styles.headerContainer} data-automationid="deadlines">
                 {<CALENDAR_ICON />}
                 <div className={styles.headerText}>
@@ -3651,7 +3655,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
         {/* Recommendation container */}
         {isRecommendationAvailable && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="recommendations">
             <div className={styles.headerContainer}>
               {<LO_RECOMMENDATIONS_ICON />}
               <div className={styles.headerText} data-automationid={recommendationText}>

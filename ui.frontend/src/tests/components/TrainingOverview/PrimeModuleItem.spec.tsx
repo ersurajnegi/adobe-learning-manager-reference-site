@@ -935,6 +935,9 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: false,
         skipPlayerLaunch: false,
+        launchMode: 'EMBED',
+        internalResourceId: undefined,
+        moduleType: 'Elearning',
       });
     });
 

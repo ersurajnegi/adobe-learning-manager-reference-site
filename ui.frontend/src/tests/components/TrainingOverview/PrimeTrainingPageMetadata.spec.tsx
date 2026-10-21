@@ -177,7 +177,7 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 jest.mock('@hooks', () => ({
   ...jest.requireActual('@hooks'),
-  useProfile: () => ({ updateProfileSettings: jest.fn() }),
+  useProfile: jest.fn(),
 }));
 
 const mockAlmAlert = jest.fn();
@@ -427,6 +427,7 @@ const renderComponent = (props: any = {}, store: any = mockStore) =>
 describe('PrimeTrainingPageMetaData', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    require('@hooks').useProfile.mockReturnValue({ updateProfileSettings: jest.fn() });
     // Restore jest.fn() implementations cleared by resetMocks:true
     const hooks = require('@utils/hooks');
     hooks.getEnrollment.mockReturnValue(null);
@@ -2825,8 +2826,7 @@ describe('PrimeTrainingPageMetaData', () => {
         'alm.module.click.description',
         'text.continue',
         'alm.overview.cancel',
-        expect.any(Function),
-        undefined
+        expect.any(Function)
       );
       expect(mockEnrollHandler).not.toHaveBeenCalled();
 

@@ -90,9 +90,7 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   formatMap: {},
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span>,
-}));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span> }));
 
 jest.mock('../../../almLib/components/ALMRatings', () => ({
   ALMStarRating: () => <div data-testid="star-rating">★★★★☆</div>,
@@ -548,6 +546,44 @@ describe('PrimeTrainingItemContainerHeader', () => {
       renderComponent({ training, isParentLOEnrolled: true });
 
       expect(screen.queryByText('Completed via Alternate')).toBeNull();
+    });
+  });
+
+  describe('Decorative thumbnail (CPRIME-104947)', () => {
+    it('thumbnail_isDecorativeForAT_butNavigatesOnMouseClick', () => {
+      // The thumbnail is kept out of the a11y tree — no id="navigate-to-training"
+      // (which would duplicate the title button's id), no tabIndex, no button role
+      // — so the title button is the single keyboard/screen-reader nav control
+      // (WCAG 2.1.1). A mouse click still navigates (restored affordance): it
+      // bubbles to the container handler, which routes styles.card clicks to
+      // navigation — the same destination as the title, NOT the launch player.
+      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
+      const { getALMObject } = require('../../../almLib/utils/global');
+      const mockNavigateToOverview = jest.fn();
+      getALMObject.mockReturnValue({
+        navigateToInstancePage: jest.fn(),
+        navigateToTrainingOverviewPage: mockNavigateToOverview,
+      });
+
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      const launchPlayerHandler = jest.fn();
+      const { container } = renderComponent({
+        training,
+        isRootLOEnrolled: true,
+        launchPlayerHandler,
+      });
+      const thumbnail = container.querySelector('[data-automationid="Test Course-lo-card"]')!;
+
+      // decorative for assistive tech
+      expect(thumbnail.tagName).not.toBe('BUTTON');
+      expect(thumbnail).not.toHaveAttribute('id');
+      expect(thumbnail).not.toHaveAttribute('tabindex');
+
+      // mouse click navigates to the same destination as the title, not the player
+      fireEvent.click(thumbnail);
+      expect(mockNavigateToOverview).toHaveBeenCalledWith('course123', 'instance123');
+      expect(pushToBreadcrumbPath).toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
   });
 });

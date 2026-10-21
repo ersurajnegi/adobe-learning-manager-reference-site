@@ -15,7 +15,7 @@ import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import PrimeCheckbox from '@components/Catalog/PrimeCatalogFilters/PrimeCheckBox';
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/checkbox', () => ({
   Checkbox: ({
     children,
     onChange,

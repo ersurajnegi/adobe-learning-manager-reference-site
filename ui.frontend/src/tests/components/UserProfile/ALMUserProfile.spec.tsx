@@ -44,9 +44,7 @@ jest.mock('@components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <>{children}</>,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  SOCIAL_CANCEL_SVG: jest.fn(() => null),
-}));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: () => null }));
 
 const defaultUser = {
   name: 'John Doe',
@@ -108,6 +106,22 @@ describe('ALMUserProfile', () => {
     const img = container.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe('https://example.com/avatar.jpg');
     expect(img.getAttribute('alt')).toBe('profile');
+  });
+
+  it('userName_longName_exposesFullNameAsTooltipOnClampedHeading', () => {
+    const longName = 'Alexander Maximilian de Villeneuve-Esclapon-Fontenille-Villeneu '
+      .repeat(4)
+      .trim();
+    hooks.useProfile.mockReturnValue({
+      profileAttributes: { user: { ...defaultUser, name: longName } },
+      updateProfileImage: mockUpdateProfileImage,
+      deleteProfileImage: mockDeleteProfileImage,
+    });
+    renderComponent();
+
+    const heading = screen.getByRole('heading', { level: 2, name: longName });
+    expect(heading).toHaveClass('name');
+    expect(heading).toHaveAttribute('title', longName);
   });
 
   describe('image state transitions', () => {

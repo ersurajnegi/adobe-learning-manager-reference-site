@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
@@ -27,22 +27,21 @@ import {
   PrimeTemplateConfig,
 } from '../../../models/PrimeModels';
 import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
-import {
-  ADDED_TICK_SVG,
-  ADD_BUTTON_SVG,
-  BOOKMARK_ICON,
-  BOOKMARKED_ICON,
-  ERROR_ICON_SVG,
-  HEART_IN_CIRCLE,
-  SKILL_SVG,
-  JOBAID_CARD_REMOVE,
-  JOBAID_ICON_REMOVE,
-  DOWNLOAD_ICON_ROUNDED,
-  STANDARD_COMPLETION_ICON,
-  ALTERNATE_COMPLETION_ICON,
-  DOT_SEPERATOR_ICON,
-  VIRTUAL_COACH_JOB_AID_ICON,
-} from '../../../utils/inline_svg';
+
+import { ADDED_TICK_SVG } from '../../../utils/icons/AddedTickSvg';
+import { ADD_BUTTON_SVG } from '../../../utils/icons/AddButtonSvg';
+import { BOOKMARK_ICON } from '../../../utils/icons/BookmarkIcon';
+import { BOOKMARKED_ICON } from '../../../utils/icons/BookmarkedIcon';
+import { ERROR_ICON_SVG } from '../../../utils/icons/ErrorIconSvg';
+import { HEART_IN_CIRCLE } from '../../../utils/icons/HeartInCircle';
+import { SKILL_SVG } from '../../../utils/icons/SkillSvg';
+import { JOBAID_CARD_REMOVE } from '../../../utils/icons/JobaidCardRemove';
+import { JOBAID_ICON_REMOVE } from '../../../utils/icons/JobaidIconRemove';
+import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/icons/DownloadIconRounded';
+import { STANDARD_COMPLETION_ICON } from '../../../utils/icons/StandardCompletionIcon';
+import { ALTERNATE_COMPLETION_ICON } from '../../../utils/icons/AlternateCompletionIcon';
+import { DOT_SEPERATOR_ICON } from '../../../utils/icons/DotSeperatorIcon';
+import { VIRTUAL_COACH_JOB_AID_ICON } from '../../../utils/icons/VirtualCoachJobAidIcon';
 import {
   formatMap,
   GetTranslation,
@@ -119,7 +118,7 @@ const LEVELS_NAME_MAP: Record<string, string> = {
 };
 
 const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
-  [AI_COACH]: VIRTUAL_COACH_JOB_AID_ICON(),
+  [AI_COACH]: <VIRTUAL_COACH_JOB_AID_ICON />,
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -223,6 +222,7 @@ const PrimeTrainingCardV2: React.FC<{
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
   const previewAnalysisLaunchUrl = training.analysisLaunchUrl;
+  const DownloadAnalysisurl = training.analysisDownloadUrl;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
   const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
@@ -516,7 +516,7 @@ const PrimeTrainingCardV2: React.FC<{
       const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
-        return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill, skillLabel);
+        return getSkillsOrPRLElement(<SKILL_SVG />, `primelxp-skill-${skill}`, skill, skillLabel);
       }
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
@@ -537,13 +537,13 @@ const PrimeTrainingCardV2: React.FC<{
           }
         }
 
-        return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
+        return getSkillsOrPRLElement(<SKILL_SVG />, `primelxp-skill-${skill}`, skill);
       }
       if (recommendationList.size === 0) {
         return '';
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
-      return getSkillsOrPRLElement(HEART_IN_CIRCLE(), `primelxp-skill-${skill}`, skill);
+      return getSkillsOrPRLElement(<HEART_IN_CIRCLE />, `primelxp-skill-${skill}`, skill);
     }
     return null;
   };
@@ -603,7 +603,7 @@ const PrimeTrainingCardV2: React.FC<{
         data-automationid={`${name}-enrolled`}
         className={`${styles.actionIcon} ${showEnrolledButton ? styles.enrolled : ''}`}
       >
-        {ADDED_TICK_SVG('white')}
+        {<ADDED_TICK_SVG fill="white" />}
       </span>
     );
   };
@@ -616,7 +616,7 @@ const PrimeTrainingCardV2: React.FC<{
         title={message}
         aria-label={message}
       >
-        {ERROR_ICON_SVG()}
+        {<ERROR_ICON_SVG />}
       </span>
     );
   };
@@ -653,27 +653,23 @@ const PrimeTrainingCardV2: React.FC<{
     IconToDisplay: JSX.Element
   ) => {
     return (
-      <a
-        href="javascript:void(0)"
-        role="button"
+      <button
+        type="button"
+        className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
+        aria-label={`${GetTranslation(titleForIcon)} ${name}`}
         onClick={handleClickWithDisableCheck(actionToPerform)}
       >
-        <div
-          className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-          title={GetTranslation(titleForIcon)}
-        >
-          {IconToDisplay}
-        </div>
-      </a>
+        {IconToDisplay}
+      </button>
     );
   };
   const jobAidIconTemplate = () => {
     return isEnrolled
-      ? getJobAidDetails(unenroll, 'alm.overview.job.aid.remove.from.list', JOBAID_CARD_REMOVE())
+      ? getJobAidDetails(unenroll, 'alm.overview.job.aid.remove.from.list', <JOBAID_CARD_REMOVE />)
       : getJobAidDetails(
           handleJobAidEnroll,
           'alm.overview.job.aid.add.from.list',
-          ADD_BUTTON_SVG()
+          <ADD_BUTTON_SVG />
         );
   };
   const getIconTemplate = () => {
@@ -706,7 +702,7 @@ const PrimeTrainingCardV2: React.FC<{
         onClick={handleClickWithDisableCheck(checkConflictingSessions)}
         disabled={showExtraActions}
       >
-        {ADD_BUTTON_SVG()}
+        {<ADD_BUTTON_SVG />}
       </button>
     );
   };
@@ -944,7 +940,7 @@ const PrimeTrainingCardV2: React.FC<{
             title={unSaveLabel}
             disabled={showExtraActions}
           >
-            {BOOKMARKED_ICON()}
+            {<BOOKMARKED_ICON />}
           </button>
         ) : (
           <button
@@ -957,7 +953,7 @@ const PrimeTrainingCardV2: React.FC<{
             title={saveLabel}
             disabled={showExtraActions}
           >
-            {BOOKMARK_ICON()}
+            {<BOOKMARK_ICON />}
           </button>
         )}
       </div>
@@ -967,6 +963,13 @@ const PrimeTrainingCardV2: React.FC<{
   const saveLabel = useMemo(() => GetTranslation('text.save'), []);
   const unSaveLabel = useMemo(() => GetTranslation('text.unsave'), []);
   const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(type), [type]);
+  // Build from non-empty parts: getTrainingTypeLabel returns '' for job aids and
+  // any unmapped type, so interpolating it directly would leave a doubled space
+  // and no type context. Extracted so the two "more options" buttons can't drift.
+  const moreOptionsLabel = useMemo(
+    () => [GetTranslation('text.more.options'), trainingTypeLabel, name].filter(Boolean).join(' '),
+    [trainingTypeLabel, name]
+  );
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
@@ -1013,14 +1016,14 @@ const PrimeTrainingCardV2: React.FC<{
                   <span className={styles.cardCompletionStatus}>
                     {completionStatus.isStandardCompleted ? (
                       <>
-                        {STANDARD_COMPLETION_ICON()}
+                        {<STANDARD_COMPLETION_ICON />}
                         <span className={styles.cardCompletionText}>
                           {GetTranslation('text.completed')}
                         </span>
                       </>
                     ) : completionStatus.isAlternateCompleted ? (
                       <>
-                        {ALTERNATE_COMPLETION_ICON()}
+                        {<ALTERNATE_COMPLETION_ICON />}
                         <span className={styles.cardCompletionText}>
                           {GetTranslation('text.completedViaAlternate')}
                         </span>
@@ -1033,7 +1036,7 @@ const PrimeTrainingCardV2: React.FC<{
                   duration &&
                   completionStatus.hasCompletionStatus && (
                     <span className={styles.cardDurationBadgeSeparator}>
-                      {DOT_SEPERATOR_ICON()}
+                      {<DOT_SEPERATOR_ICON />}
                     </span>
                   )}
                 {showDurationInfo && duration && (
@@ -1170,9 +1173,10 @@ const PrimeTrainingCardV2: React.FC<{
                   )}
                 </span>
               )}
-              {isJobAid && previewAnalysisLaunchUrl && isEnrolled && (
+              {isJobAid && (previewAnalysisLaunchUrl || DownloadAnalysisurl) && isEnrolled && (
                 <ALMSessionAnalysisLink
                   analysisLaunchUrl={previewAnalysisLaunchUrl}
+                  analysisDownloadUrl={DownloadAnalysisurl}
                   heading={name}
                 />
               )}
@@ -1223,6 +1227,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
+                    aria-label={moreOptionsLabel}
                     disabled={showExtraActions}
                   >
                     {<MoreVertical />}
@@ -1246,7 +1251,7 @@ const PrimeTrainingCardV2: React.FC<{
                         data-automationid={`${name}-dontRecommend`}
                         className={styles.extraActions}
                       >
-                        {JOBAID_ICON_REMOVE('--prime-color-link')}
+                        {<JOBAID_ICON_REMOVE cssVariable="--prime-color-link" />}
                         <span className={styles.extraActionsText}>
                           {GetTranslation('text.dontRecommendThis')}
                         </span>
@@ -1258,7 +1263,7 @@ const PrimeTrainingCardV2: React.FC<{
                         onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
                         className={styles.extraActions}
                       >
-                        {DOWNLOAD_ICON_ROUNDED()}
+                        {<DOWNLOAD_ICON_ROUNDED />}
                         <span className={styles.extraActionsText}>
                           {GetTranslation('alm.text.download')}
                         </span>
@@ -1269,6 +1274,7 @@ const PrimeTrainingCardV2: React.FC<{
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
                     data-automationid={`${name}-extraOptions`}
+                    aria-label={moreOptionsLabel}
                   >
                     {<MoreVertical />}
                   </button>

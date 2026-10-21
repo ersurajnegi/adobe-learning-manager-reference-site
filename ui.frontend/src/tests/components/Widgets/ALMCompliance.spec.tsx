@@ -53,6 +53,11 @@ jest.mock('../../../almLib/utils/widgets/utils', () => ({
 
 jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
+  getALMConfig: () => ({ locale: 'en-US' }),
+}));
+
+jest.mock('../../../almLib/utils/hooks', () => ({
+  getLocalizedData: (localizedMetadata: any[]) => localizedMetadata?.[0] || { name: '' },
 }));
 
 jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
@@ -64,10 +69,8 @@ jest.mock('../../../almLib/utils/themes', () => ({
   GetTileImageFromId: () => 'default-image.png',
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  EMPTY_STATE_CARD: () => <svg data-testid="empty-state-icon" />,
-  COMPLIANCE_MORE_ENROLLMENTS: () => <svg data-testid="more-enrollments-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/EmptyStateCard', () => ({ EMPTY_STATE_CARD: () => <svg data-testid="empty-state-icon" /> }));
+jest.mock('../../../almLib/utils/icons/ComplianceMoreEnrollments', () => ({ COMPLIANCE_MORE_ENROLLMENTS: () => <svg data-testid="more-enrollments-icon" /> }));
 
 jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
@@ -88,9 +91,15 @@ jest.mock('../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidget
   default: () => <div data-testid="inspect-mode" />,
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/divider', () => ({
   Divider: ({ orientation }: any) => <hr data-testid="divider" data-orientation={orientation} />,
+}));
+
+jest.mock('@react-stately/collections', () => ({
   Item: ({ children, ...props }: any) => <option {...props}>{children}</option>,
+}));
+
+jest.mock('@react-spectrum/picker', () => ({
   Picker: ({ children, selectedKey, onSelectionChange, 'aria-label': ariaLabel }: any) => (
     <select
       data-testid="compliance-dropdown"
@@ -101,6 +110,9 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </select>
   ),
+}));
+
+jest.mock('@react-spectrum/statuslight', () => ({
   StatusLight: ({ children }: any) => <span data-testid="status-light">{children}</span>,
 }));
 
@@ -167,6 +179,7 @@ const makeComplianceReturn = (overrides: any = {}) => ({
   selectedComplianceValueId: { current: '' },
   reloadDonutForNewCategory: { current: false },
   totalEnrollmentCount: 30,
+  showInstanceName: jest.fn(() => false),
   ...overrides,
 });
 
@@ -389,6 +402,43 @@ describe('ALMCompliance', () => {
       renderComponent({ disableLinks: true });
       fireEvent.click(screen.getByText('Test Course'));
       expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Instance name line', () => {
+    const enrollmentWithInstance = {
+      ...mockEnrollment,
+      id: 'course:100_1_5',
+      loInstance: { id: 'instance-1', localizedMetadata: [{ name: 'India Main Session' }] },
+    };
+
+    const setup = (showInstance: boolean) => {
+      const { useCompliance } = require('../../../almLib/hooks/compliance');
+      useCompliance.mockReturnValue(
+        makeComplianceReturn({
+          allEnrollmentsData: {
+            count: 1,
+            enrollmentList: { learningObjectInstanceEnrollmentList: [enrollmentWithInstance] },
+          },
+          showInstanceName: jest.fn(() => showInstance),
+        })
+      );
+      const { useWidgetLayout } = require('../../../almLib/hooks/widgets/useWidgetLayout');
+      useWidgetLayout.mockReturnValue(makeWidgetLayoutReturn(2)); // double view renders the list
+    };
+
+    it('renders the instance name when showInstanceName is true (multi-instance course)', () => {
+      setup(true);
+      renderComponent();
+      expect(screen.queryByText('India Main Session')).not.toBeNull();
+    });
+
+    it('does not render the instance name when showInstanceName is false', () => {
+      setup(false);
+      renderComponent();
+      expect(screen.queryByText('India Main Session')).toBeNull();
+      // the card itself still renders (course title present)
+      expect(screen.queryByText('Test Course')).not.toBeNull();
     });
   });
 });

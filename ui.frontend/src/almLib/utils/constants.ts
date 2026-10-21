@@ -171,7 +171,7 @@ export const CONSOLIDATED = 'consolidated';
 export const INDIVIDUAL = 'individual';
 export const USER_RECOMMENDATION_PREFERENCE = 'userRecommendationPreferences';
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,alternateCompletions,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,instances.loResources.checklistReviewedBy,subLOs.instances.loResources.checklistReviewedBy,subLOs.subLOs.instances.loResources.checklistReviewedBy,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades';
+  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,alternateCompletions,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,instances.loResources.checklistReviewedBy,subLOs.instances.loResources.checklistReviewedBy,subLOs.subLOs.instances.loResources.checklistReviewedBy,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades,instances.team,subLOs.instances.team,subLOs.subLOs.instances.team,instances.loResources.rubric,subLOs.instances.loResources.rubric,subLOs.subLOs.instances.loResources.rubric';
 export const INCLUDE_SUBLO_INSTANCES = 'subLoInstances.subLoInstances';
 export const SKILLS_INCLUDE = 'skills.skillLevel.skill';
 export const DELETED = 'DELETED';
@@ -183,6 +183,7 @@ export const NPS = 'nps';
 export const ALM_PLAYER_LAUNCH = 'ALM_PLAYER_LAUNCH';
 export const ALM_PLAYER_CLOSE = 'ALM_PLAYER_CLOSE';
 export const ALM_PLAYER_CLOSE_FROM_PARENT = 'ALM_PLAYER_CLOSE_FROM_PARENT';
+export const ALM_PLAYER_MODULE_CHANGED = 'ALM_PLAYER_MODULE_CHANGED';
 export const ALM_LEARNER_ADD_TO_SEARCH = 'ALM_LEARNER_ADD_TO_SEARCH';
 export const ALM_LEARNER_UPDATE_URL = 'ALM_LEARNER_UPDATE_URL';
 export const ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH = 'ALM_UNMOUNT_EXTERNAL_SKILL_GRAPH';
@@ -413,6 +414,18 @@ export const COMPACT_CARD_LAYOUT = 'compact';
 export const BADGES_EXL_URL =
   'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';
 
+export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner_gradebook_en';
+
+export const TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS = [
+  'course::teamFormed',
+  'course::teamMembershipChanged',
+  'course::teamSetUpdated',
+  'course::teamSubmissionSubmitted',
+  'course::activitySubmissionApproved',
+  'course::activitySubmissionRejected',
+  'course::teamSubmissionUnsubmitted',
+];
+
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',
   'certification::adminEnrollment',
@@ -440,6 +453,7 @@ export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'course::learnerEnrollmentRequestDenied',
   'course::waitListCleared',
   'course::learnerNominationRequest',
+  ...TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS,
   'learningProgram::adminEnrollment',
   'learningProgram::autoEnrollment',
   'learningProgram::badgeIssued',

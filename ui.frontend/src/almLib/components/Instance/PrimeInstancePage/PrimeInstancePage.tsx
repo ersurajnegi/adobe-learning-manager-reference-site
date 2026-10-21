@@ -11,7 +11,12 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Divider, Item, Key, lightTheme, Picker, Provider } from '@adobe/react-spectrum';
+import { Divider } from '@react-spectrum/divider';
+import { Item } from '@react-stately/collections';
+import { Picker } from '@react-spectrum/picker';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
+import type { Key } from '@react-types/shared';
 import Alert from '@spectrum-icons/workflow/Alert';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -21,6 +26,7 @@ import {
   PrimeExtension,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
+import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   containsElement,
   containsSubstr,
@@ -36,8 +42,7 @@ import {
   isStructuredLocationEnabled,
   setTrainingsLayout,
 } from '../../../utils/global';
-import { formatStructuredGeography } from '../../../utils/locationCompound';
-import { SORT_ORDER_SVG } from '../../../utils/inline_svg';
+import { SORT_ORDER_SVG } from '../../../utils/icons/SortOrderSvg';
 import {
   filterInstanceList,
   getLanguageDropdownObject,
@@ -559,7 +564,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                         >
                           {GetTranslation('alm.instance.name', true)}
                           <span onClick={() => applySort('name')} className={styles.sortIcon}>
-                            {SORT_ORDER_SVG()}
+                            {<SORT_ORDER_SVG />}
                           </span>
                         </div>
 
@@ -579,7 +584,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                                 onClick={() => applySort('startDate')}
                                 className={styles.sortIcon}
                               >
-                                {SORT_ORDER_SVG()}
+                                {<SORT_ORDER_SVG />}
                               </span>
                             </div>
                           )}
@@ -599,7 +604,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                                   onClick={() => applySort(COMPLETION_DATE)}
                                   className={styles.sortIcon}
                                 >
-                                  {SORT_ORDER_SVG()}
+                                  {<SORT_ORDER_SVG />}
                                 </span>
                               </>
                             </div>
@@ -617,7 +622,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                               })}
 
                               <span onClick={() => applySort(LOCATION)} className={styles.sortIcon}>
-                                {SORT_ORDER_SVG()}
+                                {<SORT_ORDER_SVG />}
                               </span>
                             </div>
                           )}

@@ -15,9 +15,7 @@ import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import PrimeSelectedFiltersList from '@components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList';
 
-jest.mock('@utils/inline_svg', () => ({
-  CLOSE_SVG: () => null,
-}));
+jest.mock('../../../almLib/utils/icons/CloseSvg', () => ({ CLOSE_SVG: () => null }));
 
 const mockGetTranslation = jest.fn();
 jest.mock('@utils/translationService', () => ({

@@ -36,47 +36,40 @@ jest.mock('@utils/translationService', () => ({
   getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0] || {}),
 }));
 
-jest.mock('@utils/inline_svg', () => {
-  const mockSVG = () => '<svg>Mock SVG</svg>';
-  return {
-    FILTER_ICON: mockSVG,
-    EMPTY_STATE_CARD: mockSVG,
-    CLASSROOM_SVG: mockSVG,
-    VIRTUAL_CLASSROOM_SVG: mockSVG,
-    ACTIVITY_SVG: mockSVG,
-    SELF_PACED_SVG: mockSVG,
-    SCORM_SVG: mockSVG,
-    CAPTIVATE_SVG: mockSVG,
-    DOC_SVG: mockSVG,
-    HTML_SVG: mockSVG,
-    PDF_SVG: mockSVG,
-    PPT_SVG: mockSVG,
-    QUIZ_SVG: mockSVG,
-    LTI_ICON: mockSVG,
-    PRESENTER_SVG: mockSVG,
-    AUDIO_SVG: mockSVG,
-    URL_SVG: mockSVG,
-    VIDEO_SVG: mockSVG,
-    XLS_SVG: mockSVG,
-    REJECT_SVG: mockSVG,
-    CALENDAR_SVG: mockSVG,
-    CLOCK_SVG: mockSVG,
-    LINK_SVG: mockSVG,
-    SEATS_SVG: mockSVG,
-    VENUE_SVG: mockSVG,
-    SKILLS_SVG: mockSVG,
-    MULTILINGUAL_SVG: mockSVG,
-    DEFAULT_USER_SVG: mockSVG,
-    SOCIAL_MORE_OPTIONS_SVG: mockSVG,
-    SOCIAL_ACTIVITY_INDEX_HIGH_SVG: mockSVG,
-    SOCIAL_ACTIVITY_INDEX_MEDIUM_SVG: mockSVG,
-    SOCIAL_ACTIVITY_INDEX_LOW_SVG: mockSVG,
-    GEN_NOTIFICATION_SVG: mockSVG,
-    NOTIFICATION_ICON_SVG: mockSVG,
-    NO_SKILL_INTEREST_SVG: mockSVG,
-    __esModule: true,
-  };
-});
+jest.mock('../../../almLib/utils/icons/FilterIcon', () => ({ FILTER_ICON: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/EmptyStateCard', () => ({ EMPTY_STATE_CARD: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/ClassroomSvg', () => ({ CLASSROOM_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/VirtualClassroomSvg', () => ({ VIRTUAL_CLASSROOM_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/ActivitySvg', () => ({ ACTIVITY_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/ScormSvg', () => ({ SCORM_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/CaptivateSvg', () => ({ CAPTIVATE_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/DocSvg', () => ({ DOC_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/HtmlSvg', () => ({ HTML_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/PdfSvg', () => ({ PDF_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/PptSvg', () => ({ PPT_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/QuizSvg', () => ({ QUIZ_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/LtiIcon', () => ({ LTI_ICON: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/PresenterSvg', () => ({ PRESENTER_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/AudioSvg', () => ({ AUDIO_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/UrlSvg', () => ({ URL_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/VideoSvg', () => ({ VIDEO_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/XlsSvg', () => ({ XLS_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/RejectSvg', () => ({ REJECT_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/CalendarSvg', () => ({ CALENDAR_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({ CLOCK_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/LinkSvg', () => ({ LINK_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SeatsSvg', () => ({ SEATS_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/VenueSvg', () => ({ VENUE_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SkillsSvg', () => ({ SKILLS_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/MultilingualSvg', () => ({ MULTILINGUAL_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/DefaultUserSvg', () => ({ DEFAULT_USER_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SocialMoreOptionsSvg', () => ({ SOCIAL_MORE_OPTIONS_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SocialActivityIndexHighSvg', () => ({ SOCIAL_ACTIVITY_INDEX_HIGH_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SocialActivityIndexMediumSvg', () => ({ SOCIAL_ACTIVITY_INDEX_MEDIUM_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/SocialActivityIndexLowSvg', () => ({ SOCIAL_ACTIVITY_INDEX_LOW_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/GenNotificationSvg', () => ({ GEN_NOTIFICATION_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/NotificationIconSvg', () => ({ NOTIFICATION_ICON_SVG: () => '<svg>Mock SVG</svg>' }));
+jest.mock('../../../almLib/utils/icons/NoSkillInterestSvg', () => ({ NO_SKILL_INTEREST_SVG: () => '<svg>Mock SVG</svg>' }));
 
 // Mock hooks
 jest.mock('@hooks/widgets/calendar/useCalendar', () => ({
@@ -355,6 +348,43 @@ describe('CalendarWidget', () => {
         expect(container.querySelector('[role="grid"]')).not.toBeNull();
       });
     });
+
+    // Runs for both the single-card (<td>) and double-card (fragment-wrapped <td>)
+    // rendering paths, since day cells are built differently in each.
+    it.each([1, 2])(
+      'exposes a valid ARIA grid (equal 7 gridcells per row) when noOfCards is %i',
+      async noOfCards => {
+        mockUseWidgetLayoutReturn.noOfCards = noOfCards;
+        mockUseWidgetLayout.mockReturnValue(mockUseWidgetLayoutReturn);
+
+        const { container } = render(
+          <TestWrapper>
+            <CalendarWidget widget={mockWidget} doRefresh={false} />
+          </TestWrapper>
+        );
+
+        await waitFor(() => {
+          const grid = container.querySelector('[role="grid"]');
+          expect(grid?.querySelectorAll('[role="rowgroup"]').length).toBeGreaterThanOrEqual(2);
+          expect(grid?.querySelectorAll('[role="columnheader"]').length).toBe(7);
+
+          // Every body row must carry exactly 7 gridcells - role="grid" requires
+          // equal children per row; short/last weeks are padded with empty cells.
+          const bodyRows = grid?.querySelectorAll('tbody[role="rowgroup"] [role="row"]');
+          expect(bodyRows?.length).toBeGreaterThan(0);
+          bodyRows?.forEach(row => {
+            expect(row.querySelectorAll('[role="gridcell"]').length).toBe(7);
+          });
+
+          // Day buttons must have unique ids (no duplicate-id a11y violation).
+          const dayIds = Array.from(
+            grid?.querySelectorAll('button[id^="primelxp-calendar-date-"]') ?? []
+          ).map(b => b.id);
+          expect(dayIds.length).toBeGreaterThan(0);
+          expect(new Set(dayIds).size).toBe(dayIds.length);
+        });
+      }
+    );
   });
 
   // ==========================================

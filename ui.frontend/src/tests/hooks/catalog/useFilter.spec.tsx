@@ -241,6 +241,21 @@ describe('useFilter', () => {
       expect(result.current.areFiltersLoading).toBe(false);
     });
 
+    it('settles filter loading and reports the error when the initial request fails', async () => {
+      const error = new Error('Filters unavailable');
+      const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+      mockGetFilters.mockRejectedValue(error);
+      const { result, unmount } = renderHook();
+      try {
+        await act(async () => { await Promise.resolve(); });
+        expect(result.current.areFiltersLoading).toBe(false);
+        expect(log).toHaveBeenCalledWith(error);
+      } finally {
+        unmount();
+        log.mockRestore();
+      }
+    });
+
     it('isResetFilters_true_skipsGetFilters', async () => {
       renderHook({ isResetFilters: true });
 

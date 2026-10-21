@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import Calendar from '@spectrum-icons/workflow/Calendar';
 import Location from '@spectrum-icons/workflow/Location';
 import Money from '@spectrum-icons/workflow/Money';
@@ -178,7 +178,9 @@ const PrimeInstanceItem = (props: any) => {
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <User />
             </span>
-            {instructorsName[0]}
+            <span className={styles.instructorName} title={instructorsName[0]}>
+              {instructorsName[0]}
+            </span>
             {instructorsName.length > 1 && (
               <>
                 <span>, </span>

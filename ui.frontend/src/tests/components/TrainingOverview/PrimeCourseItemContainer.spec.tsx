@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
@@ -37,7 +38,10 @@ jest.mock('@utils/hooks', () => ({
   getCourseInstanceMapping: (mapping: any, trainingId: string) => mapping[trainingId],
   getDuration: () => '2h 30m',
   checkIfEntityIsValid: (entity: any) => !!entity,
-  getEnrollment: (training: any) => training.enrollment,
+  getEnrollment: (training: any, trainingInstance: any) =>
+    training.loType === 'course' && trainingInstance
+      ? trainingInstance.enrollment
+      : training.enrollment,
 }));
 
 jest.mock('@utils/overview', () => ({
@@ -49,12 +53,26 @@ jest.mock('@utils/overview', () => ({
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
+  // Raw interpolation (no JSON.stringify) so the NUL sentinel survives.
+  GetTranslationsReplaced: (key: string, params: any) =>
+    key === 'alm.overview.team.assigned.banner'
+      ? `prefix${params.teamName}suffix`
+      : `${key} ${JSON.stringify(params)}`,
   getPreferredLocalizedMetadata: (metadata: any) => metadata?.[0] || {},
 }));
 
 jest.mock('@utils/instance', () => ({
   checkIfEnrollmentDeadlineNotPassed: () => true,
   checkIfUnenrollmentDeadlinePassed: () => false,
+  hasTeamBasedActivity: (trainingInstance: any) =>
+    trainingInstance?.loResources?.some((res: any) => res.teamBasedActivity ?? false) ?? false,
+  isTeamSubmissionSwitchBlocked: (currentInstance: any) =>
+    !!currentInstance?.loResources?.some(
+      (loResource: any) =>
+        loResource.teamBasedActivity &&
+        loResource.submissionState &&
+        loResource.submissionState !== 'PENDING_SUBMISSION'
+    ),
 }));
 
 jest.mock('@utils/dateTime', () => ({
@@ -66,7 +84,28 @@ jest.mock('@utils/lo-utils', () => ({
   checkIsLockedForDisplay: () => false,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
+jest.mock('@react-spectrum/picker', () => ({
+  Picker: ({ children, onSelectionChange, placeholder }: any) => {
+    const childArray = Array.isArray(children) ? children : [children];
+    return (
+      <select
+        aria-label={placeholder}
+        onChange={(e: any) => onSelectionChange(e.target.value)}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {childArray.map((child: any) => (
+          <option key={child.key} value={child.key}>
+            {child.props.children}
+          </option>
+        ))}
+      </select>
+    );
+  },
+}));
+
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({
   ERROR_ICON_SVG: () => '<svg>Error</svg>',
 }));
 
@@ -100,7 +139,7 @@ const createMockInstance = (id: string, name: string): PrimeLearningObjectInstan
     enrollmentDeadline: '',
     unenrollmentDeadline: '',
     seatLimit: 0,
-  } as any);
+  }) as any;
 
 const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
   ({
@@ -132,7 +171,7 @@ const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
     prerequisiteLOs: [],
     prequisiteConstraints: [],
     ...overrides,
-  } as any);
+  }) as any;
 
 const defaultProps = {
   training: createMockTraining(),
@@ -219,6 +258,19 @@ describe('PrimeCourseItemContainer', () => {
       expect(screen.queryByTestId('course-overview')).toBeNull();
     });
 
+    it('collapseButton_hasAriaExpandedAndLabel_reflectingState', () => {
+      const { container } = renderComponent();
+      const btn = getCollapseButton(container);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'false');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.expandModulesAria');
+
+      fireEvent.click(btn);
+
+      expect(btn).toHaveAttribute('aria-expanded', 'true');
+      expect(btn.getAttribute('aria-label')).toContain('alm.training.collapseModulesAria');
+    });
+
     it('courseInstanceMapping_matchingTrainingId_startsExpanded', () => {
       renderComponent({
         courseInstanceMapping: {
@@ -299,6 +351,113 @@ describe('PrimeCourseItemContainer', () => {
 
       expect(container.querySelector('hr')).toBeNull();
       expect(getCollapseButton(container)).not.toBeNull();
+    });
+
+    it('flexLPValidationEnabled_selectingInstanceWithTeamSubmissionBlocked_disallowsSwitch', async () => {
+      const mockSetSelectedInstanceInfo = jest.fn();
+      const training = createMockTraining({
+        loType: 'course',
+        instances: [
+          {
+            ...createMockInstance('instance1', 'Instance 1'),
+            enrollment: { state: 'ENROLLED' },
+            loResources: [
+              {
+                id: 'instance1-resource1',
+                teamBasedActivity: true,
+                submissionState: 'APPROVED',
+              },
+            ],
+          },
+          createMockInstance('instance2', 'Instance 2'),
+        ],
+        enrollment: {
+          state: 'ENROLLED',
+          loInstance: {
+            id: 'instance1',
+            loResources: [{ teamBasedActivity: true, submissionState: 'APPROVED' }],
+          },
+        },
+      });
+
+      renderComponent({
+        training,
+        isParentFlexLP: true,
+        isFlexLPValidationEnabled: true,
+        setSelectedInstanceInfo: mockSetSelectedInstanceInfo,
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
+      });
+
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'instance2' } });
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect(mockSetSelectedInstanceInfo).toHaveBeenCalledWith(
+        'instance2',
+        'training1',
+        'Test Course',
+        true,
+        'Instance 2',
+        expect.anything(),
+        false
+      );
+    });
+
+    it('flexLPValidationDisabled_selectingInstanceWithTeamSubmissionBlocked_stillDisallowsSwitch', async () => {
+      // The team-submission check must run regardless of isFlexLPValidationEnabled —
+      // it was previously nested inside the flex-LP-only validation path, so accounts
+      // without that setting could bypass it entirely via this same picker.
+      const mockSetSelectedInstanceInfo = jest.fn();
+      const training = createMockTraining({
+        loType: 'course',
+        instances: [
+          {
+            ...createMockInstance('instance1', 'Instance 1'),
+            enrollment: { state: 'ENROLLED' },
+            loResources: [
+              {
+                id: 'instance1-resource1',
+                teamBasedActivity: true,
+                submissionState: 'APPROVED',
+              },
+            ],
+          },
+          createMockInstance('instance2', 'Instance 2'),
+        ],
+        enrollment: {
+          state: 'ENROLLED',
+          loInstance: {
+            id: 'instance1',
+            loResources: [{ teamBasedActivity: true, submissionState: 'APPROVED' }],
+          },
+        },
+      });
+
+      renderComponent({
+        training,
+        isParentFlexLP: true,
+        isFlexLPValidationEnabled: false,
+        setSelectedInstanceInfo: mockSetSelectedInstanceInfo,
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
+      });
+
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'instance2' } });
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect(mockSetSelectedInstanceInfo).toHaveBeenCalledWith(
+        'instance2',
+        'training1',
+        'Test Course',
+        true,
+        'Instance 2',
+        expect.anything(),
+        false
+      );
     });
   });
 
@@ -391,6 +550,184 @@ describe('PrimeCourseItemContainer', () => {
       expect(
         container.querySelector('[data-automationid="Test Course-enrolled-label"]')
       ).toBeNull();
+    });
+  });
+
+  describe('Team activity banner (LP/certification course item — showTeamBanner)', () => {
+    const teamBasedInstance = (team: any) => ({
+      ...createMockInstance('instance1', 'Instance 1'),
+      loResources: [{ id: 'resource1', loResourceType: 'Content', teamBasedActivity: true } as any],
+      team,
+    });
+
+    it('assignedToTeam_showsBannerWithTeamNameAndViewTeamLink_noIllustration', () => {
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const banner = container.querySelector('[data-automationid="team-activity-banner"]');
+      expect(banner).not.toBeNull();
+      expect(banner?.textContent).toContain('Team Falcons');
+      expect(banner?.textContent).not.toContain('alm.overview.team.notStarted');
+      expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('assignedToTeam_boldsOnlyTheTeamNameWithinTheBannerSentence', () => {
+      // Figma bolds only the team name inside the sentence, not the rest of the copy.
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const boldedName = container.querySelector('.teamActivityBannerText strong');
+      expect(boldedName).not.toBeNull();
+      expect(boldedName?.textContent).toBe('Team Falcons');
+      // Asserts the split placed before/after, not just that <strong> has the right text.
+      const bannerText = container.querySelector('.teamActivityBannerText');
+      expect(bannerText?.textContent).toContain('prefixTeam Falconssuffix');
+    });
+
+    describe('getTeamAssignedBannerText — translation placeholder-count edge cases', () => {
+      // Not a jest.fn(), so resetMocks won't restore it automatically.
+      let translationService: any;
+      let defaultGetTranslationsReplaced: any;
+
+      beforeEach(() => {
+        translationService = require('@utils/translationService');
+        defaultGetTranslationsReplaced = translationService.GetTranslationsReplaced;
+      });
+
+      afterEach(() => {
+        translationService.GetTranslationsReplaced = defaultGetTranslationsReplaced;
+      });
+
+      it('noPlaceholderInTranslation_rendersStringAsIsWithoutAppendingBoldName', () => {
+        translationService.GetTranslationsReplaced = () => 'You are part of a team. View team';
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        expect(container.querySelector('.teamActivityBannerText strong')).toBeNull();
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'You are part of a team. View team'
+        );
+      });
+
+      it('twoPlaceholdersInTranslation_boldsBothOccurrencesWithoutDroppingTrailingContent', () => {
+        translationService.GetTranslationsReplaced = (_key: string, params: any) =>
+          `Team ${params.teamName} - you are part of ${params.teamName} for this course`;
+
+        const training = createMockTraining({
+          instances: [
+            teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+          ],
+        });
+        const { container } = renderComponent({ training, isPartOfLP: true });
+
+        const boldedNames = container.querySelectorAll('.teamActivityBannerText strong');
+        expect(boldedNames).toHaveLength(2);
+        expect(boldedNames[0].textContent).toBe('Team Falcons');
+        expect(boldedNames[1].textContent).toBe('Team Falcons');
+        expect(container.querySelector('.teamActivityBannerText')?.textContent).toContain(
+          'Team Team Falcons - you are part of Team Falcons for this course'
+        );
+      });
+    });
+
+    it('assignedToTeam_bannerHasNoStatusRole_contentNeverUpdatesPostMount', () => {
+      // Content is static after mount (no polling/refetch) so role="status" would be
+      // misleading — protects against reintroducing it.
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: ['Clark Kent'] }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const banner = container.querySelector('[data-automationid="team-activity-banner"]');
+      expect(banner).not.toBeNull();
+      expect(banner?.getAttribute('role')).toBeNull();
+    });
+
+    it('notAssignedToTeam_showsNotStartedMessageAndIllustration', () => {
+      const training = createMockTraining({
+        instances: [teamBasedInstance(null)],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      const banner = container.querySelector('[data-automationid="team-activity-banner"]');
+      // Exact match, not .toContain — a wrong-but-similar key would still pass a substring check.
+      expect(banner?.querySelector('.teamActivityBannerText')?.textContent).toBe(
+        'alm.overview.team.notStarted'
+      );
+      expect(container.querySelector('img')).not.toBeNull();
+    });
+
+    it('noTeamBasedModule_hidesBannerEvenInsideLP', () => {
+      const training = createMockTraining({
+        instances: [createMockInstance('instance1', 'Instance 1')],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      expect(container.querySelector('[data-automationid="team-activity-banner"]')).toBeNull();
+    });
+
+    it('teamActivityButNotInsideLPOrCertification_hidesBanner', () => {
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({ id: 'team:1', name: 'Team Falcons', memberNames: [] }),
+        ],
+      });
+
+      const { container } = renderComponent({
+        training,
+        isPartOfLP: false,
+        isPartOfCertification: false,
+      });
+
+      expect(container.querySelector('[data-automationid="team-activity-banner"]')).toBeNull();
+    });
+
+    it('viewTeamLink_clicked_opensTeamMembersDialogWithNameAndMembers', () => {
+      const training = createMockTraining({
+        instances: [
+          teamBasedInstance({
+            id: 'team:1',
+            name: 'Team Falcons',
+            memberNames: ['Clark Kent', 'Jane Doe'],
+          }),
+        ],
+      });
+
+      const { container } = renderComponent({ training, isPartOfLP: true });
+
+      userEvent.click(
+        container.querySelector(
+          '[data-automationid="team-activity-banner-view-team"]'
+        ) as HTMLElement
+      );
+
+      const dialog = container.querySelector(
+        '[data-automationid="team-members-dialog"]'
+      ) as HTMLElement;
+      expect(dialog).not.toBeNull();
+      expect(dialog.textContent).toContain('Team Falcons');
+      expect(dialog.textContent).toContain('Clark Kent');
+      expect(dialog.textContent).toContain('Jane Doe');
     });
   });
 });

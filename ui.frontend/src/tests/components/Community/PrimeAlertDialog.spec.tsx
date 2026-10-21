@@ -35,12 +35,15 @@ jest.mock('../../../almLib/utils/widgets/common', () => ({
   },
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/provider', () => ({
   Provider: ({ children, theme, colorScheme }: any) => (
     <div data-testid="provider" data-theme={theme} data-color-scheme={colorScheme}>
       {children}
     </div>
   ),
+}));
+
+jest.mock('@react-spectrum/dialog', () => ({
   DialogTrigger: ({ children }: any) => {
     const childArray = Array.isArray(children) ? children : [children];
     return (
@@ -50,15 +53,18 @@ jest.mock('@adobe/react-spectrum', () => ({
       </div>
     );
   },
-  ActionButton: ({ id, UNSAFE_className }: any) => (
-    <button id={id} className={UNSAFE_className} />
-  ),
   AlertDialog: ({ onPrimaryAction, onSecondaryAction, UNSAFE_className, children }: any) => (
     <div data-testid="alert-dialog" className={UNSAFE_className}>
       <div data-testid="dialog-body">{children}</div>
       <button onClick={onPrimaryAction} data-testid="primary-action-btn">Primary</button>
       <button onClick={onSecondaryAction} data-testid="secondary-action-btn">Secondary</button>
     </div>
+  ),
+}));
+
+jest.mock('@react-spectrum/button', () => ({
+  ActionButton: ({ id, UNSAFE_className }: any) => (
+    <button id={id} className={UNSAFE_className} />
   ),
 }));
 

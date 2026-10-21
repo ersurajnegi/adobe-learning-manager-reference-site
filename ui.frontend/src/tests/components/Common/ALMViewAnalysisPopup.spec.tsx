@@ -11,13 +11,17 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import ALMViewAnalysisPopup from '../../../almLib/components/Common/ALMViewAnalysisPopup/ALMViewAnalysisPopup';
 import { getGoUrl } from '../../../almLib/utils/goUrls';
 import { getAnalysisIframeUrl } from '../../../almLib/utils/lo-utils';
+import { ToastQueue } from '@react-spectrum/toast';
 
 const GEN_AI_USER_GUIDELINES_URL = 'https://www.adobe.com/go/adobe_gen_ai_guidelines_en';
+
+jest.mock('@react-spectrum/toast', () => ({ ToastQueue: { negative: jest.fn() } }));
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -51,6 +55,11 @@ jest.mock('@react-spectrum/provider', () => ({
 
 jest.mock('@react-spectrum/text', () => ({
   Heading: ({ children }: any) => <h1>{children}</h1>,
+  Text: ({ children }: any) => <span>{children}</span>,
+}));
+
+jest.mock('@react-spectrum/icon', () => ({
+  Icon: ({ children }: any) => <span>{children}</span>,
 }));
 
 jest.mock('@react-spectrum/view', () => ({
@@ -96,8 +105,14 @@ jest.mock('@react-spectrum/button', () => ({
       {...rest}
     />
   ),
-  Button: ({ children, onPress, autoFocus }: any) => (
-    <button onClick={onPress} autoFocus={autoFocus}>
+  Button: ({ children, onPress, autoFocus, variant, isDisabled, ...rest }: any) => (
+    <button
+      onClick={onPress}
+      autoFocus={autoFocus}
+      data-variant={variant}
+      disabled={isDisabled}
+      {...rest}
+    >
       {children}
     </button>
   ),
@@ -109,6 +124,8 @@ const defaultProps = {
   isOpen: true,
   onClose: jest.fn(),
   url: 'https://example.com/analysis/abc',
+  analysisDownloadUrl:
+    'https://s3.us-east-1.amazonaws.com/bucket/analysis.pdf?response-content-disposition=attachment%3B%20filename%3D%22analysis.pdf%22&X-Amz-Signature=abc',
   heading: 'Test Job Aid',
 };
 
@@ -193,6 +210,119 @@ describe('ALMViewAnalysisPopup', () => {
       fireEvent.click(screen.getByText('text.close'));
 
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    describe('Downloading analysis', () => {
+      let clickSpy: jest.SpyInstance;
+      let fetchSpy: jest.SpyInstance;
+
+      beforeEach(() => {
+        clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        fetchSpy = jest.spyOn(global, 'fetch');
+      });
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it('rendersAccentDownloadBeforeSecondaryClose', () => {
+        renderComponent();
+        const download = screen.getByRole('button', {
+          name: 'alm.overview.sessionAnalysis.download',
+        });
+        const close = screen.getByText('text.close');
+        expect(download.getAttribute('data-variant')).toBe('accent');
+        expect(close.getAttribute('data-variant')).toBe('secondary');
+        expect(download.nextElementSibling).toBe(close);
+      });
+
+      it('rendersWhiteDownloadIconBeforeTheDownloadLabel', () => {
+        renderComponent();
+        const button = screen.getByRole('button', {
+          name: 'alm.overview.sessionAnalysis.download',
+        });
+        const svg = button.querySelector('svg');
+        expect(svg).toHaveAttribute('viewBox', '0 0 28 28');
+        expect(svg).toHaveAttribute('aria-hidden', 'true');
+        expect(svg).toHaveAttribute('focusable', 'false');
+        expect(svg?.querySelector('path')).toHaveAttribute('fill', 'white');
+        expect(svg?.parentElement?.nextElementSibling).toBe(
+          screen.getByText('alm.overview.sessionAnalysis.download')
+        );
+      });
+
+      it('downloadAnalysis_signedUrl_startsNativeDownloadWithoutFetchOrBubbling', () => {
+        let clickedLink: HTMLAnchorElement | undefined;
+        clickSpy.mockImplementation(function (this: HTMLAnchorElement) {
+          clickedLink = this;
+          expect(this.getAttribute('href')).toBe(defaultProps.analysisDownloadUrl);
+          expect(this.getAttribute('download')).toBe('');
+          expect(this.target).toBe('_blank');
+          expect(this.rel).toBe('noopener noreferrer');
+          expect(this.parentElement).toBe(document.body);
+        });
+        const onClose = jest.fn();
+        const ancestorClick = jest.fn();
+        render(
+          <IntlProvider locale="en" messages={{}}>
+            <div onClick={ancestorClick}>
+              <ALMViewAnalysisPopup {...defaultProps} onClose={onClose} />
+            </div>
+          </IntlProvider>
+        );
+        userEvent.click(
+          screen.getByRole('button', { name: 'alm.overview.sessionAnalysis.download' })
+        );
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        expect(clickedLink?.isConnected).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(ancestorClick).not.toHaveBeenCalled();
+        expect(ToastQueue.negative).not.toHaveBeenCalled();
+      });
+
+      it.each([undefined, ''])('hidesDownloadWhenUrlIsMissing (%s)', analysisDownloadUrl => {
+        renderComponent({ analysisDownloadUrl });
+        expect(screen.queryByText('alm.overview.sessionAnalysis.download')).not.toBeInTheDocument();
+        expect(screen.getByText('text.close')).toBeInTheDocument();
+        expect(clickSpy).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
+      });
+
+      it.each(['http://example.com/analysis.pdf', 's3://bucket/analysis.pdf', 'not-a-url'])(
+        'downloadAnalysis_invalidUrl_showsErrorWithoutNavigation (%s)',
+        analysisDownloadUrl => {
+          renderComponent({ analysisDownloadUrl });
+          userEvent.click(
+            screen.getByRole('button', { name: 'alm.overview.sessionAnalysis.download' })
+          );
+          expect(clickSpy).not.toHaveBeenCalled();
+          expect(fetchSpy).not.toHaveBeenCalled();
+          expect(ToastQueue.negative).toHaveBeenCalledWith(
+            'alm.overview.sessionAnalysis.downloadError',
+            { timeout: 3000 }
+          );
+        }
+      );
+
+      it('downloadAnalysis_clickFailure_showsErrorAndRemovesTemporaryLink', () => {
+        clickSpy.mockImplementationOnce(() => {
+          throw new Error('Download initiation failed');
+        });
+        renderComponent();
+        const button = screen.getByRole('button', {
+          name: 'alm.overview.sessionAnalysis.download',
+        });
+        userEvent.click(button);
+        expect(document.querySelector('a[download]')).toBeNull();
+        expect(fetchSpy).not.toHaveBeenCalled();
+        expect(ToastQueue.negative).toHaveBeenCalledWith(
+          'alm.overview.sessionAnalysis.downloadError',
+          { timeout: 3000 }
+        );
+        expect(button).not.toBeDisabled();
+        expect(defaultProps.onClose).not.toHaveBeenCalled();
+      });
     });
 
     it('dialogTriggerOnOpenChangeCalledWithTrue_doesNotCallOnClose', () => {

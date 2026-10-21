@@ -88,6 +88,8 @@ jest.mock('@common/ALMCustomHooks', () => ({
     getTrainingsForAuthor: jest.fn(),
     loadMore: jest.fn(),
     getTrainingInstanceSummary: jest.fn(),
+    getRubricAssessment: jest.fn(),
+    getEvaluationResult: jest.fn(),
     enrollToTraining: jest.fn(),
     unenrollFromTraining: jest.fn(),
     getFilters: jest.fn(),
@@ -310,6 +312,18 @@ describe('ESCustomHooks', () => {
       expect(result).toBeNull();
     });
 
+    it('getRubricAssessment_notLoggedIn_returnsNull', async () => {
+      const result = await ESCustomHooksInstance.getRubricAssessment('course:123', 'resource:456');
+      expect(result).toBeNull();
+      expect(mockALM.getRubricAssessment).not.toHaveBeenCalled();
+    });
+
+    it('getEvaluationResult_notLoggedIn_returnsNull', async () => {
+      const result = await ESCustomHooksInstance.getEvaluationResult('resource-1_grade');
+      expect(result).toBeNull();
+      expect(mockALM.getEvaluationResult).not.toHaveBeenCalled();
+    });
+
     it('getUsersBadges_notLoggedIn_returnsUndefined', async () => {
       const result = await ESCustomHooksInstance.getUsersBadges('user123', {});
       expect(result).toBeUndefined();
@@ -323,6 +337,36 @@ describe('ESCustomHooks', () => {
     it('fetchCourseInstanceMapping_notLoggedIn_returnsUndefined', async () => {
       const result = await ESCustomHooksInstance.fetchCourseInstanceMapping({} as any, 'inst456');
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getRubricAssessment', () => {
+    it('getRubricAssessment_loggedIn_delegatesToALM', async () => {
+      mockIsUserLoggedIn.mockReturnValue(true);
+      const mockRubricAssessment = { rubricAssessmentId: 1 };
+      mockALM.getRubricAssessment.mockResolvedValue(mockRubricAssessment);
+
+      const result = await ESCustomHooksInstance.getRubricAssessment(
+        'course:123',
+        'resource:456',
+        'en_US'
+      );
+
+      expect(mockALM.getRubricAssessment).toHaveBeenCalledWith('course:123', 'resource:456', 'en_US');
+      expect(result).toEqual(mockRubricAssessment);
+    });
+  });
+
+  describe('getEvaluationResult', () => {
+    it('getEvaluationResult_loggedIn_delegatesToALM', async () => {
+      mockIsUserLoggedIn.mockReturnValue(true);
+      const mockEvaluationResult = { submittedBy: 'Jane Doe' };
+      mockALM.getEvaluationResult.mockResolvedValue(mockEvaluationResult);
+
+      const result = await ESCustomHooksInstance.getEvaluationResult('resource-1_grade', 'en_US');
+
+      expect(mockALM.getEvaluationResult).toHaveBeenCalledWith('resource-1_grade', 'en_US');
+      expect(result).toEqual(mockEvaluationResult);
     });
   });
 
@@ -447,6 +491,26 @@ describe('ESCustomHooks', () => {
       expect(mockRestAdapterPost).toHaveBeenCalledWith(
         expect.objectContaining({ url: expect.stringContaining(ES_BASE_URL) })
       );
+    });
+
+    it('getCoursePathWidgetTrainings_withLoTypes_includesLoTypeInRequestBody', async () => {
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        { loIds: ['course:1'], loTypes: ['course', 'learningPath'] } as any,
+        { page: 0, pageLimit: 10 }
+      );
+
+      const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+      expect(body.filters.terms.loType).toEqual(['course', 'learningPath']);
+    });
+
+    it('getCoursePathWidgetTrainings_withEmptyLoTypes_omitsLoTypeFromRequestBody', async () => {
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        { loIds: ['course:1'], loTypes: [] } as any,
+        { page: 0, pageLimit: 10 }
+      );
+
+      const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+      expect(body.filters.terms.loType).toBeUndefined();
     });
   });
 

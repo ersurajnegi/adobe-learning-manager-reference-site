@@ -11,7 +11,9 @@ governing permissions and limitations under the License.
 */
 
 import styles from './ALMSocialLearning.module.css';
-import { DEFAULT_USER_AVATAR_SVG, SOCIAL_EMPTY_STATE_SVG } from '../../../utils/inline_svg';
+
+import { DEFAULT_USER_AVATAR_SVG } from '../../../utils/icons/DefaultUserAvatarSvg';
+import { SOCIAL_EMPTY_STATE_SVG } from '../../../utils/icons/SocialEmptyStateSvg';
 import { CARD_HEIGHT } from '../../../utils/widgets/common';
 import {
   GetTranslation,
@@ -110,7 +112,7 @@ const ALMSocialLearning = (props: any) => {
   function renderEmptyCard() {
     return (
       <figure className={styles.emptyBody}>
-        <div>{SOCIAL_EMPTY_STATE_SVG(GetTranslation('social.empty', true))}</div>
+        <div>{<SOCIAL_EMPTY_STATE_SVG text={GetTranslation('social.empty', true)} />}</div>
         <div className={styles.emptyContent}>
           <p className={styles.emptyCardConnectPeers}>
             {GetTranslation(`social.explore.message1`)}
@@ -227,7 +229,7 @@ const ALMSocialLearning = (props: any) => {
                       data-automationid={`user-profile-${index.toString()}`}
                     >
                       {showDefaultImg || isPostDeleted ? (
-                        DEFAULT_USER_AVATAR_SVG(GetTranslation('profilePic'))
+                        <DEFAULT_USER_AVATAR_SVG text={GetTranslation('profilePic')} />
                       ) : (
                         <ALMImage
                           altText={GetTranslation('profilePic')}

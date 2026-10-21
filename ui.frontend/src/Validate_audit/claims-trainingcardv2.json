@@ -1,0 +1,68 @@
+{
+  "//": "Branch rows for PrimeTrainingCardV2, from ui.frontend/src/test-audit-progress.md (PrimeTrainingCardV2 detail table). All 6 were originally UNCOVERED — closed via the fixing-react-test-gaps skill and re-validated (predictSurvives=false). Two further ledger rows (isEnrollExtensionPresent/isLinkedinLO feeding actionText; the extra-actions outside-click subsystem) turned out to be blocked on real production bugs found while writing their tests (missing useMemo deps; stale-ref effect deps) and are intentionally NOT included here — see the it.skip() comments in the spec file and the ledger's per-file detail table.",
+
+  "testCommand": "npx jest --silent",
+
+  "claims": [
+    {
+      "id": "action-click-handler-can-start-dispatch",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "if (canStart(training, isEnrollExtensionPresent, account)) {",
+      "replace": "if (!canStart(training, isEnrollExtensionPresent, account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: actionClickHandler dispatch (PERSONALIZED_PATH_STRIP / not-logged-in / canStart-launch-or-enroll-then-launch / else-redirect) — was UNCOVERED. Closed by the 'actionClickHandler (action button click)' describe block."
+    },
+    {
+      "id": "card-click-handler-jobaid-dispatch",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "if (training.loType === JOBAID) {",
+      "replace": "if (training.loType !== JOBAID) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: cardClickHandler (disableLinks early-return / not-logged-in redirect / jobAid-enroll-then-open vs handleRedirectionForLoggedIn) — was UNCOVERED. Closed by the 'cardClickHandler (title/thumbnail click)' describe block."
+    },
+    {
+      "id": "job-aid-action-handler-login-guard",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "if (!getALMObject().isPrimeUserLoggedIn()) {",
+      "replace": "if (getALMObject().isPrimeUserLoggedIn()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: jobAidActionHandler/handleClickForJobAidDownload (enroll-then-open/download, guest redirect, catch->almAlert error) — was UNCOVERED. Closed by the 'job aid action button' describe block."
+    },
+    {
+      "id": "extra-actions-block-recommendation",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "setUndoContainerType(UNDO_ACTIONS.dontRecommend);",
+      "replace": "setUndoContainerType('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: toggleExtraActions subsystem incl. blockLORecommendationHandler/unblockLORecommendationHandler — was UNCOVERED (whole subsystem). Closed by the 'extra actions menu' describe block's block-then-undo-unblock test."
+    },
+    {
+      "id": "bookmark-undo-bookmarks-widget-branch",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "if (widget?.type === WidgetTypeNew.BOOKMARKS) {",
+      "replace": "if (widget?.type !== WidgetTypeNew.BOOKMARKS) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: removeBookmarkHandler's undo flow (3s setTimeout -> removeItemFromList when BOOKMARKS widget vs. auto-clearing undo banner otherwise) — was UNCOVERED (whole flow). Closed by the 'bookmark removal undo flow' describe block (fake timers)."
+    },
+    {
+      "id": "handle-player-close-progress-check",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.tsx",
+      "find": "if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {",
+      "replace": "if (HUNDERED_PERCENT === response?.enrollment?.progressPercent) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCardV2",
+      "//comment": "Audit row: handlePlayerClose (PLAYER_CLOSE listener -> updateLearningObject -> 100%-progress check -> handleL1FeedbackLaunch) — was UNCOVERED. Closed by the 'handlePlayerClose' describe block."
+    }
+  ]
+}

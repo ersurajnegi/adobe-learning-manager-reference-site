@@ -57,9 +57,7 @@ jest.mock('@utils/instance', () => ({
 jest.mock('@utils/breadcrumbUtils', () => ({
   getBreadcrumbPath: jest.fn(),
 }));
-jest.mock('@utils/inline_svg', () => ({
-  SORT_ORDER_SVG: () => null,
-}));
+jest.mock('../../../almLib/utils/icons/SortOrderSvg', () => ({ SORT_ORDER_SVG: () => null }));
 jest.mock('@utils/hooks', () => ({
   getEnrollment: () => null,
   getLoId: (v: string) => v,

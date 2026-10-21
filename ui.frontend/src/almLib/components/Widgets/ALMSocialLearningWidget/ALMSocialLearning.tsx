@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 import styles from './ALMSocialLearning.module.css';
 
 import { DEFAULT_USER_AVATAR_SVG } from '../../../utils/icons/DefaultUserAvatarSvg';
-import { SOCIAL_EMPTY_STATE_SVG } from '../../../utils/icons/SocialEmptyStateSvg';
+import socialEmptyStateImage from '../../../assets/images/socialEmptyState.webp';
 import { CARD_HEIGHT } from '../../../utils/widgets/common';
 import {
   GetTranslation,
@@ -112,7 +112,15 @@ const ALMSocialLearning = (props: any) => {
   function renderEmptyCard() {
     return (
       <figure className={styles.emptyBody}>
-        <div>{<SOCIAL_EMPTY_STATE_SVG text={GetTranslation('social.empty', true)} />}</div>
+        <div>
+          <img
+            src={socialEmptyStateImage}
+            alt={GetTranslation('social.empty', true)}
+            width="243"
+            height="173"
+            data-automationid="social-empty-state-image"
+          />
+        </div>
         <div className={styles.emptyContent}>
           <p className={styles.emptyCardConnectPeers}>
             {GetTranslation(`social.explore.message1`)}

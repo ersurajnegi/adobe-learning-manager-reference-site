@@ -86,6 +86,7 @@ jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingC
 
 jest.mock('../../../almLib/utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn(() => '1h'),
+  modifyTime: jest.fn(),
   modifyTimeDDMMYY: jest.fn(() => '01/01/2024'),
 }));
 
@@ -287,6 +288,7 @@ describe('PrimeTrainingCardV2', () => {
 
     const dateTimeUtils = require('../../../almLib/utils/dateTime');
     dateTimeUtils.convertSecondsToHourAndMinsText.mockReturnValue('1h');
+    dateTimeUtils.modifyTime.mockImplementation((date: string) => `Formatted ${date}`);
     dateTimeUtils.modifyTimeDDMMYY.mockReturnValue('01/01/2024');
 
     const priceUtils = require('../../../almLib/utils/price');
@@ -740,7 +742,7 @@ describe('PrimeTrainingCardV2', () => {
     const launch = jest.fn();
     const fetchSummary = APIServiceInstance.getTrainingInstanceSummary as jest.Mock;
 
-    const showCard = (instanceOverrides = {}) => {
+    const showCard = (instanceOverrides = {}, cardOverrides = {}) => {
       const activeInstance = { ...instance, ...instanceOverrides };
       (getActiveInstance as jest.Mock).mockReturnValue(activeInstance);
       return render(
@@ -750,6 +752,7 @@ describe('PrimeTrainingCardV2', () => {
             training={{ ...mockTraining, instances: [activeInstance] }}
             handleLoEnrollment={enroll}
             handlePlayerLaunch={launch}
+            {...cardOverrides}
           />
         </IntlProvider>
       );
@@ -824,6 +827,9 @@ describe('PrimeTrainingCardV2', () => {
       await click();
       expect(confirmation.mock.calls[0][1]).toContain('Enrollment opens on');
       expect(confirmation.mock.calls[0][1]).toContain('2099');
+      expect(require('@utils/dateTime').modifyTime).toHaveBeenCalledWith(
+        '2099-10-17T00:00:00Z', 'en'
+      );
       expect(confirmation.mock.calls[0][4]).toBeUndefined();
       expect(enroll).not.toHaveBeenCalled();
     });
@@ -925,6 +931,7 @@ describe('PrimeTrainingCardV2', () => {
       await click('view');
       await confirm();
       expect(launch).not.toHaveBeenCalled();
+      expect(document.querySelector('#enrolled')).toBeNull();
       expect(alert).toHaveBeenCalledWith(
         true,
         state === 'WAITING'
@@ -932,6 +939,39 @@ describe('PrimeTrainingCardV2', () => {
           : 'Your enrollment in Test Course is pending approval.',
         'success'
       );
+    });
+
+    it.each(['ENROLLED', 'STARTED', 'COMPLETED'])('shows the enrolled tick only for %s', async state => {
+      enroll.mockResolvedValue({ state });
+      showCard();
+      await click();
+      await confirm();
+      expect(document.querySelector('#enrolled')).not.toBeNull();
+    });
+
+    it('does not show the enrolled tick when the response has no enrollment state', async () => {
+      enroll.mockResolvedValue({});
+      showCard();
+      await click();
+      await confirm();
+      expect(document.querySelector('#enrolled')).toBeNull();
+      expect(alert).not.toHaveBeenCalled();
+    });
+
+    it('reports a missing enrollment handler before fetching the summary', async () => {
+      showCard({}, { handleLoEnrollment: undefined });
+      userEvent.click(document.querySelector('#enroll') as HTMLElement);
+      expect(alert).toHaveBeenCalledWith(true, 'alm.enrollment.error', 'error');
+      expect(fetchSummary).not.toHaveBeenCalled();
+      expect(document.querySelector('#loader')).toBeNull();
+    });
+
+    it('announces enrollment preflight loading', async () => {
+      showCard();
+      await click();
+      expect(screen.getByRole('status').getAttribute('aria-label')).toBe('alm.loading.label');
+      act(() => confirmation.mock.calls[0][5]());
+      expect(screen.queryByRole('status')).toBeNull();
     });
 
     it('reports backend enrollment rejection and does not launch', async () => {
@@ -994,6 +1034,18 @@ describe('PrimeTrainingCardV2', () => {
       await waitFor(() => expect(alert).toHaveBeenCalled());
       expect(confirmation).not.toHaveBeenCalled();
       expect(enroll).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith(true, 'alm.card.enrollment.conflictError', 'error');
+    });
+
+    it('does not classify a non-course enrollment failure as a summary failure', async () => {
+      enroll.mockRejectedValue(new Error('Enrollment rejected'));
+      showCard({}, {
+        training: { ...mockTraining, loType: 'learningProgram', instances: [instance] },
+      });
+      userEvent.click(document.querySelector('#enroll') as HTMLElement);
+      await waitFor(() => expect(alert).toHaveBeenCalled());
+      expect(alert).toHaveBeenCalledWith(true, 'Enrollment rejected', 'error');
+      expect(fetchSummary).not.toHaveBeenCalled();
     });
 
     it('uses overall counts for courses without reservation membership data', async () => {

@@ -27,7 +27,11 @@ import {
   PrimeUser,
   PrimeTemplateConfig,
 } from '../../../models/PrimeModels';
-import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
+import {
+  convertSecondsToHourAndMinsText,
+  modifyTime,
+  modifyTimeDDMMYY,
+} from '../../../utils/dateTime';
 
 import { ADDED_TICK_SVG } from '../../../utils/icons/AddedTickSvg';
 import { ADD_BUTTON_SVG } from '../../../utils/icons/AddButtonSvg';
@@ -68,6 +72,8 @@ import {
   COURSE,
   ENROLLED,
   STARTED,
+  WAITING,
+  PENDING_APPROVAL,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -600,6 +606,8 @@ const PrimeTrainingCardV2: React.FC<{
         id="loader"
         data-automationid={`${name}-loader`}
         className={`${styles.loader} ${className}`}
+        role="status"
+        aria-label={GetTranslation('alm.loading.label', true)}
       ></span>
     );
   };
@@ -655,6 +663,11 @@ const PrimeTrainingCardV2: React.FC<{
       handleRedirectionForLoggedIn(training, getActiveInstances(training));
       return;
     }
+    if (typeof handleLoEnrollment !== 'function') {
+      console.error('Quick enrollment requires handleLoEnrollment', training.id);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+      return;
+    }
 
     enrollmentInProgress.current = true;
     setLoadingType(LOADING_TYPE.enroll);
@@ -679,22 +692,22 @@ const PrimeTrainingCardV2: React.FC<{
         enrollmentInfo,
       });
 
-    try {
-      if (training.loType !== COURSE) {
-        const conflictingSessions = await getConflictingSessions(training.id, activeInstance.id);
-        if (conflictingSessions?.length) {
-          showConflictDialog(conflictingSessions);
-        } else {
-          await proceed();
-        }
+    let enrollmentInfo: React.ReactNode;
+    if (training.loType === COURSE) {
+      let response;
+      try {
+        response = await APIServiceInstance.getTrainingInstanceSummary(
+          training.id,
+          activeInstance.id
+        );
+      } catch (error) {
+        console.error('Failed to fetch quick enrollment summary', error);
+        showPreflightError();
         return;
       }
-      const response = await APIServiceInstance.getTrainingInstanceSummary(
-        training.id,
-        activeInstance.id
-      );
       const summary = response?.loInstanceSummary;
       if (!summary) {
+        console.error('Missing quick enrollment summary', training.id, activeInstance.id);
         showPreflightError();
         return;
       }
@@ -709,7 +722,7 @@ const PrimeTrainingCardV2: React.FC<{
                 ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
                 : 'alm.training.overview.enrollmentOpensOn',
             },
-            { x: new Date(windowState.opensOn!).toLocaleString(locale) }
+            { x: modifyTime(windowState.opensOn!, locale) }
           ),
           GetTranslation('text.ok')
         );
@@ -720,13 +733,14 @@ const PrimeTrainingCardV2: React.FC<{
         hasSeatLimit &&
         (!Number.isFinite(summary.seatLimit) || !Number.isFinite(summary.enrollmentCount))
       ) {
+        console.error('Incomplete quick enrollment summary', training.id, activeInstance.id);
         showPreflightError();
         return;
       }
       const seatsAvailable = hasSeatLimit
         ? Math.max(0, summary.seatLimit - summary.enrollmentCount)
         : undefined;
-      const enrollmentInfo = (
+      enrollmentInfo = (
         <>
           <p>{name}</p>
           <p>
@@ -746,11 +760,23 @@ const PrimeTrainingCardV2: React.FC<{
           </p>
         </>
       );
-      const conflictingSessions = await getConflictingSessions(training.id, activeInstance.id);
-      if (conflictingSessions?.length) {
-        showConflictDialog(conflictingSessions, enrollmentInfo);
-        return;
-      }
+    }
+    let conflictingSessions;
+    try {
+      conflictingSessions = await getConflictingSessions(training.id, activeInstance.id);
+    } catch (error) {
+      console.error('Failed to check quick enrollment session conflicts', error);
+      finishEnrollment();
+      almAlert(true, GetTranslation('alm.card.enrollment.conflictError', true), AlertType.error);
+      return;
+    }
+    if (conflictingSessions?.length) {
+      showConflictDialog(conflictingSessions, enrollmentInfo);
+      return;
+    }
+    if (training.loType !== COURSE) {
+      await proceed();
+    } else {
       almConfirmationAlert(
         GetTranslation('alm.community.board.confirmationRequired'),
         <>
@@ -762,8 +788,6 @@ const PrimeTrainingCardV2: React.FC<{
         proceed,
         finishEnrollment
       );
-    } catch {
-      showPreflightError();
     }
   };
 
@@ -911,22 +935,24 @@ const PrimeTrainingCardV2: React.FC<{
         : (result as PrimeLearningObject | undefined)?.enrollment;
       const instanceEnrollment = enrolled?.state ? enrolled : training.enrollment;
       latestEnrollment.current = instanceEnrollment;
-      setShowEnrolledButton(true);
       const enrolledTraining = updatedTraining || { ...training, enrollment: instanceEnrollment };
       const enrollmentState = instanceEnrollment?.state;
+      setShowEnrolledButton(
+        Boolean(enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState))
+      );
       if (enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState)) {
         almAlert(
           true,
           formatMessage({ id: 'alm.card.enrollment.success' }, { name }),
           AlertType.success
         );
-      } else if (enrollmentState === 'WAITING') {
+      } else if (enrollmentState === WAITING) {
         almAlert(
           true,
           formatMessage({ id: 'alm.card.enrollment.waitlisted' }, { name }),
           AlertType.success
         );
-      } else if (enrollmentState === 'PENDING_APPROVAL') {
+      } else if (enrollmentState === PENDING_APPROVAL) {
         almAlert(
           true,
           formatMessage({ id: 'alm.card.enrollment.pendingApproval' }, { name }),

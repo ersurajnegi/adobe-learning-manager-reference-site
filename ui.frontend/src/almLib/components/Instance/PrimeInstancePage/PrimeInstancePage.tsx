@@ -258,8 +258,11 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
               }
             }
           }
-          if (!item.enrollment && !getEnrollmentWindowState(instance).isOpen) {
-            // Open-for-all is still in the future; reserved-group membership may open it earlier
+          if (
+            !item.enrollment &&
+            (instance.enrollmentOpenDateForGroups || !getEnrollmentWindowState(instance).isOpen)
+          ) {
+            // Group membership can make the applicable opening date earlier or later.
             if (!instanceSummary && instance.enrollmentOpenDateForGroups) {
               instanceSummary = await getSummary(instance);
             }

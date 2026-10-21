@@ -680,6 +680,22 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: makeInstance({ enrollmentOpenDateForAll: FUTURE_DATE }),
       });
       expect(enrollButton(container)).toBeDisabled();
+      expect(enrollButton(container)?.getAttribute('aria-describedby')).toBe(
+        screen.getByText(OPENS_ON).id
+      );
+      expect(screen.getByText(OPENS_ON).id).not.toBe('');
+    });
+
+    it('keeps enrollment disabled while group membership is unresolved', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForAll: PAST_DATE,
+          enrollmentOpenDateForGroups: FUTURE_DATE,
+        }),
+        instanceSummary: {},
+      });
+      expect(enrollButton(container)).toBeDisabled();
+      expect(enrollButton(container)).toHaveAttribute('aria-busy', 'true');
     });
 
     it('openForAllInPast_noMessage_enrollButtonEnabled', () => {
@@ -812,6 +828,9 @@ describe('PrimeTrainingPageMetaData', () => {
         }),
       });
       expect(screen.getByText(DEADLINE_PASSED)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.button.enroll')).toHaveAttribute(
+        'aria-describedby', screen.getByText(DEADLINE_PASSED).id
+      );
       expect(screen.queryByText(OPENS_ON)).toBeNull();
     });
   });
@@ -1177,6 +1196,7 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(screen.getByText('alm.instance.enrolled')).toBeInTheDocument();
       expect(screen.getByText('alm.visit.enrolled.instance')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.button.enroll')).toBeDisabled();
     });
   });
 

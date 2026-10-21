@@ -677,6 +677,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     { enrollmentOpenDateForAll, enrollmentOpenDateForGroups },
     instanceSummary
   );
+  const isEnrollmentWindowLoading = Boolean(
+    enrollmentOpenDateForGroups && instanceSummary?.enrollmentCount === undefined
+  );
   const hasEnrollmentWindowNotOpen = !isEnrollmentWindowOpen;
   // inReservedGroup is only returned when the course has group enrollment on - counts are then
   // personalised to the learner's eligible pools
@@ -700,6 +703,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
+    isEnrollmentWindowLoading ||
     hasEnrollmentWindowNotOpen ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
     isEnrolledInOtherInstanceOnly ||
@@ -1938,7 +1942,10 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const enrollmentDeadlinePassedText =
     !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
-      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+      <p
+        id={`${actionButtonId}-enrollment-deadline`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
         {formatMessage({
           id: 'alm.training.overview.enrollmentDeadline.passed',
         })}
@@ -1948,8 +1955,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
   const enrollmentWindowNotOpenText =
-    !isInstanceRetired && hasEnrollmentWindowNotOpen && !hasEnrollmentDeadlinePassed ? (
-      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+    !isInstanceRetired &&
+    !isEnrollmentWindowLoading &&
+    hasEnrollmentWindowNotOpen &&
+    !hasEnrollmentDeadlinePassed ? (
+      <p
+        id={`${actionButtonId}-enrollment-window`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
         {formatMessage(
           {
             id: isGroupOpenDate
@@ -3151,18 +3164,25 @@ const PrimeTrainingPageMetaData: React.FC<{
             {actionText}
           </button>
         )}
-        {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) &&
-          !isEnrolledInOtherInstanceOnly && (
-            <button
-              className={`almButton primary ${styles.commonButton}`}
-              onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
-              disabled={isEnrollButtonDisabled || false}
-              data-automationid={actionText}
-              id={actionButtonId}
-            >
-              {actionText}
-            </button>
-          )}
+        {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
+          <button
+            className={`almButton primary ${styles.commonButton}`}
+            onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
+            disabled={isEnrollButtonDisabled || false}
+            aria-describedby={
+              enrollmentDeadlinePassedText
+                ? `${actionButtonId}-enrollment-deadline`
+                : enrollmentWindowNotOpenText
+                  ? `${actionButtonId}-enrollment-window`
+                  : undefined
+            }
+            aria-busy={isEnrollmentWindowLoading || undefined}
+            data-automationid={actionText}
+            id={actionButtonId}
+          >
+            {actionText}
+          </button>
+        )}
         {showLoActionButton && (
           <>
             <button

@@ -21,6 +21,7 @@ export interface PrimeAccount {
   enableCardIcons: boolean;
   enableEnhancedLp: boolean;
   enableExternalSkills: boolean;
+  enableLaunchMode?: boolean;
   enableOffline: boolean;
   enableSidebar: boolean;
   enableSocialAsHome: boolean;
@@ -706,6 +707,7 @@ export interface PrimeLearningObjectResource {
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
   vcConnectorId?: string;
+  launchMode?: 'EMBED' | 'POPUP';
   timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;

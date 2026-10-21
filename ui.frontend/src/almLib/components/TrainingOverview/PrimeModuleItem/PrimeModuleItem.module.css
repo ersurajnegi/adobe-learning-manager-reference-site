@@ -47,13 +47,18 @@ governing permissions and limitations under the License.
   display: flex;
 }
 .title {
+  display: flex;
+  align-items: center;
   flex: 1;
+  min-width: 0;
+  color: var(--prime-color-black);
+  padding-right: 20px;
+}
+.titleText {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--prime-color-black);
-  padding-right: 20px;
 }
 .cursor {
   cursor: pointer;
@@ -307,6 +312,19 @@ a.details {
   width: 18px;
   height: 13px;
   margin-left: 3px;
+}
+
+.popupIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: 4px;
+  line-height: 0;
+}
+
+.popupIcon svg {
+  fill: var(--prime-color-link);
+  width: 12px;
+  height: 12px;
 }
 
 .mandatoryModule {

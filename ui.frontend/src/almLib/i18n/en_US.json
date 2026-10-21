@@ -411,6 +411,7 @@
   "alm.overview.uploadedProof.label": "Uploaded Proof of Completion",
   "alm.overview.upload.completion.date.greater.than": "Completion date should be greater than {{certificateCreationDate}}",
   "alm.module.session.detail": "No session details have been updated",
+  "alm.module.opens.in.new.window": "Opens in a new window",
   "alm.module.session.preview": "Preview",
   "alm.notAvailable": "Not Available",
   "alm.training.skill.credits": "({x} Credits)",

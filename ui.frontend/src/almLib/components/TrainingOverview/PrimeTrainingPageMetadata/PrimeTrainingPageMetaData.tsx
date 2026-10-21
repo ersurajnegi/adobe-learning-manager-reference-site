@@ -116,6 +116,12 @@ import {
   isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
+  CancelPendingModulePopup,
+  LaunchModuleInPopup,
+  OpenPendingModulePopup,
+} from '../../../utils/module-popup';
+import { isInstanceSwitchEnabledFor } from '../../../utils/module-enrollment';
+import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
   hasSingleActiveInstance,
@@ -417,6 +423,28 @@ const PrimeTrainingPageMetaData: React.FC<{
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
+  const popupAfterEnroll =
+    enrollViaModuleClick.launchMode === 'POPUP' &&
+    !!enrollViaModuleClick.internalResourceId &&
+    !enrollViaModuleClick.skipPlayerLaunch;
+
+  // A pending popup would cover the dialog, so close it and reopen it inside the confirm click.
+  const confirmReopeningModulePopup = (
+    title: any,
+    body: any,
+    primaryLabel: any,
+    secondaryLabel: any,
+    onPrimary: Function
+  ) => {
+    CancelPendingModulePopup();
+    almConfirmationAlert(title, body, primaryLabel, secondaryLabel, () => {
+      if (popupAfterEnroll) {
+        OpenPendingModulePopup();
+      }
+      onPrimary();
+    });
+  };
+
   useEffect(() => {
     if (
       enrollViaModuleClick.id &&
@@ -449,15 +477,23 @@ const PrimeTrainingPageMetaData: React.FC<{
           id: 'alm.overview.cancel',
         }),
         async () => {
+          // Opened inside the Continue click so the browser allows it; navigated once enrollment completes.
+          if (popupAfterEnroll) {
+            OpenPendingModulePopup();
+          }
           try {
             makeEnrollmentCall();
             updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
           } catch (e) {
             almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
           }
-        },
-        setEnrollViaModuleClick([]) // setting empty
+        }
       );
+      setEnrollViaModuleClick([]); // setting empty
+    } else if (enrollViaModuleClick.id && (isEnrollButtonDisabled || isPricingEnabled)) {
+      // isCourseNotEnrollable is left out: it is true until enrollmentMeta loads, then the enrollment proceeds.
+      CancelPendingModulePopup();
+      setEnrollViaModuleClick([]);
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
@@ -515,9 +551,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     </>
   );
 
-  const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled &&
-    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
+  const isInstanceSwitchEnabled = isInstanceSwitchEnabledFor(training);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -991,6 +1025,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         getEnrollmentWindowErrorMessage(error.message) || GetTranslation('alm.enrollment.error'),
         AlertType.error
       );
+    } finally {
+      CancelPendingModulePopup();
     }
   };
 
@@ -1285,6 +1321,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }
 
   const flexLpEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.training.flexLp.enrollment.new',
@@ -1302,6 +1339,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceSwitchConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
@@ -1326,7 +1364,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const multiEnrollmentConfirmationClickHandler = () => {
-    almConfirmationAlert(
+    confirmReopeningModulePopup(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
         defaultMessage: 'Confirmation Required',
@@ -1343,6 +1381,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const updateEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.update.enrollment.confirmationRequired',
@@ -1596,16 +1635,40 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isAutoPlay, skipPlayerLaunch } = enrollViaModuleClick;
+      const {
+        id,
+        moduleId,
+        instanceId,
+        isAutoPlay,
+        skipPlayerLaunch,
+        launchMode,
+        internalResourceId,
+        moduleType,
+      } = enrollViaModuleClick;
       if (!skipPlayerLaunch) {
         const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-        launchPlayerHandler({
-          id: id,
-          moduleId: moduleId,
-          trainingInstanceId: instanceId,
-          isMultienrolled: isMultienrolled,
-          isAutoPlay: isAutoPlay,
-        });
+        if (launchMode === 'POPUP') {
+          if (internalResourceId) {
+            LaunchModuleInPopup({
+              internalResourceId,
+              courseId: id,
+              instanceId,
+              moduleId,
+              moduleType,
+              userId: user?.id,
+              contentLocale,
+              usePending: true,
+            });
+          }
+        } else {
+          launchPlayerHandler({
+            id: id,
+            moduleId: moduleId,
+            trainingInstanceId: instanceId,
+            isMultienrolled: isMultienrolled,
+            isAutoPlay: isAutoPlay,
+          });
+        }
         if (isAutoPlay) {
           notifyParentToCleanModuleParams();
         }
@@ -2117,7 +2180,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       conflictingSessionsList: conflictingSessions,
       locale: locale,
       handleEnrollment: handleEnrollment,
-      confirmationDialog: almConfirmationAlert,
+      confirmationDialog: confirmReopeningModulePopup,
       delay: 300,
     });
   };
@@ -2603,7 +2666,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getAutoInstanceDetails = useMemo(
     () =>
       training?.instances.length > 2 ? (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="instance-configuration">
           {getInstanceDetailsHeader}
           <div className={styles.bodyText} data-automationid="instance-name">
             {GetTranslation(`alm.text.autoInstance`, true)}
@@ -2630,7 +2693,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? getAutoInstanceDetails
       : hasMultipleInstances &&
         isCourse && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="instance-configuration">
             {getInstanceDetailsHeader}
             <div className={styles.bodyText} data-automationid="instance-name">
               {
@@ -2669,7 +2732,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showBadgeContainer = () => {
     return (
       showBadges && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="badges">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<BADGES_RECIEVED_ICON />}</div>
             <div
@@ -2689,7 +2752,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLOSkills = () => {
     return (
       doLoSkillsExist && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="skills">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_SKILLS_ICON />}</div>
             <div className={styles.headerText} data-automationid="skills-achieved">
@@ -2753,7 +2816,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showAuthorDetails = () => {
     return (
       showAuthors && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="authors">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_AUTHORS_ICON />}</div>
             <div
@@ -2774,7 +2837,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       training.loType === COURSE && training?.whoShouldTake && training.whoShouldTake.join(', ');
     return (
       whoShouldTake && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="who-should-attend">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<WHO_SHOULD_ATTEND_ICON />}</div>
             <div className={styles.headerText} data-automationid="who-should-attend">
@@ -2899,7 +2962,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="job-aids">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_JOBAID_ICON />}</div>
             <div className={styles.headerText} data-automationid="JobAids">
@@ -2931,7 +2994,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLOResources = () => {
     return (
       showResource && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="resources">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<LO_RESOURCES_ICON />}</div>
             <div
@@ -2958,7 +3021,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showNativeExtensions = () => {
     return (
       overviewExtension && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="native-extensions">
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>
             <div className={styles.headerText}>
@@ -2981,7 +3044,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showAlternateLanguages = () => {
     return (
       alternativesLangAvailable.length > 0 && (
-        <div className={styles.paddingSeperator}>
+        <div className={styles.paddingSeperator} data-id="alternate-languages">
           <div className={styles.headerContainer} data-automationid="alternate-languages-available">
             <div className={styles.metadataIcons}>{<LO_LANGUAGES_AVAILABLE_ICON />}</div>
             <div className={styles.headerText}>
@@ -3667,7 +3730,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <section className={` ${styles.borderContainer} ${styles.container} ${styles.emptySection}`}>
         {/* purchase details for LO container*/}
         {showPriceDetails && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="purchase-details">
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>{<PURCHASE_DETAILS_ICON />}</div>
               <div
@@ -3687,7 +3750,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showAlternateLanguages()}
         {/* minimum criteria completion container */}
         {isCompletionStatusAvailable() && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="completion-status">
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>{<MODULE_COMPLETION_STATUS_ICON />}</div>
               <div
@@ -3703,11 +3766,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
         {/* Certificate Type container */}
         {isCertification && (
-          <div className={styles.paddingSeperator}>{showTypeOfCertification()}</div>
+          <div className={styles.paddingSeperator} data-id="certification-type">
+            {showTypeOfCertification()}
+          </div>
         )}
         {/* Certificate Validity container */}
         {isCertification && (
-          <div className={styles.paddingSeperator}>{showValidityOfCertification()}</div>
+          <div className={styles.paddingSeperator} data-id="certification-validity">
+            {showValidityOfCertification()}
+          </div>
         )}
         {/* Who should Attend */}
         {showWhoShouldAttend()}
@@ -3716,7 +3783,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {/*Deadline container */}
         {!isInstanceRetired &&
           (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
-            <div className={styles.paddingSeperator}>
+            <div className={styles.paddingSeperator} data-id="deadlines">
               <div className={styles.headerContainer} data-automationid="deadlines">
                 {<CALENDAR_ICON />}
                 <div className={styles.headerText}>
@@ -3734,7 +3801,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
         {/* Recommendation container */}
         {isRecommendationAvailable && (
-          <div className={styles.paddingSeperator}>
+          <div className={styles.paddingSeperator} data-id="recommendations">
             <div className={styles.headerContainer}>
               {<LO_RECOMMENDATIONS_ICON />}
               <div className={styles.headerText} data-automationid={recommendationText}>

@@ -177,7 +177,7 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 jest.mock('@hooks', () => ({
   ...jest.requireActual('@hooks'),
-  useProfile: () => ({ updateProfileSettings: jest.fn() }),
+  useProfile: jest.fn(),
 }));
 
 const mockAlmAlert = jest.fn();
@@ -315,6 +315,15 @@ jest.mock('@utils/mobileAppUtils/downloadUtils', () => ({
 
 jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
 
+const mockLaunchModuleInPopup = jest.fn();
+const mockCancelPendingModulePopup = jest.fn();
+const mockOpenPendingModulePopup = jest.fn();
+jest.mock('@utils/module-popup', () => ({
+  LaunchModuleInPopup: (...args: any[]) => mockLaunchModuleInPopup(...args),
+  CancelPendingModulePopup: (...args: any[]) => mockCancelPendingModulePopup(...args),
+  OpenPendingModulePopup: (...args: any[]) => mockOpenPendingModulePopup(...args),
+}));
+
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const makeInstance = (overrides: any = {}): any => ({
@@ -419,6 +428,7 @@ const renderComponent = (props: any = {}, store: any = mockStore) =>
 describe('PrimeTrainingPageMetaData', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    require('@hooks').useProfile.mockReturnValue({ updateProfileSettings: jest.fn() });
     // Restore jest.fn() implementations cleared by resetMocks:true
     const hooks = require('@utils/hooks');
     hooks.getEnrollment.mockReturnValue(null);
@@ -465,6 +475,134 @@ describe('PrimeTrainingPageMetaData', () => {
     mockUseDeviceTypeContext.mockReturnValue({ isDesktop: true, isTablet: false, isMobile: false });
   });
 
+  describe('Metadata CSS customization', () => {
+    it('render_courseMetadata_exposesUniqueSelectorsOnWholeSections', async () => {
+      const hooks = require('@utils/hooks');
+      hooks.hasSingleActiveInstance.mockReturnValue(false);
+      hooks.getEnrollment.mockReturnValue({ state: 'STARTED', dateEnrolled: '2024-01-01' });
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        enableECommerce: true,
+        contentLocales: [],
+        extensions: [],
+      });
+      require('@utils/native-extensibility').getExtension.mockReturnValue({
+        localizedMetadata: [{ label: 'My Extension' }],
+      });
+      mockIsExtensionAllowed.mockReturnValue(true);
+
+      const { container } = renderComponent({
+        training: makeTraining({
+          price: 10,
+          loResourceCompletionCount: 1,
+          whoShouldTake: ['Developers'],
+          authorNames: ['Metadata Author'],
+          supplementaryLOs: [{ id: 'job-aid-1' }],
+          supplementaryResources: [{ id: 'resource-1', name: 'Reference Guide' }],
+          products: [{ id: 'product-1', name: 'Photoshop', levels: [] }],
+          roles: undefined,
+        }),
+        trainingInstance: makeInstance({ completionDeadline: '2099-01-01' }),
+        skills: [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }],
+        badge: { badgeUrl: 'https://example.com/badge.png' },
+        alternateLanguages: Promise.resolve(['Spanish']),
+      });
+      expect(await screen.findByText('Spanish')).toBeInTheDocument();
+      expect(await screen.findByText('alm.purchase.details')).toBeInTheDocument();
+
+      const sections = [
+        ['purchase-details', 'alm.purchase.details'],
+        ['instance-configuration', 'Default Instance'],
+        ['alternate-languages', 'Spanish'],
+        ['completion-status', 'alm.minimum.module.required'],
+        ['who-should-attend', 'Developers'],
+        ['skills', 'React'],
+        ['deadlines', 'alm.overview.deadline'],
+        ['badges', 'alm.overview.badge'],
+        ['recommendations', 'Photoshop'],
+        ['native-extensions', 'My Extension'],
+        ['job-aids', 'alm.training.jobAid'],
+        ['resources', 'Reference Guide'],
+        ['authors', 'Metadata Author'],
+      ];
+      expect(
+        Array.from(container.querySelectorAll('[data-id]')).map(section =>
+          section.getAttribute('data-id')
+        )
+      ).toEqual(sections.map(([id]) => id));
+      sections.forEach(([id, text]) => {
+        const section = container.querySelector(`[data-id="${id}"]`);
+        expect(section).toHaveClass('paddingSeperator');
+        expect(section).toHaveTextContent(text);
+      });
+    });
+
+    it('render_autoInstance_exposesOneInstanceConfigurationSelector', () => {
+      const hooks = require('@utils/hooks');
+      const actualHooks = jest.requireActual('@utils/hooks');
+      const autoEnrollmentSpy = jest
+        .spyOn(hooks, 'isEnrolledInAutoInstance')
+        .mockImplementation(actualHooks.isEnrolledInAutoInstance);
+      const autoInstanceSpy = jest
+        .spyOn(hooks, 'isEnrolledInstanceAutoInstance')
+        .mockImplementation(actualHooks.isEnrolledInstanceAutoInstance);
+      try {
+        const { container } = renderComponent({
+          training: makeTraining({
+            enrollment: { enrollmentSource: 'AUTO_ENROLL', loInstance: { isAET: true } },
+            instances: [makeInstance(), makeInstance({ id: 'instance2' }), makeInstance({ id: 'instance3' })],
+          }),
+        });
+
+        expect(container.querySelectorAll('[data-id="instance-configuration"]')).toHaveLength(1);
+        expect(container.querySelector('[data-id="instance-configuration"]')).toHaveTextContent(
+          'alm.text.autoInstance'
+        );
+      } finally {
+        autoEnrollmentSpy.mockRestore();
+        autoInstanceSpy.mockRestore();
+      }
+    });
+
+    it('render_unavailableMetadata_doesNotExposeEmptySectionWrappers', async () => {
+      const { container } = renderComponent({
+        training: makeTraining({ products: undefined, roles: undefined }),
+      });
+      await act(async () => {
+        await defaultProps.alternateLanguages;
+      });
+
+      expect(container.querySelector('[data-id]')).toBeNull();
+    });
+
+    it.each([
+      ['skills', 'React', 'authors', 'Metadata Author'],
+      ['authors', 'Metadata Author', 'skills', 'React'],
+    ])('render_customCss_hidesOnlyTheTargetedMetadataSection_%s', (id, text, otherId, otherText) => {
+      const { container } = renderComponent({
+        training: makeTraining({ authorNames: ['Metadata Author'] }),
+        skills: [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }],
+      });
+      const section = container.querySelector(`[data-id="${id}"]`);
+      const otherSection = container.querySelector(`[data-id="${otherId}"]`);
+      expect(section).toBeVisible();
+      expect(otherSection).toBeVisible();
+
+      const stylesheet = document.createElement('style');
+      stylesheet.textContent = `[data-id="${id}"] { display: none; }`;
+      document.head.appendChild(stylesheet);
+      try {
+        expect(section).not.toBeVisible();
+        expect(screen.getByText(text, { exact: false })).not.toBeVisible();
+        expect(otherSection).toBeVisible();
+        expect(screen.getByText(otherText, { exact: false })).toBeVisible();
+      } finally {
+        stylesheet.remove();
+      }
+      expect(section).toBeVisible();
+    });
+  });
+
   describe('Skills Section', () => {
     it('skills_nonEmpty_skillsSectionShown', () => {
       const skills = [
@@ -472,6 +610,7 @@ describe('PrimeTrainingPageMetaData', () => {
       ];
       const { container } = renderComponent({ skills });
       expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="skills"]')).toHaveTextContent('React');
       expect(container.querySelector('[data-automationid="React"]')).toBeInTheDocument();
     });
 
@@ -487,6 +626,10 @@ describe('PrimeTrainingPageMetaData', () => {
         badge: { badgeUrl: 'https://example.com/badge.png' },
       });
       expect(container.querySelector('[data-automationid="badgeUrl"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="badges"] img')).toHaveAttribute(
+        'src',
+        'https://example.com/badge.png'
+      );
     });
 
     it('badge_noBadgeUrl_badgeSectionHidden', () => {
@@ -497,9 +640,17 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Certification Sections', () => {
     it('certification_showsCertificationTypeSections', () => {
-      renderComponent({ training: makeTraining({ loType: 'certification' }) });
+      const { container } = renderComponent({ training: makeTraining({ loType: 'certification' }) });
       expect(screen.getByText('alm.overview.certification.type')).toBeInTheDocument();
       expect(screen.getByText('alm.overview.certification.validity')).toBeInTheDocument();
+      expect(container.querySelectorAll('[data-id="certification-type"]')).toHaveLength(1);
+      expect(container.querySelector('[data-id="certification-type"]')).toHaveTextContent(
+        'alm.overview.certification.type'
+      );
+      expect(container.querySelectorAll('[data-id="certification-validity"]')).toHaveLength(1);
+      expect(container.querySelector('[data-id="certification-validity"]')).toHaveTextContent(
+        'alm.overview.certification.validity'
+      );
     });
 
     it('notCertification_certificationSectionsHidden', () => {
@@ -511,11 +662,12 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Author Section', () => {
     it('showAuthorInfo_true_withAuthors_authorsShown', () => {
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({ authorNames: ['John Doe'] }),
         showAuthorInfo: 'true',
       });
       expect(screen.getByText('John Doe')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="authors"]')).toHaveTextContent('John Doe');
     });
 
     it('showAuthorInfo_false_authorsSectionHidden', () => {
@@ -2777,10 +2929,13 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Who Should Attend', () => {
     it('whoShouldTake_nonEmpty_sectionShown', () => {
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({ whoShouldTake: ['Developers', 'Designers'] }),
       });
       expect(screen.getByText('Developers, Designers')).toBeInTheDocument();
+      expect(container.querySelector('[data-id="who-should-attend"]')).toHaveTextContent(
+        'Developers, Designers'
+      );
     });
 
     it('whoShouldTake_absent_sectionHidden', () => {
@@ -2855,8 +3010,7 @@ describe('PrimeTrainingPageMetaData', () => {
         'alm.module.click.description',
         'text.continue',
         'alm.overview.cancel',
-        expect.any(Function),
-        undefined
+        expect.any(Function)
       );
       expect(mockEnrollHandler).not.toHaveBeenCalled();
 
@@ -3190,8 +3344,13 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Recommendations / job-aids / alternate-languages / native-extensions / instance-configuration sections', () => {
     describe('Job aids (showJobAidsForLO)', () => {
       it('course with supplementary LOs → shows the job-aids section', () => {
-        renderComponent({ training: makeTraining({ supplementaryLOs: [{ id: 'jobaid-1' }] }) });
+        const { container } = renderComponent({
+          training: makeTraining({ supplementaryLOs: [{ id: 'jobaid-1' }] }),
+        });
         expect(screen.getByText('alm.training.jobAid')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="job-aids"]')).toHaveTextContent(
+          'alm.training.jobAid'
+        );
       });
 
       it('learning program with a sub-LO that has its own supplementaryLOs → shows the job-aids section', () => {
@@ -3216,12 +3375,17 @@ describe('PrimeTrainingPageMetaData', () => {
 
     describe('Alternate languages (showAlternateLanguages)', () => {
       it('alternateLanguages resolves to a non-empty list → shows each language', async () => {
-        renderComponent({ alternateLanguages: Promise.resolve(['English', 'Spanish']) });
+        const { container } = renderComponent({
+          alternateLanguages: Promise.resolve(['English', 'Spanish']),
+        });
         await act(async () => {});
 
         expect(
           document.querySelector('[data-automationid="alternate-languages-available"]')
         ).toBeInTheDocument();
+        expect(container.querySelector('[data-id="alternate-languages"]')).toHaveTextContent(
+          'Spanish'
+        );
         expect(screen.getByText('English')).toBeInTheDocument();
         expect(screen.getByText('Spanish')).toBeInTheDocument();
       });
@@ -3242,10 +3406,13 @@ describe('PrimeTrainingPageMetaData', () => {
         nativeExt.getExtension.mockReturnValue({ localizedMetadata: [{ label: 'My Extension' }] });
         mockIsExtensionAllowed.mockReturnValue(true);
 
-        renderComponent();
+        const { container } = renderComponent();
         await act(async () => {});
 
         expect(screen.getByText('My Extension')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="native-extensions"]')).toHaveTextContent(
+          'My Extension'
+        );
       });
 
       it('no allowed overview extension (default) → hides the native-extensions section', async () => {
@@ -3258,15 +3425,320 @@ describe('PrimeTrainingPageMetaData', () => {
       });
     });
 
+  describe('Post-enrollment module launch (enrollViaModuleClick)', () => {
+    const popupState = {
+      id: 'course1',
+      moduleId: 'course1_inst_mod_0',
+      instanceId: 'instance1',
+      isMultienrolled: false,
+      isAutoPlay: true,
+      launchMode: 'POPUP',
+      internalResourceId: '1635138',
+      moduleType: 'Elearning',
+    };
+
+    beforeEach(() => {
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+    });
+
+    it('popupMode_afterEnrollment_opensPopupAndSkipsPlayer', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+      mockLaunchModuleInPopup.mockReturnValue(true);
+
+      renderComponent({
+        enrollViaModuleClick: popupState,
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).toHaveBeenCalledWith({
+        internalResourceId: '1635138',
+        courseId: 'course1',
+        instanceId: 'instance1',
+        moduleId: 'course1_inst_mod_0',
+        moduleType: 'Elearning',
+        userId: 'user123',
+        contentLocale: 'en-US',
+        usePending: true,
+      });
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_withoutInternalResourceId_launchesNothing', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, internalResourceId: undefined },
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_skipPlayerLaunch_opensNothing', async () => {
+      const mockLaunchPlayerHandler = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, skipPlayerLaunch: true },
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_confirmationDialogShown_popupOpensOnlyOnContinue', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockConfirmationAlert).toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+
+      const onContinue = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        onContinue();
+      });
+
+      expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+    });
+
+    it('popupMode_confirmationDialogShown_cancelOpensNoPopup', async () => {
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+        setEnrollViaModuleClick: jest.fn(),
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockConfirmationAlert.mock.calls[0][5]).toBeUndefined();
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['embedMode', { launchMode: 'EMBED' }],
+      ['withoutInternalResourceId', { internalResourceId: undefined }],
+      ['skipPlayerLaunch', { skipPlayerLaunch: true }],
+    ])('%s_confirmationDialogContinue_opensNoPopup', async (_name, override) => {
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: false, ...override },
+        setEnrollViaModuleClick: jest.fn(),
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      const onContinue = mockConfirmationAlert.mock.calls[0][4];
+      await act(async () => {
+        onContinue();
+      });
+
+      expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_enrollmentFails_closesPendingPopup', async () => {
+      renderComponent({
+        enrollViaModuleClick: popupState,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(() => Promise.reject(new Error('boom'))),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+    });
+
+    it('popupMode_enrollmentBlocked_closesPendingPopupAndClearsState', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      // Enrolled in another instance, no multi-enrollment or instance switch: the Enroll button is disabled.
+      renderComponent({
+        training: makeTraining({
+          enrollment: {
+            id: 'enr1',
+            state: 'ENROLLED',
+            loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+          },
+        }),
+        enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+      expect(mockConfirmationAlert).not.toHaveBeenCalled();
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_courseEnrollabilityStillLoading_keepsPendingPopupAndState', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        isCourseEnrollable: false,
+      });
+      await act(async () => {});
+
+      expect(mockCancelPendingModulePopup).not.toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+
+    describe('further confirmation dialogs after Continue', () => {
+      // Real state so the first dialog appears once, as in the app where the module click is cleared.
+      const StatefulMetaData = ({ initial, ...props }: any) => {
+        const [enrollViaModuleClick, setEnrollViaModuleClick] = React.useState(initial);
+        return (
+          <PrimeTrainingPageMetaData
+            {...defaultProps}
+            {...props}
+            enrollViaModuleClick={enrollViaModuleClick}
+            setEnrollViaModuleClick={setEnrollViaModuleClick}
+          />
+        );
+      };
+
+      const renderAndContinue = async (props: any = {}, initial: any = {}) => {
+        render(
+          <Provider store={mockStore}>
+            <IntlProvider locale="en-US">
+              <StatefulMetaData
+                initial={{ ...popupState, isAutoPlay: false, ...initial }}
+                launchPlayerHandler={jest.fn()}
+                enrollmentHandler={jest.fn(() => Promise.resolve({ id: 'enrollment1' }))}
+                isCourseEnrollable={true}
+                {...props}
+              />
+            </IntlProvider>
+          </Provider>
+        );
+        await act(async () => {});
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(1);
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[0][4]();
+        });
+      };
+
+      const enrolledElsewhere = {
+        id: 'enr1',
+        state: 'ENROLLED',
+        progressPercent: 10,
+        loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+      };
+
+      const SessionConflictDialog = () =>
+        require('@components/SessionConflict/SessionConflictDialog').default;
+
+      it('sessionConflict_popupClosedForDialogAndReopenedOnItsEnrollClick', async () => {
+        require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+        await renderAndContinue();
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+        const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+        const onEnroll = jest.fn();
+        confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+
+        mockConfirmationAlert.mock.calls[1][4]();
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+        expect(onEnroll).toHaveBeenCalledTimes(1);
+      });
+
+      it('sessionConflict_embedMode_enrollClickOpensNoPopup', async () => {
+        require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+        await renderAndContinue({}, { launchMode: 'EMBED' });
+
+        const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+        const onEnroll = jest.fn();
+        confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+        mockConfirmationAlert.mock.calls[1][4]();
+
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+        expect(onEnroll).toHaveBeenCalledTimes(1);
+      });
+
+      it('multiEnrollmentDialog_popupClosedForDialogAndReopenedOnConfirm', async () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+        await renderAndContinue({
+          training: makeTraining({ multienrollmentEnabled: true, enrollment: enrolledElsewhere }),
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[1][4]();
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+      });
+
+      it('instanceSwitchDialog_popupClosedAndNotReopenedOnConfirm', async () => {
+        require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+        await renderAndContinue({
+          training: makeTraining({ instanceSwitchEnabled: true, enrollment: enrolledElsewhere }),
+        });
+
+        expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+        expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+        await act(async () => {
+          mockConfirmationAlert.mock.calls[1][4]();
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
     describe('Instance configuration (showInstanceConfiguration)', () => {
       it('multiple active instances (course) → shows the instance-configuration block with the instance name', () => {
         const hooks = require('@utils/hooks');
         hooks.hasSingleActiveInstance.mockReturnValue(false);
-        renderComponent({
+        const { container } = renderComponent({
           trainingInstance: makeInstance({ localizedMetadata: [{ name: 'Spring Cohort' }] }),
         });
 
         expect(document.querySelector('[data-automationid="instance-name"]')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="instance-configuration"]')).toHaveTextContent(
+          'Spring Cohort'
+        );
         expect(screen.getByText('Spring Cohort')).toBeInTheDocument();
       });
 
@@ -3429,13 +3901,16 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       it('products present with a level → shows the products card with name and level text', () => {
-        renderComponent({
+        const { container } = renderComponent({
           training: makeTraining({
             products: [{ id: 'p1', name: 'Photoshop', levels: ['INTERMEDIATE'] }],
             roles: undefined, // isolate from the default roles:[] (also truthy → would render its own header)
           }),
         });
         expect(screen.getByText('alm.lo.recommended.for')).toBeInTheDocument();
+        expect(container.querySelector('[data-id="recommendations"]')).toHaveTextContent(
+          'Photoshop'
+        );
         // showLevels(products)=true here, so the header renders "alm.lo.products alm.level" —
         // match on the automationid attribute (set to just headerText) instead of full text.
         expect(document.querySelector('[data-automationid="alm.lo.products"]')).toBeInTheDocument();

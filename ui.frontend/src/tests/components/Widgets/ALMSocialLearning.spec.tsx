@@ -78,9 +78,6 @@ jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
 jest.mock('../../../almLib/utils/icons/DefaultUserAvatarSvg', () => ({
   DEFAULT_USER_AVATAR_SVG: ({ text }: { text: string }) => <svg data-testid="default-avatar">{text}</svg>,
 }));
-jest.mock('../../../almLib/utils/icons/SocialEmptyStateSvg', () => ({
-  SOCIAL_EMPTY_STATE_SVG: ({ text }: { text: string }) => <svg data-testid="social-empty-state-image">{text}</svg>,
-}));
 
 jest.mock('@components/Common/ALMImage', () => ({
   ALMImage: ({ src, altText }: any) => <img data-testid="alm-image" src={src} alt={altText} />,
@@ -219,7 +216,7 @@ describe('ALMSocialLearning', () => {
         fetchingData: false,
       });
       renderComponent();
-      expect(screen.getByTestId('social-empty-state-image')).not.toBeNull();
+      expect(qAutoId('social-empty-state-image')).not.toBeNull();
       expect(qAutoId('posts-section')).toBeNull();
     });
 

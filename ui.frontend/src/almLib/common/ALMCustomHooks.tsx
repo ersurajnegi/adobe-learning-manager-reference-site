@@ -211,26 +211,27 @@ class ALMCustomHooks implements ICustomHooks {
     if (loIds && loIds.length > 0) {
       body['ids'] = loIds;
     } else {
+      const sourceName = typeof sourceDetails === 'string' ? undefined : sourceDetails?.name;
+      const sourceId = typeof sourceDetails === 'string' ? undefined : sourceDetails?.id;
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
         body['filter.recommendationProducts'] = [
           {
-            name: sourceDetails?.name || sourceDetails,
+            name: sourceName || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         body['filter.recommendationRoles'] = [
           {
-            name: sourceDetails?.name || sourceDetails,
+            name: sourceName || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds =
-          sourceDetails?.id || sourceDetails ? [sourceDetails.id || sourceDetails] : [];
+        const catalogIds = sourceId || sourceDetails ? [sourceId || sourceDetails] : [];
         body['filter.catalogIds'] = catalogIds;
       } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
-        const skillName = sourceDetails?.name || sourceDetails;
+        const skillName = sourceName || sourceDetails;
         if (skillName) {
           body['filter.skillName'] = [skillName];
         }

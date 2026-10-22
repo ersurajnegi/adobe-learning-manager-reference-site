@@ -458,6 +458,167 @@ describe('ESCustomHooks', () => {
       expect(body.filters.terms.catalogNames).toEqual(['TestCatalog']);
     });
 
+    it.each([
+      [WIDGET_SOURCE.PRODUCT_SOURCE, 'Photoshop', 'recommendationProductNames'],
+      [WIDGET_SOURCE.ROLE_SOURCE, 'Designer', 'recommendationRoleNames'],
+      [WIDGET_SOURCE.SKILL_SOURCE, 'Sales', 'loSkillNames'],
+    ])('normalizes an anonymous %s source string inside ES', async (source, name, key) => {
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source, sourceDetails: name, sort: '-name' },
+        { page: 0, pageLimit: 9 }
+      );
+
+      const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+      expect(body.filters.terms[key]).toEqual([name]);
+    });
+
+    it('resolves an anonymous authored catalog string inside ES', async () => {
+      mockRestAdapterPost
+        .mockResolvedValueOnce(
+          JSON.stringify({ catalogInfo: [{ id: '53227', name: 'Public Catalog' }] })
+        )
+        .mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
+
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceDetails: '53227', sort: '-name' },
+        { page: 0, pageLimit: 9 }
+      );
+
+      expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body).catalogIds).toEqual([
+        '53227',
+      ]);
+      expect(
+        JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames
+      ).toEqual(['Public Catalog']);
+    });
+
+    it.each([
+      [WIDGET_SOURCE.CATALOG_SOURCE, '53227'],
+      [WIDGET_SOURCE.CATALOG_SOURCE, ''],
+      [WIDGET_SOURCE.PRODUCT_SOURCE, 'Photoshop'],
+      [WIDGET_SOURCE.ROLE_SOURCE, 'Designer'],
+      [WIDGET_SOURCE.SKILL_SOURCE, 'Sales'],
+    ])('delegates logged-in %s source strings without normalization', async (source, value) => {
+      mockIsUserLoggedIn.mockReturnValue(true);
+      const filters = { source, sourceDetails: value, sort: '-name' };
+      const pagination = { page: 0, pageLimit: 9 };
+
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
+
+      expect(mockALM.getCoursePathWidgetTrainings.mock.calls[0][0]).toBe(filters);
+      expect(filters.sourceDetails).toBe(value);
+      expect(mockRestAdapterPost).not.toHaveBeenCalled();
+    });
+
+    it.each(['53227', 'catalog:53227'])(
+      'resolves authored catalog ID %s before searching by name',
+      async id => {
+        mockRestAdapterPost
+          .mockResolvedValueOnce(
+            JSON.stringify({ catalogInfo: [{ id: 'catalog:53227', name: 'Public Catalog' }] })
+          )
+          .mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
+
+        await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+          { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceDetails: { id }, sort: '-name' },
+          { page: 2, pageLimit: 9 }
+        );
+
+        const calls = mockRestAdapterPost.mock.calls;
+        expect(calls[0][0].url).toBe(`${ES_BASE_URL}/categories`);
+        expect(JSON.parse(calls[0][0].body)).toMatchObject({
+          includeCatalogInfo: true,
+          catalogIds: ['53227'],
+          page: 0,
+        });
+        expect(calls[1][0].url).toBe(`${ES_BASE_URL}/search?page=2&size=9`);
+        expect(JSON.parse(calls[1][0].body).filters.terms.catalogNames).toEqual([
+          'Public Catalog',
+        ]);
+      }
+    );
+
+    it('does not search without a catalog filter when the selected catalog is unavailable', async () => {
+      mockRestAdapterPost.mockResolvedValueOnce(JSON.stringify({ catalogInfo: [] }));
+
+      await expect(
+        ESCustomHooksInstance.getCoursePathWidgetTrainings(
+          {
+            source: WIDGET_SOURCE.CATALOG_SOURCE,
+            sourceDetails: { id: '53227' },
+            sort: '-name',
+          },
+          { page: 0, pageLimit: 9 }
+        )
+      ).rejects.toThrow('Unable to resolve public catalog name');
+      expect(mockRestAdapterPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not search when catalog name resolution fails', async () => {
+      mockGetALMConfig.mockReturnValue({ ...mockConfig, usageType: 'aem-es' });
+      ESCustomHooksInstance.setConfigUrls();
+      mockRestAdapterPost.mockRejectedValueOnce(new Error('Catalog lookup failed'));
+
+      await expect(
+        ESCustomHooksInstance.getCoursePathWidgetTrainings(
+          {
+            source: WIDGET_SOURCE.CATALOG_SOURCE,
+            sourceDetails: { id: '53227' },
+            sort: '-name',
+          },
+          { page: 0, pageLimit: 9 }
+        )
+      ).rejects.toThrow('Catalog lookup failed');
+      expect(mockRestAdapterPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('includes the selected skill name in the anonymous search filter', async () => {
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        {
+          source: WIDGET_SOURCE.SKILL_SOURCE,
+          sourceDetails: { name: 'Sales' },
+          sort: '-name',
+        },
+        { page: 0, pageLimit: 9 }
+      );
+
+      const body = JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
+      expect(body.filters.terms.loSkillNames).toEqual(['Sales']);
+      expect(body.filters.terms.catalogNames).toBeUndefined();
+    });
+
+    it('retains manually selected training precedence over source filters', async () => {
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        {
+          loIds: ['course:1'],
+          source: WIDGET_SOURCE.CATALOG_SOURCE,
+          sourceDetails: { id: '53227' },
+          sort: '-name',
+        },
+        { page: 0, pageLimit: 9 }
+      );
+
+      expect(mockRestAdapterPost).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body).filters.terms).toEqual({
+        loId: ['course:1'],
+      });
+    });
+
+    it('delegates catalog IDs unchanged for logged-in learners', async () => {
+      mockIsUserLoggedIn.mockReturnValue(true);
+      const filters = {
+        source: WIDGET_SOURCE.CATALOG_SOURCE,
+        sourceDetails: { id: '53227' },
+        sort: '-name',
+      };
+      const pagination = { page: 0, pageLimit: 9 };
+
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
+
+      expect(mockALM.getCoursePathWidgetTrainings).toHaveBeenCalledWith(filters, pagination);
+      expect(mockRestAdapterPost).not.toHaveBeenCalled();
+    });
+
     it('getCoursePathWidgetTrainings_urlIncludesPageAndSize', async () => {
       await ESCustomHooksInstance.getCoursePathWidgetTrainings(
         { loIds: ['course:1'] } as any,
@@ -545,7 +706,7 @@ describe('ESCustomHooks', () => {
         expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body)).toEqual({
           lang: mockConfig.locale || 'en-US',
           includeCatalogInfo: true,
-          catalogIds: ['catalog:11', 'catalog:12'],
+          catalogIds: ['11', '12'],
           page: 0,
           size: 10,
         });
@@ -599,20 +760,20 @@ describe('ESCustomHooks', () => {
       expect(result).toEqual(mockResult);
     });
 
-    it('getCategoryWidgetData_catalogSource_setsFlagAndPrefixesIds_usesCatalogInfo', async () => {
+    it('getCategoryWidgetData_catalogSource_sendsBareIds_usesCatalogInfo', async () => {
       mockRestAdapterPost.mockResolvedValue(
         JSON.stringify({ catalogInfo: [{ id: 'catalog:cat1', name: 'Cat 1' }] })
       );
 
       const result = await ESCustomHooksInstance.getCategoryWidgetData(
-        { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceIds: ['cat1'] } as any,
+        { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceIds: ['53227', 'catalog:53228'] },
         { pageLimit: 10 }
       );
 
       const call = mockRestAdapterPost.mock.calls[0][0];
       const body = JSON.parse(call.body);
       expect(body.includeCatalogInfo).toBe(true);
-      expect(body.catalogIds).toEqual(['catalog:cat1']);
+      expect(body.catalogIds).toEqual(['53227', '53228']);
       expect(result!.categories).toEqual([{ id: 'catalog:cat1', name: 'Cat 1' }]);
     });
 

@@ -425,7 +425,13 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }
 
-    const { loIds, source, sourceDetails, loTypes } = filters;
+    const { loIds, source, sourceDetails: configuredSourceDetails, loTypes } = filters;
+    const sourceDetails =
+      typeof configuredSourceDetails === 'string'
+        ? source === WIDGET_SOURCE.CATALOG_SOURCE
+          ? { id: configuredSourceDetails }
+          : { name: configuredSourceDetails }
+        : configuredSourceDetails;
     const { page = 0, pageLimit } = pagination;
 
     if (!this.esBaseUrl) {
@@ -451,8 +457,36 @@ class ESCustomHooks implements ICustomHooks {
         requestObject.filters.terms.recommendationProductNames = [sourceDetails.name];
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE && sourceDetails?.name) {
         requestObject.filters.terms.recommendationRoleNames = [sourceDetails.name];
-      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE && sourceDetails?.name) {
-        requestObject.filters.terms.catalogNames = [sourceDetails.name];
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        if (sourceDetails?.name) {
+          requestObject.filters.terms.catalogNames = [sourceDetails.name];
+        } else if (sourceDetails?.id) {
+          const ids = Array.isArray(sourceDetails.id) ? sourceDetails.id : [sourceDetails.id];
+          if (!ids.length || ids.some(id => !id.replace(/^catalog:/, '').trim())) {
+            throw new Error('No catalog IDs configured for the courses and paths strip');
+          }
+          const catalogIds = ids.map(id => id.replace(/^catalog:/, ''));
+          const { categories } = await this.getCategoryWidgetData(
+            { source, sourceIds: catalogIds },
+            { page: 0, pageLimit: catalogIds.length }
+          );
+          requestObject.filters.terms.catalogNames = catalogIds.map(id => {
+            const catalog = categories.find(
+              item => String(item.id).replace(/^catalog:/, '') === id
+            );
+            if (typeof catalog?.name !== 'string' || !catalog.name.trim()) {
+              throw new Error(`Unable to resolve public catalog name for catalog ${id}`);
+            }
+            return catalog.name;
+          });
+        } else {
+          throw new Error('No catalog name or ID configured for the courses and paths strip');
+        }
+      } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
+        if (!sourceDetails?.name?.trim()) {
+          throw new Error('No skill name configured for the courses and paths strip');
+        }
+        requestObject.filters.terms.loSkillNames = [sourceDetails.name];
       }
     }
 
@@ -521,7 +555,7 @@ class ESCustomHooks implements ICustomHooks {
 
       if (sourceIds && sourceIds.length > 0) {
         if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-          requestBody.catalogIds = sourceIds.map((id: string) => `catalog:${id}`);
+          requestBody.catalogIds = sourceIds.map((id: string) => id.replace(/^catalog:/, ''));
         } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
           requestBody.productIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
         } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {

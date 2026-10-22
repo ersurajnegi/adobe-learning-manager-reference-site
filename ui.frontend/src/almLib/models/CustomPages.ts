@@ -38,6 +38,7 @@ export enum CoursesAndPathSource {
   CATALOGS = 'CATALOGS',
   PRODUCTS = 'PRODUCTS',
   ROLES = 'ROLES',
+  SKILLS = 'SKILLS',
 }
 
 export enum CoursesAndPathSourceType {
@@ -48,6 +49,7 @@ export enum CoursesAndPathSourceType {
 export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
   sourceType?: CoursesAndPathSourceType;
   source?: CoursesAndPathSource; //If sourceType is ALM_DEFINED, then this is mandatory
+  sourceDetails?: WidgetTrainingFilters['sourceDetails'];
   sourceIds?: string[]; //If sourceType is ALM_DEFINED, then this is mandatory
   loIds?: string[]; //If sourceType is Manual, then this is mandatory
   //need to handle PAPI id format here.
@@ -144,10 +146,12 @@ export interface CustomWidget {
 export interface WidgetTrainingFilters {
   loIds?: string[];
   source?: string;
-  sourceDetails?: {
-    name?: string;
-    id?: string | string[];
-  };
+  sourceDetails?:
+    | string
+    | {
+        name?: string;
+        id?: string | string[];
+      };
   learnerState?: string[];
   sort: string;
   bookmarks?: boolean;

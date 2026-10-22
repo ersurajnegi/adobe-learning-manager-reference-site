@@ -1251,6 +1251,7 @@
   "alm.sidebar.nav.myPurchases": "My Purchases",
   "alm.sidebar.user.fallback": "User",
   "alm.sidebar.close.menu.aria": "Close navigation menu",
+  "alm.sidebar.navigation": "Main Navigation",
   "alm.sidebar.user.avatar.alt": "{userName} avatar",
   "alm.sidebar.profile.settings": "Profile Settings",
   "alm.sidebar.sign.out": "Sign Out",

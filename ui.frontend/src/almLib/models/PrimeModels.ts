@@ -594,6 +594,8 @@ export interface PrimeLearningObjectInstance {
   dateCreated: string;
   enabledL1FeedbackForEachCourse: boolean;
   enrollmentDeadline: string;
+  enrollmentOpenDateForAll?: string;
+  enrollmentOpenDateForGroups?: string;
   unenrollmentDeadline: string;
   gamificationEnabled: boolean;
   isDefault: boolean;
@@ -771,6 +773,7 @@ export interface PrimeLoInstanceSummary {
   seatLimit: number;
   type: string;
   waitlistCount: number;
+  inReservedGroup?: boolean;
 }
 
 export interface PrimeLocalizationContentdata {

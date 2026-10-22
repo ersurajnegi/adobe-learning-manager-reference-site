@@ -161,6 +161,8 @@ import React from 'react';
 import {
   checkIfEnrollmentDeadlineNotPassed,
   checkIfUnenrollmentDeadlinePassed,
+  getEnrollmentWindowErrorMessage,
+  getEnrollmentWindowState,
 } from '../../../utils/instance';
 import {
   InvocationType,
@@ -680,7 +682,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     trainingInstance.completionDeadline ||
     trainingInstance.enrollment?.completionDeadline ||
     enrollment?.completionDeadline;
-  const { unenrollmentDeadline, enrollmentDeadline } = trainingInstance;
+  const {
+    unenrollmentDeadline,
+    enrollmentDeadline,
+    enrollmentOpenDateForAll,
+    enrollmentOpenDateForGroups,
+  } = trainingInstance;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;
@@ -696,21 +703,44 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
+  const {
+    isOpen: isEnrollmentWindowOpen,
+    opensOn: effectiveOpenDate,
+    isGroupOpenDate,
+  } = getEnrollmentWindowState(
+    { enrollmentOpenDateForAll, enrollmentOpenDateForGroups },
+    instanceSummary
+  );
+  const isEnrollmentWindowLoading = Boolean(
+    enrollmentOpenDateForGroups && instanceSummary?.enrollmentCount === undefined
+  );
+  const hasEnrollmentWindowNotOpen = !isEnrollmentWindowOpen;
+  // inReservedGroup is only returned when the course has group enrollment on - counts are then
+  // personalised to the learner's eligible pools
+  const isGroupEnrollmentActive = instanceSummary?.inReservedGroup !== undefined;
+
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
   const hasCompletedPrimaryEnrollment =
     primaryEnrollment?.state === COMPLETED || primaryEnrollment?.progressPercent === 100;
   const isSwitchToOtherInstanceDisabled =
     training.instanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
 
+  // Enrolled in a different instance and neither multi-enrollment nor instance switch is allowed
+  const isEnrolledInOtherInstanceOnly = Boolean(
+    !isInstanceSwitchEnabled &&
+    !isMultiEnrollmentEnabled &&
+    primaryEnrollment &&
+    primaryEnrollment.loInstance &&
+    !isEnrolledInPrimaryInstance &&
+    !isPrimaryEnrollmentWaitlisted
+  );
+
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
+    isEnrollmentWindowLoading ||
+    hasEnrollmentWindowNotOpen ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
-    (!isInstanceSwitchEnabled &&
-      !isMultiEnrollmentEnabled &&
-      primaryEnrollment &&
-      primaryEnrollment.loInstance &&
-      !isEnrolledInPrimaryInstance &&
-      !isPrimaryEnrollmentWaitlisted) ||
+    isEnrolledInOtherInstanceOnly ||
     isPendingApproval ||
     isSwitchToOtherInstanceDisabled;
   const purchasedDate = enrollment?.dateEnrolled || '';
@@ -740,47 +770,58 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   }, []);
-  const seatsAvailableText = trainingInstance.seatLimit ? (
-    seatLimit && seatsAvailable > 0 ? (
-      <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
-        {formatMessage(
-          {
-            id: `alm.overview.seatsAvailable`,
-          },
-          { x: seatsAvailable }
-        )}
-      </p>
-    ) : (
-      seatLimit &&
-      seatsAvailable <= 0 && (
-        <>
-          <p
-            className={`${styles.errorText} ${styles.centerAlign}`}
-            data-automationid="seats-unavailable"
-          >
-            {formatMessage({
-              id: `alm.overview.no.seats.available`,
-            })}
-          </p>
-          {!isEnrollButtonDisabled && (
-            <p className={styles.centerAlign} data-automationid="waitlisted">
+  // UI-L04: personal seat count must stay hidden while the enrollment window is blocked
+  // (open-date message + disabled Enroll already cover that state) - not gating this created a
+  // contradictory "opens on {x}" + "Seats Available : N" pair shown together.
+  const seatsAvailableText =
+    trainingInstance.seatLimit && !hasEnrollmentWindowNotOpen ? (
+      seatLimit && seatsAvailable > 0 ? (
+        <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
+          {formatMessage(
+            {
+              id: isGroupEnrollmentActive
+                ? `alm.overview.seatsAvailable.personal`
+                : `alm.overview.seatsAvailable`,
+            },
+            { x: seatsAvailable }
+          )}
+        </p>
+      ) : (
+        // Personal (pool-reconciled) seatLimit can legitimately be 0, e.g. all seats are reserved
+        // for groups the learner is not part of - must not short-circuit-render the number 0
+        seatLimit !== undefined &&
+        seatLimit !== null &&
+        seatsAvailable <= 0 && (
+          <>
+            <p
+              className={`${styles.errorText} ${styles.centerAlign}`}
+              data-automationid="seats-unavailable"
+            >
               {formatMessage({
-                id: `alm.overview.to.be.waitlisted`,
+                id: `alm.overview.no.seats.available`,
               })}
             </p>
-          )}
-        </>
+            {!isEnrollButtonDisabled && (
+              <p className={styles.centerAlign} data-automationid="waitlisted">
+                {formatMessage({
+                  id: `alm.overview.to.be.waitlisted`,
+                })}
+              </p>
+            )}
+          </>
+        )
       )
-    )
-  ) : (
-    ''
-  );
+    ) : (
+      ''
+    );
 
   const waitListText =
     enrollment && enrollment.state === WAITING ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="waitlist-position">
         {formatMessage({
-          id: `alm.overview.waitlist.position`,
+          id: isGroupEnrollmentActive
+            ? `alm.overview.waitlist.position.enrollmentOrder`
+            : `alm.overview.waitlist.position`,
         })}
         {waitlistPosition}
       </p>
@@ -979,7 +1020,11 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       }
 
-      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+      almAlert(
+        true,
+        getEnrollmentWindowErrorMessage(error.message) || GetTranslation('alm.enrollment.error'),
+        AlertType.error
+      );
     } finally {
       CancelPendingModulePopup();
     }
@@ -1155,7 +1200,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           });
         }
       } catch (error: any) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(
+          true,
+          getEnrollmentWindowErrorMessage(error?.message) || GetTranslation('alm.enrollment.error'),
+          AlertType.error
+        );
       }
       return;
     }
@@ -1956,10 +2005,35 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const enrollmentDeadlinePassedText =
     !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
-      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+      <p
+        id={`${actionButtonId}-enrollment-deadline`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
         {formatMessage({
           id: 'alm.training.overview.enrollmentDeadline.passed',
         })}
+      </p>
+    ) : (
+      ''
+    );
+
+  const enrollmentWindowNotOpenText =
+    !isInstanceRetired &&
+    !isEnrollmentWindowLoading &&
+    hasEnrollmentWindowNotOpen &&
+    !hasEnrollmentDeadlinePassed ? (
+      <p
+        id={`${actionButtonId}-enrollment-window`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
+        {formatMessage(
+          {
+            id: isGroupOpenDate
+              ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
+              : 'alm.training.overview.enrollmentOpensOn',
+          },
+          { x: modifyTime(effectiveOpenDate!, locale) }
+        )}
       </p>
     ) : (
       ''
@@ -2212,6 +2286,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           ) : (
             <>
               {enrollmentDeadlinePassedText}
+              {enrollmentWindowNotOpenText}
               {seatsAvailableText}
             </>
           )}
@@ -3157,6 +3232,14 @@ const PrimeTrainingPageMetaData: React.FC<{
             className={`almButton primary ${styles.commonButton}`}
             onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
+            aria-describedby={
+              enrollmentDeadlinePassedText
+                ? `${actionButtonId}-enrollment-deadline`
+                : enrollmentWindowNotOpenText
+                  ? `${actionButtonId}-enrollment-window`
+                  : undefined
+            }
+            aria-busy={isEnrollmentWindowLoading || undefined}
             data-automationid={actionText}
             id={actionButtonId}
           >

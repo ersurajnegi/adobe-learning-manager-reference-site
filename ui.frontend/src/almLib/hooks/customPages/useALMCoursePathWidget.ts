@@ -33,7 +33,6 @@ import {
 import { getALMAccount, getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { enrollTraining, getTraining } from '../../utils/lo-utils';
-import { GetTranslation } from '../../utils/translationService';
 import {
   getItemIndexFromList,
   getMaxItemsToFetchForWidget,
@@ -52,6 +51,7 @@ import {
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 import APIServiceInstance from '../../common/APIService';
 import { calculatePaginationState, isPrimeLearningObject } from '../../utils/widgets/utils';
+import { getEnrollmentErrorMessage } from '../../utils/instance';
 
 const sortMap: { [ref: string]: string } = {
   [WidgetType.MYLEARNING]: SORT_DATE_ENROLLED_PARAM,
@@ -416,7 +416,7 @@ export const useCoursePathWidget = (widget: Widget) => {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(GetTranslation('alm.enrollment.error'));
+        throw new Error(getEnrollmentErrorMessage(error));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

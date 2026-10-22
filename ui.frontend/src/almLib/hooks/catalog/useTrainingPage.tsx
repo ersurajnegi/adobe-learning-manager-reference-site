@@ -82,6 +82,7 @@ import {
   restorePreviousBreadcrumbPath,
 } from '../../utils/breadcrumbUtils';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
+import { getEnrollmentErrorCode, getEnrollmentErrorMessage } from '../../utils/instance';
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -362,8 +363,7 @@ export const useTrainingPage = (
         }
         return emptyResponse;
       } catch (error: any) {
-        const errorId = JSON.parse(error.responseText).errorId;
-        throw new Error(errorId);
+        throw new Error(getEnrollmentErrorCode(error));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -405,7 +405,7 @@ export const useTrainingPage = (
         }
         return emptyResponse;
       } catch (error) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(true, getEnrollmentErrorMessage(error), AlertType.error);
         return emptyResponse;
       }
     },
@@ -461,7 +461,7 @@ export const useTrainingPage = (
         });
         setRefreshTraining(prevState => !prevState);
       } catch (error) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(true, getEnrollmentErrorMessage(error), AlertType.error);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

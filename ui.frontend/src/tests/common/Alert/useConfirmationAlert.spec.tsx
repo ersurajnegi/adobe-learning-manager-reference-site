@@ -155,4 +155,40 @@ describe('useConfirmationAlert', () => {
       act(() => { latestAlertProps()!.onPrimaryAction(); });
     }).not.toThrow();
   });
+
+  it('cancels a replaced confirmation without overwriting either owner callback', () => {
+    const first = renderHook(() => useConfirmationAlert());
+    const second = renderHook(() => useConfirmationAlert());
+    const cancelFirst = jest.fn();
+    const confirmFirst = jest.fn();
+    const confirmSecond = jest.fn();
+    act(() => first.result.current[0]('First', 'Body', 'OK', 'Cancel', confirmFirst, cancelFirst));
+    const staleProps = latestAlertProps()!;
+    act(() => second.result.current[0]('Second', 'Body', 'OK', 'Cancel', confirmSecond));
+    expect(cancelFirst).toHaveBeenCalledTimes(1);
+    expect(latestAlertProps()!.title).toBe('Second');
+    act(() => staleProps.onPrimaryAction());
+    expect(confirmFirst).not.toHaveBeenCalled();
+    act(() => latestAlertProps()!.onPrimaryAction());
+    expect(confirmSecond).toHaveBeenCalledTimes(1);
+    act(() => { first.unmount(); second.unmount(); });
+  });
+
+  it('cancels an outstanding confirmation when its owner unmounts', () => {
+    const { result, unmount } = renderHook(() => useConfirmationAlert());
+    const cancel = jest.fn();
+    act(() => result.current[0]('Title', 'Body', 'OK', 'Cancel', undefined, cancel));
+    act(() => unmount());
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(document.getElementById('alertDialog')!.hasChildNodes()).toBe(false);
+  });
+
+  it('invokes cancellation only once across multiple dismiss callbacks', () => {
+    const { result } = renderHook(() => useConfirmationAlert());
+    const cancel = jest.fn();
+    act(() => result.current[0]('Title', 'Body', 'OK', 'Cancel', undefined, cancel));
+    const props = latestAlertProps()!;
+    act(() => { props.onSecondaryAction(); props.onSecondaryAction(); });
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
 });

@@ -289,6 +289,7 @@ describe('PrimeCatalogFilters', () => {
     it('render_areFiltersLoadingDesktop_showsSkeletonAndHidesFilterItems', () => {
       renderWithDevice({ ...defaultProps, areFiltersLoading: true });
       expect(screen.getByTestId('catalog-filters-loader')).toHaveTextContent('Filter Loader');
+      expect(screen.getByRole('heading', { name: 'alm.catalog.filters', level: 2 })).toBeInTheDocument();
       expect(screen.queryByTestId(`filter-list-item-${FILTER.LO_TYPES}`)).not.toBeInTheDocument();
     });
   });

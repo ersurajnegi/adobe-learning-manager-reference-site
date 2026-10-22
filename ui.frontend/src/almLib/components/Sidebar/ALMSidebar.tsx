@@ -112,6 +112,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
 
     return (
       <button
+        role="menuitem"
         className={linkClassName}
         onClick={e => handleItemClick(item, e)}
         title={item.label}
@@ -190,13 +191,11 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
 
   return (
     <>
-      <aside
-        id="navigation-sidebar"
-        className={sidebarClassName}
-        role="navigation"
-        aria-label={GetTranslation('alm.sidebar.navigation', true)}
-      >
-        <nav className={styles.sidebarNav}>
+      <aside id="navigation-sidebar" className={sidebarClassName}>
+        <nav
+          className={styles.sidebarNav}
+          aria-label={GetTranslation('alm.sidebar.navigation', true)}
+        >
           <ul className={styles.sidebarMenu} role="menubar">
             {menuItems.map(item => (
               <li

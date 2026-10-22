@@ -362,9 +362,9 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       ) : (
         <>
           <div className={styles.filterHeader}>
-            <h3 className={styles.filtersLabel} id="filterText">
+            <h2 className={styles.filtersLabel} id="filterText">
               {GetTranslation('alm.catalog.filters')}
-            </h3>
+            </h2>
             {showClearFiltersButton()}
           </div>
           {renderAllFilters()}

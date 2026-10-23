@@ -124,6 +124,7 @@ import {
   LaunchModuleInPopup,
   OpenPendingModulePopup,
 } from '../../../utils/module-popup';
+import { isInstanceSwitchEnabledFor } from '../../../utils/module-enrollment';
 import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
@@ -440,6 +441,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       );
       setEnrollViaModuleClick([]); // setting empty
+    } else if (enrollViaModuleClick.id && (isEnrollButtonDisabled || isPricingEnabled)) {
+      // isCourseNotEnrollable is left out: it is true until enrollmentMeta loads, then the enrollment proceeds.
+      CancelPendingModulePopup();
+      setEnrollViaModuleClick([]);
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
@@ -497,9 +502,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     </>
   );
 
-  const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled &&
-    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
+  const isInstanceSwitchEnabled = isInstanceSwitchEnabledFor(training);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 

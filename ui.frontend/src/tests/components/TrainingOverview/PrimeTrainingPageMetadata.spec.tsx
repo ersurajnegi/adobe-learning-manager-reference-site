@@ -1062,6 +1062,48 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockCancelPendingModulePopup).toHaveBeenCalled();
     });
 
+    it('popupMode_enrollmentBlocked_closesPendingPopupAndClearsState', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      // Enrolled in another instance, no multi-enrollment or instance switch: the Enroll button is disabled.
+      renderComponent({
+        training: makeTraining({
+          enrollment: {
+            id: 'enr1',
+            state: 'ENROLLED',
+            loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+          },
+        }),
+        enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        isCourseEnrollable: true,
+      });
+      await act(async () => {});
+
+      expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+      expect(mockConfirmationAlert).not.toHaveBeenCalled();
+      expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+    });
+
+    it('popupMode_courseEnrollabilityStillLoading_keepsPendingPopupAndState', async () => {
+      const setEnrollViaModuleClick = jest.fn();
+
+      renderComponent({
+        enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+        setEnrollViaModuleClick,
+        launchPlayerHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        isCourseEnrollable: false,
+      });
+      await act(async () => {});
+
+      expect(mockCancelPendingModulePopup).not.toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+
     describe('further confirmation dialogs after Continue', () => {
       // Real state so the first dialog appears once, as in the app where the module click is cleared.
       const StatefulMetaData = ({ initial, ...props }: any) => {

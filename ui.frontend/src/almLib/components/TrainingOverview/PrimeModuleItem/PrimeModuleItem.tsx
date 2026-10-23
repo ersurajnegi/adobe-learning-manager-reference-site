@@ -72,6 +72,7 @@ import {
 import { formatStructuredGeography } from '../../../utils/locationCompound';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { LaunchModuleInPopup, OpenPendingModulePopup } from '../../../utils/module-popup';
+import { hasEnrollmentConfirmationDialog } from '../../../utils/module-enrollment';
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -503,12 +504,15 @@ const PrimeModuleItem: React.FC<{
   const opensInNewWindowLabel = GetTranslation('alm.module.opens.in.new.window');
 
   const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
-    // With the enroll confirmation dialog the popup is opened on its Continue click instead.
+    // With a confirmation dialog the popup is opened on its confirm click instead.
+    const dialogFollows =
+      !isPartOfLP && !isPartOfCertification && hasEnrollmentConfirmationDialog(training);
     if (
       launchMode === 'POPUP' &&
       resource.internalResourceId &&
       !skipPlayerLaunch &&
-      (user?.enrollOnClick || isAutoPlay)
+      (user?.enrollOnClick || isAutoPlay) &&
+      !dialogFollows
     ) {
       OpenPendingModulePopup();
     }
@@ -1418,7 +1422,9 @@ const PrimeModuleItem: React.FC<{
                   title={name}
                 >
                   <span aria-label={moduleTypeAriaLabel}></span>
-                  {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                  <span className={styles.titleText}>
+                    {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                  </span>
                   {launchMode === 'POPUP' && (
                     <span
                       className={styles.popupIcon}

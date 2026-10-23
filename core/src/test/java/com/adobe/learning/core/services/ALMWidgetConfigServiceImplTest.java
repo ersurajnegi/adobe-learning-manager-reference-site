@@ -157,8 +157,19 @@ public class ALMWidgetConfigServiceImplTest {
     assertEquals("-recommendationScore", values.get(0));
     for (String legacy :
         new String[] {
-          "name", "date", "dateCreated", "dateEnrolled", "-name", "-date", "dueDate",
-          "-dateCreated", "-dateEnrolled", "effectiveness", "rating", "-rating", "progress"
+          "name",
+          "date",
+          "dateCreated",
+          "dateEnrolled",
+          "-name",
+          "-date",
+          "dueDate",
+          "-dateCreated",
+          "-dateEnrolled",
+          "effectiveness",
+          "rating",
+          "-rating",
+          "progress"
         }) {
       assertTrue(values.contains(legacy), "Missing sort option " + legacy);
     }

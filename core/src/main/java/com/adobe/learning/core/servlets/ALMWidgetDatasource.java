@@ -472,7 +472,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
   /**
    * Multi-select values are saved as one string: values joined with ", ". A comma inside a value is
    * escaped as "\\," and a backslash as "\\\\", so the value is not split into two. Values without
-   * a comma or backslash are unchanged. Keep in sync with alm-autocomplete.js and almWidgetUtils.ts.
+   * a comma or backslash are unchanged. Keep in sync with alm-autocomplete.js and
+   * almWidgetUtils.ts.
    */
   static String escapeListValue(String value) {
     return value.replace("\\", "\\\\").replace(",", "\\,");

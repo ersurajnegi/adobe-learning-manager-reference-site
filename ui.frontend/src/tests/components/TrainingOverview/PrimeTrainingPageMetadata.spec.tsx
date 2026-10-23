@@ -3947,6 +3947,26 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Delete personalized path', () => {
+    it.each(['user123', 'someone-else'])(
+      'mobilePersonalizedPath_createdBy_%s_doesNotShowBookmark',
+      createdByUserId => {
+        mockUseDeviceTypeContext.mockReturnValue({
+          isDesktop: false,
+          isTablet: false,
+          isMobile: true,
+        });
+        renderComponent({
+          training: makeTraining({ loType: 'personalizedPath', createdByUserId }),
+        });
+
+        expect(document.querySelector('[data-automationid="bookmark"]')).toBeNull();
+        expect(document.querySelector('[data-automationid="share"]')).toBeInTheDocument();
+        if (createdByUserId === 'user123') {
+          expect(document.querySelector('[data-automationid="delete-path"]')).toBeInTheDocument();
+        }
+      }
+    );
+
     // isCreatedByCurrentUser = isPersonalizedPath && training.createdByUserId === user?.id
     // (mocked user.id is 'user123' — see userContextProvider mock above).
     const ownedPathTraining = () =>

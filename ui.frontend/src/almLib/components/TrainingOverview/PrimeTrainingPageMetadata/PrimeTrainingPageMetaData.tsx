@@ -13,6 +13,8 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
+import Delete from '@spectrum-icons/workflow/Delete';
+import MobileTrainingActions from './MobileTrainingActions';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { VariantType, useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
@@ -3373,6 +3375,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         onClick={onClick}
         data-automationid={automationId}
         title={title}
+        aria-label={title}
       >
         {children}
       </button>
@@ -3381,13 +3384,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showDeletePathButtonHTML = () =>
     showActionButtonHTML(
-      GetTranslation('alm.personalizedPath.delete.button', true),
+      <Delete size="S" aria-hidden="true" />,
       handleDeletePath,
-      'delete-path'
+      'delete-path',
+      GetTranslation('alm.personalizedPath.delete.button', true)
     );
 
   const showBookmarkButtonHTML = () =>
-    !guest && !isCourseNotEnrollable
+    !guest && !isCourseNotEnrollable && !isPersonalizedPath
       ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)
       : null;
 
@@ -3521,39 +3525,42 @@ const PrimeTrainingPageMetaData: React.FC<{
             <ShareAndroid />
           </span>
         </button>
-        {showShareMenu && (
-          <div>
-            <ALMPopup
-              id="share-popup"
-              direction="top"
-              position="right"
-              triggerRef={shareButtonRef}
-              isOpen={showShareMenu}
-              onClose={() => setShowShareMenu(false)}
-            >
-              <ALMPopupContent>
-                <Flex direction={'column'} justifyContent={'space-between'} alignItems={'start'}>
-                  <ActionButton onPress={sendEmail} isQuiet>
-                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
-                      <Email size={'S'} />
-                      <span>{GetTranslation('alm.text.shareViaEmail')}</span>
-                    </Flex>
-                  </ActionButton>
-                  <Divider size="S" />
-                  <ActionButton onPress={copyURL} isQuiet>
-                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
-                      <Link size={'S'} />
-                      <span>{GetTranslation('alm.text.shareLink')}</span>
-                    </Flex>
-                  </ActionButton>
-                </Flex>
-              </ALMPopupContent>
-            </ALMPopup>
-          </div>
-        )}
+        {!isMobile && shareMenuHTML()}
       </div>
     );
   };
+
+  const shareMenuHTML = () =>
+    showShareMenu && (
+      <div>
+        <ALMPopup
+          id="share-popup"
+          direction="top"
+          position="right"
+          triggerRef={shareButtonRef}
+          isOpen={showShareMenu}
+          onClose={() => setShowShareMenu(false)}
+        >
+          <ALMPopupContent>
+            <Flex direction={'column'} justifyContent={'space-between'} alignItems={'start'}>
+              <ActionButton onPress={sendEmail} isQuiet>
+                <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                  <Email size={'S'} />
+                  <span>{GetTranslation('alm.text.shareViaEmail')}</span>
+                </Flex>
+              </ActionButton>
+              <Divider size="S" />
+              <ActionButton onPress={copyURL} isQuiet>
+                <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                  <Link size={'S'} />
+                  <span>{GetTranslation('alm.text.shareLink')}</span>
+                </Flex>
+              </ActionButton>
+            </Flex>
+          </ALMPopupContent>
+        </ALMPopup>
+      </div>
+    );
 
   // Gates the download alert to user-initiated downloads (cleared after firing)
   // so it never fires when revisiting an already-downloaded training.
@@ -3870,18 +3877,63 @@ const PrimeTrainingPageMetaData: React.FC<{
         >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-125">
-              <Flex
-                direction="row"
-                justifyContent={'space-between'}
-                alignItems={'center'}
-                gap="size-200"
+              <MobileTrainingActions
+                menuLabel={GetTranslation('alm.instance.actions')}
+                overflowTriggerRef={shareButtonRef}
+                actions={[
+                  {
+                    id: 'download',
+                    label: GetTranslationsReplaced(
+                      'alm.text.downloadTraining',
+                      {
+                        training: GetTranslation(`alm.training.${training.loType}`),
+                      },
+                      true
+                    ),
+                    element: downloadButtonDisplay(),
+                    onAction: () =>
+                      handleOfflineDownloadControlClick(
+                        downloadProgress?.downloadStatus === DownloadStatus.COMPLETED ||
+                          downloadProgress?.downloadProgressValue === 100,
+                        downloadProgress?.downloadStatus === DownloadStatus.STARTED ||
+                          (downloadProgress?.downloadProgressValue > 0 &&
+                            downloadProgress?.downloadProgressValue < 100)
+                      ),
+                  },
+                  {
+                    id: 'bookmark',
+                    label: bookmarkTitle,
+                    element: showBookmarkButtonHTML(),
+                    onAction: toggle,
+                  },
+                  {
+                    id: 'preview',
+                    label: formatMessage({ id: 'alm.overview.button.preview' }),
+                    element: showPreviewButton && showPreviewButtonHTML(),
+                    onAction: previewHandler,
+                    disabled: !areAllInstancesSelected(),
+                  },
+                  {
+                    id: 'delete-path',
+                    label: GetTranslation('alm.personalizedPath.delete.button', true),
+                    element:
+                      isPersonalizedPath &&
+                      isCreatedByCurrentUser &&
+                      !isCourseNotEnrollable &&
+                      showDeletePathButtonHTML(),
+                    onAction: handleDeletePath,
+                  },
+                  {
+                    id: 'share',
+                    label: GetTranslation('alm.sharebutton.tooltip'),
+                    element: shareButtonHTML(),
+                    onAction: shareHandler,
+                  },
+                ].filter(action => Boolean(action.element))}
               >
                 {showLoActionHTML()}
-                {downloadButtonDisplay()}
-                {!showPreviewButton && !isCourseNotEnrollable && showPathActionButtonHTML()}
-                {showPreviewButton && showPreviewButtonHTML()}
-                {shareButtonHTML()}
-              </Flex>
+              </MobileTrainingActions>
+              {shareMenuHTML()}
               <Flex
                 direction="column"
                 justifyContent={'space-between'}

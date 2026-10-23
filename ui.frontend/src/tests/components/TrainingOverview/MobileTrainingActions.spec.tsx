@@ -1,0 +1,60 @@
+import { render, screen, fireEvent, within } from '@testing-library/react';
+import { Provider, defaultTheme } from '@adobe/react-spectrum';
+import MobileTrainingActions from '@components/TrainingOverview/PrimeTrainingPageMetadata/MobileTrainingActions';
+
+beforeAll(() => {
+  CSS.escape = (value: string) => String(value).replace(/[^a-zA-Z0-9_-]/g, character => '\\' + character);
+});
+
+const makeActions = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `action-${index}`,
+    label: `Action ${index}`,
+    element: <button>{`Action ${index}`}</button>,
+    onAction: jest.fn(),
+  }));
+
+const renderActions = (actions: ReturnType<typeof makeActions>) =>
+  render(
+    <Provider theme={defaultTheme}>
+      <MobileTrainingActions actions={actions} menuLabel="Actions">
+        <button>Enroll</button>
+      </MobileTrainingActions>
+    </Provider>
+  );
+
+describe('MobileTrainingActions', () => {
+  it('keeps three secondary actions inline without an overflow menu', () => {
+    renderActions(makeActions(3));
+    expect(screen.getByRole('button', { name: 'Enroll' })).toBeVisible();
+    for (const index of [0, 1, 2]) {
+      expect(screen.getByRole('button', { name: `Action ${index}` })).toBeVisible();
+    }
+    expect(screen.queryByRole('button', { name: 'Actions' })).not.toBeInTheDocument();
+  });
+
+  it('keeps two icons and moves remaining actions into an operable menu', async () => {
+    const actions = makeActions(4);
+    renderActions(actions);
+    expect(screen.getByRole('button', { name: 'Action 1' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Action 2' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Action 3' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const menu = await screen.findByRole('menu');
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Action 3' }));
+    expect(actions[3].onAction).toHaveBeenCalledTimes(1);
+    expect(actions[2].onAction).not.toHaveBeenCalled();
+  });
+
+  it('keeps disabled overflow actions unavailable', async () => {
+    const actions = makeActions(5).map((action, index) => ({ ...action, disabled: index === 3 }));
+    renderActions(actions);
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    const menu = await screen.findByRole('menu');
+    const disabledAction = within(menu).getByRole('menuitem', { name: 'Action 3' });
+    expect(disabledAction).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(disabledAction);
+    expect(actions[3].onAction).not.toHaveBeenCalled();
+    expect(within(menu).getByRole('menuitem', { name: 'Action 4' })).toBeVisible();
+  });
+});

@@ -1,7 +1,7 @@
 import { ReactNode, RefObject } from 'react';
 import { ActionButton, Item, Menu, MenuTrigger } from '@adobe/react-spectrum';
 import More from '@spectrum-icons/workflow/More';
-import styles from './PrimeTrainingPageMetadata.module.css';
+import styles from './MobileTrainingActions.module.css';
 
 interface MobileTrainingAction {
   id: string;
@@ -42,6 +42,7 @@ export default function MobileTrainingActions({
               <More size="S" />
             </ActionButton>
             <Menu
+              id="alm-training-actions-menu"
               aria-label={menuLabel}
               items={overflowActions}
               disabledKeys={overflowActions

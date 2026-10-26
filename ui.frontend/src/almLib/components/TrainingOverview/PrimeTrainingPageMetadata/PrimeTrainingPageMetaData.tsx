@@ -3532,7 +3532,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const shareMenuHTML = () =>
     showShareMenu && (
-      <div>
+      <>
         <ALMPopup
           id="share-popup"
           direction="top"
@@ -3559,7 +3559,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             </Flex>
           </ALMPopupContent>
         </ALMPopup>
-      </div>
+      </>
     );
 
   // Gates the download alert to user-initiated downloads (cleared after firing)
@@ -3606,6 +3606,15 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const allDownloadProgress = useSelector((state: any) => state.appState.downloadProgress);
 
+  const rawDownloadProgress = downloadProgress?.downloadProgressValue || 0;
+  const downloadCompleted =
+    downloadProgress?.downloadStatus === DownloadStatus.COMPLETED || rawDownloadProgress === 100;
+  const downloadDisabled =
+    downloadProgress?.downloadStatus === DownloadStatus.STARTED ||
+    (rawDownloadProgress > 0 && rawDownloadProgress < 100);
+  const onDownloadAction = () =>
+    handleOfflineDownloadControlClick(downloadCompleted, downloadDisabled);
+
   const downloadButtonDisplay = () => {
     const lo = training;
     if (
@@ -3619,18 +3628,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (!showDownloadButton(account, lo, trainingInstance)) {
       return null;
     }
-    let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
-    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
-    const isButtonDisabled =
-      (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
-      (downloadProgressValue > 0 && downloadProgressValue < 100)
-        ? true
-        : false;
-    const downloadCompleted =
-      downloadStatus === DownloadStatus.COMPLETED || downloadProgressValue === 100 ? true : false;
-    if (downloadCompleted) {
-      downloadProgressValue = 100;
-    }
+    const downloadProgressValue = downloadCompleted ? 100 : rawDownloadProgress;
     const showLoader = downloadProgressValue > 0 && downloadProgressValue < 100;
     const buttonStyle = showLoader
       ? {
@@ -3642,8 +3640,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={() => handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)}
-          disabled={isButtonDisabled}
+          onClick={onDownloadAction}
+          disabled={downloadDisabled}
           data-automationid="download-lo"
           aria-label={GetTranslationsReplaced(
             'alm.text.downloadTraining',
@@ -3873,6 +3871,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
+          dialogClass={styles.mobileActionContainer}
           isOpen={true}
         >
           <ALMPopupContent>
@@ -3891,14 +3890,8 @@ const PrimeTrainingPageMetaData: React.FC<{
                       true
                     ),
                     element: downloadButtonDisplay(),
-                    onAction: () =>
-                      handleOfflineDownloadControlClick(
-                        downloadProgress?.downloadStatus === DownloadStatus.COMPLETED ||
-                          downloadProgress?.downloadProgressValue === 100,
-                        downloadProgress?.downloadStatus === DownloadStatus.STARTED ||
-                          (downloadProgress?.downloadProgressValue > 0 &&
-                            downloadProgress?.downloadProgressValue < 100)
-                      ),
+                    onAction: onDownloadAction,
+                    disabled: downloadDisabled,
                   },
                   {
                     id: 'bookmark',

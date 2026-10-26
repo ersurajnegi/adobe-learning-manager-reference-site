@@ -566,32 +566,20 @@ governing permissions and limitations under the License.
   fill: var(--prime-success-color);
 }
 
-.mobileActionRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-.mobilePrimaryAction {
-  flex: 1;
-  min-width: 0;
-}
-.mobilePrimaryAction .actionContainer {
+.mobileActionContainer {
   min-width: 0;
   margin-bottom: 0;
 }
-.mobileSecondaryAction {
-  flex: 0 0 32px;
+.mobileActionContainer .backgroundButton {
   width: 32px;
 }
-.mobileSecondaryAction .backgroundButton {
-  width: 32px;
+.mobileActionContainer .actionContainer {
+  min-width: 0;
+  margin-bottom: 0;
 }
-.mobileSecondaryAction .bookmarkButton,
-.mobileSecondaryAction .previewButton,
-.mobileSecondaryAction .shareButton,
-.mobileMoreButton {
+.mobileActionContainer .bookmarkButton,
+.mobileActionContainer .previewButton,
+.mobileActionContainer .shareButton {
   width: 32px;
   min-width: 32px;
   height: 32px;

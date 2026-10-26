@@ -3,7 +3,8 @@ import { Provider, defaultTheme } from '@adobe/react-spectrum';
 import MobileTrainingActions from '@components/TrainingOverview/PrimeTrainingPageMetadata/MobileTrainingActions';
 
 beforeAll(() => {
-  CSS.escape = (value: string) => String(value).replace(/[^a-zA-Z0-9_-]/g, character => '\\' + character);
+  CSS.escape = (value: string) =>
+    String(value).replace(/[^a-zA-Z0-9_-]/g, character => '\\' + character);
 });
 
 const makeActions = (count: number) =>
@@ -24,6 +25,31 @@ const renderActions = (actions: ReturnType<typeof makeActions>) =>
   );
 
 describe('MobileTrainingActions', () => {
+  it('moves actions between inline controls and overflow when eligibility changes', async () => {
+    const actions = makeActions(4);
+    const { rerender } = renderActions(actions);
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    expect(await screen.findByRole('menu')).toBeVisible();
+    const view = (count: number) => (
+      <Provider theme={defaultTheme}>
+        <MobileTrainingActions actions={actions.slice(0, count)} menuLabel="Actions">
+          <button>Enroll</button>
+        </MobileTrainingActions>
+      </Provider>
+    );
+    rerender(view(3));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Action 2' })).toBeVisible();
+    rerender(view(4));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    fireEvent.click(
+      within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Action 3' })
+    );
+    expect(actions[3].onAction).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps three secondary actions inline without an overflow menu', () => {
     renderActions(makeActions(3));
     expect(screen.getByRole('button', { name: 'Enroll' })).toBeVisible();
@@ -41,6 +67,7 @@ describe('MobileTrainingActions', () => {
     expect(screen.queryByRole('button', { name: 'Action 3' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
     const menu = await screen.findByRole('menu');
+    expect(menu).toHaveAttribute('id', 'alm-training-actions-menu');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Action 3' }));
     expect(actions[3].onAction).toHaveBeenCalledTimes(1);
     expect(actions[2].onAction).not.toHaveBeenCalled();

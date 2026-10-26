@@ -4064,6 +4064,8 @@ describe('PrimeTrainingPageMetaData', () => {
         expect(document.querySelector('[data-automationid="share"]')).toBeInTheDocument();
         if (createdByUserId === 'user123') {
           expect(document.querySelector('[data-automationid="delete-path"]')).toBeInTheDocument();
+        } else {
+          expect(document.querySelector('[data-automationid="delete-path"]')).not.toBeInTheDocument();
         }
       }
     );

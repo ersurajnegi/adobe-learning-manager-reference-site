@@ -4986,6 +4986,83 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('alm.overview.team.noComments')).toBeInTheDocument();
     });
 
+    it('rejectedSubmissionWithScore_stillShowsScoreLine', async () => {
+      // A rejected submission can still carry a real assigned score (e.g. manual
+      // scoring) — only the rubric Q&A/approval pill are suppressed for REJECTED,
+      // not the score itself.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 40, maxScore: 100 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'REJECTED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...teamAssignedProps}
+          loResource={{ ...teamAssignedProps.loResource, submissionState: 'REJECTED' }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')?.textContent).toBe(
+        'alm.overview.team.submissionScoreValue: {"score":40,"maxScore":100}'
+      );
+    });
+
+    it('individualRejectedSubmissionWithScore_showsScoreLine', async () => {
+      // Guards the individual-submission path specifically (the bug this fix targets):
+      // the shared view-model must not gate scoring on REJECTED for individual either.
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 40, maxScore: 100 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'REJECTED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            submissionEnabled: true,
+            teamBasedActivity: false,
+            submissionState: 'REJECTED',
+            hasRubric: false,
+          }}
+          getEvaluationResult={mockGetEvaluationResult}
+        />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')?.textContent).toBe(
+        'alm.overview.team.submissionScoreValue: {"score":40,"maxScore":100}'
+      );
+    });
+
     it('getEvaluationResultFails_reclickingRetriesTheFetch', async () => {
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',

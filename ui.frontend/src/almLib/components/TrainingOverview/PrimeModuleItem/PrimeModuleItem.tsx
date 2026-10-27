@@ -766,7 +766,10 @@ const PrimeModuleItem: React.FC<{
       // pill can disappear for a genuinely rubric-graded/approved outcome whenever
       // loResource.rubric is unreliable (see note above).
       reviewerApprovalEnabled: reviewerApprovalEnabled && isRubricGraded,
-      scoringEnabled: enableGradeScoring && displaySubmissionState !== REJECTED,
+      // Unlike the rubric Q&A/pill above, the score is shown whenever one was actually
+      // assigned, including REJECTED outcomes (e.g. manual scoring) — a rejected
+      // submission can still carry a real score the learner should see.
+      scoringEnabled: enableGradeScoring,
       // highestScore (not the per-attempt score) shown as achievedScore/maxScore per Figma.
       achievedScore: loResourceGrade?.highestScore,
       maxScore: loResourceGrade?.maxScore,

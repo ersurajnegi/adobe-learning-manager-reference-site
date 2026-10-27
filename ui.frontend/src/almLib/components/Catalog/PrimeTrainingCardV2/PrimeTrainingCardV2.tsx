@@ -133,6 +133,18 @@ const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
   [AI_COACH]: <VIRTUAL_COACH_JOB_AID_ICON />,
 };
 
+// Prime JSON:API trainings are ObjectWrapper proxies whose fields are not own enumerable properties,
+// so spreading them drops every field (including `id`). Plain trainings (ES/Commerce) spread safely.
+const withEnrollment = (
+  training: PrimeLearningObject,
+  enrollment: PrimeLearningObjectInstanceEnrollment
+): PrimeLearningObject =>
+  Object.getPrototypeOf(training) === Object.prototype
+    ? { ...training, enrollment }
+    : new Proxy(training, {
+        get: (target, attr) => (attr === 'enrollment' ? enrollment : Reflect.get(target, attr)),
+      });
+
 const PrimeTrainingCardV2: React.FC<{
   widget?: Widget;
   training: PrimeLearningObject;
@@ -935,7 +947,7 @@ const PrimeTrainingCardV2: React.FC<{
         : (result as PrimeLearningObject | undefined)?.enrollment;
       const instanceEnrollment = enrolled?.state ? enrolled : training.enrollment;
       latestEnrollment.current = instanceEnrollment;
-      const enrolledTraining = updatedTraining || { ...training, enrollment: instanceEnrollment };
+      const enrolledTraining = updatedTraining || withEnrollment(training, instanceEnrollment);
       const enrollmentState = instanceEnrollment?.state;
       setShowEnrolledButton(
         Boolean(enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState))
@@ -1030,7 +1042,7 @@ const PrimeTrainingCardV2: React.FC<{
       if (!currentEnrollment) {
         await checkConflictingSessions(true);
       } else if ([ENROLLED, STARTED, COMPLETED].includes(currentEnrollment.state)) {
-        handlePlayerLaunch && handlePlayerLaunch({ ...training, enrollment: currentEnrollment });
+        handlePlayerLaunch && handlePlayerLaunch(withEnrollment(training, currentEnrollment));
       } else {
         handleRedirectionForLoggedIn(training, activeInstances);
       }

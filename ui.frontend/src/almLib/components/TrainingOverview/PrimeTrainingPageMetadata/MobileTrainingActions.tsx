@@ -1,12 +1,14 @@
 import { ReactNode, RefObject } from 'react';
 import { ActionButton, Item, Menu, MenuTrigger } from '@adobe/react-spectrum';
 import More from '@spectrum-icons/workflow/More';
+import { TRAINING_ACTIONS_MENU_ID } from '../../../utils/floatingControls';
 import styles from './MobileTrainingActions.module.css';
 
 interface MobileTrainingAction {
   id: string;
   label: string;
-  element: ReactNode;
+  visible: boolean;
+  render: () => ReactNode;
   onAction: () => void;
   disabled?: boolean;
 }
@@ -24,15 +26,16 @@ export default function MobileTrainingActions({
   menuLabel,
   overflowTriggerRef,
 }: MobileTrainingActionsProps) {
-  const visibleActions = actions.length > 3 ? actions.slice(0, 2) : actions;
-  const overflowActions = actions.length > 3 ? actions.slice(2) : [];
+  const eligibleActions = actions.filter(action => action.visible);
+  const visibleActions = eligibleActions.length > 3 ? eligibleActions.slice(0, 2) : eligibleActions;
+  const overflowActions = eligibleActions.length > 3 ? eligibleActions.slice(2) : [];
 
   return (
     <div className={styles.mobileActionRow}>
       <div className={styles.mobilePrimaryAction}>{children}</div>
       {visibleActions.map(action => (
         <div key={action.id} className={styles.mobileSecondaryAction}>
-          {action.element}
+          {action.render()}
         </div>
       ))}
       {overflowActions.length > 0 && (
@@ -42,7 +45,7 @@ export default function MobileTrainingActions({
               <More size="S" />
             </ActionButton>
             <Menu
-              id="alm-training-actions-menu"
+              id={TRAINING_ACTIONS_MENU_ID}
               aria-label={menuLabel}
               items={overflowActions}
               disabledKeys={overflowActions

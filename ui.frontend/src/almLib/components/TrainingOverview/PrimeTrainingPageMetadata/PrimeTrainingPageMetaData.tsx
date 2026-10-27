@@ -15,6 +15,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import Delete from '@spectrum-icons/workflow/Delete';
 import MobileTrainingActions from './MobileTrainingActions';
+import {
+  TRAINING_ACTIONS_POPUP_ID,
+  TRAINING_SHARE_POPUP_ID,
+} from '../../../utils/floatingControls';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { VariantType, useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
@@ -3525,7 +3529,6 @@ const PrimeTrainingPageMetaData: React.FC<{
             <ShareAndroid />
           </span>
         </button>
-        {!isMobile && shareMenuHTML()}
       </div>
     );
   };
@@ -3534,7 +3537,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     showShareMenu && (
       <>
         <ALMPopup
-          id="share-popup"
+          id={TRAINING_SHARE_POPUP_ID}
           direction="top"
           position="right"
           triggerRef={shareButtonRef}
@@ -3612,22 +3615,25 @@ const PrimeTrainingPageMetaData: React.FC<{
   const downloadDisabled =
     downloadProgress?.downloadStatus === DownloadStatus.STARTED ||
     (rawDownloadProgress > 0 && rawDownloadProgress < 100);
+  const downloadActionLabel = downloadDisabled
+    ? GetTranslation('app.download.progressText')
+    : downloadCompleted
+      ? GetTranslation('alm.app.offline.deleteDownload.title')
+      : GetTranslationsReplaced(
+          'alm.text.downloadTraining',
+          { training: GetTranslation(`alm.training.${training.loType}`) },
+          true
+        );
   const onDownloadAction = () =>
     handleOfflineDownloadControlClick(downloadCompleted, downloadDisabled);
+  const canDownload =
+    account.enableOffline &&
+    AppMode.INSIDEAPP === appMode &&
+    enrollment !== null &&
+    (!enrollment || ['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state)) &&
+    showDownloadButton(account, training, trainingInstance);
 
   const downloadButtonDisplay = () => {
-    const lo = training;
-    if (
-      !account.enableOffline ||
-      AppMode.INSIDEAPP !== appMode ||
-      enrollment === null ||
-      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
-    ) {
-      return null;
-    }
-    if (!showDownloadButton(account, lo, trainingInstance)) {
-      return null;
-    }
     const downloadProgressValue = downloadCompleted ? 100 : rawDownloadProgress;
     const showLoader = downloadProgressValue > 0 && downloadProgressValue < 100;
     const buttonStyle = showLoader
@@ -3643,13 +3649,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           onClick={onDownloadAction}
           disabled={downloadDisabled}
           data-automationid="download-lo"
-          aria-label={GetTranslationsReplaced(
-            'alm.text.downloadTraining',
-            {
-              training: GetTranslation(`alm.training.${training.loType}`),
-            },
-            true
-          )}
+          aria-label={downloadActionLabel}
           style={buttonStyle}
         >
           <span className={styles.downloadIconWrapper}>
@@ -3867,7 +3867,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* create a floating div at the bottom (bottom sticky) */}
       {isMobile && (
         <ALMPopup
-          id="alm-enroll-popup"
+          id={TRAINING_ACTIONS_POPUP_ID}
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
@@ -3882,47 +3882,48 @@ const PrimeTrainingPageMetaData: React.FC<{
                 actions={[
                   {
                     id: 'download',
-                    label: GetTranslationsReplaced(
-                      'alm.text.downloadTraining',
-                      {
-                        training: GetTranslation(`alm.training.${training.loType}`),
-                      },
-                      true
-                    ),
-                    element: downloadButtonDisplay(),
+                    label: downloadActionLabel,
+                    visible: Boolean(canDownload),
+                    render: downloadButtonDisplay,
                     onAction: onDownloadAction,
                     disabled: downloadDisabled,
                   },
                   {
                     id: 'bookmark',
                     label: bookmarkTitle,
-                    element: showBookmarkButtonHTML(),
+                    visible:
+                      !guest && !showPreviewButton && !isCourseNotEnrollable && !isPersonalizedPath,
+                    render: showBookmarkButtonHTML,
                     onAction: toggle,
                   },
                   {
                     id: 'preview',
                     label: formatMessage({ id: 'alm.overview.button.preview' }),
-                    element: showPreviewButton && showPreviewButtonHTML(),
+                    visible: Boolean(showPreviewButton && !guest),
+                    render: showPreviewButtonHTML,
                     onAction: previewHandler,
                     disabled: !areAllInstancesSelected(),
                   },
                   {
                     id: 'delete-path',
                     label: GetTranslation('alm.personalizedPath.delete.button', true),
-                    element:
+                    visible:
+                      !guest &&
+                      !showPreviewButton &&
                       isPersonalizedPath &&
                       isCreatedByCurrentUser &&
-                      !isCourseNotEnrollable &&
-                      showDeletePathButtonHTML(),
+                      !isCourseNotEnrollable,
+                    render: showDeletePathButtonHTML,
                     onAction: handleDeletePath,
                   },
                   {
                     id: 'share',
-                    label: GetTranslation('alm.sharebutton.tooltip'),
-                    element: shareButtonHTML(),
+                    label: GetTranslation('alm.text.share'),
+                    visible: true,
+                    render: shareButtonHTML,
                     onAction: shareHandler,
                   },
-                ].filter(action => Boolean(action.element))}
+                ]}
               >
                 {showLoActionHTML()}
               </MobileTrainingActions>

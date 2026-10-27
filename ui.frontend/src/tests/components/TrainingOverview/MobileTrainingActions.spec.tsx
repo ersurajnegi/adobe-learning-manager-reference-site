@@ -11,7 +11,8 @@ const makeActions = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
     id: `action-${index}`,
     label: `Action ${index}`,
-    element: <button>{`Action ${index}`}</button>,
+    visible: true,
+    render: jest.fn(() => <button>{`Action ${index}`}</button>),
     onAction: jest.fn(),
   }));
 
@@ -25,6 +26,16 @@ const renderActions = (actions: ReturnType<typeof makeActions>) =>
   );
 
 describe('MobileTrainingActions', () => {
+  it('excludes invisible actions before deciding whether overflow is needed', () => {
+    const actions = makeActions(4);
+    actions[0].visible = false;
+    renderActions(actions);
+    expect(actions[0].render).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Action 0' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Action 3' })).toBeVisible();
+  });
+
   it('moves actions between inline controls and overflow when eligibility changes', async () => {
     const actions = makeActions(4);
     const { rerender } = renderActions(actions);
@@ -65,12 +76,15 @@ describe('MobileTrainingActions', () => {
     expect(screen.getByRole('button', { name: 'Action 1' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Action 2' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Action 3' })).not.toBeInTheDocument();
+    expect(actions[2].render).not.toHaveBeenCalled();
+    expect(actions[3].render).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
     const menu = await screen.findByRole('menu');
     expect(menu).toHaveAttribute('id', 'alm-training-actions-menu');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Action 3' }));
     expect(actions[3].onAction).toHaveBeenCalledTimes(1);
     expect(actions[2].onAction).not.toHaveBeenCalled();
+    expect(actions[3].render).not.toHaveBeenCalled();
   });
 
   it('keeps disabled overflow actions unavailable', async () => {

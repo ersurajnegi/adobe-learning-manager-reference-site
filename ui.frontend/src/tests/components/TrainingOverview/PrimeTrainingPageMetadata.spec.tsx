@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
@@ -27,6 +27,8 @@ import {
   ALM_FETCH_CART,
   PAPI_ERROR_CODES,
 } from '@utils/constants';
+
+let mockRenderRealPopup = false;
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
@@ -123,8 +125,13 @@ jest.mock('@components/Common/ALMTooltip', () => ({
 }));
 
 jest.mock('@components/ALMPopup', () => ({
-    ALMPopup: ({ children, isOpen, id }: any) =>
-      isOpen ? <div id={id} data-testid="popup">{children}</div> : null,
+  ALMPopup: (props: any) => {
+    if (mockRenderRealPopup) {
+      const { ALMPopup } = jest.requireActual('@components/ALMPopup/ALMPopup');
+      return <ALMPopup {...props} />;
+    }
+    return props.isOpen ? <div id={props.id} data-testid="popup">{props.children}</div> : null;
+  },
   ALMPopupContent: ({ children }: any) => <div>{children}</div>,
 }));
 
@@ -1893,6 +1900,7 @@ describe('PrimeTrainingPageMetaData', () => {
     });
     afterEach(() => {
       consoleErrorSpy.mockRestore();
+      mockRenderRealPopup = false;
       mockALMConfig.handleShareExternally = originalHandleShareExternally;
       window.parent.postMessage = originalParentPostMessage;
     });
@@ -1900,7 +1908,8 @@ describe('PrimeTrainingPageMetaData', () => {
     const clickShareButton = () =>
       fireEvent.click(document.querySelector('[data-automationid="share"]')!.closest('button')!);
 
-    it('opens the real Share actions after selecting Share from the overflow menu', async () => {
+    it('opens the real Share popup without changing Preview action eligibility', async () => {
+      mockRenderRealPopup = true;
       CSS.escape = (value: string) =>
         String(value).replace(/[^a-zA-Z0-9_-]/g, character => '\\' + character);
       require('@utils/hooks').getEnrollment.mockReturnValue({
@@ -1932,12 +1941,17 @@ describe('PrimeTrainingPageMetaData', () => {
         </SpectrumProvider>
       );
       await act(async () => {});
-      expect(document.querySelector('[data-automationid="share"]')).not.toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'alm.instance.actions' }));
-      const menu = await screen.findByRole('menu');
-      expect(menu).toHaveAttribute('id', 'alm-training-actions-menu');
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'alm.sharebutton.tooltip' }));
-      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+      expect(document.querySelector('[data-automationid="bookmark"]')).not.toBeInTheDocument();
+      expect(document.querySelector('[data-automationid="delete-path"]')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'alm.instance.actions' })).not.toBeInTheDocument();
+      const share = document.querySelector('[data-automationid="share"]')!.closest('button')!;
+      share.getBoundingClientRect = jest.fn(() => ({ top: 500, bottom: 532, height: 32 }) as DOMRect);
+      fireEvent.click(share);
+      const popup = document.getElementById('share-popup')!;
+      expect(popup).toBeInTheDocument();
+      expect(popup.style.top).toBe('476px');
+      fireEvent.mouseDown(popup);
+      expect(popup).toBeInTheDocument();
       expect(screen.getByText('alm.text.shareViaEmail')).toBeInTheDocument();
       expect(screen.getByText('alm.text.shareLink')).toBeInTheDocument();
       fireEvent.click(screen.getByText('alm.text.shareLink').closest('button')!);
@@ -3315,6 +3329,23 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(downloadButton).toBeInTheDocument();
     });
 
+    it('updates the Download action label and disabled state as the download progresses', async () => {
+      const { container, store } = await renderWithDownloadButton([]);
+      const button = () => container.querySelector('[data-automationid="download-lo"]')!;
+      expect(button()).toHaveAttribute('aria-label', expect.stringContaining('alm.text.downloadTraining'));
+      setDownloadProgress(store, [{ loId: trainingId, downloadStatus: DownloadStatus.STARTED, downloadProgressValue: 25 }]);
+      expect(button()).toHaveAttribute('aria-label', 'app.download.progressText');
+      expect(button()).toBeDisabled();
+      setDownloadProgress(store, [{ loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 }]);
+      expect(button()).toHaveAttribute('aria-label', 'alm.app.offline.deleteDownload.title');
+      expect(button()).not.toBeDisabled();
+      fireEvent.click(button());
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'alm.app.offline.deleteDownload.title', expect.anything(),
+        'alm.app.offline.deleteDownload.ok', 'text.cancel', expect.any(Function)
+      );
+    });
+
     it('does not render the download button when showDownloadButton returns false', async () => {
       const { container } = await renderWithDownloadButton([], false);
 
@@ -4048,6 +4079,22 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Delete personalized path', () => {
+    it.each([
+      ['course', 'someone-else', false, false],
+      ['personalizedPath', 'user123', false, false],
+      ['personalizedPath', 'someone-else', false, false],
+    ])('mobile Preview hides path actions for %s created by %s', (loType, createdByUserId, bookmarkVisible, deleteVisible) => {
+      mockUseDeviceTypeContext.mockReturnValue({ isDesktop: false, isTablet: false, isMobile: true });
+      renderComponent({
+        isPreviewEnabled: true,
+        training: makeTraining({ loType, createdByUserId, hasPreview: true }),
+      });
+      expect(document.querySelector('button[data-automationid="preview"]')).toBeInTheDocument();
+      expect(Boolean(document.querySelector('[data-automationid="bookmark"]'))).toBe(bookmarkVisible);
+      expect(Boolean(document.querySelector('[data-automationid="delete-path"]'))).toBe(deleteVisible);
+      expect(document.querySelector('[data-automationid="share"]')).toBeInTheDocument();
+    });
+
     it.each(['user123', 'someone-else'])(
       'mobilePersonalizedPath_createdBy_%s_doesNotShowBookmark',
       createdByUserId => {

@@ -698,6 +698,26 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(container).not.toHaveTextContent('Obsolete skill');
     });
 
+    it('skills_deletedParentWithActiveChild_skillsSectionAndHeadingHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({
+          loType: 'learningProgram',
+          skills: [makeSkill('Deleted parent skill', 'Deleted')],
+          subLOs: [
+            makeTraining({
+              id: 'child-course',
+              skills: [makeSkill('Child skill', 'Active', 5, 'child-course')],
+            }),
+          ],
+        })
+      );
+
+      expect(container.querySelector('[data-id="skills"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+      expect(container).not.toHaveTextContent('Deleted parent skill');
+      expect(container).not.toHaveTextContent('Child skill');
+    });
+
     it('skills_inheritedFromChildCourse_deletedSkillsHidden', () => {
       const { container } = renderTrainingSkills(
         makeTraining({

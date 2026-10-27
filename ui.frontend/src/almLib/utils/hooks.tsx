@@ -24,6 +24,7 @@ import {
   ACTIVITY,
   AUTO_ENROLL,
   COURSE,
+  DELETED,
   ELEARNING,
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
@@ -129,7 +130,13 @@ const useTrainingSkills = (training: PrimeLearningObject): Skill[] => {
     const collectSkills = (lo: PrimeLearningObject): Skill[] => {
       // Collect skills from the current learning object
       let skills =
-        lo?.skills?.filter(skill => skill.learningObjectId === lo.id).map(formattedSkill) || [];
+        lo?.skills
+          ?.filter(
+            skill =>
+              skill.learningObjectId === lo.id &&
+              skill.skillLevel.skill.state?.toUpperCase() !== DELETED
+          )
+          .map(formattedSkill) || [];
 
       // If no skills are found, recursively collect skills from subLOs
       if (skills.length === 0 && lo?.subLOs?.length > 0) {

@@ -18,6 +18,7 @@ import { createStore } from 'redux';
 import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData';
 import { AlertType } from '@common/Alert/AlertDialog';
 import { AppMode, DownloadStatus } from '@utils/mobileAppUtils/appConstants';
+import { PrimeLearningObject } from '@models/PrimeModels';
 import {
   CONTENT,
   ADOBE_COMMERCE,
@@ -604,6 +605,51 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Skills Section', () => {
+    const makeSkill = (
+      name: string,
+      state: string,
+      credits = 10,
+      learningObjectId = 'course1'
+    ) => ({
+      learningObjectId,
+      credits,
+      type: 'learningObjectSkill',
+      skillLevel: {
+        name: 'Intermediate',
+        level: '2',
+        maxCredits: 100,
+        skill: { name, state },
+      },
+    });
+
+    const renderTrainingSkills = (training: PrimeLearningObject) => {
+      const { useTrainingSkills } =
+        jest.requireActual<typeof import('@utils/hooks')>('@utils/hooks');
+      const MetadataWithTrainingSkills = () => {
+        const skills = useTrainingSkills(training);
+        return (
+          <PrimeTrainingPageMetaData
+            {...defaultProps}
+            training={training}
+            skills={skills}
+            deletePersonalizedPathHandler={jest.fn(async () => {})}
+            personalizedPathEnrollmentHandler={jest.fn(async () => {})}
+          />
+        );
+      };
+
+      return render(
+        <Provider store={mockStore}>
+          <IntlProvider
+            locale="en-US"
+            messages={{ 'alm.training.skill.credits': '{x} credits' }}
+          >
+            <MetadataWithTrainingSkills />
+          </IntlProvider>
+        </Provider>
+      );
+    };
+
     it('skills_nonEmpty_skillsSectionShown', () => {
       const skills = [
         { name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 },
@@ -617,6 +663,59 @@ describe('PrimeTrainingPageMetaData', () => {
     it('skills_empty_skillsSectionHidden', () => {
       const { container } = renderComponent({ skills: [] });
       expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+    });
+
+    it.each(['Deleted', 'DELETED'])(
+      'skills_%sSkillsExcluded_activeAndRetiredRowsKeepTheirCredits',
+      state => {
+        const training = makeTraining({
+          skills: [
+            makeSkill('React', 'Active'),
+            makeSkill('React', state, 90),
+            makeSkill('Obsolete skill', state),
+            makeSkill('Legacy skill', 'Retired', 4),
+          ],
+        });
+        const { container } = renderTrainingSkills(training);
+
+        expect(within(container).getByText('React -')).toHaveTextContent(
+          'React - Intermediate 10 credits'
+        );
+        expect(within(container).getByText('Legacy skill -')).toHaveTextContent(
+          'Legacy skill - Intermediate 4 credits'
+        );
+        expect(container).not.toHaveTextContent('Obsolete skill');
+      }
+    );
+
+    it('skills_allDeleted_skillsSectionAndHeadingHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({ skills: [makeSkill('Obsolete skill', 'Deleted')] })
+      );
+
+      expect(container.querySelector('[data-id="skills"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+      expect(container).not.toHaveTextContent('Obsolete skill');
+    });
+
+    it('skills_inheritedFromChildCourse_deletedSkillsHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({
+          skills: [],
+          subLOs: [
+            makeTraining({
+              id: 'child-course',
+              skills: [
+                makeSkill('Child skill', 'Active', 5, 'child-course'),
+                makeSkill('Deleted child skill', 'Deleted', 10, 'child-course'),
+              ],
+            }),
+          ],
+        })
+      );
+
+      expect(container).toHaveTextContent('Child skill - Intermediate 5 credits');
+      expect(container).not.toHaveTextContent('Deleted child skill');
     });
   });
 

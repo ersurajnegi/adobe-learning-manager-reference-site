@@ -1,0 +1,330 @@
+{
+  "//": "ALMCategoryBrowser carousel scroll mechanic. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "eiv-lt500-to-lte500",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "carouselWidth < 500 ?",
+      "replace": "carouselWidth <= 500 ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-lt500-to-lt499",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "carouselWidth < 500 ?",
+      "replace": "carouselWidth < 499 ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-lt900-to-lte900",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "carouselWidth < 900 ? 2",
+      "replace": "carouselWidth <= 900 ? 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-lt900-to-lt899",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "carouselWidth < 900 ? 2",
+      "replace": "carouselWidth < 899 ? 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-small-count",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "? 1 : carouselWidth",
+      "replace": "? 2 : carouselWidth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-mid-count",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": ": carouselWidth < 900 ? 2 : 3",
+      "replace": ": carouselWidth < 900 ? 3 : 3",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "eiv-large-count",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "? 2 : 3;",
+      "replace": "? 2 : 2;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "init-gt-to-gte",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categories.length > ELEMENTS_IN_VIEW",
+      "replace": "categories.length >= ELEMENTS_IN_VIEW",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "init-more-keeps-right-disabled",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setDisableRightScroll(false);\n      setCategoryRightIndex(ELEMENTS_IN_VIEW - 1);",
+      "replace": "setDisableRightScroll(true);\n      setCategoryRightIndex(ELEMENTS_IN_VIEW - 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "init-right-index-off-by-one",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryRightIndex(ELEMENTS_IN_VIEW - 1);",
+      "replace": "setCategoryRightIndex(ELEMENTS_IN_VIEW);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "init-else-keeps-right-enabled",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setDisableRightScroll(true);\n      setCategoryRightIndex(categories.length - 1);",
+      "replace": "setDisableRightScroll(false);\n      setCategoryRightIndex(categories.length - 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "desc-heading-swapped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "element === HEADLINE ? categoryBrowserHeading?.title : categoryBrowserHeading?.description",
+      "replace": "element === HEADLINE ? categoryBrowserHeading?.description : categoryBrowserHeading?.title",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "desc-class-swapped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "element === HEADLINE ? styles.primeCategoriesHeadline : styles.primeCategoriesDescription",
+      "replace": "element === HEADLINE ? styles.primeCategoriesDescription : styles.primeCategoriesHeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "offset-margin-dropped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "x.offsetWidth + CATEGORY_MARGIN_RIGHT",
+      "replace": "x.offsetWidth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "offset-margin-value",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "CATEGORY_MARGIN_RIGHT = 15",
+      "replace": "CATEGORY_MARGIN_RIGHT = 10",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "offset-count-two",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "SCROLL_ELEMENT_COUNT = 1",
+      "replace": "SCROLL_ELEMENT_COUNT = 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "scroll-left-guard-dropped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "(direction === -1 && disableLeftScroll) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "scroll-right-guard-dropped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "|| (direction === 1 && disableRightScroll)",
+      "replace": "|| false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "scroll-right-adds-to-subtract",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categoryList.scrollLeft += getScrollOffset();",
+      "replace": "categoryList.scrollLeft -= getScrollOffset();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "scroll-left-subtracts-to-add",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categoryList.scrollLeft -= getScrollOffset();",
+      "replace": "categoryList.scrollLeft += getScrollOffset();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-end-disable-removed",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "if (categoryRightIndex + 1 === categoryBrowsersArray.length - 1) {\n            setDisableRightScroll(true);\n          }",
+      "replace": "if (false) {\n            setDisableRightScroll(true);\n          }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-end-off-by-one",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categoryRightIndex + 1 === categoryBrowsersArray.length - 1",
+      "replace": "categoryRightIndex + 1 === categoryBrowsersArray.length",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-no-left-enable",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryLeftIndex(categoryLeftIndex + 1);\n          setDisableLeftScroll(false);",
+      "replace": "setCategoryLeftIndex(categoryLeftIndex + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-left-index-stuck",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryLeftIndex(categoryLeftIndex + 1);",
+      "replace": "setCategoryLeftIndex(categoryLeftIndex);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-right-index-stuck",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryRightIndex(categoryRightIndex + 1);\n          setCategoryLeftIndex(categoryLeftIndex + 1);",
+      "replace": "setCategoryRightIndex(categoryRightIndex);\n          setCategoryLeftIndex(categoryLeftIndex + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-disable-at-start-removed",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "if (categoryLeftIndex - 1 === 0) {\n            setDisableLeftScroll(true);\n          }",
+      "replace": "if (false) {\n            setDisableLeftScroll(true);\n          }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-start-off-by-one",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categoryLeftIndex - 1 === 0",
+      "replace": "categoryLeftIndex - 1 === 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-no-right-reenable",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryRightIndex(categoryRightIndex - 1);\n          setDisableRightScroll(false);",
+      "replace": "setCategoryRightIndex(categoryRightIndex - 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-left-index-stuck",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryLeftIndex(categoryLeftIndex - 1);",
+      "replace": "setCategoryLeftIndex(categoryLeftIndex);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-right-index-stuck",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "setCategoryRightIndex(categoryRightIndex - 1);",
+      "replace": "setCategoryRightIndex(categoryRightIndex);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-bounds-check-off",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "categoryLeftIndex - 1 >= 0",
+      "replace": "categoryLeftIndex - 1 >= 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-button-class-swapped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "disableLeftScroll ? styles.disabledButton : styles.categoriesLeftIcon",
+      "replace": "disableLeftScroll ? styles.categoriesLeftIcon : styles.disabledButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-button-class-swapped",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "disableRightScroll ? styles.disabledButton : styles.categoriesRightIcon",
+      "replace": "disableRightScroll ? styles.categoriesRightIcon : styles.disabledButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "left-button-wired-right",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "onClick={() => scroll(-1)}",
+      "replace": "onClick={() => scroll(1)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "right-button-wired-left",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "onClick={() => scroll(1)}",
+      "replace": "onClick={() => scroll(-1)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    },
+    {
+      "id": "initial-left-enabled",
+      "file": "src/almLib/components/CategoryBrowser/ALMCategoryBrowser.tsx",
+      "find": "useState(true);\n  const [disableRightScroll",
+      "replace": "useState(false);\n  const [disableRightScroll",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMCategoryBrowser/.*behavior\\.spec"
+    }
+  ]
+}

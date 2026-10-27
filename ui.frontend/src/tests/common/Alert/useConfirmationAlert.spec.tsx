@@ -156,6 +156,61 @@ describe('useConfirmationAlert', () => {
     }).not.toThrow();
   });
 
+  it('almConfirmationAlert_noSecondaryLabel_rendersEmptyStringSecondaryLabel', () => {
+    const { result } = renderHook(() => useConfirmationAlert());
+    const [almConfirmationAlert] = result.current;
+
+    act(() => { almConfirmationAlert('Title', 'Body', 'OK'); });
+
+    expect(latestAlertProps()!.secondaryActionLabel).toBe('');
+  });
+
+  it('onSecondaryAction_noSecondaryHandler_doesNotThrowDismissesAndEnablesBackground', () => {
+    const { result } = renderHook(() => useConfirmationAlert());
+    const [almConfirmationAlert] = result.current;
+    act(() => { almConfirmationAlert('Title', 'Body', 'OK', 'Cancel'); });
+
+    expect(() => {
+      act(() => { latestAlertProps()!.onSecondaryAction(); });
+    }).not.toThrow();
+
+    expect(latestAlertProps()!.show).toBe(false);
+    expect(dispatchedEvents.some(e => e.type === 'almEnableBackground')).toBe(true);
+  });
+
+  it('hookMountedWithoutConfirmation_doesNotRenderDialog', () => {
+    renderHook(() => useConfirmationAlert());
+
+    expect(mockRenderCalls.filter(call => call[1]?.id === 'alertDialog')).toHaveLength(0);
+  });
+
+  it('onPrimaryAction_dialogContainerAlreadyCleared_doesNotRenderAgain', () => {
+    const { result } = renderHook(() => useConfirmationAlert());
+    const [almConfirmationAlert] = result.current;
+    act(() => { almConfirmationAlert('Title', 'Body', 'OK', 'Cancel'); });
+    const props = latestAlertProps()!;
+    ReactDOM.unmountComponentAtNode(document.getElementById('alertDialog')!);
+    const rendersBefore = mockRenderCalls.length;
+
+    act(() => { props.onPrimaryAction(); });
+
+    expect(mockRenderCalls.length).toBe(rendersBefore);
+  });
+
+  it.each([
+    ['onPrimaryAction', 'primary'],
+    ['onSecondaryAction', 'secondary'],
+  ])('%s_afterDismiss_reRendersDialogWithShowFalse', (handlerName) => {
+    const { result } = renderHook(() => useConfirmationAlert());
+    const [almConfirmationAlert] = result.current;
+    act(() => { almConfirmationAlert('Title', 'Body', 'OK', 'Cancel', jest.fn(), jest.fn()); });
+    expect(latestAlertProps()!.show).toBe(true);
+
+    act(() => { latestAlertProps()![handlerName](); });
+
+    expect(latestAlertProps()!.show).toBe(false);
+  });
+
   it('cancels a replaced confirmation without overwriting either owner callback', () => {
     const first = renderHook(() => useConfirmationAlert());
     const second = renderHook(() => useConfirmationAlert());

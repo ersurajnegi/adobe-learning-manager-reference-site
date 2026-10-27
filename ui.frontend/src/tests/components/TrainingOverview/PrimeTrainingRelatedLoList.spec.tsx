@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
@@ -24,8 +24,14 @@ jest.mock('@components/Portal', () => ({
 }));
 
 jest.mock('@components/TrainingOverview/PrimeTrainingRelatedLO', () => ({
-  PrimeTrainingRelatedLO: ({ relatedLO }: any) => (
-    <div data-testid={`related-lo-${relatedLO.id}`}>{relatedLO.localizedMetadata[0].name}</div>
+  PrimeTrainingRelatedLO: ({ relatedLO, updateBookMark }: any) => (
+    <div data-testid={`related-lo-${relatedLO.id}`}>
+      {relatedLO.localizedMetadata[0].name}
+      <button
+        data-testid={`bookmark-${relatedLO.id}`}
+        onClick={() => updateBookMark(true, relatedLO.id)}
+      />
+    </div>
   ),
 }));
 
@@ -369,6 +375,27 @@ describe('PrimeTrainingRelatedLoList', () => {
 
       expect(screen.getByTestId('related-lo-modal').getAttribute('data-testid')).toBe('related-lo-modal');
     });
+
+    it('should show loader while loadAllItems is pending and hide it once resolved', async () => {
+      let resolveLoad: () => void = () => {};
+      const loadAllItems = jest.fn(
+        () =>
+          new Promise<void>(resolve => {
+            resolveLoad = resolve;
+          })
+      );
+      renderComponent({ totalCount: 10, loadAllItems });
+      expect(screen.queryByTestId('loader')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: /See all 7 more/i }));
+
+      expect(await screen.findByTestId('loader')).toHaveTextContent('Loading...');
+
+      await act(async () => {
+        resolveLoad();
+      });
+      expect(screen.queryByTestId('loader')).toBeNull();
+    });
   });
 
   describe('Body Scroll Prevention', () => {
@@ -403,19 +430,23 @@ describe('PrimeTrainingRelatedLoList', () => {
       fireEvent.click(seeAllButton);
       expect(document.body.className).toContain('noScroll');
 
-      unmount();
-      
-      // After unmount, the class should eventually be removed
-      expect(document.body.className.includes('noScroll') || document.body.className === '').toBe(true);
+      act(() => {
+        unmount();
+      });
+
+      expect(document.body.className).not.toContain('noScroll');
     });
   });
 
   describe('Bookmark Functionality', () => {
-    it('should pass updateBookMark function to related LO components', () => {
+    it('should pass updateBookMark through to each related LO component', () => {
       const updateBookMark = jest.fn();
       renderComponent({ updateBookMark });
 
-      expect(screen.getByTestId('related-lo-lo1').textContent).toBe('Related Course 1');
+      fireEvent.click(screen.getByTestId('bookmark-lo2'));
+
+      expect(updateBookMark).toHaveBeenCalledTimes(1);
+      expect(updateBookMark).toHaveBeenCalledWith(true, 'lo2');
     });
   });
 

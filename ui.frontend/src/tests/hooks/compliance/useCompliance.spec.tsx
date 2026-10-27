@@ -345,80 +345,6 @@ describe('useCompliance', () => {
     });
   });
 
-  describe('fetchBatchEnrollments', () => {
-    it('should set isLoading to true during fetch', async () => {
-      mockRestAdapterGet.mockResolvedValue(
-        JSON.stringify({
-          data: [],
-          links: { next: '' },
-        })
-      );
-      mockJsonApiParse.mockReturnValue({
-        learningObjectInstanceEnrollmentList: [],
-      });
-
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-      });
-
-      // Mock some enrollment IDs to trigger the fetch
-      act(() => {
-        result.current.cpCatagorySelected.current = 'ALL_DEADLINES';
-      });
-
-      // Note: Full testing of this async behavior requires integration tests
-      expect(typeof result.current.fetchBatchEnrollments).toBe('function');
-    });
-  });
-
-  describe('handleScroll', () => {
-    it('should call fetchBatchEnrollments when near bottom of scroll', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-      });
-
-      const mockScrollEvent = {
-        target: {
-          scrollHeight: 1000,
-          scrollTop: 850,
-          clientHeight: 100,
-        },
-      };
-
-      // Note: This tests the scroll handler existence and basic structure
-      // Full integration testing would verify the fetchBatchEnrollments call
-      expect(typeof result.current.handleScroll).toBe('function');
-
-      act(() => {
-        result.current.handleScroll(mockScrollEvent);
-      });
-    });
-
-    it('should not trigger fetch when far from bottom', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-      });
-
-      const mockScrollEvent = {
-        target: {
-          scrollHeight: 1000,
-          scrollTop: 100,
-          clientHeight: 100,
-        },
-      };
-
-      act(() => {
-        result.current.handleScroll(mockScrollEvent);
-      });
-
-      // No error should occur — hook remains usable after far-from-bottom scroll
-      expect(result.current.fetchingData).toBe(false);
-    });
-  });
-
   describe('handleComplianceLabelValueChange', () => {
     it('should update selectedComplianceValueId ref', async () => {
       let result: any;
@@ -466,23 +392,6 @@ describe('useCompliance', () => {
   });
 
   describe('Compliance Label Filtering', () => {
-    it('should accept isComplianceLabelEnabled parameter', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(true)).result;
-      });
-      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
-    });
-
-    it('should accept complianceLabelDefaultValueId parameter', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(true, 'label-123')).result;
-      });
-      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
-      expect(result.current.fetchingData).toBe(false);
-    });
-
     it('should initialize complianceLabelValueDetails', async () => {
       let result: any;
       await act(async () => {

@@ -16,7 +16,13 @@ import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeTrainingCardV2 from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
-import type { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance, PrimeUser } from '@models/PrimeModels';
+import type {
+  PrimeAccount,
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
+  PrimeUser,
+} from '@models/PrimeModels';
 import messages from '@almLib/i18n/en_US.json';
 import { PrimeEvent, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 import { AlertType } from '../../../almLib/common/Alert/AlertDialog';
@@ -41,6 +47,9 @@ jest.mock('@common/APIService', () => ({
   __esModule: true,
   default: { getTrainingInstanceSummary: jest.fn() },
 }));
+
+// Loaded as a side effect by jsonAPIAdapter (used to build real ObjectWrapper trainings).
+jest.mock('../../../almLib/common/ESCustomHooks', () => ({}));
 
 jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
@@ -188,6 +197,7 @@ import {
 } from '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import APIServiceInstance from '@common/APIService';
 import SessionConflictDialog from '@components/SessionConflict/SessionConflictDialog';
+import { GetStore, ObjectWrapper } from '@utils/jsonAPIAdapter';
 
 const mockUseTrainingCard = useTrainingCard as jest.Mock;
 const mockUseJobAids = useJobAids as jest.Mock;
@@ -246,6 +256,53 @@ describe('PrimeTrainingCardV2', () => {
     products: [],
     roles: [],
   } as unknown as PrimeLearningObject;
+
+  const makeStoredEnrollment = (id: string, state: string) => {
+    GetStore().put({ type: 'learningObjectInstanceEnrollment', id, attributes: { state } });
+    return ObjectWrapper.GetWrapper(
+      'learningObjectInstanceEnrollment',
+      id,
+      GetStore()
+    ) as unknown as PrimeLearningObjectInstanceEnrollment;
+  };
+
+  // Real JSON:API ObjectWrapper proxy backed by the global store: fields are reachable via `get`
+  // but are not own enumerable properties, so spreading it loses them. Plain-object mocks cannot
+  // reproduce that. Each call re-puts a fresh LO record, like a refetch through JsonApiParse.
+  const makeWrappedTraining = (enrollmentState?: string) => {
+    const store = GetStore();
+    const relationships: Record<string, unknown> = {
+      instances: { data: [{ type: 'learningObjectInstance', id: 'course:123_1' }] },
+    };
+    store.put({ type: 'learningObjectInstance', id: 'course:123_1', attributes: { state: 'Active' } });
+    if (enrollmentState) {
+      makeStoredEnrollment('enrollment:1', enrollmentState);
+      relationships.enrollment = {
+        data: { type: 'learningObjectInstanceEnrollment', id: 'enrollment:1' },
+      };
+    }
+    store.put({
+      type: 'learningObject',
+      id: 'course:123',
+      attributes: {
+        loType: 'course',
+        name: 'Test Course',
+        description: 'Test Description',
+        duration: 3600,
+        datePublished: '2024-01-01',
+        isBookmarked: false,
+        skills: [],
+        products: [],
+        roles: [],
+      },
+      relationships,
+    });
+    return ObjectWrapper.GetWrapper(
+      'learningObject',
+      'course:123',
+      store
+    ) as unknown as PrimeLearningObject;
+  };
 
   const mockAccount = {
     id: 'account:1',
@@ -925,6 +982,37 @@ describe('PrimeTrainingCardV2', () => {
       }));
     });
 
+    it('keeps JSON:API wrapper fields and passes the new enrollment when launching after enrollment', async () => {
+      const enrollment = makeStoredEnrollment('enrollment:2', 'ENROLLED');
+      // Enrollment handlers refresh the LO, leaving the card's `training` wrapper on a stale record.
+      enroll.mockImplementation(async () => {
+        makeWrappedTraining();
+        return enrollment;
+      });
+      showCard({}, { training: makeWrappedTraining() });
+      await click('view');
+      await confirm();
+      expect(launch).toHaveBeenCalledTimes(1);
+      const launched = launch.mock.calls[0][0];
+      expect(launched.id).toBe('course:123');
+      expect(launched.loType).toBe('course');
+      expect(launched.name).toBe('Test Course');
+      expect(launched.instances.map((i: PrimeLearningObjectInstance) => i.id)).toEqual(['course:123_1']);
+      expect(launched.enrollment.id).toBe('enrollment:2');
+      expect(launched.enrollment.state).toBe('ENROLLED');
+    });
+
+    it('launches the updated learning object returned by enrollment as-is', async () => {
+      const updatedTraining = makeWrappedTraining('ENROLLED');
+      enroll.mockResolvedValue(updatedTraining);
+      showCard({}, { training: makeWrappedTraining() });
+      await click('view');
+      await confirm();
+      expect(launch).toHaveBeenCalledTimes(1);
+      expect(launch.mock.calls[0][0]).toBe(updatedTraining);
+      expect(launch.mock.calls[0][0].id).toBe('course:123');
+    });
+
     it.each(['WAITING', 'PENDING_APPROVAL'])('does not launch after a %s result', async state => {
       enroll.mockResolvedValue({ state });
       showCard();
@@ -1209,6 +1297,58 @@ describe('PrimeTrainingCardV2', () => {
         ...mockTraining,
         enrollment: { progressPercent: 50, state: 'STARTED', loInstance: {} },
       }));
+      expect(mockGetConflictingSessions).not.toHaveBeenCalled();
+    });
+
+    it('launches the JSON:API wrapper unchanged when continuing with its own enrollment', async () => {
+      const training = makeWrappedTraining('STARTED');
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, enrollment: training.enrollment });
+      mockCanStart.mockReturnValue(true);
+      const handlePlayerLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={training}
+          showActionButton={true}
+          handlePlayerLaunch={handlePlayerLaunch}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() => expect(handlePlayerLaunch).toHaveBeenCalledTimes(1));
+      expect(handlePlayerLaunch.mock.calls[0][0]).toBe(training);
+      expect(handlePlayerLaunch.mock.calls[0][0].id).toBe('course:123');
+      expect(mockGetConflictingSessions).not.toHaveBeenCalled();
+    });
+
+    it('keeps JSON:API wrapper fields and passes the current enrollment when continuing', async () => {
+      const currentEnrollment = makeStoredEnrollment('enrollment:3', 'STARTED');
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, enrollment: currentEnrollment });
+      mockCanStart.mockReturnValue(true);
+      const handlePlayerLaunch = jest.fn();
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={makeWrappedTraining('ENROLLED')}
+          showActionButton={true}
+          handlePlayerLaunch={handlePlayerLaunch}
+        />
+      );
+
+      userEvent.click(document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement);
+
+      await wait(() => expect(handlePlayerLaunch).toHaveBeenCalledTimes(1));
+      const launched = handlePlayerLaunch.mock.calls[0][0];
+      expect(launched.id).toBe('course:123');
+      expect(launched.loType).toBe('course');
+      expect(launched.name).toBe('Test Course');
+      expect(launched.instances.map((i: PrimeLearningObjectInstance) => i.id)).toEqual(['course:123_1']);
+      expect(launched.enrollment.id).toBe('enrollment:3');
+      expect(launched.enrollment.state).toBe('STARTED');
+      expect(GetStore().get('learningObject', 'course:123').relationships.enrollment).toEqual({
+        data: { type: 'learningObjectInstanceEnrollment', id: 'enrollment:3' },
+      });
       expect(mockGetConflictingSessions).not.toHaveBeenCalled();
     });
 

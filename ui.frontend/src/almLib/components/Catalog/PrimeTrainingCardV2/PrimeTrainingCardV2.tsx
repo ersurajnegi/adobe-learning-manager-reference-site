@@ -55,7 +55,14 @@ import {
   ReplaceAccountTerminology,
 } from '../../../utils/translationService';
 import styles from './PrimeTrainingCardV2.module.css';
-import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
+import {
+  JsonApiDataRef,
+  PrimeEvent,
+  Widget,
+  WidgetType,
+  WidgetTypeNew,
+} from '../../../utils/widgets/common';
+import { GetStore, JsonApiRelationshipUpdate, ObjectWrapper } from '../../../utils/jsonAPIAdapter';
 import {
   CONTINUE,
   CPENEW,
@@ -131,6 +138,41 @@ const LEVELS_NAME_MAP: Record<string, string> = {
 
 const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
   [AI_COACH]: <VIRTUAL_COACH_JOB_AID_ICON />,
+};
+
+const LEARNING_OBJECT_TYPE = 'learningObject';
+const ENROLLMENT_TYPE = 'learningObjectInstanceEnrollment';
+
+// Prime JSON:API trainings are ObjectWrapper proxies whose fields are not own enumerable properties,
+// so spreading them drops every field (including `id`). For those, point the store record's
+// `enrollment` relationship at the given enrollment and re-wrap the latest record (enrollment
+// handlers may have refreshed it, leaving `training` on a stale copy). Plain trainings
+// (ES/Commerce) spread safely.
+const withEnrollment = (
+  training: PrimeLearningObject,
+  enrollment: PrimeLearningObjectInstanceEnrollment
+): PrimeLearningObject => {
+  if (Object.getPrototypeOf(training) === Object.prototype) {
+    return { ...training, enrollment };
+  }
+  const store = GetStore();
+  if (
+    !enrollment.id ||
+    training.enrollment?.id === enrollment.id ||
+    !store.get(LEARNING_OBJECT_TYPE, training.id)?.relationships
+  ) {
+    return training;
+  }
+  JsonApiRelationshipUpdate(
+    new JsonApiDataRef(LEARNING_OBJECT_TYPE, training.id),
+    new JsonApiDataRef(ENROLLMENT_TYPE, enrollment.id),
+    'enrollment'
+  );
+  return ObjectWrapper.GetWrapper(
+    LEARNING_OBJECT_TYPE,
+    training.id,
+    store
+  ) as unknown as PrimeLearningObject;
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -935,7 +977,6 @@ const PrimeTrainingCardV2: React.FC<{
         : (result as PrimeLearningObject | undefined)?.enrollment;
       const instanceEnrollment = enrolled?.state ? enrolled : training.enrollment;
       latestEnrollment.current = instanceEnrollment;
-      const enrolledTraining = updatedTraining || { ...training, enrollment: instanceEnrollment };
       const enrollmentState = instanceEnrollment?.state;
       setShowEnrolledButton(
         Boolean(enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState))
@@ -964,7 +1005,8 @@ const PrimeTrainingCardV2: React.FC<{
         instanceEnrollment &&
         [ENROLLED, STARTED, COMPLETED].includes(instanceEnrollment.state)
       ) {
-        handlePlayerLaunch && handlePlayerLaunch(enrolledTraining);
+        handlePlayerLaunch &&
+          handlePlayerLaunch(updatedTraining || withEnrollment(training, instanceEnrollment));
       } else if (launchAfterEnrollment) {
         handleRedirectionForLoggedIn(training, getActiveInstances(training));
       }
@@ -1030,7 +1072,7 @@ const PrimeTrainingCardV2: React.FC<{
       if (!currentEnrollment) {
         await checkConflictingSessions(true);
       } else if ([ENROLLED, STARTED, COMPLETED].includes(currentEnrollment.state)) {
-        handlePlayerLaunch && handlePlayerLaunch({ ...training, enrollment: currentEnrollment });
+        handlePlayerLaunch && handlePlayerLaunch(withEnrollment(training, currentEnrollment));
       } else {
         handleRedirectionForLoggedIn(training, activeInstances);
       }

@@ -33,6 +33,7 @@ jest.mock('@utils/global', () => ({
   setItemToStorage: jest.fn(),
   isBookmarksEnabled: jest.fn(() => false),
   isAccAltCompletionEnabled: jest.fn(() => false),
+  isUserLoggedIn: jest.fn(() => true),
 }));
 
 jest.mock('@utils/restAdapter', () => ({
@@ -73,7 +74,7 @@ import {
 import { RestAdapter } from '@utils/restAdapter';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
 import { GetTranslation } from '@utils/translationService';
-import { getQueryParamsFromUrl, getALMConfig } from '@utils/global';
+import { getQueryParamsFromUrl, getALMConfig, isUserLoggedIn } from '@utils/global';
 import { FILTER, API_REQUEST_CANCEL_TOKEN } from '@utils/constants';
 import { getFilterNames } from '@utils/catalog';
 
@@ -89,6 +90,7 @@ const mockGetFilterNames = getFilterNames as jest.MockedFunction<typeof getFilte
 
 describe('filters utility functions', () => {
   beforeEach(() => {
+    (isUserLoggedIn as jest.Mock).mockReturnValue(true);
     jest.clearAllMocks();
     mockGetTranslation.mockImplementation((key: string) => key);
     mockGetALMConfig.mockReturnValue({
@@ -320,7 +322,8 @@ describe('filters utility functions', () => {
       );
     });
 
-    it('should return default state with enableAiCoach and guest user', () => {
+    it('hides Virtual Coach for anonymous users even without a guest flag', () => {
+      (isUserLoggedIn as jest.Mock).mockReturnValueOnce(false);
       mockGetQueryParamsFromUrl.mockReturnValue({});
 
       const mockAccount = { enableAiCoach: true } as any;

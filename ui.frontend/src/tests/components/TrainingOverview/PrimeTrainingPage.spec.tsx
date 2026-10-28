@@ -66,6 +66,7 @@ jest.mock('@utils/global', () => ({
     storage: { getItem: jest.fn(() => ({})), setItem: jest.fn(), removeItem: jest.fn() },
   })),
   getALMUser: jest.fn(() => Promise.resolve({ user: { id: 'user1' } })),
+  isUserLoggedIn: jest.fn(() => true),
   getItemFromStorage: jest.fn(),
   removeItemFromStorage: jest.fn(),
   getPathParams: jest.fn(() => ({ trainingId: 'training1', trainingInstanceId: 'instance1' })),
@@ -368,6 +369,7 @@ describe('PrimeTrainingPage', () => {
 
     // Restore @utils/global
     const global = require('@utils/global');
+    global.isUserLoggedIn.mockReturnValue(true);
     global.getPathParams.mockReturnValue({});
     global.getALMConfig.mockReturnValue({
       trainingOverviewPath: '/training-overview',
@@ -526,13 +528,14 @@ describe('PrimeTrainingPage', () => {
   });
 
   describe('Feedback Wrapper', () => {
-    it('keeps only the mounted guest player-close listener after repeated route mounts', async () => {
+    it('keeps only the mounted anonymous player-close listener without a guest flag', async () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const { getALMConfig, getItemFromStorage } = require('@utils/global');
       const updateLearningObject = jest.fn().mockResolvedValue({
         enrollment: { progressPercent: 0 },
       });
-      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: true });
+      require('@utils/global').isUserLoggedIn.mockReturnValue(false);
+      getALMConfig.mockReturnValue({ ...getALMConfig(), guest: false });
       getItemFromStorage.mockReturnValue(undefined);
       useTrainingPage.mockReturnValue(createMockHookReturn({ updateLearningObject }));
 
@@ -594,6 +597,7 @@ describe('PrimeTrainingPage', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const { useFeedback } = require('@hooks/feedback/useFeedback');
       const { getALMConfig, getItemFromStorage, removeItemFromStorage } = require('@utils/global');
+      require('@utils/global').isUserLoggedIn.mockReturnValue(!guest);
       const updateLearningObject = jest.fn();
       const handleL1FeedbackLaunch = useFeedback().handleL1FeedbackLaunch;
       getALMConfig.mockReturnValue({ ...getALMConfig(), guest });

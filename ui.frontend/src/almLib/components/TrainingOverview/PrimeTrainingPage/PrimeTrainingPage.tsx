@@ -39,6 +39,7 @@ import {
 import {
   getALMConfig,
   getALMObject,
+  isUserLoggedIn,
   getALMUser,
   getItemFromStorage,
   removeItemFromStorage,
@@ -558,7 +559,7 @@ const PrimeTrainingPage = (props: any) => {
     // sendEvent(PrimeEvent.ALM_LISTENERS_LOADED);
     try {
       const feedbackData = getItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
-      if (!feedbackData && !getALMConfig().guest) {
+      if (!feedbackData && isUserLoggedIn()) {
         return;
       }
       if (feedbackData) {

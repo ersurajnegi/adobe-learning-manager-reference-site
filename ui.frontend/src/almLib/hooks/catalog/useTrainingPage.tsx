@@ -647,7 +647,10 @@ export const useTrainingPage = (
       LaunchPlayer({
         trainingId: loId,
         callBackFn: isModuleRouteLaunchRef.current
-          ? () => getALMObject().navigateToTrainingOverviewPage(trainingId, instanceId, true)
+          ? () =>
+              getALMObject().navigateToTrainingOverviewPage(trainingId, instanceId, '', {
+                replace: true,
+              })
           : refreshTrainingandNotes,
         moduleId,
         instanceId: loInstanceId,
@@ -659,6 +662,11 @@ export const useTrainingPage = (
         isAutoPlay: isAutoPlay,
         isAnonymousMode: isModuleRouteLaunchRef.current,
         parentTrainingId: isModuleRouteLaunchRef.current ? trainingId : undefined,
+        onError: () => {
+          autoLaunchedModuleIdRef.current = null;
+          isModuleRouteLaunchRef.current = false;
+          almAlert(true, GetTranslation('prl.error.text'), AlertType.error);
+        },
         onModuleChanged: isModuleRouteLaunchRef.current
           ? (newModuleId: string) => {
               // Mark this module as already handled BEFORE the URL updates, so the auto-launch

@@ -54,30 +54,83 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     }
     if (!publicContentConfigRequest) {
       publicContentConfigRequest = (async () => {
-        const cdnUrl = new URL(config.almCdnBaseUrl);
+        const permanentError = message => Object.assign(new Error(message), { retryable: false });
+        let cdnUrl;
+        try {
+          cdnUrl = new URL(config.almCdnBaseUrl);
+        } catch {
+          throw permanentError("Public account configuration requires a valid guest CDN URL");
+        }
         const publicGuestPath = "/public/guest/";
         const publicPathIndex = cdnUrl.pathname.indexOf(publicGuestPath);
         if (publicPathIndex < 0 || !config.accountId) {
-          throw new Error("Public account configuration requires a guest CDN URL and account ID");
+          throw permanentError("Public account configuration requires a guest CDN URL and account ID");
         }
         cdnUrl.pathname =
           cdnUrl.pathname.slice(0, publicPathIndex) +
           "/public/nl/" + encodeURIComponent(config.accountId) + "/account.json";
         cdnUrl.search = "";
         cdnUrl.hash = "";
-        const response = await window.fetch(cdnUrl.href, { credentials: "omit" });
-        if (!response.ok) {
-          throw new Error("Public account configuration request failed: " + response.status);
+        const controller = new window.AbortController();
+        let timeout;
+        let account;
+        try {
+          account = await Promise.race([
+            (async () => {
+              const response = await window.fetch(cdnUrl.href, {
+                credentials: "omit",
+                signal: controller.signal,
+              });
+              if (!response.ok) {
+                throw Object.assign(
+                  new Error("Public account configuration request failed: " + response.status),
+                  { retryable: response.status >= 500 || response.status === 408 || response.status === 429 }
+                );
+              }
+              try {
+                return await response.json();
+              } catch (error) {
+                if (error.name === "SyntaxError") {
+                  throw permanentError("Public account configuration is not valid JSON");
+                }
+                throw error;
+              }
+            })(),
+            new Promise((_, reject) => {
+              timeout = window.setTimeout(() => {
+                controller.abort();
+                reject(new Error("Public account configuration request timed out"));
+              }, 5000);
+            }),
+          ]);
+        } finally {
+          window.clearTimeout(timeout);
         }
-        const account = await response.json();
-        if (typeof account.nlPublicContentConfig?.nlContentConsumption !== "boolean") {
-          throw new Error("Public account configuration is missing anonymous consumption settings");
+        if (typeof account?.nlPublicContentConfig?.nlContentConsumption !== "boolean") {
+          throw permanentError("Public account configuration is missing anonymous consumption settings");
         }
+        let accountData;
+        try {
+          accountData = config.accountData ? JSON.parse(config.accountData) : {};
+        } catch {
+          throw permanentError("Saved account configuration is not valid JSON");
+        }
+        config.accountData = JSON.stringify({
+          ...accountData,
+          data: {
+            ...accountData.data,
+            attributes: {
+              ...accountData.data?.attributes,
+              prlCriteria: account.prlCriteria || {},
+            },
+          },
+        });
         config.nlPublicContentConfig = account.nlPublicContentConfig;
-        config.customDomain = account.customDomain;
+        if (account.customDomain) {
+          config.customDomain = account.customDomain;
+        }
       })().catch(error => {
         publicContentConfigRequest = undefined;
-        console.error("Unable to initialize anonymous learning content", error);
         throw error;
       });
     }
@@ -87,7 +140,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   const navigateToTrainingOverviewPage = (
     trainingId,
     trainingInstanceId = "",
-    queryParams = ""
+    queryParams = "",
+    { replace = false } = {}
   ) => {
     const loType = trainingId?.split(':')[0];
     if (loType === 'jobAid') {
@@ -105,7 +159,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     const targetUrl = typeof queryParams === "string" && queryParams
       ? trainingOverviewPath + "?" + queryParams
       : trainingOverviewPath;
-    if (queryParams === true) {
+    if (replace) {
       window.location.replace(targetUrl);
     } else {
       window.location = targetUrl;

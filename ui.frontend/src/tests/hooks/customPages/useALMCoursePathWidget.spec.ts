@@ -406,6 +406,24 @@ describe('useCoursePathWidget', () => {
       expect(callArgs[0]).toHaveProperty('loTypes', undefined);
     });
 
+    it('should pass a multi-select source list through unchanged', async () => {
+      const sourceDetails = ['Sales', { name: 'Ops' }];
+      const widget = {
+        ...mockWidget,
+        attributes: { title: 'Role courses', source: 'ROLES', sourceDetails },
+      };
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: [],
+        next: '',
+        meta: {},
+      });
+      const { result } = renderHook(() => useCoursePathWidget(widget as any));
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+      expect(mockGetCoursePathWidgetTrainings.mock.calls[0][0].sourceDetails).toBe(sourceDetails);
+    });
+
     it('should pass an authored skill string through unchanged', async () => {
       const skillsWidget = {
         ...mockWidget,

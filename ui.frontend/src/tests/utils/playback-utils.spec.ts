@@ -324,6 +324,23 @@ describe('GetPlayerURl', () => {
 });
 
 describe('LaunchPlayer', () => {
+  it.each([undefined, '{invalid'])('reports invalid anonymous account data before firing launch events: %s', accountData => {
+    setupDefaultMocks();
+    mockGetALMConfig.mockReturnValue({
+      almBaseURL: 'https://learningmanagerstage1.adobe.com',
+      accountData,
+    } as any);
+    const onError = jest.fn();
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(() => LaunchPlayer({ trainingId: 'course:123', isAnonymousMode: true, onError })).not.toThrow();
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(mockSendEvent).not.toHaveBeenCalled();
+      expect(document.getElementById('primePlayerOverlay')).toBeNull();
+    } finally {
+      log.mockRestore();
+    }
+  });
   beforeEach(() => {
     setupDefaultMocks();
     document.body.innerHTML = '';

@@ -21,18 +21,15 @@ redirects. Application packages cannot use filter include/exclude rules.
 
 ### Pluggable API Adapter
 
-Anonymous `/categories` requests rely on backend-enforced public-catalog
-eligibility without a frontend opt-in flag. In anonymous `aem-es` catalog widgets,
-selected IDs are already sliced by the hook: request
-page zero for each slice, skip successful empty slices while IDs remain, and
-propagate failures rather than skipping failed slices. Keep this behavior gated
-to anonymous catalog sources; authoring and other sources are unchanged.
 `APIService` (`src/almLib/common/APIService.ts`) selects the active backend at init time via `getALMConfig().usageType`:
 - `"default"` → `ALMCustomHooks` (Prime REST + JSON:API)
 - `"commerce"` → `CommerceCustomHooks` (GraphQL)
 - `"es"` → `ESCustomHooks` (Elasticsearch)
 
 **Adding a new data method requires updating all three adapters.** Omitting one causes silent breakage when `usageType` switches.
+
+See `ui.frontend/src/almLib/common/AGENTS.md` for ES contracts and catalog ID
+resolution, and `ui.frontend/src/almLib/hooks/AGENTS.md` for selected-ID batching.
 
 ### Global Object Bridge
 `window.ALM` is set by AEM before React boots. Always access via `getALMObject()` / `getALMConfig()` from `@utils/global` — never read `window.ALM` directly. This indirection makes the global testable and mockable.
@@ -44,17 +41,9 @@ to anonymous catalog sources; authoring and other sources are unchanged.
 Cross-feature navigation uses `getALMObject().navigate*()`. React Router (`<Link>`, `useNavigate`) is for in-feature navigation only. `BrowserRouter` is never added — AEM controls page-level navigation.
 
 ### Anonymous Overview
-Use the host's learner login callback, not `ALMConfig.guest`, for anonymous
-overview decisions across all integrations. Anonymous playback requires both
-account `nlContentConsumption` and module `publicallyConsumable`; legacy
-`previewEnabled` is not an anonymous permission. Only anonymous non-author
-ES/commerce startup awaits public account settings; `aem-sites` must not depend
-on a guest CDN URL. Failures keep browsing/login available, clear anonymous
-permissions, and show a localized retry alert. AEM supplies module navigation
-through `site-base.js`.
-Preserve parent/child instance context in AEM overview suffixes.
-The local native app's `src/almLib` points to its own nested component checkout;
-changes in a sibling checkout do not automatically reach that app.
+See `ui.frontend/ARCHITECTURE.md` for anonymous permissions, bounded startup,
+and AEM module navigation. Use the host login callback, not `ALMConfig.guest`,
+when deciding whether a learner is logged in.
 
 ## State Ownership Rules
 

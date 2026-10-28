@@ -25,6 +25,10 @@ governing permissions and limitations under the License.
 jest.mock('../../../almLib/utils/global', () => ({
   getALMConfig: jest.fn(),
   isUserLoggedIn: jest.fn(),
+  isAnonymousES: () => {
+    const global = jest.requireMock('../../../almLib/utils/global');
+    return global.getALMConfig()?.usageType === 'aem-es' && !global.isUserLoggedIn();
+  },
 }));
 
 jest.mock('../../../almLib/utils/restAdapter', () => ({
@@ -268,8 +272,6 @@ describe('useALMCategoryWidget', () => {
 
     it.each([
       ['logged-in catalog', true, 'aem-es', WIDGET_SOURCE.CATALOG_SOURCE],
-      ['anonymous product', false, 'aem-es', WIDGET_SOURCE.PRODUCT_SOURCE],
-      ['anonymous role', false, 'aem-es', WIDGET_SOURCE.ROLE_SOURCE],
       ['anonymous commerce', false, 'aem-commerce', WIDGET_SOURCE.CATALOG_SOURCE],
     ])('retains empty-batch stopping for %s', async (_, loggedIn, usageType, source) => {
       (isUserLoggedIn as jest.Mock).mockReturnValue(loggedIn);
@@ -288,6 +290,23 @@ describe('useALMCategoryWidget', () => {
       expect(result.current.fetchedAll).toBe(true);
       unmount();
     });
+
+    it.each([WIDGET_SOURCE.PRODUCT_SOURCE, WIDGET_SOURCE.ROLE_SOURCE])(
+        'skips empty anonymous %s selections without skipping failed requests',
+        async source => {
+          mockGetCategoryWidgetData
+            .mockResolvedValueOnce({ categories: [], next: '', meta: {} })
+            .mockResolvedValueOnce({ categories: mockCategories, next: '', meta: {} });
+          const { result, unmount } = renderHook(() => useALMCategoryWidget({
+            ...widget,
+            attributes: { ...widget.attributes, source },
+          } as any));
+          await act(async () => { await result.current.fetchMore(); });
+          expect(mockGetCategoryWidgetData).toHaveBeenCalledTimes(2);
+          expect(result.current.items).toEqual(mockCategories);
+          unmount();
+        }
+      );
   });
 
   describe('Hook Initialization', () => {

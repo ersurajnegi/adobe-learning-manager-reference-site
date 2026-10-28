@@ -1,3 +1,14 @@
+/**
+Copyright 2026 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { runInNewContext } from 'vm';
@@ -27,7 +38,7 @@ function createLogin(config: Record<string, unknown>, url = overviewUrl) {
       isProxyEnabled: () => false,
       isAuthor: () => false,
       loginImpls: undefined as
-        | Record<string, { getCpOauthUrl: () => string; handlePrimeLogIn: () => Promise<void> }>
+        | Record<string, { getCpOauthUrl: () => string; handlePrimeLogIn: () => Promise<void>; handleRegister: () => void }>
         | undefined,
     },
   };
@@ -84,5 +95,18 @@ describe('AEM login authorization URL', () => {
   it('does not create a double slash for a trailing-slash ALM base URL', () => {
     const { login } = createLogin({ ...validConfig, almBaseURL: validConfig.almBaseURL + '/' });
     expect(new URL(login.getCpOauthUrl()).pathname).toBe('/oauth/o/authorize');
+  });
+
+  it('encodes registration return URLs and login URLs as single parameters', () => {
+    const returnUrl = overviewUrl + '?action=enroll&catalogs=123';
+    const almRegisterUrl = 'https://example.com/register?locale=en-US&source=aem';
+    const { login, location } = createLogin({ ...validConfig, almRegisterUrl }, returnUrl);
+    login.handleRegister();
+    const url = new URL(location.href);
+    expect(url.searchParams.get('redirect_uri')).toBe(returnUrl);
+    expect(url.searchParams.get('loginUrl')).toBe(almRegisterUrl);
+    expect(url.searchParams.get('state')).toBe('esRegisterState');
+    expect(url.searchParams.has('catalogs')).toBe(false);
+    expect(url.searchParams.has('action')).toBe(false);
   });
 });

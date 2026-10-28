@@ -362,6 +362,8 @@ export const isUserLoggedIn = () => {
   return getALMObject().isPrimeUserLoggedIn();
 };
 
+export const isAnonymousES = () => getALMConfig().usageType === 'aem-es' && !isUserLoggedIn();
+
 export const redirectToLoginAndAbort = (forceRedirect = false) => {
   if (forceRedirect || !isUserLoggedIn()) {
     getALMObject().handleLogIn();

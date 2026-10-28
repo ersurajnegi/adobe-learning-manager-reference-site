@@ -140,18 +140,18 @@ export interface CustomWidget {
   attributes: WidgetLayoutAttributes;
 }
 
+export interface CoursesAndPathSourceDetails {
+  name?: string;
+  id?: string | string[];
+}
+
 /**
  * Filter parameters for widget training queries
  */
 export interface WidgetTrainingFilters {
   loIds?: string[];
   source?: string;
-  sourceDetails?:
-    | string
-    | {
-        name?: string;
-        id?: string | string[];
-      };
+  sourceDetails?: string | CoursesAndPathSourceDetails | (string | CoursesAndPathSourceDetails)[];
   learnerState?: string[];
   sort: string;
   bookmarks?: boolean;

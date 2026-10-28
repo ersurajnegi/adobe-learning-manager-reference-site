@@ -11,54 +11,6 @@ The main parts of the template are:
 * ui.content: contains sample content using the components from the ui.apps
 * ui.frontend: contains React components.
 
-## Anonymous catalog widgets
-
-For non-logged-in visitors, `POST {esBaseUrl}/categories` must always enforce
-public-catalog eligibility on the backend, without a frontend opt-in flag.
-The backend must intersect selected `catalogIds` with TDA-public catalogs;
-without IDs it must return only public catalogs.
-The frontend does not infer visibility from the returned catalog metadata.
-
-For anonymous `aem-es` catalog widgets, selected IDs retain the existing ten-ID
-batching. Each filtered slice requests
-page zero, and empty slices are skipped while later selected IDs remain. Request
-failures stop fetching instead of being treated as empty public results. Authoring,
-logged-in requests, Product/Role sources, and course search are unchanged.
-
-## Anonymous training overview
-
-`ui.apps` filters only its owned subtrees, leaving `/apps/learning/osgiconfig`
-to `ui.config`.
-Install `ui.config` on initial setup; updating UI apps must preserve that
-configuration. Missing service-user mappings leave page `cp-config` empty.
-Login now rejects missing configuration rather than constructing a relative
-authorization URL, and encodes the complete return URL as a single parameter.
-
-The shared overview determines anonymous state from the host's
-`isPrimeUserLoggedIn()` callback, not `ALMConfig.guest`. This applies to all
-anonymous integrations, including legacy/commerce: `previewEnabled` alone no
-longer permits anonymous module playback. The account must enable
-`nlPublicContentConfig.nlContentConsumption` and the module must set
-`publicallyConsumable`. Logged-in preview and ordering rules are unchanged.
-
-Anonymous AEM ES/commerce pages await public account settings before rendering;
-regular `aem-sites`, logged-in, and author-mode pages do not require this step.
-For AEM's configured guest CDN URL, `/[region/]public/guest/...` resolves to the same
-CDN's `/[region/]public/nl/{accountId}/account.json`. Unsupported CDN paths,
-failed requests, and missing consumption settings are logged and shown through a
-localized error with a reload/retry action. Browsing and login remain available,
-while anonymous playback stays disabled until permissions load successfully.
-Failed requests are not cached, so a subsequent initialization can retry.
-Hosts that already supply the settings, such as the native non-logged-in
-experience, retain their existing bootstrap.
-
-AEM module navigation uses overview suffix parameters `moduleId`,
-`childCourseId`, and `childCourseInstanceId`, alongside the existing `trainingId`
-and `trainingInstanceId`. Player module switches replace the module ID without
-reloading; closing the player replaces the module URL with the parent overview.
-Anonymous player account IDs support the configured AEM `accountId`, native
-account data, and JSON:API account data.
-
 ## Released Builds/Packages
 AEM package for the component 
 
@@ -66,6 +18,11 @@ AEM package for the component
 * [`aem-learning.all-x.x.x-classic.zip`](https://github.com/adobe/adobe-learning-manager-reference-site/releases/latest): Package for AEM 6.5+
 
 ## How to build
+
+Install `ui.config` on initial setup: it supplies the ALM service-user mapping.
+When updating UI apps without the full package, preserve `/apps/learning/osgiconfig`;
+`ui.apps` owns only its scoped subtrees. Missing mappings leave page `cp-config`
+empty. The full `ui.content` package replaces `/content/learning`.
 
 To build all the modules run in the project root directory the following command with Maven 3:
 

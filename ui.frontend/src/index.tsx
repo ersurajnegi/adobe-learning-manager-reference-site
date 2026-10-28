@@ -15,50 +15,40 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
 import loadLocaleData from './i18n/i18n';
-import { getALMConfig, getALMObject, getALMUser, init } from './almLib/utils/global';
-import { initWidgetHelperALM } from './almLib/utils/widgetHelperALM';
-import { GetTranslation } from './almLib/utils/translationService';
+import { getALMConfig, getALMObject, init } from './almLib/utils/global';
+import PublicConfigErrorBanner from './almLib/components/Common/PublicConfigErrorBanner';
 
 window.onload = async () => {
   const alm = getALMObject();
   const config = getALMConfig();
-  let publicContentConfigFailed = false;
-  if (
+  const needsPublicConfig =
     !alm.isPrimeUserLoggedIn() &&
     !config.authorMode &&
-    (config.usageType === 'aem-es' || config.usageType === 'aem-commerce')
-  ) {
-    try {
-      await alm.initializePublicContentConfig?.();
-    } catch (error) {
-      delete config.nlPublicContentConfig;
-      publicContentConfigFailed = true;
-      console.error(
-        'Anonymous playback settings failed to load; browsing remains available',
-        error
-      );
-    }
-  }
-  const { locale, messages } = await loadLocaleData();
+    (config.usageType === 'aem-es' || config.usageType === 'aem-commerce');
+  const [publicContentConfigFailed, { locale, messages }] = await Promise.all([
+    needsPublicConfig
+      ? Promise.resolve()
+          .then(() => alm.initializePublicContentConfig?.())
+          .then(
+            () => false,
+            (error: Error & { retryable?: boolean }) => {
+              const retryable = error.retryable !== false;
+              const log = retryable ? console.error : console.warn;
+              log('Anonymous playback settings failed to load; browsing remains available', error);
+              return retryable;
+            }
+          )
+      : Promise.resolve(false),
+    loadLocaleData(),
+  ]);
   await init();
   const root = document.createElement('div');
   root.id = 'root';
-  if (publicContentConfigFailed) {
-    document.body.prepend(root);
-  } else {
-    document.body.appendChild(root);
-  }
+  document.body.appendChild(root);
 
   ReactDOM.render(
     <>
-      {publicContentConfigFailed && (
-        <div role="alert">
-          <span>{GetTranslation('prl.error.text')}</span>{' '}
-          <button type="button" onClick={() => window.location.reload()}>
-            {GetTranslation('alm.retry')}
-          </button>
-        </div>
-      )}
+      {publicContentConfigFailed && <PublicConfigErrorBanner />}
       <App locale={locale} messages={messages} />
     </>,
     root

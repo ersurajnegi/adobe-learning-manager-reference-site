@@ -750,7 +750,9 @@ describe('useTrainingPage', () => {
       const callBackFn = mockLaunchPlayer.mock.calls[0][0].callBackFn;
       callBackFn();
 
-      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith('course:123', '', true);
+      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith(
+        'course:123', '', '', { replace: true }
+      );
 
       unmount();
     });

@@ -316,7 +316,7 @@ describe('useCategoryCard', () => {
   });
 
   describe('navigateToCatalog', () => {
-    it('passes the catalog name for anonymous aem-es search', () => {
+    it('keeps catalog IDs stable for anonymous aem-es navigation', () => {
       mockGetALMConfig.mockReturnValue({ ...mockGetALMConfig(), usageType: 'aem-es' });
       const { result, unmount } = renderHook(() =>
         useCategoryCard({ item: mockCatalogItem, source: CategorySource.CATALOGS })
@@ -325,7 +325,7 @@ describe('useCategoryCard', () => {
       act(() => result.current.navigateToCatalog());
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        catalogs: 'Test Catalog',
+        catalogs: 'catalog:123',
         roles: '',
         products: '',
         convertParams: true,

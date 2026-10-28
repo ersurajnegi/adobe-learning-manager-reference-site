@@ -13,8 +13,8 @@ import { useState } from 'react';
 import { CategoryWidgetAttributes, PrimeRecommendation } from '../../models';
 import { Widget } from '../../utils/widgets/common';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
-import { getALMConfig, isUserLoggedIn } from '../../utils/global';
-import { GET_REQUEST, WIDGET_SOURCE } from '../../utils/constants';
+import { isAnonymousES } from '../../utils/global';
+import { GET_REQUEST } from '../../utils/constants';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
 import {
   getMaxItemsToFetchForWidget,
@@ -78,10 +78,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
 
     const { source, sourceIds } = widgetInfo;
     const isSelectedSourceIds = sourceIds ? true : false;
-    const continueEmptyPublicBatches =
-      getALMConfig().usageType === 'aem-es' &&
-      !isUserLoggedIn() &&
-      source === WIDGET_SOURCE.CATALOG_SOURCE;
+    const continueEmptyPublicBatches = isAnonymousES();
     let requestCallNumber = callNumber;
     const hasMoreSelectedSourceIds =
       !!sourceIds?.length && pageLimit * (callNumber + 1) < sourceIds.length;
@@ -110,7 +107,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
           );
           return;
         }
-        // Empty filtered slices must not hide public catalogs in later selected slices.
+        // Visibility filtering can leave an empty slice before later selected IDs.
         if (continueEmptyPublicBatches && response.categories?.length === 0 && hasMoreIds) {
           requestCallNumber += incrementCallNumber;
           continue;

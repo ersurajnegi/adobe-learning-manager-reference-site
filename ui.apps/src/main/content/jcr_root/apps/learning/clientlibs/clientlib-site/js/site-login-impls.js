@@ -380,8 +380,11 @@
         }
 
         handleRegister() {
-            const { almBaseURL, clientId, almRegisterUrl } = window.ALM.ALMConfig;
-            document.location.href = `${almBaseURL}/oauth/o/authorize?client_id=${clientId}&redirect_uri=${window.location.href}&state=${ES_REGISTER_STATE}&scope=learner:read,learner:write&response_type=CODE&client_identifier=aemsite&logoutAfterAuthorize=true&loginUrl=${encodeURIComponent(almRegisterUrl)}`;
+            const { almRegisterUrl } = window.ALM.ALMConfig;
+            const oauthUrl = new URL(this.getCpOauthUrl());
+            oauthUrl.searchParams.set("state", ES_REGISTER_STATE);
+            oauthUrl.searchParams.set("loginUrl", almRegisterUrl);
+            document.location.href = oauthUrl.href;
         }
 
         getAccessToken() {

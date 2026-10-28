@@ -818,6 +818,39 @@ describe('PrimeModuleItem', () => {
       expect(mockNavigateToLoggedInLO).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ['/overview.html/trainingId/course:1/trainingInstanceId/instance:1', false, false, undefined],
+      ['/overview.html/instance/instance:1', true, false, 'learningProgram:10'],
+      ['/overview.html/trainingInstanceId/instance:1', false, true, 'certification:10'],
+    ])('preserves anonymous instance and parent context on %s', (path, isPartOfLP, isPartOfCertification, parentId) => {
+      const previousUrl = window.location.href;
+      window.history.replaceState({}, '', path);
+      const navigateToModulePage = jest.fn();
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: () => false,
+        navigateToModulePage,
+      });
+      mockCheckIsEnrolled.mockReturnValue(false);
+      try {
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            canPlay={true}
+            isNLModulePreviewable={true}
+            isPartOfLP={isPartOfLP}
+            isPartOfCertification={isPartOfCertification}
+            childLpId={parentId}
+          />
+        );
+        userEvent.click(screen.getByRole('button'));
+        expect(navigateToModulePage).toHaveBeenCalledWith(
+          mockTraining.id, mockLoResource.id, defaultProps.trainingInstance.id, parentId
+        );
+      } finally {
+        window.history.replaceState({}, '', previousUrl);
+      }
+    });
+
     it('guestMode_NLModuleNotPreviewable_navigateToLoggedInLOCalled', () => {
       mockGetALMConfig.mockReturnValue({ guest: true });
       mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: jest.fn(() => false) });

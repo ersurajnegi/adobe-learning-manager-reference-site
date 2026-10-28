@@ -33,6 +33,7 @@ import { getFilterNames } from './catalog';
 import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
 import {
   getALMConfig,
+  isUserLoggedIn,
   getQueryParamsFromUrl,
   isAccAltCompletionEnabled,
   updateURLParams,
@@ -408,9 +409,8 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
       updateURLParams(urlParamsToUpdate);
     }
   }
-  const guest = getALMConfig().guest;
   if (
-    !guest &&
+    isUserLoggedIn() &&
     account?.enableAiCoach &&
     !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')
   ) {

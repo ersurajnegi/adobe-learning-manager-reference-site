@@ -6,6 +6,35 @@ This is a React 17 / TypeScript frontend for an enterprise Learning Management S
 
 ---
 
+## Anonymous Overview and Playback
+
+Login state comes from the host's `isPrimeUserLoggedIn()` callback, not the
+optional `guest` flag. Anonymous playback requires both account
+`nlPublicContentConfig.nlContentConsumption` and module `publicallyConsumable`;
+legacy `previewEnabled` is not an anonymous permission. Logged-in preview and
+ordering rules remain separate.
+
+Anonymous, non-author AEM ES/commerce startup loads public account settings in
+parallel with locale data before initialization. The guest CDN path
+`/[region/]public/guest/...` resolves to `/[region/]public/nl/{accountId}/account.json`.
+Requests omit credentials, time out after five seconds, and do not cache failures.
+Ordinary `aem-sites`, authoring, logged-in learners, and hosts already supplying
+permissions do not require this request. Invalid configuration, missing settings,
+and permanent HTTP failures disable anonymous playback with a warning; network,
+timeout, and transient HTTP failures retain browsing/login and show a localized
+retry banner. The root is always appended in the same position. Assistive
+technology announcement timing still requires browser/screen-reader verification.
+
+AEM module URLs preserve `trainingId`, `trainingInstanceId`, `childCourseId`,
+`childCourseInstanceId`, and `moduleId`. Player module switches replace the
+module suffix without reloading. Closing the player uses
+`navigateToTrainingOverviewPage(id, instanceId, queryString, { replace: true })`.
+Anonymous player account IDs support configured AEM IDs, flat account data, and
+JSON:API account data. Resolve the URL before emitting player-launch events;
+launch configuration errors show an alert or invoke learner login.
+
+---
+
 ## Folder Structure
 
 ```

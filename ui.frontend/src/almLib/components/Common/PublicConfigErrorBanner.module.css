@@ -1,0 +1,36 @@
+/*
+Copyright 2026 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+.banner {
+  position: fixed;
+  inset-inline: var(--prime-layout-gutter-space);
+  bottom: var(--prime-layout-gutter-space);
+  z-index: var(--prime-modal-z-index);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--prime-layout-gutter-space);
+  padding: var(--prime-layout-gutter-space);
+  background: var(--prime-color-banner-backgroud);
+  color: var(--prime-color-body);
+}
+
+.banner button {
+  font: inherit;
+  color: var(--prime-color-link);
+  background: var(--prime-color-white);
+  cursor: pointer;
+}
+
+.banner button:focus-visible {
+  outline: 2px solid var(--prime-color-primary);
+  outline-offset: 2px;
+}

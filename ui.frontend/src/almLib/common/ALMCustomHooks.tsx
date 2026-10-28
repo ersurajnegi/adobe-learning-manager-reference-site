@@ -211,29 +211,27 @@ class ALMCustomHooks implements ICustomHooks {
     if (loIds && loIds.length > 0) {
       body['ids'] = loIds;
     } else {
-      const sourceName = typeof sourceDetails === 'string' ? undefined : sourceDetails?.name;
-      const sourceId = typeof sourceDetails === 'string' ? undefined : sourceDetails?.id;
+      const sourceItems = Array.isArray(sourceDetails)
+        ? sourceDetails.filter(Boolean)
+        : [sourceDetails];
+      const sourceNames = sourceItems.map(item => (typeof item === 'string' ? item : item?.name));
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
-        body['filter.recommendationProducts'] = [
-          {
-            name: sourceName || sourceDetails,
-            levels: [],
-          },
-        ];
+        body['filter.recommendationProducts'] = (
+          sourceNames.length ? sourceNames : [undefined]
+        ).map(name => ({ name, levels: [] }));
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
-        body['filter.recommendationRoles'] = [
-          {
-            name: sourceName || sourceDetails,
-            levels: [],
-          },
-        ];
+        body['filter.recommendationRoles'] = (sourceNames.length ? sourceNames : [undefined]).map(
+          name => ({ name, levels: [] })
+        );
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = sourceId || sourceDetails ? [sourceId || sourceDetails] : [];
-        body['filter.catalogIds'] = catalogIds;
+        body['filter.catalogIds'] = sourceItems.flatMap(item => {
+          const ids = typeof item === 'string' ? item : item?.id;
+          return ids ? ([] as string[]).concat(ids) : [];
+        });
       } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
-        const skillName = sourceName || sourceDetails;
-        if (skillName) {
-          body['filter.skillName'] = [skillName];
+        const skillNames = sourceNames.filter(Boolean);
+        if (skillNames.length) {
+          body['filter.skillName'] = skillNames;
         }
       }
     }

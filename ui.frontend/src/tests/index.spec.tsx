@@ -1,3 +1,14 @@
+/**
+Copyright 2026 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 jest.mock('../App', () => ({
   __esModule: true,
   default: () => <div data-testid="application">Browsing</div>,
@@ -20,18 +31,20 @@ jest.mock('@utils/translationService', () => ({
 }));
 
 import ReactDOM from 'react-dom';
+import { act } from 'react-dom/test-utils';
 import loadLocaleData from '../i18n/i18n';
 import { getALMConfig, getALMObject, init, PrimeConfig } from '@utils/global';
 import '../index';
 
+const initializeFrontend = window.onload!;
+window.onload = null;
 const mockGetALMConfig = getALMConfig as jest.Mock;
 const mockGetALMObject = getALMObject as jest.Mock;
 const mockLoadLocaleData = loadLocaleData as jest.Mock;
-const runOnLoad = () => {
-  if (!window.onload) {
-    throw new Error('Frontend entry point did not register its load handler');
-  }
-  return window.onload(new Event('load'));
+const runOnLoad = async () => {
+  await act(async () => {
+    await initializeFrontend.call(window, new Event('load'));
+  });
 };
 
 describe('AEM frontend initialization', () => {
@@ -41,6 +54,7 @@ describe('AEM frontend initialization', () => {
     document.body.innerHTML = '';
     jest.spyOn(ReactDOM, 'render');
     jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
     config = { usageType: 'aem-es' };
     mockGetALMConfig.mockReturnValue(config);
     mockLoadLocaleData.mockResolvedValue({ locale: 'en-US', messages: {} });
@@ -66,6 +80,7 @@ describe('AEM frontend initialization', () => {
     const initialization = runOnLoad();
     expect(ReactDOM.render).not.toHaveBeenCalled();
     expect(init).not.toHaveBeenCalled();
+    expect(loadLocaleData).toHaveBeenCalledTimes(1);
     resolvePermissions();
     await initialization;
     expect(init).toHaveBeenCalledTimes(1);
@@ -114,19 +129,6 @@ describe('AEM frontend initialization', () => {
     'keeps %s browsing available and disables anonymous playback after initialization fails',
     async usageType => {
       config.usageType = usageType;
-      config.nlPublicContentConfig = {
-        nlContentConsumption: true,
-        nlPublicDiscoverability: false,
-        nlSearchCrawlers: false,
-        nlAiCrawlers: false,
-        nlContentIndexing: false,
-        nlMetaTitle: '',
-        nlMetaDescription: '',
-        nlAllowLoMetadata: false,
-        nlAutogenerateMetadata: false,
-        nlEditMetadata: false,
-        nlDisableFingerprint: false,
-      };
       mockGetALMObject.mockReturnValue({
         isPrimeUserLoggedIn: () => false,
         initializePublicContentConfig: () => Promise.reject(new Error('Configuration unavailable')),
@@ -145,14 +147,21 @@ describe('AEM frontend initialization', () => {
     }
   );
 
-  it('keeps browsing available when an ES page has no guest CDN configuration', async () => {
+  it('keeps permanent configuration failures quiet and appends the root consistently', async () => {
+    const existing = document.createElement('main');
+    document.body.appendChild(existing);
     mockGetALMObject.mockReturnValue({
       isPrimeUserLoggedIn: () => false,
-      initializePublicContentConfig: () => Promise.reject(new TypeError('Invalid URL')),
+      initializePublicContentConfig: () =>
+        Promise.reject(Object.assign(new Error('Invalid URL'), { retryable: false })),
     });
     await runOnLoad();
     expect(document.querySelector('[data-testid="application"]')).not.toBeNull();
-    expect(document.querySelector('[role="alert"]')).not.toBeNull();
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.error).not.toHaveBeenCalled();
+    expect(document.body.firstElementChild).toBe(existing);
+    expect(document.body.lastElementChild?.id).toBe('root');
     expect(config.nlPublicContentConfig).toBeUndefined();
   });
 });

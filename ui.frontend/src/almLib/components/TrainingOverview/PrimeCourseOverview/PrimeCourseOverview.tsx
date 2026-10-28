@@ -386,12 +386,12 @@ const PrimeCourseOverview: React.FC<{
           {preWorkResources?.length > 0 && (
             <>
               <div className={styles.overviewcontainer} data-automationid="preWorkResources">
-                <header role="heading" className={styles.header} aria-level={2}>
+                <div role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
                     {GetTranslation('alm.text.prework', true)}
                   </div>
                   {showDuration && getTotalDuration(preWorkDuration)}
-                </header>
+                </div>
               </div>
               <hr className={styles.panelSeperator} />
               <PrimeModuleList
@@ -429,12 +429,12 @@ const PrimeCourseOverview: React.FC<{
               {showDuration && (
                 <>
                   <div className={styles.overviewcontainer} data-automationid="coreContent">
-                    <header role="heading" className={styles.header} aria-level={2}>
+                    <div role="heading" className={styles.header} aria-level={2}>
                       <div className={styles.loResourceType}>
                         {GetTranslation('alm.text.coreContent', true)}
                       </div>
                       {getTotalDuration(contentModuleDuration)}
-                    </header>
+                    </div>
                   </div>
                   <hr className={styles.panelSeperator} />
                 </>

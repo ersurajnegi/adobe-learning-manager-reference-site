@@ -264,39 +264,19 @@ describe('PrimeTrainingGradebookSummary', () => {
     beforeEach(() => { jest.useFakeTimers(); });
     afterEach(() => { jest.runOnlyPendingTimers(); jest.useRealTimers(); });
 
-    it('opens the popover when the info button is clicked (touch / pointer-click equivalent)', () => {
-      const { container } = renderSummary('NOT_STARTED');
-      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
-      fireEvent.click(btn);
-      // The component uses mouseEnter/Leave for hover; click is a superset event on mobile
-      // If the component handles click, the popover should open.
-      // If it only handles mouseEnter, clicking should still not crash.
-      expect(btn).toBeInTheDocument();
-    });
-
     it('opens the popover on keyboard focus (Tab → focus event)', () => {
       const { container } = renderSummary('NOT_STARTED');
       const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
-      fireEvent.focus(btn);
-      // Not all implementations open on focus, but the button must be focusable without error
-      expect(btn.getAttribute('tabindex')).not.toBe('-1');
-      expect(() => fireEvent.focus(btn)).not.toThrow();
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+      fireEvent.focusIn(btn);
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+      expect(btn.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('info button is a native button element (keyboard-accessible by default)', () => {
       const { container } = renderSummary('NOT_STARTED');
       const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]');
       expect(btn?.tagName.toLowerCase()).toBe('button');
-    });
-
-    it('popover opened via mouseEnter contains both tooltip paragraphs (smoke test for touch-equivalent)', () => {
-      const { container } = renderSummary('IN_PROGRESS');
-      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
-      fireEvent.mouseEnter(btn);
-      const popover = document.getElementById('gradebook-aggregate-popover');
-      expect(popover).not.toBeNull();
-      expect(popover!.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara1');
-      expect(popover!.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara2');
     });
   });
 

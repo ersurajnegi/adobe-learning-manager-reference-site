@@ -1,0 +1,996 @@
+{
+  "//": "useFilter gaps closed via fixing-react-test-gaps",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "uf-toggle-not-flipped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "item.checked = setToFalse ? false : !item.checked;",
+      "replace": "item.checked = setToFalse ? false : item.checked;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-settofalse-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "item.checked = setToFalse ? false : !item.checked;",
+      "replace": "item.checked = !item.checked;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-value-match-any-filter",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const matchesValueForCatalog = isCatalogFilter && String(item.value) === String(data.label);",
+      "replace": "const matchesValueForCatalog = String(item.value) === String(data.label);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-value-match-removed",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const isToggledItem = matchesLabel || matchesValueForCatalog;",
+      "replace": "const isToggledItem = matchesLabel;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-bookmarks-cleared-on-settofalse",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isBookmarksEnabled() && !setToFalse) {",
+      "replace": "if (isBookmarksEnabled()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-payload-not-joined",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;",
+      "replace": "tempPayload = `${item.value}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-searchable-true-flag-false",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "payloadForSearchableFilters[item.value] = true;",
+      "replace": "payloadForSearchableFilters[item.value] = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-dispatch-for-untoggled",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isCatalogFilter && isToggledItem) {",
+      "replace": "if (isCatalogFilter) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-dispatch-name-wrong",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "{ id: String(item.value), name: String(item.label) }",
+      "replace": "{ id: String(item.value), name: String(item.value) }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-uncheck-branch-ignores-toggled",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "} else if (filters.canSearch && isToggledItem && item.value) {",
+      "replace": "} else if (filters.canSearch && item.value) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-uncheck-flag-true",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "payloadForSearchableFilters[item.value] = false;",
+      "replace": "payloadForSearchableFilters[item.value] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-uncheck-catalog-dispatch-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isCatalogFilter) {\n          dispatch({",
+      "replace": "if (!isCatalogFilter) {\n          dispatch({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-merge-selected-source-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop",
+      "replace": "const selectedItems: { [key: string]: boolean } = !deviceContext.isDesktop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-absent-label-not-removed",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (!listValues.has(String(data.label))) {",
+      "replace": "if (listValues.has(String(data.label))) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-merge-precedence-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };",
+      "replace": "payloadForSearchableFilters = { ...payloadForSearchableFilters, ...selectedItems };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-dispatch-payload-type-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "data.filterType === FILTER.CATALOGS ? tempPayload : payloadForSearchableFilters;",
+      "replace": "data.filterType !== FILTER.CATALOGS ? tempPayload : payloadForSearchableFilters;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-searchable-desktop-no-dispatch",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFiltersAndDispatch(data, filters, dispatchPayload, tempPayload);",
+      "replace": "setFilters(data, filters, dispatchPayload, tempPayload);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-searchable-mobile-url-empty",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilters(data, filters, payloadForSearchableFilters, tempPayload);",
+      "replace": "setFilters(data, filters, payloadForSearchableFilters, '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-reset-flag-dropped-desktop",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFiltersAndDispatch(data, filters, tempPayload, undefined, isResetFilter);",
+      "replace": "setFiltersAndDispatch(data, filters, tempPayload, undefined, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-reset-flag-dropped-mobile",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilters(data, filters, tempPayload, undefined, isResetFilter);",
+      "replace": "setFilters(data, filters, tempPayload, undefined, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-nonsearch-desktop-no-dispatch",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFiltersAndDispatch(data, filters, tempPayload, undefined, isResetFilter);",
+      "replace": "setFilters(data, filters, tempPayload, undefined, isResetFilter);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-nonsearch-mobile-dispatches",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilters(data, filters, tempPayload, undefined, isResetFilter);",
+      "replace": "setFiltersAndDispatch(data, filters, tempPayload, undefined, isResetFilter);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-setfilters-reset-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (!isResetFilter) {",
+      "replace": "if (isResetFilter) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-url-payload-fallback-dropped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const queryParams = urlParams || (hasKeys(payload) ? payload : '');",
+      "replace": "const queryParams = urlParams || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-setfilterstate-drops-other-filters",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilterState({ ...filterState, [data.filterType]: { ...filters } });\n  };\n\n  const dispatchFilters",
+      "replace": "setFilterState({ [data.filterType]: { ...filters } } as any);\n  };\n\n  const dispatchFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-default-list-not-used-for-settofalse",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const filters = setToFalse\n      ? filtersDefaultState[data.filterType as keyof FilterState]\n      : filterState[data.filterType as keyof FilterState]!;\n    let tempPayload",
+      "replace": "const filters = filterState[data.filterType as keyof FilterState]!;\n    let tempPayload",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-store-string-split-wrong",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": ".split(',')\n      .filter(Boolean)",
+      "replace": ".split(';')\n      .filter(Boolean)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-catalog-store-empty-id-kept",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": ".split(',')\n      .filter(Boolean)",
+      "replace": ".split(',')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "uf-store-catalog-branch-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filterType === FILTER.CATALOGS) {\n    const catalogsString",
+      "replace": "if (filterType !== FILTER.CATALOGS) {\n    const catalogsString",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "updateFilters toggle/merge"
+    },
+    {
+      "id": "su-label-key-changed-in-updateFilters",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (data.label === GetTranslation('alm.text.mySkills', true)) {",
+      "replace": "if (data.label === GetTranslation('alm.text.mySkillz', true)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-checked-flag-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "selectUserSkills(data, tempPayload, data.checked!);",
+      "replace": "selectUserSkills(data, tempPayload, !data.checked!);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-bookmarks-cleared-when-unchecking",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isBookmarksEnabled() && isMySkillChecked) {",
+      "replace": "if (isBookmarksEnabled()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-mobile-includes-selected",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "? { ...userSkills, ...selectedSkills }\n        : { ...userSkills };",
+      "replace": "? { ...userSkills, ...selectedSkills }\n        : { ...userSkills, ...selectedSkills };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-desktop-drops-selected",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "? { ...userSkills, ...selectedSkills }",
+      "replace": "? { ...userSkills }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-device-branch-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "payloadForSearchableFilters = deviceContext.isDesktop\n        ? {",
+      "replace": "payloadForSearchableFilters = !deviceContext.isDesktop\n        ? {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-uncheck-keeps-user-skills",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "selectedSkills[key] = false;",
+      "replace": "selectedSkills[key] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-label-key-changed-in-selectUserSkills",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const mySkillsLabel = GetTranslation('alm.text.mySkills', true);",
+      "replace": "const mySkillsLabel = GetTranslation('alm.text.mySkillz', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-myskills-item-checked-when-unchecking",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "(item.label === mySkillsLabel && isMySkillChecked) ||",
+      "replace": "(item.label === mySkillsLabel) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-item-checked-by-value-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "(item.value && payload?.includes(item.value));",
+      "replace": "(item.value && !payload?.includes(item.value));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-list-not-updated",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "filterState.skillName.list = updatedSkillList;",
+      "replace": "filterState.skillName.list = filterState.skillName.list;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-desktop-no-dispatch",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFiltersAndDispatch(data, filterState.skillName, payloadForSearchableFilters, payload);",
+      "replace": "setFilters(data, filterState.skillName, payloadForSearchableFilters, payload);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-mobile-url-empty",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilters(data, filterState.skillName, payloadForSearchableFilters, payload);\n    }",
+      "replace": "setFilters(data, filterState.skillName, payloadForSearchableFilters, '');\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "su-payload-csv-skips-truthy-filter",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);\n    payload =",
+      "replace": "payloadForSearchableFilters = payloadForSearchableFilters;\n    payload =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "selectUserSkills"
+    },
+    {
+      "id": "gf-userskills-not-fetched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "userSkills = await userSkillsList();",
+      "replace": "userSkills = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-skill-attribute-not-required",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (catalogAttributes?.skillName && !isMyLearning && isPrimeUserLoggedIn) {",
+      "replace": "if (!isMyLearning && isPrimeUserLoggedIn) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-mylearning-not-excluded",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (catalogAttributes?.skillName && !isMyLearning && isPrimeUserLoggedIn) {",
+      "replace": "if (catalogAttributes?.skillName && isPrimeUserLoggedIn) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-guest-not-excluded",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (catalogAttributes?.skillName && !isMyLearning && isPrimeUserLoggedIn) {",
+      "replace": "if (catalogAttributes?.skillName && !isMyLearning) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-userskills-map-false",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "obj[skill] = true;",
+      "replace": "obj[skill] = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-loaduserskills-not-dispatched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "dispatch(loadUserSkills(userSkillsObj));",
+      "replace": "void userSkillsObj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-null-userskills-dispatched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (userSkills) {",
+      "replace": "if (!userSkills) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-isresetfilters-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (!props || !props.isResetFilters) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-onload-merge-order-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const updatedFilters = { ...filtersFromState, ...filterPayload, ...queryParams };\n      if (",
+      "replace": "const updatedFilters = { ...queryParams, ...filterPayload, ...filtersFromState };\n      if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-onload-skill-not-converted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "\n        updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);",
+      "replace": "\n        updatedFilters.skillName = updatedFilters.skillName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-onload-tag-not-converted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "\n        updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);",
+      "replace": "\n        updatedFilters.tagName = updatedFilters.tagName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-onload-not-dispatched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "dispatch(updateFiltersOnLoad(updatedFilters));",
+      "replace": "void updatedFilters;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "gf-filters-not-stored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "setFilterState(filters);\n      setAreFiltersLoading(false);\n      const isMyLearning",
+      "replace": "setAreFiltersLoading(false);\n      const isMyLearning",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "getFilters internals"
+    },
+    {
+      "id": "cf-merge-order-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "return { ...filtersFromState, ...queryParams };",
+      "replace": "return { ...queryParams, ...filtersFromState };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-learner-desktop-flag-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {",
+      "replace": "if (!learnerDesktopParamsConverted) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-converted-flag-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isLearnerDesktopApp && !learnerDesktopParamsConverted) {",
+      "replace": "if (isLearnerDesktopApp) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-url-change-condition-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (needsLearnerDesktopUrlChange(url.hash)) {",
+      "replace": "if (!needsLearnerDesktopUrlChange(url.hash)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-react-params-not-converted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "queryParams = convertToReactParams(queryParams);",
+      "replace": "queryParams = queryParams;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-react-params-url-not-updated",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "updateURLParams(queryParams);\n      setLearnerDesktopParamsConverted(true);",
+      "replace": "setLearnerDesktopParamsConverted(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-skill-not-converted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "queryParams.skillName = convertStringToObject(queryParams.skillName as any);",
+      "replace": "queryParams.skillName = queryParams.skillName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-tag-not-converted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "queryParams.tagName = convertStringToObject(queryParams.tagName as any);",
+      "replace": "queryParams.tagName = queryParams.tagName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-skill-conversion-disabled",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (queryParams.skillName && hasKeys(queryParams.skillName)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cf-tag-conversion-disabled",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (queryParams.tagName && hasKeys(queryParams.tagName)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "computedFilters"
+    },
+    {
+      "id": "cfs-guest-and-window-both-required",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (guest || optionsFromWindow) {",
+      "replace": "if (guest && optionsFromWindow) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-guest-ignores-window",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (guest || optionsFromWindow) {",
+      "replace": "if (guest) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-window-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (guest || optionsFromWindow) {",
+      "replace": "if (optionsFromWindow) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-window-options-no-empty-fallback",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "allFilterOptions = optionsFromWindow || [];",
+      "replace": "allFilterOptions = optionsFromWindow;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-catalog-url-branch-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filterType === FILTER.CATALOGS) {\n        apiUrl =",
+      "replace": "if (filterType !== FILTER.CATALOGS) {\n        apiUrl =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-catalog-url-limit",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "catalogs?page[limit]=100",
+      "replace": "catalogs?page[limit]=10",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-data-url-filter-flag",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "data?filter.${filterType}=true",
+      "replace": "data?filter.${filterType}=false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-parse-branch-inverted",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filterType === FILTER.CATALOGS) {\n        // Catalogs are JSON:API",
+      "replace": "if (filterType !== FILTER.CATALOGS) {\n        // Catalogs are JSON:API",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-catalog-name-mapped-to-id",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "name: item.name,\n          })) || [];",
+      "replace": "name: item.id,\n          })) || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-catalog-no-empty-fallback",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "})) || [];",
+      "replace": "}));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-names-no-empty-fallback",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "allFilterOptions = getFilterNames(allOptionsResponse) || [];",
+      "replace": "allFilterOptions = getFilterNames(allOptionsResponse);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-myskills-for-guest",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filterType === FILTER.SKILL_NAME && !guest) {",
+      "replace": "if (filterType === FILTER.SKILL_NAME) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-myskills-for-all-types",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filterType === FILTER.SKILL_NAME && !guest) {",
+      "replace": "if (!guest) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-myskills-label-key",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "label: GetTranslation('alm.text.mySkills', true),\n          checked: false,",
+      "replace": "label: GetTranslation('alm.text.mySkillz', true),\n          checked: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-myskills-appended-last",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "list = [...optionsList, ...list];",
+      "replace": "list = [...list, ...optionsList];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-selected-source-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop",
+      "replace": "const selectedOptions: { [key: string]: boolean } = !deviceContext.isDesktop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-selected-ignored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "buildListItem(filterType, item, selectedOptions)",
+      "replace": "buildListItem(filterType, item, {})",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-loading-filtertype-dropped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "isLoading: true,\n        filterType,",
+      "replace": "isLoading: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-loading-never-cleared",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "isLoading: false,\n        list,\n      },\n    });\n  };\n\n  return {",
+      "replace": "isLoading: true,\n        list,\n      },\n    });\n  };\n\n  return {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "cfs-list-not-stored",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "isLoading: false,\n        list,\n      },\n    });\n  };\n\n  return {",
+      "replace": "isLoading: false,\n      },\n    });\n  };\n\n  return {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "sf-empty-query-not-cleared",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (query.length === 0) {\n      clearFilterSearch(type);",
+      "replace": "if (query.length === 0) {\n      void type;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "sf-min-length-lowered",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (query.length < 3) {",
+      "replace": "if (query.length < 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "sf-min-length-raised",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (query.length < 3) {",
+      "replace": "if (query.length <= 3) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "sf-selected-source-swapped",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop",
+      "replace": "const selectedItemsFromStore: { [key: string]: boolean } = !deviceContext.isDesktop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "clearFilterSearch"
+    },
+    {
+      "id": "rf-clearall-not-dispatched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "dispatch(clearAllFilters());",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "rf-defaults-not-dispatched",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "dispatch(updateAllFilters(getDefaultFilterValues()));",
+      "replace": "dispatch(updateAllFilters({}));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "rf-excluded-not-reapplied",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "updateFilters(filter);",
+      "replace": "void filter;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "rf-exclude-block-disabled",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (filtersToExclude && filtersToExclude.length > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "rf-bookmarks-not-cleared",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "if (isBookmarksEnabled()) {\n      updateURLParams({ bookmarks: '' });\n    }\n    Object.keys",
+      "replace": "Object.keys",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "rf-list-items-stay-checked",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "filters.list?.forEach(item => (item.checked = false));",
+      "replace": "filters.list?.forEach(item => (item.checked = true));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "price-zero-check-or",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "data.data.start === 0 && data.data.end === 0",
+      "replace": "data.data.start === 0 || data.data.end === 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "price-range-reversed",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "`${data.data.start}-${data.data.end}`",
+      "replace": "`${data.data.end}-${data.data.start}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    },
+    {
+      "id": "price-list-start-not-set",
+      "file": "src/almLib/hooks/catalog/useFilter.tsx",
+      "find": "filters.list[0].value = data.data.start;",
+      "replace": "filters.list[0].value = data.data.end;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/catalog/useFilter",
+      "//comment": "resetFilters / price"
+    }
+  ]
+}

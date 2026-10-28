@@ -1,0 +1,249 @@
+{
+  "//": "PrimeTrainingPage: completion-date picker + convertDate, loType routing to child overviews. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "date-hidden-when-proof-uploaded",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (isProofUploaded() || training.completionDateSameAsApprovalDate) {",
+      "replace": "if (training.completionDateSameAsApprovalDate) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "date-hidden-when-same-as-approval",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (isProofUploaded() || training.completionDateSameAsApprovalDate) {",
+      "replace": "if (isProofUploaded()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "proof-uploaded-rejected-reset",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "enrollment && enrollment.state === REJECTED\n      ? false",
+      "replace": "enrollment && enrollment.state === REJECTED\n      ? true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "date-min-bound",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "minValue={parseDate(formattedDate) as any}",
+      "replace": "minValue={undefined as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "date-max-bound",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "maxValue={today(getLocalTimeZone()) as any}",
+      "replace": "maxValue={undefined as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "date-created-part",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "splitStringIntoArray(dateCreatedObj.toISOString(), 'T')[0]",
+      "replace": "splitStringIntoArray(dateCreatedObj.toISOString(), 'T')[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "upload-enable-needs-date",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "(!training.completionDateSameAsApprovalDate && certProofUploadDate)",
+      "replace": "(!training.completionDateSameAsApprovalDate)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "upload-enable-same-as-approval",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "training.completionDateSameAsApprovalDate ||\n        (!training",
+      "replace": "(!training",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "convert-uses-chosen-date",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "const date = new Date(certProofUploadDate);",
+      "replace": "const date = new Date();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "convert-hours",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "date.setHours(currentTime.getHours());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "convert-minutes",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "date.setMinutes(currentTime.getMinutes());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "convert-seconds",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "date.setSeconds(currentTime.getSeconds());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "convert-result-used",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "dateCompleted = convertDate();",
+      "replace": "dateCompleted = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-course-only",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{loType === COURSE && (\n                <PrimeCourseOverview",
+      "replace": "{true && (\n                <PrimeCourseOverview",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-cert-only",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{loType === CERTIFICATION && (\n                <PrimeTrainingOverview",
+      "replace": "{true && (\n                <PrimeTrainingOverview",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-course-shownotes",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "showNotes={isEnrolled}",
+      "replace": "showNotes={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-cert-trainings",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "trainings={training.subLOs}",
+      "replace": "trainings={[]}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-cert-parent-enrolled",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "isParentLOEnrolled={Boolean(enrollment)}",
+      "replace": "isParentLOEnrolled={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-first-child-section",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "return sections[0].loIds[0];",
+      "replace": "return sections[0].loIds[1];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-first-child-cert",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "return training.subLOs ? training.subLOs[0].id : '';",
+      "replace": "return training.subLOs ? training.subLOs[1].id : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-personalized-path-sections",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{(isPartOfLP || isPartOfPersonalizedPath) && (\n                <>",
+      "replace": "{isPartOfLP && (\n                <>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-core-content-header",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{prerequisiteLOs && (\n                    <header",
+      "replace": "{(\n                    <header",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-section-sort",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "trainingIds.indexOf(trainingId1.id) - trainingIds.indexOf(trainingId2.id)",
+      "replace": "0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-section-filter",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "trainingIds.indexOf(subLO.id) !== -1",
+      "replace": "trainingIds.indexOf(subLO.id) === -1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-mandatory-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "section.mandatory && section.mandatoryLOCount === section.loIds?.length",
+      "replace": "section.mandatory",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-optional-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{!section.mandatory && (",
+      "replace": "{section.mandatory && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "route-x-out-of-y",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "section.mandatoryLOCount !== section.loIds?.length && (",
+      "replace": "section.mandatoryLOCount === section.loIds?.length && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    }
+  ]
+}

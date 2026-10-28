@@ -1,0 +1,1601 @@
+{
+  "//": "ALMMasthead behavior spec claims. All FIXED claims expect the mutation to be killed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "dim-default-height",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "let height = MAX_HEIGHT + 'px';",
+      "replace": "let height = MIN_HEIGHT + 'px';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dim-small",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "height = MIN_HEIGHT + 'px';\n        break;",
+      "replace": "height = MAX_HEIGHT + 'px';\n        break;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dim-medium",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "height = '273px';",
+      "replace": "height = '274px';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dim-moderate",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "height = '240px';",
+      "replace": "height = '241px';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dim-width",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "dimensions.width = '1280px';",
+      "replace": "dimensions.width = '1000px';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dim-size-arg",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "getMastHeadDimensions(widget.attributes?.size)",
+      "replace": "getMastHeadDimensions(undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "heading-key",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "GetTranslation('text.skipToMastHead')",
+      "replace": "GetTranslation('text.other')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "unmount-cleanup-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "return () => {\n      clear();\n    };",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-scheme-condition-inverted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (actionUrl && !IsAnyUrl(actionUrl)) {",
+      "replace": "if (actionUrl && IsAnyUrl(actionUrl)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-scheme-applied-to-undefined",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (actionUrl && !IsAnyUrl(actionUrl)) {",
+      "replace": "if (!IsAnyUrl(actionUrl)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-scheme-https",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "actionUrl = `http://${actionUrl}`;",
+      "replace": "actionUrl = `https://${actionUrl}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-locale-ignored",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "announcements[i].contentMetaData,\n        locale",
+      "replace": "announcements[i].contentMetaData,\n        'fr'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-alt-fallback-always",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "altText: contentMetaData.altText || GetTranslation('alm.text.mastHeadImageAltText'),",
+      "replace": "altText: GetTranslation('alm.text.mastHeadImageAltText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-contentUrl-dropped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentUrl: contentMetaData.contentUrl,",
+      "replace": "contentUrl: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-contentType-forced-image",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentType: contentMetaData.contentType,",
+      "replace": "contentType: IMAGE,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-contentSources-dropped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentSources: contentMetaData.contentSources,",
+      "replace": "contentSources: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-actionUrl-dropped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "actionUrl: actionUrl,\n        contentUrl",
+      "replace": "actionUrl: undefined,\n        contentUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-video-map-swapped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentType === VIDEO ? newVideoMap.set(index, value) : newImageMap.set(index, value);",
+      "replace": "contentType !== VIDEO ? newVideoMap.set(index, value) : newImageMap.set(index, value);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-video-id-format",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "const value = `${contentType}-${index}`;",
+      "replace": "const value = `v-${index}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-empty-default-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (mastHeads.length === 0) {",
+      "replace": "if (mastHeads.length === 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-default-contentType",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentType: IMAGE,\n    contentSources",
+      "replace": "contentType: VIDEO,\n    contentSources",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-default-contentUrl",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastheadImageMap[locale as keyof typeof mastheadImageMap] || ''",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ann-default-alt",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "altText: GetTranslation('alm.text.mastHeadImageAltText'),\n  };",
+      "replace": "altText: '',\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "script-loaded-always",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (newVideoMap.size > 0) {",
+      "replace": "if (newVideoMap.size >= 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "script-url-swapped-ids",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "${brightCoveAccountId}/${brightCovePlayerId}_default",
+      "replace": "${brightCovePlayerId}/${brightCoveAccountId}_default",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "script-async-false",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "index.min.js`,\n        true",
+      "replace": "index.min.js`,\n        false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "script-parent-body",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "document.head || document.body,",
+      "replace": "document.body,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-type-not-forced",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadForCurrentLocale.contentType = IMAGE;",
+      "replace": "mastHeadForCurrentLocale.contentType = VIDEO;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-actionUrl-dropped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadForCurrentLocale.actionUrl = mastHead.actionUrl;",
+      "replace": "mastHeadForCurrentLocale.actionUrl = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-contentUrl-dropped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadForCurrentLocale.contentUrl = mastHeadContent?.contentUrl;",
+      "replace": "mastHeadForCurrentLocale.contentUrl = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-alt-fallback-always",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadContent.altText || GetTranslation('alm.text.mastHeadImageAltText');",
+      "replace": "GetTranslation('alm.text.mastHeadImageAltText');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-precedence-swapped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadDataArray.length ? mastHeadDataArray : mastHeadsRes",
+      "replace": "mastHeadDataArray.length ? mastHeadsRes : mastHeadDataArray",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "prop-locale-ignored",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHead.contentMetaData,\n        locale",
+      "replace": "mastHead.contentMetaData,\n        'fr'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-left-disabled-never",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setLeftArrowDisabled(nextIndex === 0);",
+      "replace": "setLeftArrowDisabled(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-left-disabled-nextIndex-1",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setLeftArrowDisabled(nextIndex === 0);",
+      "replace": "setLeftArrowDisabled(nextIndex === 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-right-disabled-offbyone",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setRightArrowDisabled(nextIndex === numElements - 1);",
+      "replace": "setRightArrowDisabled(nextIndex === numElements);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-continue-show-hide-swapped",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "? showElement(continueButton as HTMLElement)\n      : hideElement(continueButton as HTMLElement);",
+      "replace": "? hideElement(continueButton as HTMLElement)\n      : showElement(continueButton as HTMLElement);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-next-action-index",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadsArray[nextIndex]?.actionUrl",
+      "replace": "mastHeadsArray[currIndex]?.actionUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-curr-dot-not-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "addOrRemoveFocusOnDot(currDotId, true, highLight);",
+      "replace": "addOrRemoveFocusOnDot(currDotId, false, highLight);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-next-dot-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "addOrRemoveFocusOnDot(nextDotId, false, highLight);",
+      "replace": "addOrRemoveFocusOnDot(nextDotId, true, highLight);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-pause-wrong-index",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "pausePlayer(videoMap.get(currIndex));",
+      "replace": "pausePlayer(videoMap.get(nextIndex));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-play-wrong-index",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "videoPlayer(videoMap.get(nextIndex), resetInterval);",
+      "replace": "videoPlayer(videoMap.get(currIndex), resetInterval);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-pause-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (videoMap.has(currIndex)) {",
+      "replace": "if (!videoMap.has(currIndex)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ui-play-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (videoMap.has(nextIndex)) {",
+      "replace": "if (!videoMap.has(nextIndex)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-remove-tabindex",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "buttonElement?.setAttribute('tabindex', '-1');",
+      "replace": "buttonElement?.setAttribute('tabindex', '0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-remove-aria",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "element?.setAttribute('aria-selected', 'false');",
+      "replace": "element?.setAttribute('aria-selected', 'true');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-remove-class",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "buttonElement?.classList.remove(classSelected);",
+      "replace": "buttonElement?.classList.add(classSelected);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-add-class",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "buttonElement?.classList.add(classSelected);",
+      "replace": "buttonElement?.classList.remove(classSelected);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-add-tabindex",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "buttonElement?.setAttribute('tabindex', '0');",
+      "replace": "buttonElement?.setAttribute('tabindex', '-1');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-add-aria",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "element?.setAttribute('aria-selected', 'true');",
+      "replace": "element?.setAttribute('aria-selected', 'false');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-focus-always",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (highLight && buttonElement) {",
+      "replace": "if (buttonElement) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-focus-never",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (highLight && buttonElement) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-remove-flag-inverted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (removeFocus) {",
+      "replace": "if (!removeFocus) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "show-element-visibility",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "element.style.visibility = 'visible';",
+      "replace": "element.style.visibility = 'hidden';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "hide-element-visibility",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "element.style.visibility = 'hidden';",
+      "replace": "element.style.visibility = 'visible';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "show-tablist-display",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "tabListHighLight.style.display = 'block';",
+      "replace": "tabListHighLight.style.display = 'none';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "hide-tablist-display",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "tabListHighLight.style.display = 'none';",
+      "replace": "tabListHighLight.style.display = 'block';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "numElements-ignores-props",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "return (mastHeads || mastHeadsArray).length;",
+      "replace": "return mastHeadsArray.length;",
+      "auditVerdict": "BUG-OR-EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec",
+      "//": "Survives because the only observable difference is the empty-props.mastHeads bug (skipped test render_emptyPropMastHeadsWithAnnouncements...); this mutation would actually FIX that bug."
+    },
+    {
+      "id": "continue-wrong-slide",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "const curMastHead = mastHeadsArray[currIndex];",
+      "replace": "const curMastHead = mastHeadsArray[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "continue-no-url-guard",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (actionUrl) {\n      const win",
+      "replace": "if (true) {\n      const win",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "continue-target",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "window.open(actionUrl, '_blank')",
+      "replace": "window.open(actionUrl, '_self')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "continue-focus-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "win?.focus();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-same-index-guard",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (index === currIndex) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-right-branch",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "} else if (direction === RIGHT) {",
+      "replace": "} else if (direction === LEFT) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-right-step",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "translateRef.current + 100",
+      "replace": "translateRef.current + 200",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-index-branch",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "index !== undefined",
+      "replace": "index === undefined",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-index-translate",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "-index * 100",
+      "replace": "-index * 50",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-forward-wrap-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "translateRef.current === (numElements - 1) * -100",
+      "replace": "translateRef.current === (numElements) * -100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-forward-wrap-target",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "? 0\n            : translateRef.current - 100",
+      "replace": "? -100\n            : translateRef.current - 100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-forward-step",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "translateRef.current - 100;",
+      "replace": "translateRef.current - 200;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-transform-unit",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "translate(${translateRef.current}%)",
+      "replace": "translate(${translateRef.current}px)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-highlight-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (highLight) {\n      showTablist();",
+      "replace": "if (!highLight) {\n      showTablist();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "speed-changed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "const speed = 5000;",
+      "replace": "const speed = 6000;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "clear-noop",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "clearInterval(intervalRef.current);",
+      "replace": "clearInterval();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "resetInterval-no-clear",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "const resetInterval = () => {\n    clear();",
+      "replace": "const resetInterval = () => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "swipe-no-reset",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "rotate(undefined, direction, true);\n    resetInterval();",
+      "replace": "rotate(undefined, direction, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "swipe-no-highlight",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "clear();\n    rotate(undefined, direction, true);\n    resetInterval();",
+      "replace": "clear();\n    rotate(undefined, direction, false);\n    resetInterval();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-click-nan-guard",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (!isNaN(index)) {",
+      "replace": "if (isNaN(index)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-click-index-offset",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "parseInt(eventTarget.innerText)",
+      "replace": "parseInt(eventTarget.innerText) + 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-click-highlight",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "rotate(index, undefined, true);",
+      "replace": "rotate(index, undefined, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dot-click-no-reset",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "rotate(index, undefined, true);\n        resetInterval();",
+      "replace": "rotate(index, undefined, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-init-guard-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (!firstDot || !mastHeadInitialized) {",
+      "replace": "if (!firstDot) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-left-disabled",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setLeftArrowDisabled(true);\n\n",
+      "replace": "setLeftArrowDisabled(false);\n\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-hide-continue-inverted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (!mastHeadsArray[0].actionUrl) {",
+      "replace": "if (mastHeadsArray[0].actionUrl) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-single-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (mastHeadsArray.length === 1) {",
+      "replace": "if (mastHeadsArray.length === 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-single-right-arrow",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setRightArrowDisabled(true);\n      setHideDots",
+      "replace": "setRightArrowDisabled(false);\n      setHideDots",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-single-hide-dots",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "setHideDots(true);",
+      "replace": "setHideDots(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-single-video-resets-interval",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "videoPlayer(videoMap.get(0), resetInterval);\n      }\n      //no need",
+      "replace": "videoPlayer(videoMap.get(0), resetInterval, true);\n      }\n      //no need",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-first-dot-focus-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "addOrRemoveFocusOnDot('#index-0');",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-interval-guard-inverted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (!intervalRef.current) {",
+      "replace": "if (intervalRef.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-multi-video-no-reset",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "videoPlayer(videoMap.get(0), resetInterval, true);\n    }\n    const slides",
+      "replace": "videoPlayer(videoMap.get(0), resetInterval);\n    }\n    const slides",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-multi-video-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (videoMap.has(0)) {\n      videoPlayer(videoMap.get(0), resetInterval, true);",
+      "replace": "if (!videoMap.has(0)) {\n      videoPlayer(videoMap.get(0), resetInterval, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-pause-list-no-mouseenter",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "['mouseenter', 'focusin', 'activate']",
+      "replace": "['focusin', 'activate']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-pause-list-no-focusin",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "['mouseenter', 'focusin', 'activate']",
+      "replace": "['mouseenter', 'activate']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-pause-list-no-activate",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "['mouseenter', 'focusin', 'activate']",
+      "replace": "['mouseenter', 'focusin']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-resume-list-no-focusout",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "['focusout', 'mouseleave', 'onblur']",
+      "replace": "['mouseleave', 'onblur']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-resume-list-no-mouseleave",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "['focusout', 'mouseleave', 'onblur']",
+      "replace": "['focusout', 'onblur']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-pause-no-capture",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "slides?.addEventListener(event, clear, true);",
+      "replace": "slides?.addEventListener(event, clear, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "animate-resume-no-capture",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "slides?.addEventListener(event, resetInterval, true);",
+      "replace": "slides?.addEventListener(event, resetInterval, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-which-only",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "e.which || e.keyCode || 0",
+      "replace": "e.which || 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-right-code",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (key === 39) {",
+      "replace": "if (key === 40) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-left-code",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "} else if (key === 37) {",
+      "replace": "} else if (key === 38) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-right-direction",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction = LEFT;\n        } else if (key === 37)",
+      "replace": "direction = RIGHT;\n        } else if (key === 37)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-left-direction",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction = RIGHT;\n        }\n        showTablist",
+      "replace": "direction = LEFT;\n        }\n        showTablist",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-focus-check-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "(activeElement && activeElement === primeDots) || primeDots?.contains(activeElement)",
+      "replace": "activeElement && activeElement === primeDots",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-no-direction-guard",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (direction) {\n          clear();",
+      "replace": "if (true) {\n          clear();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-no-clear",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "clear();\n          rotate(undefined, direction, true);\n          //interval",
+      "replace": "rotate(undefined, direction, true);\n          //interval",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec",
+      "//": "Equivalent mutant: rotate(..., highLight=true) focuses the next dot, which fires focusin and the capture listener calls clear() anyway."
+    },
+    {
+      "id": "key-no-highlight",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "rotate(undefined, direction, true);\n          //interval",
+      "replace": "rotate(undefined, direction, false);\n          //interval",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-show-tablist-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "showTablist();\n        if (direction) {",
+      "replace": "if (direction) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "key-outside-hides-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "} else {\n        hideTablist();",
+      "replace": "} else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "swipe-excludes-only-continue",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "[continueButton, primeDots] as HTMLElement[]",
+      "replace": "[continueButton] as HTMLElement[]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "swipe-excludes-only-dots",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "[continueButton, primeDots] as HTMLElement[]",
+      "replace": "[primeDots] as HTMLElement[]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "swipe-not-wired",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "swipeEvents(slides, excludedElements, swipe);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "dots-blur-handler-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "onBlur={hideTablist}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-error-cleared",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.error(null);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-error-timeout",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.errors.timeout(300 * 1000);",
+      "replace": "player.errors.timeout(1000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-error-logged",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "console.log(player.error());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-error-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (player.error()) {",
+      "replace": "if (!player.error()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-controls",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.controls(false);",
+      "replace": "player.controls(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-muted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.muted(true);",
+      "replace": "player.muted(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-readystate-boundary-gt",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (player.readyState() >= 3) {",
+      "replace": "if (player.readyState() > 3) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-readystate-boundary-lower",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (player.readyState() >= 3) {",
+      "replace": "if (player.readyState() >= 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-currentTime-reset-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.currentTime(0);\n        const playPromise",
+      "replace": "const playPromise",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-reset-interval-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (shouldResetInterval && typeof resetInterval === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-promise-guard",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (playPromise && typeof playPromise.catch === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-play-error-message",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "'Error while playing video:'",
+      "replace": "'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-canplay-event",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.one('canplay', playVideo);",
+      "replace": "player.one('loadeddata', playVideo);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-timeupdate-event",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.on('timeupdate',",
+      "replace": "player.on('progress',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-timeupdate-threshold-gt",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.currentTime() >= speed / 1000",
+      "replace": "player.currentTime() > speed / 1000",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-timeupdate-threshold-lower",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.currentTime() >= speed / 1000",
+      "replace": "player.currentTime() >= speed / 100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-timeupdate-reset-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.currentTime(0);\n          try {",
+      "replace": "try {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-timeupdate-catch-log-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "console.log(e);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vp-pause-removed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "player.pause();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-https-check",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "parsedUrl.protocol === 'https:'",
+      "replace": "parsedUrl.protocol === 'http:'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-invalid-url-true",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "console.log('Exception while validating URL:', ex);\n      return false;",
+      "replace": "console.log('Exception while validating URL:', ex);\n      return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-source-type",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "type={contentSource['type']}",
+      "replace": "type=\"video/mp4\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-source-src",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "src={urlStr} type",
+      "replace": "src=\"https://x.example.com/y.mp4\" type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-data-account",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "data-account={GetBrightCoveAccountId()}",
+      "replace": "data-account={GetBrightCovePlayerId()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-data-player",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "data-player={GetBrightCovePlayerId()}",
+      "replace": "data-player={GetBrightCoveAccountId()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-data-embed",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "data-embed=\"default\"",
+      "replace": "data-embed=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-muted-prop-ref",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "videoElement.muted = true;",
+      "replace": "videoElement.muted = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-defaultMuted",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "videoElement.defaultMuted = true;",
+      "replace": "videoElement.defaultMuted = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "vr-aria-hidden-wrapper",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "aria-hidden=\"true\">\n          <video",
+      "replace": "aria-hidden=\"false\">\n          <video",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-objectfit-tablet",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "isMobile || isTablet ? 'contain' : 'cover'",
+      "replace": "isMobile ? 'contain' : 'cover'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-objectfit-mobile",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "isMobile || isTablet ? 'contain' : 'cover'",
+      "replace": "isTablet ? 'contain' : 'cover'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-objectfit-and",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "isMobile || isTablet ? 'contain' : 'cover'",
+      "replace": "isMobile && isTablet ? 'contain' : 'cover'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-height-always",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "...(mastHeads ? { height: mastHeadDimensions.height } : {}),",
+      "replace": "...{ height: mastHeadDimensions.height },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-height-never",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "...(mastHeads ? { height: mastHeadDimensions.height } : {}),",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-maxwidth",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "maxWidth: mastHeadDimensions.width,\n              ...(mastHeads",
+      "replace": "maxWidth: undefined,\n              ...(mastHeads",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-automationid",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "`mastheadImg-${imageName}`",
+      "replace": "`mastheadImg-${contentUrl}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-query-strip",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentUrlSplitted[contentUrlSplitted.length - 1].split('?')[0]",
+      "replace": "contentUrlSplitted[contentUrlSplitted.length - 1].split('?')[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-last-segment",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "contentUrlSplitted[contentUrlSplitted.length - 1]",
+      "replace": "contentUrlSplitted[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-image-branch",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "if (mastHead.contentType === IMAGE) {",
+      "replace": "if (mastHead.contentType !== IMAGE) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "ir-id-format",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "const id = `${mastHead.contentType}-${index}`;",
+      "replace": "const id = `${index}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-heading-threshold",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "{mastHeadsArray.length > 1\n                ? formatMessage(\n",
+      "replace": "{mastHeadsArray.length > 2\n                ? formatMessage(\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-heading-threshold-low",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "{mastHeadsArray.length > 1\n                ? formatMessage(\n",
+      "replace": "{mastHeadsArray.length > 0\n                ? formatMessage(\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-heading-count",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "'0': mastHeadsArray.length.toString(),",
+      "replace": "'0': '9',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-heading-id",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "id: 'alm.text.mastHeadHeading',",
+      "replace": "id: 'alm.text.mastHeadHeadingWithOneSlide',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-heading-single-id",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "id: 'alm.text.mastHeadHeadingWithOneSlide',\n                  })}",
+      "replace": "id: 'alm.text.mastHeadHeading',\n                  })}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-desc-threshold",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "{mastHeadsArray.length > 1\n                ? formatMessage({",
+      "replace": "{mastHeadsArray.length > 2\n                ? formatMessage({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-desc-threshold-low",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "{mastHeadsArray.length > 1\n                ? formatMessage({",
+      "replace": "{mastHeadsArray.length > 0\n                ? formatMessage({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-desc-id",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "id: 'alm.text.masthead.sr.description',",
+      "replace": "id: 'alm.text.mastHeadHeading',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-dot-label",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "'0': (index + 1).toString(),",
+      "replace": "'0': index.toString(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-dot-text",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "          {index}\n        </b>",
+      "replace": "          {index + 1}\n        </b>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-dot-label-id",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "id: 'alm.text.mastHeadDot',",
+      "replace": "id: 'alm.text.learnMore',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-continue-visibility",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "visibility: mastHeadActionUrl ? 'visible' : 'hidden'",
+      "replace": "visibility: mastHeadActionUrl ? 'hidden' : 'visible'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-continue-first-slide",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "mastHeadsArray?.[0]?.actionUrl",
+      "replace": "mastHeadsArray?.[1]?.actionUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-skip-link",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "widget.layoutAttributes?.id",
+      "replace": "widget.layoutAttributes?.x",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-click-direction",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "swipe(direction === LEFT ? RIGHT : LEFT)",
+      "replace": "swipe(direction === LEFT ? LEFT : RIGHT)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-id",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction === LEFT ? 'rotateLeft' : 'rotateRight'",
+      "replace": "direction === LEFT ? 'rotateRight' : 'rotateLeft'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-disabled-state",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction === LEFT ? leftArrowDisabled : rightArrowDisabled",
+      "replace": "direction === LEFT ? rightArrowDisabled : leftArrowDisabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-class",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "disabled ? styles.primeMastheadNavIconDisabled : styles.primeMastheadIcon",
+      "replace": "disabled ? styles.primeMastheadIcon : styles.primeMastheadNavIconDisabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-label",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction === LEFT ? 'alm.text.previousSlide' : 'alm.text.nextSlide'",
+      "replace": "direction === LEFT ? 'alm.text.nextSlide' : 'alm.text.previousSlide'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-arrow-icon",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "direction === LEFT ? <ChevronLeft /> : <ChevronRight />",
+      "replace": "direction === LEFT ? <ChevronRight /> : <ChevronLeft />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-slides-style-height",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "height: mastHeadDimensions.height,\n              }}\n              aria-live",
+      "replace": "height: undefined,\n              }}\n              aria-live",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "r-css-var",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "'--prime-mh-height',\n      mastHeadDimensions.height || '240px'",
+      "replace": "'--prime-mh-height',\n      '240px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    },
+    {
+      "id": "rotate-right-wrap-condition",
+      "file": "src/almLib/components/Masthead/ALMMasthead.tsx",
+      "find": "translateRef.current === 0 ? (numElements - 1) * -100",
+      "replace": "translateRef.current === -100 ? (numElements - 1) * -100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMMasthead/ALMMasthead\\.behavior\\.spec"
+    }
+  ]
+}

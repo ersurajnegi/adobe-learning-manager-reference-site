@@ -1,0 +1,1296 @@
+{
+  "//": "useCompliance data engine: categorisation, pagination, batching, alt-completion, labels, scroll, effect orchestration. Dropped as provably equivalent: eff5-length-guard (ids.length===count check; the transient pass with 0 ids is a no-op end-state) and help-count-guard (count && when count===0 and ids empty only toggles isLoading false->true->false).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "cat-overdue-lt",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (diff < 0) {",
+      "replace": "if (diff <= 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-overdue-lt"
+    },
+    {
+      "id": "cat-upcoming-le",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "diff <= thirtyDaysInMillis && diff >= 0",
+      "replace": "diff < thirtyDaysInMillis && diff >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-upcoming-le"
+    },
+    {
+      "id": "cat-upcoming-ge0",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "diff <= thirtyDaysInMillis && diff >= 0",
+      "replace": "diff <= thirtyDaysInMillis && diff > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-upcoming-ge0"
+    },
+    {
+      "id": "cat-thirty-days",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const thirtyDaysInMillis = 30 *",
+      "replace": "const thirtyDaysInMillis = 31 *",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-thirty-days"
+    },
+    {
+      "id": "load-overdue-bucket",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);",
+      "replace": "newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-overdue-bucket"
+    },
+    {
+      "id": "load-upcoming-bucket",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);",
+      "replace": "newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-upcoming-bucket"
+    },
+    {
+      "id": "load-ontrack-bucket",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);",
+      "replace": "newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-ontrack-bucket"
+    },
+    {
+      "id": "load-overdue-count-inc",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "overdueCount++;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-overdue-count-inc"
+    },
+    {
+      "id": "load-upcoming-count-inc",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "upcomingCount++;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-upcoming-count-inc"
+    },
+    {
+      "id": "load-ontrack-count-inc",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "onTrackCount++;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-ontrack-count-inc"
+    },
+    {
+      "id": "load-overdue-count-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.OVERDUE.count = overdueCount;",
+      "replace": "newComplianceData.OVERDUE.count = overdueCount + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-overdue-count-assign"
+    },
+    {
+      "id": "load-upcoming-count-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.UPCOMING.count = upcomingCount;",
+      "replace": "newComplianceData.UPCOMING.count = upcomingCount + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-upcoming-count-assign"
+    },
+    {
+      "id": "load-ontrack-count-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.ONTRACK.count = onTrackCount;",
+      "replace": "newComplianceData.ONTRACK.count = onTrackCount + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-ontrack-count-assign"
+    },
+    {
+      "id": "load-overdue-reverse",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData.OVERDUE.enrollmentIds.reverse();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-overdue-reverse"
+    },
+    {
+      "id": "page-next-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (nextLink && nextLink !== '') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-next-guard"
+    },
+    {
+      "id": "page-cursor-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (pageCursor) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-cursor-guard"
+    },
+    {
+      "id": "page-cursor-value",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "params['page[cursor]'] = pageCursor;",
+      "replace": "params['page[cursor]'] = 'X';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-cursor-value"
+    },
+    {
+      "id": "page-merge",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentList = [...enrollmentList, ...nextEnrollments];",
+      "replace": "enrollmentList = [...nextEnrollments];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-merge"
+    },
+    {
+      "id": "page-merge-order",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentList = [...enrollmentList, ...nextEnrollments];",
+      "replace": "enrollmentList = [...nextEnrollments, ...enrollmentList];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-merge-order"
+    },
+    {
+      "id": "page-next-fallback",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": ".learningObjectInstanceEnrollmentList || [];",
+      "replace": ".learningObjectInstanceEnrollmentList;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-next-fallback"
+    },
+    {
+      "id": "page-above-flag-swap",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "nextLink ? 'true' : 'false';",
+      "replace": "nextLink ? 'false' : 'true';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "page-above-flag-swap"
+    },
+    {
+      "id": "load-all-count",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "count: enrollmentList ? enrollmentList.length : 0,",
+      "replace": "count: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "load-all-count"
+    },
+    {
+      "id": "thr-ge",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newAllEnrollmentsData.count >= THRESHOLD_LIMIT",
+      "replace": "newAllEnrollmentsData.count > THRESHOLD_LIMIT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "thr-ge"
+    },
+    {
+      "id": "thr-199",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const THRESHOLD_LIMIT = 200;",
+      "replace": "const THRESHOLD_LIMIT = 199;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "thr-199"
+    },
+    {
+      "id": "thr-201",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const THRESHOLD_LIMIT = 200;",
+      "replace": "const THRESHOLD_LIMIT = 201;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "thr-201"
+    },
+    {
+      "id": "thr-flag-swap",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "overLimitCondition ? 'true' : 'false'",
+      "replace": "overLimitCondition ? 'false' : 'true'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "thr-flag-swap"
+    },
+    {
+      "id": "eff4-order",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...OVERDUE.enrollmentIds,\n          ...UPCOMING.enrollmentIds,",
+      "replace": "...UPCOMING.enrollmentIds,\n          ...OVERDUE.enrollmentIds,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff4-order"
+    },
+    {
+      "id": "eff4-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (allEnrollmentsFetched) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff4-guard"
+    },
+    {
+      "id": "eff5-count-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "allEnrollmentsDataOriginal.enrollmentIds.length === count && count !== 0",
+      "replace": "allEnrollmentsDataOriginal.enrollmentIds.length === count",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff5-count-guard"
+    },
+    {
+      "id": "eff5-label-enabled",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (isComplianceLabelEnabled) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff5-label-enabled"
+    },
+    {
+      "id": "eff5-await-category",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "await getComplianceCategoryData();",
+      "replace": "getComplianceCategoryData();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff5-await-category"
+    },
+    {
+      "id": "eff5-default-call",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setDefaultLabelValue();\n        }",
+      "replace": "}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff5-default-call"
+    },
+    {
+      "id": "eff5-set-by-label",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "await setCPrimeComplianceDataBySelectedLabel();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "eff5-set-by-label"
+    },
+    {
+      "id": "def-split-index",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "splitStringIntoArray(value.id, '_')[1]",
+      "replace": "splitStringIntoArray(value.id, '_')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "def-split-index"
+    },
+    {
+      "id": "def-compare",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "=== complianceLabelDefaultValueId.toString()",
+      "replace": "!== complianceLabelDefaultValueId.toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "def-compare"
+    },
+    {
+      "id": "def-found-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (defaultLabelValue) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "def-found-guard"
+    },
+    {
+      "id": "def-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "selectedComplianceValueId.current = defaultLabelValue.id;",
+      "replace": "selectedComplianceValueId.current = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "def-assign"
+    },
+    {
+      "id": "chg-same-key-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (key === selectedComplianceValueId.current) {\n      return;",
+      "replace": "if (false) {\n      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "chg-same-key-guard"
+    },
+    {
+      "id": "chg-assign-key",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "selectedComplianceValueId.current = key;\n    setCPrime",
+      "replace": "setCPrime",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "chg-assign-key"
+    },
+    {
+      "id": "chg-call-set",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setCPrimeComplianceDataBySelectedLabel();\n    reloadDonutForNewCategory",
+      "replace": "reloadDonutForNewCategory",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "chg-call-set"
+    },
+    {
+      "id": "chg-reload-flag",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "reloadDonutForNewCategory.current = true;",
+      "replace": "reloadDonutForNewCategory.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "chg-reload-flag"
+    },
+    {
+      "id": "lbl-clear-branch",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (!selectedComplianceValueId.current) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-clear-branch"
+    },
+    {
+      "id": "lbl-clear-compliance",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData = { ...complianceDataOriginal };\n      newAllEnrollmentsData",
+      "replace": "newComplianceData = { ...complianceData };\n      newAllEnrollmentsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-clear-compliance"
+    },
+    {
+      "id": "lbl-clear-all",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newAllEnrollmentsData = { ...allEnrollmentsDataOriginal };",
+      "replace": "newAllEnrollmentsData = { ...allEnrollmentsData };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-clear-all"
+    },
+    {
+      "id": "lbl-find-value",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "(value: LabelValueDetails) => value.id === selectedComplianceValueId.current",
+      "replace": "(value: LabelValueDetails) => value.id !== selectedComplianceValueId.current",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-find-value"
+    },
+    {
+      "id": "lbl-found-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (selectedLabelValue != null) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-found-guard"
+    },
+    {
+      "id": "lbl-includes",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "loIds.includes(extractLearningObjectID(enrollmentId))",
+      "replace": "!loIds.includes(extractLearningObjectID(enrollmentId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-includes"
+    },
+    {
+      "id": "lbl-from-original",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "= complianceDataOriginal[\n            category\n          ]",
+      "replace": "= newComplianceData[\n            category\n          ]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-from-original"
+    },
+    {
+      "id": "lbl-cat-count",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData[category].count = newComplianceData[category].enrollmentIds.length;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-cat-count"
+    },
+    {
+      "id": "lbl-cat-index",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData[category].index = 0;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-cat-index"
+    },
+    {
+      "id": "lbl-cat-list",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceData[category].enrollmentList.learningObjectInstanceEnrollmentList = [];",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-cat-list"
+    },
+    {
+      "id": "lbl-all-count",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newAllEnrollmentsData.count = newAllEnrollmentsData.enrollmentIds.length;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-all-count"
+    },
+    {
+      "id": "lbl-all-index",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newAllEnrollmentsData.index = 0;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-all-index"
+    },
+    {
+      "id": "lbl-all-list",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newAllEnrollmentsData.enrollmentList.learningObjectInstanceEnrollmentList = [];",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-all-list"
+    },
+    {
+      "id": "lbl-cat-order",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const categories = [OVERDUE, UPCOMING, ONTRACK];",
+      "replace": "const categories = [ONTRACK, UPCOMING, OVERDUE];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-cat-order"
+    },
+    {
+      "id": "lbl-set-all",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setAllEnrollmentsData(newAllEnrollmentsData);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-set-all"
+    },
+    {
+      "id": "lbl-set-compliance",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setComplianceData(newComplianceData);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-set-compliance"
+    },
+    {
+      "id": "lbl-extract-lo",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "splitStringIntoArray(enrollmentId, '_')[0]",
+      "replace": "splitStringIntoArray(enrollmentId, '_')[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "lbl-extract-lo"
+    },
+    {
+      "id": "cat-chunk-99",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const chunkSize = 100;",
+      "replace": "const chunkSize = 99;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-chunk-99"
+    },
+    {
+      "id": "cat-chunk-101",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const chunkSize = 100;",
+      "replace": "const chunkSize = 101;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-chunk-101"
+    },
+    {
+      "id": "cat-chunk-step",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "i += chunkSize",
+      "replace": "i += 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-chunk-step"
+    },
+    {
+      "id": "cat-chunk-map",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": ".slice(i, i + chunkSize).map(extractLearningObjectID)",
+      "replace": ".slice(i, i + chunkSize)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-chunk-map"
+    },
+    {
+      "id": "cat-ids-join",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "ids: chunk.join(','),",
+      "replace": "ids: chunk.join(';'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-ids-join"
+    },
+    {
+      "id": "cat-enforced-fields",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "'enforcedFields[learningObjectPreview]': 'catalogLabels',",
+      "replace": "'enforcedFields[learningObjectPreview]': 'name',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-enforced-fields"
+    },
+    {
+      "id": "cat-url",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "/preview/learningObjects`",
+      "replace": "/preview/learningObject`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-url"
+    },
+    {
+      "id": "cat-err-msg",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "`Error preparing compliance category data request: ${error}`",
+      "replace": "`failed: ${error}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-err-msg"
+    },
+    {
+      "id": "cat-set-response",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setComplianceCategoryData(typedResponse);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-set-response"
+    },
+    {
+      "id": "cat-source-ids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const enrollmentIds = allEnrollmentsDataOriginal.enrollmentIds;\n      const complianceLabelDataUrl",
+      "replace": "const enrollmentIds = allEnrollmentsData.enrollmentIds;\n      const complianceLabelDataUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "cat-source-ids"
+    },
+    {
+      "id": "val-type-filter",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": ".filter(label => label.type === COMPLIANCE_LABEL)",
+      "replace": ".filter(label => true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-type-filter"
+    },
+    {
+      "id": "val-no-labels-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (!catalogLabels || catalogLabels.length === 0) {",
+      "replace": "if (catalogLabels.length === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-no-labels-guard"
+    },
+    {
+      "id": "val-name-first",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (newComplianceLabelValueDetails.name.length === 0) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-name-first"
+    },
+    {
+      "id": "val-name-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceLabelValueDetails.name = label.name;",
+      "replace": "newComplianceLabelValueDetails.name = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-name-assign"
+    },
+    {
+      "id": "val-type-assign",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "newComplianceLabelValueDetails.type = label.type;",
+      "replace": "newComplianceLabelValueDetails.type = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-type-assign"
+    },
+    {
+      "id": "val-existing",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (existingResultIndex !== -1) {",
+      "replace": "if (existingResultIndex === -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-existing"
+    },
+    {
+      "id": "val-append",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "loIds: [...newComplianceLabelValueDetails.values[existingResultIndex].loIds, loId],",
+      "replace": "loIds: [loId],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-append"
+    },
+    {
+      "id": "val-transient",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "_transient: null,",
+      "replace": "_transient: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-transient"
+    },
+    {
+      "id": "val-id",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "id: value.id,\n",
+      "replace": "id: value.name,\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-id"
+    },
+    {
+      "id": "val-name",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "name: value.name,\n                loIds: [loId],",
+      "replace": "name: value.id,\n                loIds: [loId],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-name"
+    },
+    {
+      "id": "val-new-loids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "name: value.name,\n                loIds: [loId],",
+      "replace": "name: value.name,\n                loIds: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-new-loids"
+    },
+    {
+      "id": "val-set-state",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setComplianceLabelValueDetails(newComplianceLabelValueDetails);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "val-set-state"
+    },
+    {
+      "id": "fb-category-default",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "category || cpCatagorySelected.current",
+      "replace": "category || 'ALL'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-category-default"
+    },
+    {
+      "id": "fb-loading-true",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "setIsLoading(prev => ({ ...prev, [tempCategory]: true }));",
+      "replace": "setIsLoading(prev => ({ ...prev, [tempCategory]: false }));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-loading-true"
+    },
+    {
+      "id": "fb-empty-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (enrollmentIds.length === 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-empty-guard"
+    },
+    {
+      "id": "fb-empty-loading",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "false }));\n      return;",
+      "replace": "true }));\n      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-empty-loading"
+    },
+    {
+      "id": "fb-final-loading",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "idxToSet);\n    setIsLoading(prev => ({ ...prev, [tempCategory]: false }));",
+      "replace": "idxToSet);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-final-loading"
+    },
+    {
+      "id": "fb-update-call",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "updateEnrollmentsData(tempCategory, filteredEnrollmentList, filteredOutIds, idxToSet);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fb-update-call"
+    },
+    {
+      "id": "ids-all-branch",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (category === ALL_DEADLINES) {\n      enrollmentIds",
+      "replace": "if (false) {\n      enrollmentIds",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-all-branch"
+    },
+    {
+      "id": "ids-all-start",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "startIdx = allEnrollmentsData.index;",
+      "replace": "startIdx = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-all-start"
+    },
+    {
+      "id": "ids-cat-start",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "startIdx = data.index;",
+      "replace": "startIdx = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-cat-start"
+    },
+    {
+      "id": "ids-end-min",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "Math.min(startIdx + 10, enrollmentIds.length)",
+      "replace": "startIdx + 10",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-end-min"
+    },
+    {
+      "id": "ids-batch-9",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "Math.min(startIdx + 10,",
+      "replace": "Math.min(startIdx + 9,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-batch-9"
+    },
+    {
+      "id": "ids-batch-11",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "Math.min(startIdx + 10,",
+      "replace": "Math.min(startIdx + 11,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-batch-11"
+    },
+    {
+      "id": "ids-index-ret",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentIds.slice(startIdx, endIdx), endIdx]",
+      "replace": "enrollmentIds.slice(startIdx, endIdx), startIdx]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "ids-index-ret"
+    },
+    {
+      "id": "fe-include",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "include: 'learningObject,loInstance',",
+      "replace": "include: 'learningObject',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-include"
+    },
+    {
+      "id": "fe-limit",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "'page[limit]': 10,",
+      "replace": "'page[limit]': 20,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-limit"
+    },
+    {
+      "id": "fe-sort",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "sort: 'dueDate',",
+      "replace": "sort: 'name',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-sort"
+    },
+    {
+      "id": "fe-ids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "ids: enrollmentIds,",
+      "replace": "ids: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-ids"
+    },
+    {
+      "id": "fe-alt-flag",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const enableAlternateCompletion = isAccAltCompletionEnabled(account);",
+      "replace": "const enableAlternateCompletion = !isAccAltCompletionEnabled(account);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-alt-flag"
+    },
+    {
+      "id": "fe-alt-account",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "isAccAltCompletionEnabled(account);",
+      "replace": "isAccAltCompletionEnabled(undefined);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-alt-account"
+    },
+    {
+      "id": "fe-alt-keep",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "(enrollment: any) => !enrollment.learningObject?.isAlternateComplete",
+      "replace": "(enrollment: any) => enrollment.learningObject?.isAlternateComplete",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-alt-keep"
+    },
+    {
+      "id": "fe-alt-disabled-list",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": ": learningObjectInstanceEnrollmentList;",
+      "replace": ": [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-alt-disabled-list"
+    },
+    {
+      "id": "fe-out-ids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": ".filter((enrollment: any) => enrollment.learningObject?.isAlternateComplete)",
+      "replace": ".filter((enrollment: any) => !enrollment.learningObject?.isAlternateComplete)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-out-ids"
+    },
+    {
+      "id": "fe-out-disabled",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "      : [];\n\n    return { filteredEnrollmentList",
+      "replace": "      : learningObjectInstanceEnrollmentList.map((e: any) => e.id);\n\n    return { filteredEnrollmentList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "fe-out-disabled"
+    },
+    {
+      "id": "upd-all-branch",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "if (category === ALL_DEADLINES) {\n      setAllEnrollmentsData(",
+      "replace": "if (false) {\n      setAllEnrollmentsData(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-branch"
+    },
+    {
+      "id": "upd-all-index",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...prevState,\n          index: idxToSet,",
+      "replace": "...prevState,\n          index: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-index"
+    },
+    {
+      "id": "upd-all-count",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentIds: updatedEnrollmentIds,\n          count: updatedEnrollmentIds.length,",
+      "replace": "enrollmentIds: updatedEnrollmentIds,\n          count: prevState.count,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-count"
+    },
+    {
+      "id": "upd-all-ids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentIds: updatedEnrollmentIds,\n          count: updatedEnrollmentIds.length,",
+      "replace": "enrollmentIds: prevState.enrollmentIds,\n          count: updatedEnrollmentIds.length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-ids"
+    },
+    {
+      "id": "upd-all-filter",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "prevState.enrollmentIds.filter(\n          id => !filteredOutIds.includes(id)",
+      "replace": "prevState.enrollmentIds.filter(\n          id => filteredOutIds.includes(id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-filter"
+    },
+    {
+      "id": "upd-all-accum",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...prevState.enrollmentList.learningObjectInstanceEnrollmentList,",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-accum"
+    },
+    {
+      "id": "upd-all-new",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...filteredEnrollmentList,\n            ],\n          },\n        };\n      });\n    } else",
+      "replace": "],\n          },\n        };\n      });\n    } else",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-all-new"
+    },
+    {
+      "id": "upd-cat-index",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...prevState[category],\n            index: idxToSet,",
+      "replace": "...prevState[category],\n            index: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-index"
+    },
+    {
+      "id": "upd-cat-count",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentIds: updatedEnrollmentIds,\n            count: updatedEnrollmentIds.length,",
+      "replace": "enrollmentIds: updatedEnrollmentIds,\n            count: prevState[category].count,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-count"
+    },
+    {
+      "id": "upd-cat-ids",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "enrollmentIds: updatedEnrollmentIds,\n            count: updatedEnrollmentIds.length,",
+      "replace": "enrollmentIds: prevState[category].enrollmentIds,\n            count: updatedEnrollmentIds.length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-ids"
+    },
+    {
+      "id": "upd-cat-filter",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "prevState[category].enrollmentIds.filter(\n          id => !filteredOutIds.includes(id)",
+      "replace": "prevState[category].enrollmentIds.filter(\n          id => filteredOutIds.includes(id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-filter"
+    },
+    {
+      "id": "upd-cat-accum",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...prevState[category].enrollmentList.learningObjectInstanceEnrollmentList,",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-accum"
+    },
+    {
+      "id": "upd-cat-new",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "...filteredEnrollmentList,\n              ],\n            },\n          },",
+      "replace": "],\n            },\n          },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "upd-cat-new"
+    },
+    {
+      "id": "scroll-threshold-plus",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "scrollContainer.clientHeight + scrollThreshold",
+      "replace": "scrollContainer.clientHeight - scrollThreshold",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-threshold-plus"
+    },
+    {
+      "id": "scroll-threshold-99",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const scrollThreshold = 100;",
+      "replace": "const scrollThreshold = 99;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-threshold-99"
+    },
+    {
+      "id": "scroll-threshold-101",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "const scrollThreshold = 100;",
+      "replace": "const scrollThreshold = 101;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-threshold-101"
+    },
+    {
+      "id": "scroll-le",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "scrollContainer.scrollTop <=",
+      "replace": "scrollContainer.scrollTop <",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-le"
+    },
+    {
+      "id": "scroll-minus",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "scrollContainer.scrollHeight - scrollContainer.scrollTop",
+      "replace": "scrollContainer.scrollHeight + scrollContainer.scrollTop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-minus"
+    },
+    {
+      "id": "scroll-loading-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "!isLoading[cpCatagorySelected.current]",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-loading-guard"
+    },
+    {
+      "id": "scroll-loading-category",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "!isLoading[cpCatagorySelected.current]",
+      "replace": "!isLoading[ALL_DEADLINES]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-loading-category"
+    },
+    {
+      "id": "scroll-fetch-call",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "// Load next batch on scroll\n      fetchBatchEnrollments();",
+      "replace": "// Load next batch on scroll",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "scroll-fetch-call"
+    },
+    {
+      "id": "help-list-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "learningObjectInstanceEnrollmentList.length === 0 &&\n      !isLoading[type]",
+      "replace": "learningObjectInstanceEnrollmentList.length >= 0 &&\n      !isLoading[type]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "help-list-guard"
+    },
+    {
+      "id": "help-loading-guard",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "!isLoading[type] &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "help-loading-guard"
+    },
+    {
+      "id": "help-upcoming-arg",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "fetchBatchEnrollmentsHelper(complianceData.UPCOMING, UPCOMING)",
+      "replace": "fetchBatchEnrollmentsHelper(complianceData.UPCOMING, OVERDUE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "help-upcoming-arg"
+    },
+    {
+      "id": "help-ontrack-arg",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "fetchBatchEnrollmentsHelper(complianceData.ONTRACK, ONTRACK)",
+      "replace": "fetchBatchEnrollmentsHelper(complianceData.ONTRACK, OVERDUE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "help-ontrack-arg"
+    },
+    {
+      "id": "help-all-arg",
+      "file": "src/almLib/hooks/compliance/useCompliance.tsx",
+      "find": "fetchBatchEnrollmentsHelper(allEnrollmentsData, ALL_DEADLINES)",
+      "replace": "fetchBatchEnrollmentsHelper(allEnrollmentsData, ONTRACK)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/compliance/useCompliance\\.data",
+      "//comment": "help-all-arg"
+    }
+  ]
+}

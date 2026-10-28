@@ -1,0 +1,168 @@
+{
+  "//": "PrimeTrainingOverviewHeader: outside-click, copied-url alert, external-cert expiry status, banner gradient. Closed via fixing-react-test-gaps. NOTE: isCertificationInNotificationPeriod builds its window start as now - gracePeriod, which is always in the past, so `currentDate > notificationPeriodStartDate` is always true and gracePeriod never limits when the 'expiring' message appears (an expiry 60 days out with gracePeriod 30 still shows it). Suspected production logic issue (intended semantics unclear, maybe expiry - gracePeriod); the start-bound mutation is therefore an equivalent mutant and is not claimed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "outside-click-contains-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "!menuRef.current.contains(e.target)",
+      "replace": "menuRef.current.contains(e.target)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "outside-click-closes",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "menuRef.current.contains(e.target)) {\n      setShowShareMenu(false);",
+      "replace": "menuRef.current.contains(e.target)) {\n      setShowShareMenu(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "copied-alert-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "if (showCopiedUrlMsg) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "copied-alert-type",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "AlertType.success",
+      "replace": "AlertType.error",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "copied-alert-message",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "defaultMessage: 'URL copied successfully',",
+      "replace": "defaultMessage: 'URL copied',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "copied-flag-reset",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "setTimeout(() => {\n      setShowCopiedUrlMsg(false);\n    }, 2000);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "expired-comparison",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "return new Date() > new Date(previousExpiryDate);",
+      "replace": "return new Date() < new Date(previousExpiryDate);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "ext-expired-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "if (shouldDisplayExpiredMessage) {\n        return certificationStatusForExternalCertIfExpired;",
+      "replace": "if (shouldDisplayExpiredMessage) {\n        return certificationStatusForExternalCertIfExpiring;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "ext-expiring-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "} else if (shouldDisplayExpiringMessage) {\n        return certificationStatusForExternalCertIfExpiring;",
+      "replace": "} else if (shouldDisplayExpiringMessage) {\n        return certificationStatusForExternalCertIfExpired;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "ext-expiring-flag",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "getCertificationStatusMessage(\n        true,",
+      "replace": "getCertificationStatusMessage(\n        false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "expired-completed-exclusion",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "const isCertificationCompleted = enrollment?.state === COMPLETED;",
+      "replace": "const isCertificationCompleted = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "expiring-progress100-exclusion",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "!(enrollment?.progressPercent === 100)",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "expiring-grace-direction",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "getDate() - gracePeriod",
+      "replace": "getDate() + gracePeriod",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "banner-mobile-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "if (isMobile) {",
+      "replace": "if (!isMobile) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "banner-mobile-overlay",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "rgba(0,0,0,0.85), rgba(0,0,0,0.85)",
+      "replace": "rgba(0,0,0,0.5), rgba(0,0,0,0.5)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "banner-desktop-gradient",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0))",
+      "replace": "linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,1))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "banner-url-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "bannerUrl\n            ? ({",
+      "replace": "!bannerUrl\n            ? ({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    },
+    {
+      "id": "banner-color-var",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverviewHeader/PrimeTrainingOverviewHeader.tsx",
+      "find": "'--header-background-color': color",
+      "replace": "'--header-background-color': '#000'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverviewHeader\\.spec"
+    }
+  ]
+}

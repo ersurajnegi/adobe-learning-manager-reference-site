@@ -1,0 +1,176 @@
+{
+  "//": "Batch B: TrainingOverview ledger rows (RelatedLoList, RelatedLO, Overview, LPItemContainer) closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "related-lo-list-loader-hidden",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingRelatedLoList/PrimeTrainingRelatedLoList.tsx",
+      "find": "{isLoading && (",
+      "replace": "{false && isLoading && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingRelatedLoList",
+      "//comment": "isLoading -> ALMLoader mid-load was UNCOVERED; pending-promise test asserts loader visible then gone."
+    },
+    {
+      "id": "related-lo-list-loading-never-cleared",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingRelatedLoList/PrimeTrainingRelatedLoList.tsx",
+      "find": "setIsLoading(false);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingRelatedLoList",
+      "//comment": "Loader must disappear after loadAllItems resolves."
+    },
+    {
+      "id": "related-lo-list-bookmark-not-passed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingRelatedLoList/PrimeTrainingRelatedLoList.tsx",
+      "find": "              updateBookMark={updateBookMark}\n            />",
+      "replace": "              updateBookMark={() => Promise.resolve()}\n            />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingRelatedLoList",
+      "//comment": "WEAK/REDUNDANT passthrough test rewritten: mocked child now invokes the prop."
+    },
+    {
+      "id": "related-lo-list-noscroll-unmount-cleanup",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingRelatedLoList/PrimeTrainingRelatedLoList.tsx",
+      "find": "    return () => document.body.classList.remove(styles.noScroll);",
+      "replace": "    return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingRelatedLoList",
+      "//comment": "WEAK-ASSERTION unmount cleanup rewritten (act-wrapped unmount, not.toContain)."
+    },
+    {
+      "id": "related-lo-navigate-catch-swallowed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingRelatedLO/PrimeTrainingRelatedLO.tsx",
+      "find": "      throw new Error();",
+      "replace": "      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingRelatedLO\\.spec",
+      "//comment": "getTraining rejection -> rethrow was UNCOVERED."
+    },
+    {
+      "id": "overview-external-link-href",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "href={contentUrl}",
+      "replace": "href={imageUrl}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "External LO link target."
+    },
+    {
+      "id": "overview-external-no-content-url-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "if (!contentUrl) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "External LO without contentUrl renders nothing."
+    },
+    {
+      "id": "overview-external-image-conditional",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "{imageUrl && <img",
+      "replace": "{true && <img",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "Thumbnail only when imageUrl present."
+    },
+    {
+      "id": "overview-external-image-alt",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "alt={name}",
+      "replace": "alt=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "Thumbnail alt text is the LO name."
+    },
+    {
+      "id": "overview-external-name-fallback",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "training.localizedMetadata?.[0]?.name || ''",
+      "replace": "training.localizedMetadata[0].name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "Missing metadata must not crash (optional chaining)."
+    },
+    {
+      "id": "overview-course-first-child-passthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "const isPartOfFirstChildTraining = firstChildId === training.id;",
+      "replace": "const isPartOfFirstChildTraining = firstChildId !== training.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "isPartOfFirstChildTraining value now asserted on children."
+    },
+    {
+      "id": "overview-course-locked-passthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "                isTrainingLocked={isTrainingLocked}\n                updatePlayerLoState",
+      "replace": "                isTrainingLocked={false}\n                updatePlayerLoState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "isTrainingLocked passthrough to course container."
+    },
+    {
+      "id": "overview-lp-locked-passthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "              isTrainingLocked={isTrainingLocked}\n              updatePlayerLoState",
+      "replace": "              isTrainingLocked={false}\n              updatePlayerLoState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "isTrainingLocked passthrough to LP container."
+    },
+    {
+      "id": "overview-lp-first-child-passthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview.tsx",
+      "find": "              isPartOfFirstChildTraining={isPartOfFirstChildTraining}\n              discussionUtils",
+      "replace": "              isPartOfFirstChildTraining={false}\n              discussionUtils",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingOverview\\.spec",
+      "//comment": "isPartOfFirstChildTraining passthrough to LP container."
+    },
+    {
+      "id": "lp-nested-flex-every-to-some",
+      "file": "src/almLib/components/TrainingOverview/PrimeLPItemContainer/PrimeLPItemContainer.tsx",
+      "find": "lo?.subLOs.every(subLO => selectedLoObj.includes(subLO.id))",
+      "replace": "lo?.subLOs.some(subLO => selectedLoObj.includes(subLO.id))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeLPItemContainer",
+      "//comment": "Nested-LP else branch of areAllInstancesOfSectionSelected was UNCOVERED."
+    },
+    {
+      "id": "lp-nested-flex-negation-dropped",
+      "file": "src/almLib/components/TrainingOverview/PrimeLPItemContainer/PrimeLPItemContainer.tsx",
+      "find": "!lo?.instances[0].isFlexible ||",
+      "replace": "lo?.instances[0].isFlexible ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeLPItemContainer",
+      "//comment": "Non-flex nested LP counts as selected."
+    },
+    {
+      "id": "lp-islocked-or-dropped-util",
+      "file": "src/almLib/components/TrainingOverview/PrimeLPItemContainer/PrimeLPItemContainer.tsx",
+      "find": "isTrainingLocked ||\n              checkIsTrainingLocked(training, subLo, shouldConsiderPassStatus, user?.account)",
+      "replace": "isTrainingLocked",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeLPItemContainer",
+      "//comment": "OR true-path from checkIsTrainingLocked was UNCOVERED."
+    }
+  ]
+}

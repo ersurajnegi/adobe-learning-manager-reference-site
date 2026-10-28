@@ -1,0 +1,218 @@
+{
+  "//": "Social/LeftSideBar + RightSideBar (dead code area). Known survivors documented via predictSurvives:true.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "hover-add-ele1-dropped",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele1.classList.add(styles.hovered);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-remove-ele2-dropped",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele2.classList.remove(styles.hovered);\n    } else",
+      "replace": "    } else",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-add-ele2-dropped",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele2.classList.add(styles.hovered);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-remove-ele1-dropped",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele1.classList.remove(styles.hovered);\n    }\n\n    props",
+      "replace": "    }\n\n    props",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-status-inverted",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "if (status) {\n      ele1",
+      "replace": "if (!status) {\n      ele1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-ele1-adds-wrong-class",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele1.classList.add(styles.hovered)",
+      "replace": "ele1.classList.add(styles.pointer)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-ele2-adds-wrong-class",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "ele2.classList.add(styles.hovered)",
+      "replace": "ele2.classList.add(styles.pointer)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-ele-ids-swapped",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "getElementById('gridElement1')",
+      "replace": "getElementById('gridElement2')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "globe-icon-loads-my-boards",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "onClick={() => loadMyBoardsPage(false)}>\n              {' '}\n              <Globe />",
+      "replace": "onClick={() => loadMyBoardsPage(true)}>\n              {' '}\n              <Globe />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "article-icon-loads-all-boards",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "onClick={() => loadMyBoardsPage(true)}>\n              {' '}\n              <Article />",
+      "replace": "onClick={() => loadMyBoardsPage(false)}>\n              {' '}\n              <Article />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "callback-arg-inverted",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "props.loadMyBoards(status);",
+      "replace": "props.loadMyBoards(!status);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "mount-effect-initial-false",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "loadMyBoardsPage(true);\n    // eslint",
+      "replace": "loadMyBoardsPage(false);\n    // eslint",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "keypress-enter-check-inverted",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "e.code === 'Enter'",
+      "replace": "e.code !== 'Enter'",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "KNOWN SURVIVOR: keyPressHandle is dead code (never wired to onKeyDown) so no test can observe it; delete or wire it up.",
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "keypress-handler-status-inverted",
+      "file": "src/almLib/components/Social/LeftSideBar.tsx",
+      "find": "loadMyBoardsPage(status);\n    }\n  };",
+      "replace": "loadMyBoardsPage(!status);\n    }\n  };",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "KNOWN SURVIVOR: same dead keyPressHandle.",
+      "testPathPattern": "tests/components/Social/LeftSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-section-type-wrong",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "type={SKILLS}",
+      "replace": "type={FOLLOW}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-data-not-passed",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "data={props.skillsData}",
+      "replace": "data={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-src-not-passed",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "<SectionLine title={entry.name} type={props.type} src={props.src} />",
+      "replace": "<SectionLine title={entry.name} type={props.type} />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-entry-title-wrong",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "title={entry.name}",
+      "replace": "title={props.title}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-h1-dropped",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "<h1>{props.skills}</h1>",
+      "replace": "<h1></h1>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "default-src-changed",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "'https://wallpapers.com/images/hd/tiger-predator-eyes-portrait-29kla8c3maawuxb8.webp'",
+      "replace": "'https://example.com/x.webp'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "follow-type-mislabeled",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "type={FOLLOW}",
+      "replace": "type={LEADERBOARD}",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "KNOWN SURVIVOR: follow Section never receives data (real bug), so the intended item test is it.skip and the follow SectionLine type is unobservable.",
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "leaderboard-type-mislabeled",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "type={LEADERBOARD}",
+      "replace": "type={FOLLOW}",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "KNOWN SURVIVOR: leaderboard Section never receives data (real bug); intended item test is it.skip.",
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    },
+    {
+      "id": "follow-src-dropped",
+      "file": "src/almLib/components/Social/RightSideBar.tsx",
+      "find": "type={FOLLOW}\n              title={formatMessage({\n                id: 'alm.text.peopleIfollow',\n                defaultMessage: 'People I follow',\n              })}\n              src={src}",
+      "replace": "type={FOLLOW}\n              title={formatMessage({\n                id: 'alm.text.peopleIfollow',\n                defaultMessage: 'People I follow',\n              })}",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "KNOWN SURVIVOR: follow items never render.",
+      "testPathPattern": "tests/components/Social/RightSideBar\\.behavior\\.spec"
+    }
+  ]
+}

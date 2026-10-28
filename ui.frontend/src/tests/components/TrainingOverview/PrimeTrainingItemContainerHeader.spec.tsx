@@ -72,8 +72,17 @@ jest.mock('../../../almLib/utils/dateTime', () => ({
   calculateSecondsToTime: (seconds: number) => `${Math.floor(seconds / 60)} min`,
 }));
 
+let mockUseRealDebounce = false;
+// Same coalescing contract as utils/catalog.debounce (requiring the real module drags in the whole store/API graph)
+const mockRealDebounce = (fn: Function, time = 250) => {
+  let timeoutId: ReturnType<typeof setTimeout>;
+  return (...args: any[]) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn(...args), time);
+  };
+};
 jest.mock('../../../almLib/utils/catalog', () => ({
-  debounce: (fn: Function) => fn,
+  debounce: (fn: Function, time?: number) => (mockUseRealDebounce ? mockRealDebounce(fn, time) : fn),
   splitStringIntoArray: (str: string, separator: string) => str.split(separator),
 }));
 
@@ -184,6 +193,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
       navigateToTrainingOverviewPage: jest.fn(),
     });
     mockUser.account.shouldPreReqConsiderPassStatus = false;
+    mockUseRealDebounce = false;
   });
 
   describe('Duration Display', () => {
@@ -442,6 +452,77 @@ describe('PrimeTrainingItemContainerHeader', () => {
       fireEvent.click(screen.getByLabelText('Test Course'));
 
       expect(mockNavigateToInstance).toHaveBeenCalledWith('course123');
+    });
+  });
+
+  describe('Navigation — parentLoId parsed from URL', () => {
+    const originalLocation = window.location;
+    afterEach(() => {
+      (global as any).window.location = originalLocation;
+    });
+
+    it.each([
+      ['trainingId/ segment', 'http://localhost/page/trainingId/abc123/extra', 'abc123::Parent'],
+      ['certification/ segment', 'http://localhost/certification/cert9/more', 'certification:cert9::Parent'],
+      ['course/ segment', 'http://localhost/course/crs7/more', 'course:crs7::Parent'],
+      ['no known segment', 'http://localhost/somewhere/else', '::Parent'],
+    ])('titleClick_url%s_pushesParsedParentLoIdToBreadcrumb', (_label, href, expectedDetails) => {
+      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
+      delete (global as any).window.location;
+      (global as any).window.location = new URL(href);
+
+      renderComponent({ parentLoName: 'Parent' });
+      fireEvent.click(screen.getByLabelText('Test Course'));
+
+      expect(pushToBreadcrumbPath).toHaveBeenCalledWith(expectedDetails, 'course123');
+    });
+  });
+
+  describe('Click debouncing (real debounce)', () => {
+    beforeEach(() => {
+      mockUseRealDebounce = true;
+      jest.useFakeTimers();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('headerClick_rapidClicks_launchesPlayerOnceAfterDelay', () => {
+      const launchPlayerHandler = jest.fn();
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      const { container } = renderComponent({ training, isRootLOEnrolled: true, launchPlayerHandler });
+      const header = container.querySelector('[data-automationid="Test Course-header"]')!;
+
+      fireEvent.click(header);
+      fireEvent.click(header);
+      fireEvent.click(header);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(300);
+      expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+      expect(launchPlayerHandler).toHaveBeenCalledWith({ id: 'course123', trainingInstanceId: 'instance123' });
+    });
+  });
+
+  describe('Author Names — external author', () => {
+    it('shouldShowOnlyExternalAuthor_true_showsExternalAuthorLabelInsteadOfNames', () => {
+      const { shouldShowOnlyExternalAuthor } = require('../../../almLib/utils/lo-utils');
+      shouldShowOnlyExternalAuthor.mockReturnValue(true);
+
+      const { container } = renderComponent();
+      const author = container.querySelector('[data-automationid="Test Course-author-names"]')!;
+
+      expect(author.textContent).toBe('alm.text.externalAuthor');
+      expect(author.getAttribute('title')).toBe('alm.text.externalAuthor');
+    });
+
+    it('shouldShowOnlyExternalAuthor_false_showsJoinedAuthorNames', () => {
+      const { container } = renderComponent({
+        training: makeTraining({ authorNames: ['John Doe', 'Jane Roe'] }),
+      });
+      const author = container.querySelector('[data-automationid="Test Course-author-names"]')!;
+
+      expect(author.textContent).toBe('John Doe, Jane Roe');
     });
   });
 

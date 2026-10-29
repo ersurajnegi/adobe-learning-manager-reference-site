@@ -1,0 +1,42 @@
+{
+  "//": "PrimeCommunityComments delete wrapper.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "delete-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityComments/PrimeCommunityComments.tsx",
+      "find": "if (typeof props.deleteCommentHandler === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComments\\.gaps"
+    },
+    {
+      "id": "delete-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityComments/PrimeCommunityComments.tsx",
+      "find": "if (typeof props.deleteCommentHandler === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComments\\.gaps"
+    },
+    {
+      "id": "delete-wrapper-not-wired",
+      "file": "src/almLib/components/Community/PrimeCommunityComments/PrimeCommunityComments.tsx",
+      "find": "deleteCommentHandler={deleteCommentHandler}",
+      "replace": "deleteCommentHandler={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComments\\.gaps"
+    },
+    {
+      "id": "delete-forwards-comment-id",
+      "file": "src/almLib/components/Community/PrimeCommunityComments/PrimeCommunityComments.tsx",
+      "find": "      props.deleteCommentHandler();",
+      "replace": "      props.deleteCommentHandler('x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComments\\.gaps"
+    }
+  ]
+}

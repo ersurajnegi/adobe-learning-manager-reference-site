@@ -1,0 +1,213 @@
+{
+  "//": "PrimeTrainingList ctrl-click, closeModal, download, device due date. Spec: PrimeTrainingList.gaps.spec.tsx Dropped equivalent mutant download-url-guard-dropped: the download button only renders when downloadUrl is truthy and jobAidDownloadUrl is set to that same url.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "ctrl-gate-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "getALMObject().getTrainingUrl && (event.ctrlKey || event.metaKey)",
+      "replace": "(event.ctrlKey || event.metaKey)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "ctrl-only-meta-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "(event.ctrlKey || event.metaKey)",
+      "replace": "(event.ctrlKey)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "ctrl-only-ctrl-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "(event.ctrlKey || event.metaKey)",
+      "replace": "(event.metaKey)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "ctrl-requires-both",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "(event.ctrlKey || event.metaKey)",
+      "replace": "(event.ctrlKey && event.metaKey)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "ctrl-gate-getTrainingUrl-inverted",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "getALMObject().getTrainingUrl && (event.ctrlKey",
+      "replace": "!getALMObject().getTrainingUrl && (event.ctrlKey",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "ctrl-no-early-return",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      // Let the default behavior happen (open in new tab)\n      return;",
+      "replace": "      // Let the default behavior happen (open in new tab)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "prevent-default-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "    event.preventDefault();\n\n    if (closeModal) {",
+      "replace": "    if (closeModal) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "closemodal-gate-inverted",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "    if (closeModal) {\n      closeModal();",
+      "replace": "    if (!closeModal) {\n      closeModal();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "closemodal-not-called",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      closeModal();\n      requestAnimationFrame",
+      "replace": "      requestAnimationFrame",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "closemodal-raf-immediate",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      requestAnimationFrame(() => {\n        type === JOBAID ? exploreClickHandler() : cardClickHandler();\n      });",
+      "replace": "      type === JOBAID ? exploreClickHandler() : cardClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "closemodal-jobaid-swapped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      requestAnimationFrame(() => {\n        type === JOBAID ? exploreClickHandler() : cardClickHandler();",
+      "replace": "      requestAnimationFrame(() => {\n        type === JOBAID ? cardClickHandler() : exploreClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "closemodal-else-branch-swapped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "    } else {\n      type === JOBAID ? exploreClickHandler() : cardClickHandler();",
+      "replace": "    } else {\n      type === JOBAID ? cardClickHandler() : exploreClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "download-enroll-guard-inverted",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      if (!enrollment) {\n        await enroll();\n        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);\n      }\n\n      if (jobAidDownloadUrl)",
+      "replace": "      if (enrollment) {\n        await enroll();\n        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);\n      }\n\n      if (jobAidDownloadUrl)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "download-no-alert",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "        await enroll();\n        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);\n      }\n\n      if (jobAidDownloadUrl)",
+      "replace": "        await enroll();\n      }\n\n      if (jobAidDownloadUrl)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "download-file-skipped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "        downloadFile(jobAidDownloadUrl);",
+      "replace": "        void jobAidDownloadUrl;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "download-error-alert",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);\n    }\n  }, [enrollment, jobAidDownloadUrl",
+      "replace": "    }\n  }, [enrollment, jobAidDownloadUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-mobile-needs-value",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "((isMobile && dueDate.value) || isTablet || isDesktop)",
+      "replace": "(isMobile || isTablet || isDesktop)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-tablet-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "((isMobile && dueDate.value) || isTablet || isDesktop)",
+      "replace": "((isMobile && dueDate.value) || isDesktop)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-desktop-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "((isMobile && dueDate.value) || isTablet || isDesktop)",
+      "replace": "((isMobile && dueDate.value) || isTablet)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-mobile-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "((isMobile && dueDate.value) || isTablet || isDesktop)",
+      "replace": "(isTablet || isDesktop)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-loinstance-fallback-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "completionDeadline || primeLoInstance?.completionDeadline",
+      "replace": "completionDeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-loinstance-preferred",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "completionDeadline || primeLoInstance?.completionDeadline",
+      "replace": "primeLoInstance?.completionDeadline || completionDeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    },
+    {
+      "id": "due-label-gate",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "{dueDate.translationKey && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingList\\.gaps\\.spec"
+    }
+  ]
+}

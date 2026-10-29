@@ -1,0 +1,186 @@
+{
+  "//": "widgets/dates.ts via widgets/datesValues.spec.ts (constants pinned through derived values)",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "one-day",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "export const ONE_DAY = 24 * ONE_HOUR;",
+      "replace": "export const ONE_DAY = 12 * ONE_HOUR;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "one-hour",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "export const ONE_HOUR = 60 * ONE_MIN;",
+      "replace": "export const ONE_HOUR = 30 * ONE_MIN;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "one-min",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "export const ONE_MIN = 60 * ONE_SEC;",
+      "replace": "export const ONE_MIN = 6 * ONE_SEC;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "one-sec",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "export const ONE_SEC = 1000;",
+      "replace": "export const ONE_SEC = 100;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "msToDays-round",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return Math.floor(ms / ONE_DAY);",
+      "replace": "return Math.round(ms / ONE_DAY);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "msToDays-unit",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return Math.floor(ms / ONE_DAY);",
+      "replace": "return Math.floor(ms / ONE_HOUR);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "msToHours-round",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return Math.floor(ms / ONE_HOUR);",
+      "replace": "return Math.round(ms / ONE_HOUR);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "msToHours-unit",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return Math.floor(ms / ONE_HOUR);",
+      "replace": "return Math.floor(ms / ONE_MIN);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "isAfter-gte",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return date1 > date2;",
+      "replace": "return date1 >= date2;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "isAfter-lt",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return date1 > date2;",
+      "replace": "return date1 < date2;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "add-day-multiplier",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "timeToAdd = timeToAdd * ONE_DAY;",
+      "replace": "timeToAdd = timeToAdd * ONE_HOUR;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "add-day-case",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "    case 'd':\n      timeToAdd",
+      "replace": "    case 'x':\n      timeToAdd",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "add-subtract",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "const updatedDate = dateInMs + timeToAdd;",
+      "replace": "const updatedDate = dateInMs - timeToAdd;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "add-ignores-input",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "const dateInMs = new Date(date).getTime();",
+      "replace": "const dateInMs = Date.now();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-order",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "const diffInMs = date2.getTime() - date1.getTime();",
+      "replace": "const diffInMs = date1.getTime() - date2.getTime();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-hours-case",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "    case 'h':\n      return msToHours(diffInMs);",
+      "replace": "    case 'x':\n      return msToHours(diffInMs);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-hours-fn",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return msToHours(diffInMs);",
+      "replace": "return msToDays(diffInMs);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-days-case",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "    case 'd':\n      return msToDays(diffInMs);",
+      "replace": "    case 'x':\n      return msToDays(diffInMs);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-days-fn",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "return msToDays(diffInMs);",
+      "replace": "return msToHours(diffInMs);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    },
+    {
+      "id": "diff-default",
+      "file": "src/almLib/utils/widgets/dates.ts",
+      "find": "    default:\n      return diffInMs;",
+      "replace": "    default:\n      return 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/datesValues\\.spec"
+    }
+  ]
+}

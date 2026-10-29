@@ -1,0 +1,59 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "ondismiss-removed",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "<DialogContainer onDismiss={closeGamificationModal} isDismissable={true}>",
+      "replace": "<DialogContainer onDismiss={() => {}} isDismissable={true}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    },
+    {
+      "id": "ondismiss-not-dismissable",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "onDismiss={closeGamificationModal} isDismissable={true}",
+      "replace": "onDismiss={closeGamificationModal} isDismissable={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    },
+    {
+      "id": "theme-name-unguarded",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getModalTheme(themeData?.name)",
+      "replace": "getModalTheme(themeData.name)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    },
+    {
+      "id": "theme-name-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getModalTheme(themeData?.name)",
+      "replace": "getModalTheme(undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    },
+    {
+      "id": "widgetconfig-unguarded",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink",
+      "replace": "getALMConfig().widgetConfig.disableLeaderBoardWidgetLink",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    },
+    {
+      "id": "widgetconfig-undefined-hides-link",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "!getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink",
+      "replace": "getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink !== false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal/"
+    }
+  ]
+}

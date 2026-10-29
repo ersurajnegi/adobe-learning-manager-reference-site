@@ -1,0 +1,16 @@
+{
+  "//": "ALMCustomHooks.spec.tsx: vacuous dotted-path negative assertions rewritten to Object.keys().not.toContain().",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "skill-name-empty-guard-removed",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const skillNames = sourceDetailItems.map(item => item?.name || item).filter(Boolean);\n        if (skillNames.length > 0) {",
+      "replace": "const skillNames = sourceDetailItems.map(item => item?.name || item).filter(Boolean);\n        if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/ALMCustomHooks\\.spec",
+      "//comment": "Proof that the 12 rewritten `expect(Object.keys(body)).not.toContain('filter.x')` assertions in ALMCustomHooks.spec.tsx can fail. The original `.not.toHaveProperty('filter.x')` read the dotted string as the nested path filter -> x, but production uses LITERAL dotted keys (body['filter.skillName']), so it could never fail. With the empty-list guard removed, `filter.skillName` appears as `[]` and the 'sourceDetails: empty string' test at ~645 must now fail."
+    }
+  ]
+}

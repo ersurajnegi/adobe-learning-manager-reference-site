@@ -1,0 +1,1464 @@
+{
+  "//": "ALMCompliance.tsx: donut geometry, renderComplianceDonut, keyboard nav. Closed via fixing-react-test-gaps. Equivalent/unreachable mutants intentionally NOT claimed: Escape `noOfCards === 2` forced true in single view (React 17 sync setState has already removed the detail links, so setDetailViewTabIndex is a no-op); drop `getActiveElement() &&` in the shift-tab guard (null===undefined is false anyway); the `!donutClicked` expandedSlice block (expandedSlice is never set -> unreachable); showDetailView(e, name, true) donutClicked arg.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "kb-listener-not-added",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    document.addEventListener('keydown', keydown);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-listener-not-removed",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    document.removeEventListener('keydown', keydown);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "mount-heading-override",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "widget.attributes!.heading = GetTranslation('text.skipToCompliance');",
+      "replace": "widget.attributes!.heading = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-enter-any-element",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "event.key === 'Enter' && getActiveElement()?.classList[0] === 'loLink'",
+      "replace": "event.key === 'Enter'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-enter-class-name",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "getActiveElement()?.classList[0] === 'loLink'",
+      "replace": "getActiveElement()?.classList[0] === 'xLink'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-escape-branch-off",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "} else if (event.key === 'Escape') {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-escape-no-refocus",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "} else if (event.key === 'Escape') {\n      focusOnLastElement();",
+      "replace": "} else if (event.key === 'Escape') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-escape-single-no-back",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (noOfCards === 1) {\n        handleSessionsListBack();",
+      "replace": "if (false) {\n        handleSessionsListBack();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-escape-double-no-untab",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (noOfCards === 2) {\n        setDetailViewTabIndex('-1');",
+      "replace": "if (false) {\n        setDetailViewTabIndex('-1');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-escape-double-tabindex-value",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "setDetailViewTabIndex('-1');",
+      "replace": "setDetailViewTabIndex('0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-shift-dropped",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "event.shiftKey &&\n      event.key === 'Tab'",
+      "replace": "event.key === 'Tab'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-tab-key-dropped",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "event.shiftKey &&\n      event.key === 'Tab' &&",
+      "replace": "event.shiftKey &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-first-link-index",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "getActiveElement() === allCourseLinks?.[0]",
+      "replace": "getActiveElement() === allCourseLinks?.[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-first-link-ignored",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      getActiveElement() &&\n      getActiveElement() === allCourseLinks?.[0]",
+      "replace": "      getActiveElement()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-no-preventDefault",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      event.preventDefault();\n      event.stopPropagation();",
+      "replace": "      event.stopPropagation();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-no-stopPropagation",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      event.preventDefault();\n      event.stopPropagation();",
+      "replace": "      event.preventDefault();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-no-wrap-focus",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      event.stopPropagation();\n      moveFocusToDetailViewLastItem();",
+      "replace": "      event.stopPropagation();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-last-item-index",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "allLinks?.[allLinks?.length - 1]",
+      "replace": "allLinks?.[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-first-item-index",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "getAllNavigationLinksElement()?.[0];\n    if (firstElementOfEnrollmentList)",
+      "replace": "getAllNavigationLinksElement()?.[1];\n    if (firstElementOfEnrollmentList)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-lastFocused-guard",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (lastFocusedElement.current) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-lastFocusedDiv-guard",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (lastFocusedDiv) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-lastFocused-class-index",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "lastFocusedElement.current.classList[0]",
+      "replace": "lastFocusedElement.current.classList[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-lastFocused-no-focus",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          lastFocusedDiv.focus();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "kb-lastFocused-aria-pressed",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "lastFocusedDiv.setAttribute('aria-pressed', 'false');",
+      "replace": "lastFocusedDiv.setAttribute('aria-pressed', 'true');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-lastFocused-assign",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    lastFocusedElement.current = currentTarget;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-tabindex",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    currentTarget.setAttribute('tabIndex', '0');\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-aria-pressed",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    currentTarget.setAttribute('aria-pressed', 'true');\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-category-not-stored",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    cpCatagorySelected.current = filter;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-view-swap",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS",
+      "replace": "noOfCards === 2 ? COMPLIANCE_VIEWS.SESSIONS : COMPLIANCE_VIEWS.COMPLIANCE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-focus-first",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      moveFocusToDetailViewFirstItem();\n      setDetailViewTabIndex('0');",
+      "replace": "      setDetailViewTabIndex('0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-tabindex-zero",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      setDetailViewTabIndex('0');\n    }, 0);",
+      "replace": "      setDetailViewTabIndex('1');\n    }, 0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-interval-clear",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      clearInterval(intervalId);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sdv-no-generate",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    generateDetailView();\n\n    const intervalId",
+      "replace": "    const intervalId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "back-no-refocus",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "  function handleSessionsListBack() {\n    focusOnLastElement();\n",
+      "replace": "  function handleSessionsListBack() {\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "back-no-view-reset",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "    setSingleComplianceView(COMPLIANCE_VIEWS.COMPLIANCE);\n  }\n\n  function renderMoreEnrollmentsState",
+      "replace": "  }\n\n  function renderMoreEnrollmentsState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "polar-no-offset",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "(angle - 90) * (Math.PI / 180)",
+      "replace": "(angle) * (Math.PI / 180)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "polar-swap-trig",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const x = Math.cos(radians) * radius;\n    const y = Math.sin(radians) * radius;",
+      "replace": "const x = Math.sin(radians) * radius;\n    const y = Math.cos(radians) * radius;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "polar-radius",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const x = Math.cos(radians) * radius;",
+      "replace": "const x = Math.cos(radians);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "polar-y-radius",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const y = Math.sin(radians) * radius;",
+      "replace": "const y = Math.sin(radians);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-zero-guard",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      if (slice.count === 0) {\n        slice.donutStyles.pathData = '';",
+      "replace": "      if (false) {\n        slice.donutStyles.pathData = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-zero-path-not-cleared",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "        slice.donutStyles.pathData = '';\n        return;",
+      "replace": "        return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-zero-no-return",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "        slice.donutStyles.pathData = '';\n        return;",
+      "replace": "        slice.donutStyles.pathData = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-angle-factor",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "(slice.count / total) * 360",
+      "replace": "(slice.count / total) * 180",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-total-sum",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "data.reduce((sum, slice) => sum + slice.count, 0)",
+      "replace": "data.reduce((sum, slice) => sum + 1, 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-large-arc-boundary",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "endAngle - startAngle <= 180 ? '0' : '1'",
+      "replace": "endAngle - startAngle < 180 ? '0' : '1'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-large-arc-swapped",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "endAngle - startAngle <= 180 ? '0' : '1'",
+      "replace": "endAngle - startAngle <= 180 ? '1' : '0'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-full-donut-off",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (slice.count === total) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-full-donut-mid",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "        midAngle = 90;",
+      "replace": "        midAngle = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-mid-formula",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "midAngle = (startAngle + endAngle) / 2;",
+      "replace": "midAngle = startAngle;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-path-close",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "pathData += 'Z';",
+      "replace": "pathData += '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-path-outer-sweep",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "0 ${largeArcFlag} 1 ${endOuter.x}",
+      "replace": "0 ${largeArcFlag} 0 ${endOuter.x}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-path-inner-sweep",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "0 ${largeArcFlag} 0 ${startInner.x}",
+      "replace": "0 ${largeArcFlag} 1 ${startInner.x}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-path-line-to",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "pathData += `L ${endInner.x} ${endInner.y}`;",
+      "replace": "pathData += `L ${endOuter.x} ${endOuter.y}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-path-move-to",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "pathData += `M ${startOuter.x} ${startOuter.y}`;",
+      "replace": "pathData += `M ${startInner.x} ${startInner.y}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-left-boundary",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "midAngle > 180 && midAngle <= 360",
+      "replace": "midAngle >= 180 && midAngle <= 360",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-left-and-or",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "midAngle > 180 && midAngle <= 360",
+      "replace": "midAngle > 180 || midAngle <= 360",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-lt30",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "midAngle < 30 ||",
+      "replace": "midAngle <= 30 ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-gt330",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "midAngle > 330 ||",
+      "replace": "midAngle >= 330 ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-lt210",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "(midAngle < 210 && midAngle > 150)",
+      "replace": "(midAngle <= 210 && midAngle > 150)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-gt150",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "(midAngle < 210 && midAngle > 150)",
+      "replace": "(midAngle < 210 && midAngle >= 150)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-and-or",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "(midAngle < 210 && midAngle > 150)",
+      "replace": "(midAngle < 210 || midAngle > 150)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-far",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          ? 40\n",
+      "replace": "          ? 41\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-long-label-boundary",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "annotationLength > 8",
+      "replace": "annotationLength >= 8",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-long-label-formula",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "? 18 - annotationLength",
+      "replace": "? 19 - annotationLength",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-len-default",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "            : 20;",
+      "replace": "            : 21;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-boundary",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "Math.abs(midAngle - previousTextY) <= MAX_TEXT_SPACING",
+      "replace": "Math.abs(midAngle - previousTextY) < MAX_TEXT_SPACING",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-inverted",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "Math.abs(midAngle - previousTextY) <= MAX_TEXT_SPACING",
+      "replace": "Math.abs(midAngle - previousTextY) > MAX_TEXT_SPACING",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-null-guard",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const isOverlapping = previousTextY && Math.abs",
+      "replace": "const isOverlapping = true && Math.abs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-spacing-29",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const MAX_TEXT_SPACING = 30;",
+      "replace": "const MAX_TEXT_SPACING = 29;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-spacing-31",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const MAX_TEXT_SPACING = 30;",
+      "replace": "const MAX_TEXT_SPACING = 31;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-slant-length",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const SLANTING_LINE_LENGTH = 8;",
+      "replace": "const SLANTING_LINE_LENGTH = 9;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-text-y-offset",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const TEXT_Y_OFFSET = 3.5;",
+      "replace": "const TEXT_Y_OFFSET = 4;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-text-x-offset",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const TEXT_X_OFFSET = 6;",
+      "replace": "const TEXT_X_OFFSET = 7;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-increased-length",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const increasedLength = 50;",
+      "replace": "const increasedLength = 51;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-branch",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (slice.name == ONTRACK) {",
+      "replace": "if (slice.name != ONTRACK) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-slant-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "slantingLineStart = polarToCartesian(OUTER_RADIUS, midAngle);",
+      "replace": "slantingLineStart = polarToCartesian(INNER_RADIUS, midAngle);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-slant-end",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          slantingLineEnd = {\n            x: slantingLineStart.x,\n            y: slantingLineStart.y - SLANTING_LINE_LENGTH,\n          };\n          lineStart = slantingLineEnd;",
+      "replace": "          slantingLineEnd = {\n            x: slantingLineStart.x,\n            y: slantingLineStart.y + SLANTING_LINE_LENGTH,\n          };\n          lineStart = slantingLineEnd;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-line-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          lineStart = slantingLineEnd;\n",
+      "replace": "          lineStart = slantingLineStart;\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-slice-slant-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          slice.donutStyles.slantingLineStart = slantingLineStart;\n          slice.donutStyles.slantingLineEnd = slantingLineEnd;\n          isLeftSlice = false;",
+      "replace": "          slice.donutStyles.slantingLineEnd = slantingLineEnd;\n          isLeftSlice = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-slice-slant-end",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          slice.donutStyles.slantingLineStart = slantingLineStart;\n          slice.donutStyles.slantingLineEnd = slantingLineEnd;\n          isLeftSlice = false;",
+      "replace": "          slice.donutStyles.slantingLineStart = slantingLineStart;\n          isLeftSlice = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-ontrack-left-reset",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          isLeftSlice = false;",
+      "replace": "          isLeftSlice = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-slant-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "slantingLineStart = overdueSlice.donutStyles.lineStart;",
+      "replace": "slantingLineStart = overdueSlice.donutStyles.lineEnd;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-slant-end-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          slantingLineEnd = {\n            x: slantingLineStart.x,\n            y: slantingLineStart.y - SLANTING_LINE_LENGTH,\n          };\n\n          overdueSlice.donutStyles.lineStart = slantingLineEnd;",
+      "replace": "          slantingLineEnd = {\n            x: slantingLineStart.x,\n            y: slantingLineStart.y + SLANTING_LINE_LENGTH,\n          };\n\n          overdueSlice.donutStyles.lineStart = slantingLineEnd;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-linestart",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "overdueSlice.donutStyles.lineStart = slantingLineEnd;",
+      "replace": "overdueSlice.donutStyles.lineStart = slantingLineStart;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-lineend-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x: overdueSlice.donutStyles.lineStart.x - increasedLength,",
+      "replace": "x: overdueSlice.donutStyles.lineStart.x + increasedLength,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-lineend-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y: overdueSlice.donutStyles.lineStart.y,\n          };",
+      "replace": "y: overdueSlice.donutStyles.lineStart.y + 1,\n          };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-slant-start-set",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "overdueSlice.donutStyles.slantingLineStart = slantingLineStart;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-slant-end-set",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "overdueSlice.donutStyles.slantingLineEnd = slantingLineEnd;\n          overdueSlice.donutStyles.annotationPosition",
+      "replace": "overdueSlice.donutStyles.annotationPosition",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-annot-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x: overdueSlice.donutStyles.slantingLineEnd.x - increasedLength - TEXT_X_OFFSET,",
+      "replace": "x: overdueSlice.donutStyles.slantingLineEnd.x - increasedLength + TEXT_X_OFFSET,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-annot-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y: overdueSlice.donutStyles.slantingLineEnd.y + TEXT_Y_OFFSET,",
+      "replace": "y: overdueSlice.donutStyles.slantingLineEnd.y - TEXT_Y_OFFSET,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overdue-left",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "overdueSlice.donutStyles.isLeftSlice = true;",
+      "replace": "overdueSlice.donutStyles.isLeftSlice = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-upcoming-line-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          //for upcoming slice\n          lineStart = polarToCartesian(OUTER_RADIUS, midAngle);",
+      "replace": "          //for upcoming slice\n          lineStart = polarToCartesian(INNER_RADIUS, midAngle);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-line-end-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "          x: lineStart.x + lineLength,\n          y: lineStart.y,\n        };\n        textX = lineEnd.x + TEXT_X_OFFSET;",
+      "replace": "          x: lineStart.x - lineLength,\n          y: lineStart.y,\n        };\n        textX = lineEnd.x + TEXT_X_OFFSET;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-overlap-text-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "textX = lineEnd.x + TEXT_X_OFFSET;\n      } else {",
+      "replace": "textX = lineEnd.x - TEXT_X_OFFSET;\n      } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-plain-line-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      } else {\n        lineStart = polarToCartesian(OUTER_RADIUS, midAngle);",
+      "replace": "      } else {\n        lineStart = polarToCartesian(INNER_RADIUS, midAngle);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-plain-line-end-side",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x: isLeftSlice ? lineStart.x - lineLength : lineStart.x + lineLength,",
+      "replace": "x: isLeftSlice ? lineStart.x + lineLength : lineStart.x - lineLength,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-plain-text-side",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "textX = isLeftSlice ? lineEnd.x - TEXT_X_OFFSET : lineEnd.x + TEXT_X_OFFSET;",
+      "replace": "textX = isLeftSlice ? lineEnd.x + TEXT_X_OFFSET : lineEnd.x - TEXT_X_OFFSET;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-text-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const textY = lineEnd.y + TEXT_Y_OFFSET;",
+      "replace": "const textY = lineEnd.y;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-linestart",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      slice.donutStyles.lineStart = lineStart;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-lineend",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      slice.donutStyles.lineEnd = lineEnd;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-annot-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "        x: textX,\n        y: textY,",
+      "replace": "        x: 0,\n        y: textY,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-annot-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "        x: textX,\n        y: textY,",
+      "replace": "        x: textX,\n        y: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-left",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      slice.donutStyles.isLeftSlice = isLeftSlice;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-path",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      slice.donutStyles.pathData = pathData;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-store-transform",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "polarToCartesian(5, midAngle);",
+      "replace": "polarToCartesian(6, midAngle);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-advance-start",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      startAngle = endAngle;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "add-prev-mid",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      previousTextY = midAngle;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-empty-list-length",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "data.enrollmentList.learningObjectInstanceEnrollmentList.length === 0 && data.count > 0",
+      "replace": "data.enrollmentList.learningObjectInstanceEnrollmentList.length !== 0 && data.count > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-empty-list-count",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "length === 0 && data.count > 0",
+      "replace": "length === 0 && data.count >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-empty-list-and-or",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "length === 0 && data.count > 0",
+      "replace": "length === 0 || data.count > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-some-to-every",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "const hasEmptyEnrollmentList = Object.values(complianceData).some(",
+      "replace": "const hasEmptyEnrollmentList = Object.values(complianceData).every(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-render-always",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!hasEmptyEnrollmentList) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-has-path",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "slice.donutStyles.pathData === '').length === 0;",
+      "replace": "slice.donutStyles.pathData === '').length !== 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-recompute-and",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!hasPathData || reloadDonutForNewCategory.current) {",
+      "replace": "if (!hasPathData && reloadDonutForNewCategory.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-recompute-no-reload",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!hasPathData || reloadDonutForNewCategory.current) {",
+      "replace": "if (!hasPathData) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-recompute-only-reload",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!hasPathData || reloadDonutForNewCategory.current) {",
+      "replace": "if (reloadDonutForNewCategory.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "gate-recompute-never",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!hasPathData || reloadDonutForNewCategory.current) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-empty-every",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "complianceDataObject.every(data => data.count === 0)",
+      "replace": "complianceDataObject.some(data => data.count === 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-width-custom-off",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (isCustomPage) {\n        return isSingle",
+      "replace": "if (false) {\n        return isSingle",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-width-single-swapped",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return isSingle ? containerWidth / 2 : singleCardWidth / 2;",
+      "replace": "return isSingle ? singleCardWidth / 2 : containerWidth / 2;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-width-default",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "      return singleCardWidth / 2;\n    };",
+      "replace": "      return containerWidth / 2;\n    };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-transform",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "translate(${donutWidth},${donutDimensions.transformY})",
+      "replace": "translate(${donutDimensions.transformY},${donutWidth})",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-height",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "height={donutDimensions.svgHeight}",
+      "replace": "height={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-svg-id",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "id=\"by-due\"",
+      "replace": "id=\"by-due2\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-aria",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "aria-label={GetTranslation('cpw.donut.aria.label', true)}",
+      "replace": "aria-label=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-empty-path",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "<path className={styles.emptyDonut} d={donutDimensions.fullDonutSvgPath}></path>",
+      "replace": "<path className={styles.emptyDonut} d=\"\"></path>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-count-gate",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return data.count > 0 ? (",
+      "replace": "return data.count >= 0 ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-slice-click-name",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "showDetailView(e, data.name, true)",
+      "replace": "showDetailView(e, ALL_DEADLINES, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-slant-x1",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x1={data.donutStyles.slantingLineStart.x}",
+      "replace": "x1={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-slant-y1",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y1={data.donutStyles.slantingLineStart.y}",
+      "replace": "y1={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-slant-x2",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x2={data.donutStyles.slantingLineEnd.x}",
+      "replace": "x2={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-slant-y2",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y2={data.donutStyles.slantingLineEnd.y}",
+      "replace": "y2={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-line-x1",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x1={data.donutStyles.lineStart.x}",
+      "replace": "x1={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-line-y1",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y1={data.donutStyles.lineStart.y}",
+      "replace": "y1={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-line-x2",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "x2={data.donutStyles.lineEnd.x}",
+      "replace": "x2={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-line-y2",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "y2={data.donutStyles.lineEnd.y}",
+      "replace": "y2={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-circle-cx",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "cx={data.donutStyles.lineEnd.x}",
+      "replace": "cx={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-circle-cy",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "cy={data.donutStyles.lineEnd.y}",
+      "replace": "cy={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-circle-fill",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "r=\"3.5\"\n                      fill={data.donutStyles.color}",
+      "replace": "r=\"3.5\"\n                      fill=\"#000\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-text-anchor",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "textAnchor={data.donutStyles.isLeftSlice ? 'end' : 'start'}",
+      "replace": "textAnchor={data.donutStyles.isLeftSlice ? 'start' : 'end'}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-count-tspan-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"0\"",
+      "replace": "<tspan\n                        x={0}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"0\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-count-tspan-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"0\"",
+      "replace": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={0}\n                        dy=\"0\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-label-tspan-x",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"1em\"",
+      "replace": "<tspan\n                        x={0}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"1em\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-label-tspan-y",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={data.donutStyles.annotationPosition.y}\n                        dy=\"1em\"",
+      "replace": "<tspan\n                        x={data.donutStyles.annotationPosition.x}\n                        y={0}\n                        dy=\"1em\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-count-text",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "                        {data.count}\n",
+      "replace": "                        {0}\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-label-text",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "{GetTranslation(`cpw.donut.${data.name.toLowerCase()}`, true)}",
+      "replace": "{data.name}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-path-fill",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "data-name={data.name}\n                    fill={data.donutStyles.color}",
+      "replace": "data-name={data.name}\n                    fill=\"#000\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-path-d",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "d={data.donutStyles.pathData}",
+      "replace": "d=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-path-name",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "data-name={data.name}",
+      "replace": "data-name=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-total-label",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "{GetTranslation('cpw.donut.total', true)}",
+      "replace": "{''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "rd-total-count",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "              {totalEnrollmentCount}\n            </tspan>\n          </text>",
+      "replace": "              {0}\n            </tspan>\n          </text>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-past-filter",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return completionDeadline < currentDate;",
+      "replace": "return completionDeadline > currentDate;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-future-filter",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return completionDeadline >= currentDate;",
+      "replace": "return completionDeadline < currentDate;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-direction",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return dateB.getTime() - dateA.getTime();",
+      "replace": "return dateA.getTime() - dateB.getTime();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-concat-order",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "return [...sortedPastDates, ...futureDates];",
+      "replace": "return [...futureDates, ...sortedPastDates];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-all-or-overdue",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "cpCatagorySelected.current == ALL_DEADLINES || cpCatagorySelected.current == OVERDUE",
+      "replace": "cpCatagorySelected.current == OVERDUE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-overdue-dropped",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "cpCatagorySelected.current == ALL_DEADLINES || cpCatagorySelected.current == OVERDUE",
+      "replace": "cpCatagorySelected.current == ALL_DEADLINES",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "sort-always",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (cpCatagorySelected.current == ALL_DEADLINES || cpCatagorySelected.current == OVERDUE) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "list-empty-message",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (!enrollemntsList || enrollemntsList.length == 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "list-empty-length",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "enrollemntsList.length == 0) {",
+      "replace": "enrollemntsList.length == 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "list-empty-text",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "emptyCompliance(GetTranslation('cpw.empty.detail.message'))",
+      "replace": "emptyCompliance('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    },
+    {
+      "id": "list-all-source",
+      "file": "src/almLib/components/Widgets/ALMComplianceWidget/ALMCompliance.tsx",
+      "find": "if (cpCatagorySelected.current == ALL_DEADLINES) {\n      enrollemntsList = allEnrollmentsData",
+      "replace": "if (cpCatagorySelected.current != ALL_DEADLINES) {\n      enrollemntsList = allEnrollmentsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCompliance\\.donut\\.spec"
+    }
+  ]
+}

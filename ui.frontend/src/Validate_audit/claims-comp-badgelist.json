@@ -1,0 +1,222 @@
+{
+  "//": "BadgeList: img-link count swap, handler passthrough, element wiring.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "bl-mobile-gate",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "{!isMobileWeb && (",
+      "replace": "{isMobileWeb && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-header-swap",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "{!downloadNum\n              ? GetTranslation('alm.text.downloadAll')",
+      "replace": "{downloadNum\n              ? GetTranslation('alm.text.downloadAll')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-header-text",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslation('alm.text.download')",
+      "replace": "GetTranslation('alm.text.downloadAll')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-aria",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "aria-label={\n                    downloadNum\n                      ? GetTranslationsReplaced('alm.badge.downloadNumPdf', { downloadNum })",
+      "replace": "aria-label={\n                    !downloadNum\n                      ? GetTranslationsReplaced('alm.badge.downloadNumPdf', { downloadNum })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-aria-arg",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslationsReplaced('alm.badge.downloadNumPdf', { downloadNum })",
+      "replace": "GetTranslationsReplaced('alm.badge.downloadNumPdf', { downloadNum: 0 })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-aria-all",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslation('alm.badge.downloadAllPdf', true)",
+      "replace": "GetTranslation('alm.badge.downloadAllImg', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-text",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "{downloadNum\n                    ? GetTranslationsReplaced('alm.text.pdfNum', { num: downloadNum })",
+      "replace": "{!downloadNum\n                    ? GetTranslationsReplaced('alm.text.pdfNum', { num: downloadNum })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-text-arg",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslationsReplaced('alm.text.pdfNum', { num: downloadNum })",
+      "replace": "GetTranslationsReplaced('alm.text.pdfNum', { num: 0 })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-aria",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "aria-label={\n                    downloadNum\n                      ? GetTranslationsReplaced('alm.badge.downloadNumImg', { downloadNum })",
+      "replace": "aria-label={\n                    !downloadNum\n                      ? GetTranslationsReplaced('alm.badge.downloadNumImg', { downloadNum })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-aria-arg",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslationsReplaced('alm.badge.downloadNumImg', { downloadNum })",
+      "replace": "GetTranslationsReplaced('alm.badge.downloadNumImg', { downloadNum: 0 })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-aria-all",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslation('alm.badge.downloadAllImg', true)",
+      "replace": "GetTranslation('alm.badge.downloadAllPdf', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-text",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "{downloadNum\n                    ? GetTranslationsReplaced('alm.text.badgeNum', { num: downloadNum })",
+      "replace": "{!downloadNum\n                    ? GetTranslationsReplaced('alm.text.badgeNum', { num: downloadNum })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-text-arg",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslationsReplaced('alm.text.badgeNum', { num: downloadNum })",
+      "replace": "GetTranslationsReplaced('alm.text.badgeNum', { num: 0 })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-text-all",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "GetTranslation('alm.text.badge', true)",
+      "replace": "GetTranslation('alm.text.pdf', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pdf-href-account",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "BADGE_DOWNLOAD_PDF_ENDPOINT.replace('{accountId}', accountId)",
+      "replace": "BADGE_DOWNLOAD_PDF_ENDPOINT.replace('{accountId}', userId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-img-href-user",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "BADGE_DOWNLOAD_IMG_ENDPOINT.replace('{accountId}', accountId).replace('{userId}', userId)",
+      "replace": "BADGE_DOWNLOAD_IMG_ENDPOINT.replace('{accountId}', accountId).replace('{userId}', accountId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-id",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "id={el.id}",
+      "replace": "id={el.badge}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-badge",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "badge={el.badge}",
+      "replace": "badge={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-date",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "dateAchieved={el.dateAchieved}",
+      "replace": "dateAchieved={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-model",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "loModel={el.model}",
+      "replace": "loModel={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-num",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "num={downloadNum}",
+      "replace": "num={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-setnum",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "setNum={setDownloadNum}",
+      "replace": "setNum={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-pdf",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "handleDownloadPdfClick={handleDownloadPdfClick}",
+      "replace": "handleDownloadPdfClick={handleDownloadImgClick}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    },
+    {
+      "id": "bl-pass-img",
+      "file": "src/almLib/components/Badges/BadgeList/BadgeList.tsx",
+      "find": "handleDownloadImgClick={handleDownloadImgClick}\n              />",
+      "replace": "handleDownloadImgClick={handleDownloadPdfClick}\n              />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeList(Selection)?\\.spec"
+    }
+  ]
+}

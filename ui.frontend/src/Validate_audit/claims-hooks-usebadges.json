@@ -1,0 +1,150 @@
+{
+  "//": "useBadges polling + dispatch fallbacks",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "poll-completed-flip",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "res.job.status.code === COMPLETED_IC",
+      "replace": "res.job.status.code !== COMPLETED_IC",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "poll-always-download",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "if (res.job.status.code === COMPLETED_IC) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "poll-interval-not-cleared",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "          if (interval) {\n            clearInterval(interval);\n          }\n          const downloadLink",
+      "replace": "          const downloadLink",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "poll-link-url",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "getClickableLink(downloadLink);",
+      "replace": "getClickableLink(res.job.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "poll-job-id",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "jobs/${jobId}`",
+      "replace": "jobs/x`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "job-badge-id",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "userBadgeId: id,",
+      "replace": "userBadgeId: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "job-prevent-default",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "    e.preventDefault();\n    e.stopPropagation();\n\n    let interval",
+      "replace": "    e.stopPropagation();\n\n    let interval",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "job-stop-propagation",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "    e.preventDefault();\n    e.stopPropagation();\n\n    let interval",
+      "replace": "    e.preventDefault();\n\n    let interval",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "load-badges-fallback",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "badges: response?.badgeList || [],",
+      "replace": "badges: response?.badgeList as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "load-next-fallback",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "next: response?.links?.next || '',",
+      "replace": "next: response?.links?.next as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "load-next-optional-chain",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "next: response?.links?.next || '',",
+      "replace": "next: response!.links!.next || '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "load-badges-optional-chain",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "badges: response?.badgeList || [],",
+      "replace": "badges: response!.badgeList || [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "paginate-badges-fallback",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "badges: parsedResponse!.userBadgeList || [],",
+      "replace": "badges: parsedResponse!.userBadgeList as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "paginate-next-fallback",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "next: parsedResponse!.links?.next || '',",
+      "replace": "next: parsedResponse!.links?.next as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "paginate-next-chain",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "next: parsedResponse!.links?.next || '',",
+      "replace": "next: parsedResponse!.links!.next || '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    },
+    {
+      "id": "loadmore-guard",
+      "file": "src/almLib/hooks/badges/useBadges.tsx",
+      "find": "if (!next) return;",
+      "replace": "if (false) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/badges/useBadges\\.gaps"
+    }
+  ]
+}

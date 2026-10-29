@@ -1,0 +1,195 @@
+{
+  "//": "ALMCustomWidgetRenderer dispatch",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "missing-widgetid-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "if (!widgetId || !widgets) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "guard-ignores-widgets",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "if (!widgetId || !widgets) {",
+      "replace": "if (!widgetId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "guard-ignores-widgetId",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "if (!widgetId || !widgets) {",
+      "replace": "if (!widgets) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "missing-msg",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "`Missing widgetId or widgets for column: ${id}`",
+      "replace": "`Missing`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "no-props-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "if (!componentProps) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "no-props-msg",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "`No component props found for column: ${id}`",
+      "replace": "`none`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "widgetRef-lookup",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "getWidget(componentProps.widgetRef as WidgetType)",
+      "replace": "getWidget('HTML_WIDGET' as WidgetType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "unsupported-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "if (!component) {\n      return handleError(`Unsupported",
+      "replace": "if (false) {\n      return handleError(`Unsupported",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "unsupported-msg",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "`Unsupported component type: ${componentProps.widgetRef}`",
+      "replace": "`Unsupported`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "handleError-no-log",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "console.error(errorMessage, error);",
+      "replace": "/* noop */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "handleError-drops-error",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "console.error(errorMessage, error);",
+      "replace": "console.error(errorMessage);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "handleError-returns-nonnull",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "  return null;\n};",
+      "replace": "  return undefined;\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "assets-lookup-key",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "pageConfig.assets?.[componentProps?.id || '']",
+      "replace": "pageConfig.assets?.['']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "assets-fallback",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "|| {};\n\n  try",
+      "replace": "|| null;\n\n  try",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "assets-not-passed",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "      assets,\n",
+      "replace": "      assets: {},\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "disableLinks-not-passed",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "      disableLinks,\n",
+      "replace": "      disableLinks: false,\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "inspect-not-passed",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "      isInspectMode,\n",
+      "replace": "      isInspectMode: false,\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "widget-prop-wrong",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "widget: componentProps as CustomWidget,",
+      "replace": "widget: undefined as unknown as CustomWidget,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "catch-msg",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "`Error rendering component ${widgetId}:`",
+      "replace": "`Error`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "catch-drops-error",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "return handleError(`Error rendering component ${widgetId}:`, error);",
+      "replace": "return handleError(`Error rendering component ${widgetId}:`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    },
+    {
+      "id": "try-no-component-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer.tsx",
+      "find": "    if (!component) {\n      return component;\n    }",
+      "replace": "    if (false) {\n      return component;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomWidgetRenderer\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,897 @@
+{
+  "//": "jsonAPIAdapter: Store, JsonApiParse (searchResult filter, enrollment merge), ObjectWrapper get/set/proxy, JsonApiRelationshipUpdate, parseESResponse, parseCommerceResponse option resolution. Closed via fixing-react-test-gaps. All FIXED/killed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "c01-this.cache[obj['type']][obj['id']]_=_obj",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "this.cache[obj['type']][obj['id']] = obj;",
+      "replace": "this.cache[obj['type']]['x'] = obj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c02-item.snippets_=_searchMap[item.id].attri",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "item.snippets = searchMap[item.id].attributes.snippets || [];",
+      "replace": "item.snippets = searchMap[item.id].attributes.snippets;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c03-if_(type_===_'learningObject')_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (type === 'learningObject') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c04-const_filteredRes_=_data.included?.filte",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "const filteredRes = data.included?.filter((item: { type: any }) => item.type === type);",
+      "replace": "const filteredRes = data.included?.filter((item: { type: any }) => item.type !== type);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c05-return_data.included?.filter((item:_{_ty",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "return data.included?.filter((item: { type: any }) => item.type === type);",
+      "replace": "return data.included?.filter((item: { type: any }) => item.type !== type);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c06-if_(typeof_jsonApiResponse_===_'string')",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (typeof jsonApiResponse === 'string') jsonApiResponse = JSON.parse(jsonApiResponse);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c07-storeToUse.put(jsonApiResponse.included[",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "storeToUse.put(jsonApiResponse.included[j]);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c08-if_(data.length_&&_data[0]['type']_===_'",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (data.length && data[0]['type'] === 'searchResult') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c09-if_(data[0]?.attributes?.modelType_===_'",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (data[0]?.attributes?.modelType === 'learningObject') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c10-if_(data?.length_===_0)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (data?.length === 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c11-data_=_filterResponse(jsonApiResponse,_'",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "data = filterResponse(jsonApiResponse, 'post') || [];",
+      "replace": "data = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c12-storeToUse.put(oneObj);",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "      storeToUse.put(oneObj);\n",
+      "replace": "\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c13-if_(!dataType)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (!dataType) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c14-isList_=_true;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "isList = true;",
+      "replace": "isList = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c15-}_else_if_(data)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "} else if (data) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c16-if_(data['type']_===_'searchResult')_{\n_",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (data['type'] === 'searchResult') {\n      data =",
+      "replace": "if (false) {\n      data =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c17-data['type']_===_'learningObject'_&&_dat",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "data['type'] === 'learningObject' && data.relationships?.enrollment",
+      "replace": "data.relationships?.enrollment",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c18-data['type']_===_'learningObject'_&&_dat",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "data['type'] === 'learningObject' && data.relationships?.enrollment",
+      "replace": "data['type'] === 'learningObject'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c19-const_instanceId_=_data.relationships.en",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "const instanceId = data.relationships.enrollment.data.id;",
+      "replace": "const instanceId = 'nope';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c20-jsonApiResponse.included?.find((item:_an",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "jsonApiResponse.included?.find((item: any) => item.id === instanceId)",
+      "replace": "jsonApiResponse.included?.find((item: any) => item.id !== instanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c21-if_(instance_&&_instancesData)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (instance && instancesData) {",
+      "replace": "if (instancesData) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c22-if_(instance_&&_instancesData)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (instance && instancesData) {",
+      "replace": "if (instance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c23-(item:_any)_=>_item.id_===_instance.data",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "(item: any) => item.id === instance.data.id",
+      "replace": "(item: any) => item.id !== instance.data.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c24-!instanceExistsInData_&&_instancesData.p",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "!instanceExistsInData && instancesData.push(instance.data);",
+      "replace": "instancesData.push(instance.data);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c25-isList_?_'List'_:_''",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "isList ? 'List' : ''",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c26-isList_?_'List'_:_''",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "isList ? 'List' : ''",
+      "replace": "'List'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c27-if_(dataType_===_'searchResult')_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (dataType === 'searchResult') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c28-retval.links_=_jsonApiResponse['links'];",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "retval.links = jsonApiResponse['links'];",
+      "replace": "retval.links = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c29-retval.meta_=_jsonApiResponse['meta'];",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "retval.meta = jsonApiResponse['meta'];",
+      "replace": "retval.meta = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c30-if_(dataType)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (dataType) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c31-this.dataObject_=_dataObj_?_dataObj_:_st",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "this.dataObject = dataObj ? dataObj : storeToUse.get(type, id);",
+      "replace": "this.dataObject = storeToUse.get(type, id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c32-this.dataObject_=_dataObj_?_dataObj_:_st",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "this.dataObject = dataObj ? dataObj : storeToUse.get(type, id);",
+      "replace": "this.dataObject = dataObj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c33-if_(this.dataObject_!==_undefined_&&_!th",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (this.dataObject !== undefined && !this.dataObject._transient) {",
+      "replace": "if (this.dataObject !== undefined) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c34-if_(this.dataObject_!==_undefined_&&_!th",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (this.dataObject !== undefined && !this.dataObject._transient) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c35-return_this.id_lxpv;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "return this.id_lxpv;",
+      "replace": "return this.type_lxpv;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c36-return_this.type_lxpv;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "return this.type_lxpv;",
+      "replace": "return this.id_lxpv;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c37-if_(attr_===_'__storedataobj')_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (attr === '__storedataobj') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c38-if_(attr_===_'_transient')_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (attr === '_transient') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c39-if_(this.dataObject_===_undefined)_retur",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (this.dataObject === undefined) return;\n    if (attr === 'snippets') {",
+      "replace": "if (attr === 'snippets') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c40-set(attr:_string,_value:_any)_{\n____if_(",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "set(attr: string, value: any) {\n    if (this.dataObject === undefined) return;",
+      "replace": "set(attr: string, value: any) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c41-if_(attr_===_'snippets')_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (attr === 'snippets') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c42-return_this.dataObject.snippets;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "return this.dataObject.snippets;",
+      "replace": "return this.dataObject.attributes?.snippets;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c43-retval_=_this.dataObject['attributes'].h",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "retval = this.dataObject['attributes'].hasOwnProperty(attr)\n        ? this.dataObject['attributes'][attr]\n        : undefined;",
+      "replace": "retval = this.dataObject['attributes'][attr];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c44-if_(retval_===_undefined_&&_this.dataObj",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (retval === undefined && this.dataObject.hasOwnProperty('relationships')) {",
+      "replace": "if (this.dataObject.hasOwnProperty('relationships')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c45-if_(retval_===_undefined_&&_this.dataObj",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (retval === undefined && this.dataObject.hasOwnProperty('relationships')) {",
+      "replace": "if (retval == null && this.dataObject.hasOwnProperty('relationships')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c46-if_(retval_===_undefined_&&_this.dataObj",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (retval === undefined && this.dataObject.hasOwnProperty('relationships')) {",
+      "replace": "if (retval === undefined && false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c47-if_(retval_!==_undefined)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (retval !== undefined) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c48-if_(Array.isArray(relData))_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (Array.isArray(relData)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c49-retval.push(ObjectWrapper.GetWrapper(one",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "retval.push(ObjectWrapper.GetWrapper(oneObj['type'], oneObj['id'], this.ALMStore));",
+      "replace": "retval.push(ObjectWrapper.GetWrapper('course', oneObj['id'], this.ALMStore));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c50-retval_=_relData\n____________?_ObjectWra",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "retval = relData\n            ? ObjectWrapper.GetWrapper(relData['type'], relData['id'], this.ALMStore)\n            : undefined;",
+      "replace": "retval = ObjectWrapper.GetWrapper(relData['type'], relData['id'], this.ALMStore);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c51-this.dataObject['attributes'][attr]_=_va",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "this.dataObject['attributes'][attr] = value;\n        return;",
+      "replace": "this.dataObject['attributes'][attr] = value;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c52-if_(this.dataObject['attributes'].hasOwn",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (this.dataObject['attributes'].hasOwnProperty(attr)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c53-if_(propToUpdate)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (propToUpdate) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c54-this.dataObject['relationships'][attr]_=",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "this.dataObject['relationships'][attr] = value;",
+      "replace": "this.dataObject['relationships'][attr] = {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c55-return_target.get(attr);",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "return target.get(attr);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c56-target.set(attr,_value);",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "target.set(attr, value);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c57-obj['relationships'][relName]_=_{_data:_",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "obj['relationships'][relName] = { data: relationRefToUpdate };",
+      "replace": "obj['relationships'][relName] = { data: baseObj };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c58-if_(!store)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (!store) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c59-const_locale_=_getALMConfig().locale_||_",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "const locale = getALMConfig().locale || ENGLISH_LOCALE;",
+      "replace": "const locale = getALMConfig().locale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c60-lo.id_=_item.loId;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.id = item.loId;",
+      "replace": "lo.id = item.name;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c61-lo.loFormat_=_item.deliveryType;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.loFormat = item.deliveryType;",
+      "replace": "lo.loFormat = item.loType;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c62-lo.loType_=_item.loType;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.loType = item.loType;",
+      "replace": "lo.loType = item.deliveryType;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c63-lo.duration_=_item.duration;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.duration = item.duration;",
+      "replace": "lo.duration = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c64-lo.authorNames_=_item.authors;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.authorNames = item.authors;",
+      "replace": "lo.authorNames = item.tags;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c65-lo.dateCreated_=_item.dateCreated;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.dateCreated = item.dateCreated;",
+      "replace": "lo.dateCreated = item.publishDate;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c66-lo.datePublished_=_item.publishDate;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.datePublished = item.publishDate;",
+      "replace": "lo.datePublished = item.dateCreated;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c67-lo.tags_=_item.tags;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.tags = item.tags;",
+      "replace": "lo.tags = item.authors;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c68-lo.imageUrl_=_item.thumbnailImageUrl;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.imageUrl = item.thumbnailImageUrl;",
+      "replace": "lo.imageUrl = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c69-description:_item.briefDescription,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "description: item.briefDescription,",
+      "replace": "description: item.description,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c70-overview:_item.description,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "overview: item.description,",
+      "replace": "overview: item.briefDescription,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c71-averageRating:_item.averageRating,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "averageRating: item.averageRating,",
+      "replace": "averageRating: item.ratingsCount,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c72-ratingsCount:_item.ratingsCount,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "ratingsCount: item.ratingsCount,",
+      "replace": "ratingsCount: item.averageRating,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c73-lo.skillNames_=_item.loSkillNames;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.skillNames = item.loSkillNames;",
+      "replace": "lo.skillNames = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c74-item.loInstances?.forEach(",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "item.loInstances?.forEach(",
+      "replace": "item.loInstances.forEach(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c75-lo.instances_=_[];\n____item.loInstances",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.instances = [];\n    item.loInstances",
+      "replace": "lo.instances = undefined;\n    item.loInstances",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c76-name:_instanceItem.name,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "name: instanceItem.name,",
+      "replace": "name: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c77-state:_instanceItem.status,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "state: instanceItem.status,",
+      "replace": "state: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c78-completionDeadline:_instanceItem.complet",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "completionDeadline: instanceItem.completionDeadline,",
+      "replace": "completionDeadline: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c79-id:_instanceItem.id,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "id: instanceItem.id,",
+      "replace": "id: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c80-locale,\n________name:_instanceItem.name,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "locale,\n        name: instanceItem.name,",
+      "replace": "locale: 'en-US',\n        name: instanceItem.name,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c81-loResponse.push(lo_as_PrimeLearningObjec",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "loResponse.push(lo as PrimeLearningObject);\n  });\n  return loResponse;\n}\n\nconst getIntRating",
+      "replace": "loResponse.push(lo as PrimeLearningObject);\n  });\n  return loResponse.slice(0, 1);\n}\n\nconst getIntRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c82-if_(rating)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (rating) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c83-numRating_=_parseInt(rating);",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "numRating = parseInt(rating);",
+      "replace": "numRating = parseFloat(rating as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c84-if_(!filterMap.has(filter.attribute_code",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (!filterMap.has(filter.attribute_code)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c85-let_skillValues_=_item.almskill?.split('",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "let skillValues = item.almskill?.split(',');",
+      "replace": "let skillValues = item.almskill.split(',');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c86-if_(!optionsMap[element.value])_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (!optionsMap[element.value]) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c87-if_(optionsMap[skill])_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (optionsMap[skill]) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c88-filterMap.get(ALMToCommerceTypes['skillN",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "filterMap.get(ALMToCommerceTypes['skillName'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['tagName'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c89-if_(element.value_==_item.almdeliverytyp",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (element.value == item.almdeliverytype) {",
+      "replace": "if (element.value === item.almdeliverytype) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c90-if_(element.value_==_item.almlotype)_{",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "if (element.value == item.almlotype) {",
+      "replace": "if (element.value === item.almlotype) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c91-lo.loFormat_=_element.label;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.loFormat = element.label;",
+      "replace": "lo.loFormat = element.value;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c92-lo.loType_=_element.label;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.loType = element.label;",
+      "replace": "lo.loType = element.value;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c93-item.price_range?.maximum_price?.final_p",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "item.price_range?.maximum_price?.final_price?.value || lo.price;",
+      "replace": "item.price_range?.maximum_price?.final_price?.value ?? lo.price;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c94-item.price_range?.maximum_price?.final_p",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "item.price_range?.maximum_price?.final_price?.value || lo.price;",
+      "replace": "item.price_range.maximum_price.final_price.value || lo.price;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c95-averageRating:_getIntRating(item.almavgr",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "averageRating: getIntRating(item.almavgrating),",
+      "replace": "averageRating: getIntRating(item.almratingscount),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c96-ratingsCount:_getIntRating(item.almratin",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "ratingsCount: getIntRating(item.almratingscount),",
+      "replace": "ratingsCount: getIntRating(item.almavgrating),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c97-lo.authorNames_=_toStringArray(item.alma",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.authorNames = toStringArray(item.almauthor);",
+      "replace": "lo.authorNames = toStringArray(item.almtags);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c98-lo.id_=_item.sku;",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "lo.id = item.sku;",
+      "replace": "lo.id = item.name;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    },
+    {
+      "id": "c99-description:_item.description.html,",
+      "file": "src/almLib/utils/jsonAPIAdapter.ts",
+      "find": "description: item.description.html,",
+      "replace": "description: item.name,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/jsonAPIAdapter\\.core\\.spec"
+    }
+  ]
+}

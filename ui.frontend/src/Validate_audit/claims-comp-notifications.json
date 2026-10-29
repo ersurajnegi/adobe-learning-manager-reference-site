@@ -1,0 +1,646 @@
+{
+  "//": "Notifications: PrimeNotificationText placeholders/reversed order, PrimeNotificationItem icon switch + cursor class, PrimeAnnouncementContainer dismiss, PrimeNotificationContainer announcement/redirect flows. Removed i-session-type: provably equivalent (default branch also returns AlertCircleFilled).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "t-reversed-cond",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "if (name1 > name0 || name1 === -1) {",
+      "replace": "if (name1 < name0 || name1 === -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-reversed-never",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "if (name1 > name0 || name1 === -1) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name1-missing-cond",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "|| name1 === -1) {",
+      "replace": "|| false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-sub1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "subStrPart1 = name1 > 0 ? message.substring(0, name1) : '';",
+      "replace": "subStrPart1 = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-lo1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "loStr1 = notif.modelNames[1] + ' ';",
+      "replace": "loStr1 = notif.modelNames[0] + ' ';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-type1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "str1Type = notif.modelTypes[1];\n    subStrPart2 = message.substring(endname1,",
+      "replace": "str1Type = notif.modelTypes[0];\n    subStrPart2 = message.substring(endname1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-sub2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message.substring(endname1, name0 > 0 ? name0 : message.length)",
+      "replace": "message.substring(endname1, message.length)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-lo2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "loStr2 = notif.modelNames[0] + ' ';",
+      "replace": "loStr2 = notif.modelNames[1] + ' ';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-type2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "str2Type = notif.modelTypes[0];\n    subStrPart3 = name0",
+      "replace": "str2Type = notif.modelTypes[1];\n    subStrPart3 = name0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-sub3",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "subStrPart3 = name0 !== -1 ? message.substring(endname0, message.length) : '';",
+      "replace": "subStrPart3 = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-rev-sub3-end",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message.substring(endname0, message.length) : '';",
+      "replace": "message.substring(endname0 + 1, message.length) : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-sub1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "subStrPart1 = name0 > 0 ? message.substring(0, name0) : null;",
+      "replace": "subStrPart1 = null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-lo1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "loStr1 = notif.modelNames[0] + ' ';\n    str1Type",
+      "replace": "loStr1 = notif.modelNames[1] + ' ';\n    str1Type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-type1",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "str1Type = notif.modelTypes[0];\n    subStrPart2 = message.substring(endname0,",
+      "replace": "str1Type = notif.modelTypes[1];\n    subStrPart2 = message.substring(endname0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-sub2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message.substring(endname0, name1 > 0 ? name1 : message.length)",
+      "replace": "message.substring(endname0, message.length)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-lo2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "loStr2 = notif.modelNames[1] + ' ';\n    str2Type = notif.modelTypes[1];\n    subStrPart3 = name1",
+      "replace": "loStr2 = notif.modelNames[0] + ' ';\n    str2Type = notif.modelTypes[1];\n    subStrPart3 = name1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-type2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "str2Type = notif.modelTypes[1];\n    subStrPart3 = name1",
+      "replace": "str2Type = notif.modelTypes[0];\n    subStrPart3 = name1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-nat-sub3",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "subStrPart3 = name1 !== -1 ? message.substring(endname1, message.length) : '';",
+      "replace": "subStrPart3 = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name1-3brace-len",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "endname1 = name1 + name1Var3Brace.length;",
+      "replace": "endname1 = name1 + name1Var2Brace.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name1-2brace-fallback",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "if (name1 < 0) {\n        name1 = message.indexOf(name1Var2Brace);",
+      "replace": "if (name1 < -5) {\n        name1 = message.indexOf(name1Var2Brace);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name1-2brace-len",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "endname1 = name1 + name1Var2Brace.length;\n      }",
+      "replace": "endname1 = name1 + name1Var3Brace.length;\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name0-3brace-len",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "endname0 = name0 + name0Var3Brace.length;",
+      "replace": "endname0 = name0 + name0Var2Brace.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name0-2brace-fallback",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "if (name0 < 0) {\n      name0 = message.indexOf(name0Var2Brace);",
+      "replace": "if (name0 < -5) {\n      name0 = message.indexOf(name0Var2Brace);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name0-2brace-len",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "endname0 = name0 + name0Var2Brace.length;\n    }",
+      "replace": "endname0 = name0 + name0Var3Brace.length;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name1-includes-2brace",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message.includes(name1Var3Brace) || message.includes(name1Var2Brace)",
+      "replace": "message.includes(name1Var3Brace)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-name0-includes-2brace",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message.includes(name0Var3Brace) || message.includes(name0Var2Brace)",
+      "replace": "message.includes(name0Var3Brace)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-feedback-strip-3",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message = message.replace('\\n{{{name1}}}', '');",
+      "replace": "message = message;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-feedback-strip-2",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "message = message.replace('\\n{{name1}}', '');",
+      "replace": "message = message;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-feedback-check",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "if (feedbackChannels.includes(notif.channel)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-second-link-gate",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "{name1 > 0 ? formattedNotificationText(str2Type, loStr2) : null}",
+      "replace": "{name1 >= 0 ? formattedNotificationText(str2Type, loStr2) : null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-second-link-never",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "{name1 > 0 ? formattedNotificationText(str2Type, loStr2) : null}",
+      "replace": "{null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-lo-class",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "return value === learningObjType ? className : '';",
+      "replace": "return className;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-lo-class-inv",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "return value === learningObjType ? className : '';",
+      "replace": "return value !== learningObjType ? className : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-reminder-ids",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "modifyTimeForSessionReminderNotif(notif.modelIds[1], locale)",
+      "replace": "modifyTimeForSessionReminderNotif(notif.modelIds[0], locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-replace-course",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "ReplaceLoTypeWithAccountTerminology('course')",
+      "replace": "ReplaceLoTypeWithAccountTerminology('certification')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-replace-program",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "ReplaceLoTypeWithAccountTerminology('learningProgram')",
+      "replace": "ReplaceLoTypeWithAccountTerminology('course')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-replace-cert",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "ReplaceLoTypeWithAccountTerminology('certification'));\n  let name1",
+      "replace": "ReplaceLoTypeWithAccountTerminology('course'));\n  let name1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec"
+    },
+    {
+      "id": "t-second-link-fix-index0",
+      "file": "src/almLib/components/Notifications/PrimeNotificationText/PrimeNotificationText.tsx",
+      "find": "{name1 > 0 ? formattedNotificationText(str2Type, loStr2) : null}",
+      "replace": "{name1 !== -1 ? formattedNotificationText(str2Type, loStr2) : null}",
+      "auditVerdict": "KNOWN-BUG-PIN",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationText(Placeholders)?\\.spec",
+      "//": "Known production bug (reversed layout with {{{name1}}} at index 0 drops name0 link; gate `name1 > 0`). Mutation is the FIX; it is killed only by the bug-documenting test. The it.skip intended-behavior test was verified to pass under this fix."
+    },
+    {
+      "id": "i-cert-reminder",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "case notiType[0] === CERTIFICATION && notiType[1] === 'completionReminder':\n        return <Alert />;",
+      "replace": "case notiType[0] === CERTIFICATION && notiType[1] === 'completionReminder':\n        return <Star />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-cert-type",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[0] === CERTIFICATION && notiType[1]",
+      "replace": "notiType[0] !== CERTIFICATION && notiType[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-cert-sub",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[1] === 'completionReminder':",
+      "replace": "notiType[1] !== 'completionReminder':",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-team",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.includes(notification.channel):\n        return <Star />;",
+      "replace": "case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.includes(notification.channel):\n        return <EditCircle />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-team-check",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "case TEAM_SUBMISSION_LEARNER_NOTIFICATION_CHANNELS.includes(notification.channel):",
+      "replace": "case false:",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-completed-icon",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[1] === 'completed':\n        return <Star />;",
+      "replace": "notiType[1] === 'completed':\n        return <Alert />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-completed-type",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[0] === COURSE && notiType[1] === 'completed'",
+      "replace": "notiType[0] !== COURSE && notiType[1] === 'completed'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-completed-sub",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[1] === 'completed'",
+      "replace": "notiType[1] !== 'completed'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-session-icon",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[1] === 'sessionReminder':\n        return <AlertCircleFilled />;",
+      "replace": "notiType[1] === 'sessionReminder':\n        return <Star />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-session-case",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[0] === COURSE && notiType[1] === 'sessionReminder'",
+      "replace": "notiType[0] === COURSE && notiType[1] !== 'sessionReminder'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-l1-icon",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "return <EditCircle />;\n      default",
+      "replace": "return <Star />;\n      default",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-l1-type",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[0] === COURSE && notiType[1] === 'l1FeedbackPrompt'",
+      "replace": "notiType[0] !== COURSE && notiType[1] === 'l1FeedbackPrompt'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-l1-sub",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notiType[1] === 'l1FeedbackPrompt'",
+      "replace": "notiType[1] !== 'l1FeedbackPrompt'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-default",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "default:\n        return <AlertCircleFilled />;",
+      "replace": "default:\n        return <Alert />;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-announcement",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "case notiType[0] === 'announcement':",
+      "replace": "case notiType[0] !== 'announcement':",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-pointer",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notification.announcement ? styles.pointer : styles.cursorDefault",
+      "replace": "notification.announcement ? styles.cursorDefault : styles.pointer",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "i-pointer-always",
+      "file": "src/almLib/components/Notifications/PrimeNotificationItem/PrimeNotificationItem.tsx",
+      "find": "notification.announcement ? styles.pointer : styles.cursorDefault",
+      "replace": "styles.cursorDefault",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationItem(Icons)?\\.spec"
+    },
+    {
+      "id": "a-dismiss-no-parent",
+      "file": "src/almLib/components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer.tsx",
+      "find": "props?.setAnnouncementOpen(false);\n  };",
+      "replace": "void 0;\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAnnouncementContainer(Dismiss)?\\.spec"
+    },
+    {
+      "id": "a-dismiss-wrong-value",
+      "file": "src/almLib/components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer.tsx",
+      "find": "props?.setAnnouncementOpen(false);",
+      "replace": "props?.setAnnouncementOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAnnouncementContainer(Dismiss)?\\.spec"
+    },
+    {
+      "id": "a-dismiss-no-local-close",
+      "file": "src/almLib/components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer.tsx",
+      "find": "    setOpen(false);\n    props?.setAnnouncementOpen(false);",
+      "replace": "    props?.setAnnouncementOpen(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAnnouncementContainer(Dismiss)?\\.spec"
+    },
+    {
+      "id": "a-ondismiss-wired",
+      "file": "src/almLib/components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer.tsx",
+      "find": "onDismiss={() => clickHandler()}",
+      "replace": "onDismiss={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAnnouncementContainer(Dismiss)?\\.spec"
+    },
+    {
+      "id": "a-isopen-gate",
+      "file": "src/almLib/components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer.tsx",
+      "find": "{isOpen && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAnnouncementContainer(Dismiss)?\\.spec"
+    },
+    {
+      "id": "c-announcement-gate",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "{openAnnouncement && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-announcement-gate-always",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "{openAnnouncement && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-ann-data",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "notifications={announcementData}",
+      "replace": "notifications={{} as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-ann-setopen",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "setAnnouncementOpen={setAnnouncementOpen}\n          notifications",
+      "replace": "setAnnouncementOpen={() => undefined}\n          notifications",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-list-setopen",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "setAnnouncementOpen={setAnnouncementOpen}\n            setShowNotifications",
+      "replace": "setAnnouncementOpen={() => undefined}\n            setShowNotifications",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-list-setshow",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "setShowNotifications={setShowNotifications}\n            setAnnouncementData",
+      "replace": "setShowNotifications={() => undefined}\n            setAnnouncementData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-list-setdata",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "setAnnouncementData={setAnnouncementData}",
+      "replace": "setAnnouncementData={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-redirect-await",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "await markReadNotification();\n    redirectOverviewPage(notif);",
+      "replace": "markReadNotification();\n    redirectOverviewPage(notif);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-redirect-call",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "    redirectOverviewPage(notif);\n  };",
+      "replace": "    void notif;\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-redirect-markread",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "await markReadNotification();\n    redirectOverviewPage",
+      "replace": "await undefined;\n    redirectOverviewPage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    },
+    {
+      "id": "c-redirect-wired",
+      "file": "src/almLib/components/Notifications/PrimeNotificationContainer/PrimeNotificationContainer.tsx",
+      "find": "redirectOverviewPage={redirectToLoPage}",
+      "replace": "redirectOverviewPage={redirectOverviewPage}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeNotificationContainer(Flows)?\\.spec"
+    }
+  ]
+}

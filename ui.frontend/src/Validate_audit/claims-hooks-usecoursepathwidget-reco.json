@@ -1,0 +1,439 @@
+{
+  "//": "useALMCoursePathWidget recommendation path, recommendationConfig, CPENEW fork, hideList, updateLearningObject",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "admin-reco-type",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.ADMIN_RECO]: 'announcement'",
+      "replace": "[WidgetType.ADMIN_RECO]: 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "trending-reco-type",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.TRENDING_RECO]: 'peer_group'",
+      "replace": "[WidgetType.TRENDING_RECO]: 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-reco-map-type (equivalent mutant)",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.AOI_RECO]: 'skill_interest',\n};",
+      "replace": "[WidgetType.AOI_RECO]: 'x',\n};",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec",
+      "//": "recommendationTypeMap[AOI_RECO] is never read: the AOI_RECO switch case assigns recommendationType itself (dead map entry)"
+    },
+    {
+      "id": "admin-trending-type-empty",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "recommendationFilters.recommendationType = recommendationTypeMap[widget.widgetRef] || '';",
+      "replace": "recommendationFilters.recommendationType = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-view-default-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "widget.attributes?.view || AOI_VIEW_TYPE_CONSOLIDATED",
+      "replace": "widget.attributes?.view",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-consolidated-inverted",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "if (view === AOI_VIEW_TYPE_CONSOLIDATED) {",
+      "replace": "if (view !== AOI_VIEW_TYPE_CONSOLIDATED) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-consolidated-type",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "recommendationFilters.recommendationType = 'skill_interest';\n        } else",
+      "replace": "recommendationFilters.recommendationType = 'multi_skill_interest';\n        } else",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-multi-type",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "recommendationFilters.recommendationType = 'multi_skill_interest';\n          recommendationFilters.strip",
+      "replace": "recommendationFilters.recommendationType = 'skill_interest';\n          recommendationFilters.strip",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-strip-no-default",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "widget.attributes?.stripNum || 1",
+      "replace": "widget.attributes?.stripNum",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "aoi-strip-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "recommendationFilters.strip = widget.attributes?.stripNum || 1;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "reco-sort-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "sort: sortMap[widget.widgetRef] || SORT_MOST_RECOMMENDED_PARAM,\n    };\n    switch",
+      "replace": "sort: undefined as any,\n    };\n    switch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "reco-widgets-use-trainings-api",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "        case WidgetType.AOI_RECO:\n          response = await APIServiceInstance.getCoursePathWidgetRecommendations(",
+      "replace": "        case 9999 as any:\n          response = await APIServiceInstance.getCoursePathWidgetRecommendations(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "reco-pagination-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "getCoursePathWidgetRecommendations(\n            recommendationFilters,\n            pagination\n          )",
+      "replace": "getCoursePathWidgetRecommendations(\n            recommendationFilters,\n            undefined as any\n          )",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "bookmarks-flag-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.bookmarks = true;",
+      "replace": "trainingFilters.bookmarks = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "bookmarks-sort",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.BOOKMARKS]: SORT_A_TO_Z_PARAM",
+      "replace": "[WidgetType.BOOKMARKS]: SORT_MOST_RECOMMENDED_PARAM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-products-name",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "name: product.name,",
+      "replace": "name: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-products-levels",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "levels: product.levels,\n          }));\n        }\n        if (roles",
+      "replace": "levels: [],\n          }));\n        }\n        if (roles",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-products-guard",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "if (products?.length) {",
+      "replace": "if (products) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-products-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "recommendationConfig.products = products.map(product => ({",
+      "replace": "recommendationConfig.products = ([] as any[]).map(product => ({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-roles-name",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "name: role.name,",
+      "replace": "name: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-roles-levels",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "levels: role.levels,",
+      "replace": "levels: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-roles-guard",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "if (roles?.length) {",
+      "replace": "if (roles) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-skills-names",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "skills.map(skill => skill.name)",
+      "replace": "skills.map(skill => skill as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-skills-guard",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "if (skills?.length) {",
+      "replace": "if (skills) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-config-not-set",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.recommendationConfig = recommendationConfig;",
+      "replace": "trainingFilters.recommendationConfig = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-sublos",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.subLOsLang = false;",
+      "replace": "trainingFilters.subLOsLang = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-extcert",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.externalCertifications = false;",
+      "replace": "trainingFilters.externalCertifications = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-enrollmenttype",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "['SELF_ENROLL', 'AUTO_ENROLL']",
+      "replace": "['SELF_ENROLL']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-include",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.include = 'instances,instances.loResources.resources';",
+      "replace": "trainingFilters.include = 'instances';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "discovery-learnerstate-map",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.DISCOVERY_RECO]: ['notenrolled'],",
+      "replace": "[WidgetType.DISCOVERY_RECO]: ['enrolled'],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "strip-learnerstate-map",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "[WidgetType.RECOMMENDATIONS_STRIP]: ['notenrolled'],",
+      "replace": "[WidgetType.RECOMMENDATIONS_STRIP]: ['enrolled'],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "strip-case-fallthrough-removed",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "case WidgetType.DISCOVERY_RECO:\n      case WidgetType.RECOMMENDATIONS_STRIP:\n        const products",
+      "replace": "case WidgetType.DISCOVERY_RECO:\n      case 9999 as any:\n        const products",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "cpenew-condition-flipped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "account.recommendationAccountType != CPENEW ||",
+      "replace": "account.recommendationAccountType == CPENEW ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "cpenew-prl-dropped",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "|| account.prlCriteria?.enabled",
+      "replace": "|| false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "cpenew-prl-always",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "|| account.prlCriteria?.enabled",
+      "replace": "|| true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "enforced-fields",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "'products,roles,extensionOverrides,effectivenessData'",
+      "replace": "'products'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "exclude-ignored",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "trainingFilters.excludeIgnoredRecommendations = true;",
+      "replace": "trainingFilters.excludeIgnoredRecommendations = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "cpenew-lotypes-course",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "LO_TYPES.COURSE,\n            LO_TYPES.LEARNING_PROGRAM,\n            LO_TYPES.CERTIFICATION,",
+      "replace": "LO_TYPES.COURSE,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "cpenew-include",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "'instances,instances.loResources.resources,skills.skillLevel.skill'",
+      "replace": "'instances'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "hide-admin",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "  WidgetType.ADMIN_RECO,\n  WidgetType.RECOMMENDATIONS_STRIP,\n  WidgetType.AOI_RECO,\n];",
+      "replace": "  WidgetType.RECOMMENDATIONS_STRIP,\n  WidgetType.AOI_RECO,\n];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "hide-strip",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "  WidgetType.ADMIN_RECO,\n  WidgetType.RECOMMENDATIONS_STRIP,\n  WidgetType.AOI_RECO,\n];",
+      "replace": "  WidgetType.ADMIN_RECO,\n  WidgetType.AOI_RECO,\n];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "hide-aoi",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "  WidgetType.ADMIN_RECO,\n  WidgetType.RECOMMENDATIONS_STRIP,\n  WidgetType.AOI_RECO,\n];",
+      "replace": "  WidgetType.ADMIN_RECO,\n  WidgetType.RECOMMENDATIONS_STRIP,\n];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "hide-ignores-existing-items",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "&& !prevState.items?.length",
+      "replace": "&& true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "ulo-no-splice",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "(list[index] as PrimeLearningObject) = response!;",
+      "replace": "(list[index] as PrimeLearningObject) = list[index];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "ulo-returns-undefined",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "      return response!;\n    } catch (error) {\n      throw new Error();\n    }\n  };\n\n  const enrollmentHandler",
+      "replace": "      return undefined as any;\n    } catch (error) {\n      throw new Error();\n    }\n  };\n\n  const enrollmentHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "ulo-include",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "getTraining(loId, DEFUALT_LO_INCLUDE)",
+      "replace": "getTraining(loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "enroll-no-refresh",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "return updateLearningObject(loId);",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    },
+    {
+      "id": "reco-error-callfailed",
+      "file": "src/almLib/hooks/customPages/useALMCoursePathWidget.ts",
+      "find": "setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));",
+      "replace": "setState(prevState => ({ ...prevState, fetchingData: false }));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*useALMCoursePathWidget\\.recommendations\\.spec"
+    }
+  ]
+}

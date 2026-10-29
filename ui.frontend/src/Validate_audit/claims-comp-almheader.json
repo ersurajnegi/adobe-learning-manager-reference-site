@@ -1,0 +1,140 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "effect-inverted",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "getSearchOrCatalog() !== SEARCH",
+      "replace": "getSearchOrCatalog() === SEARCH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "effect-never-clears",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "if (getSearchOrCatalog() !== SEARCH) {\n      setSearchText('');\n    }",
+      "replace": "if (false) {\n      setSearchText('');\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "effect-always-clears",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "getSearchOrCatalog() !== SEARCH",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "effect-dep-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "}, [location.pathname]);",
+      "replace": "}, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "styling-showLogo-always",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "logoStyling.includes('LOGO')",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "styling-showName-always",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "logoStyling.includes('NAME')",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "styling-showLogo-never",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "logoStyling.includes('LOGO')",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "styling-showName-never",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "logoStyling.includes('NAME')",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "styling-default-name-only",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "attributes.logoStyling || 'LOGO_NAME'",
+      "replace": "attributes.logoStyling || 'NAME'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "attrs-fallback-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "parsedData.data?.attributes || {}",
+      "replace": "parsedData.data.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "attrs-data-optional-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "parsedData.data?.attributes || {}",
+      "replace": "parsedData.data?.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "logo-click-guard-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "if (almObject?.navigateToCustomPage) {\n      almObject.navigateToCustomPage();",
+      "replace": "if (true) {\n      almObject.navigateToCustomPage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "logo-click-almobject-optional-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "almObject?.navigateToCustomPage",
+      "replace": "almObject.navigateToCustomPage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "logo-click-calls-catalog",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "almObject.navigateToCustomPage();",
+      "replace": "almObject.navigateToCatalogPage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    },
+    {
+      "id": "clear-guard-optional-removed",
+      "file": "src/almLib/components/Header/ALMHeader.tsx",
+      "find": "almObject?.navigateToCatalogPage) {\n      almObject.navigateToCatalogPage();",
+      "replace": "almObject.navigateToCatalogPage) {\n      almObject.navigateToCatalogPage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Header/ALMHeader"
+    }
+  ]
+}

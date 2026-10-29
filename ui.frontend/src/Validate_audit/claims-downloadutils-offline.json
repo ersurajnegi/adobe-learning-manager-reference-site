@@ -1,0 +1,1311 @@
+{
+  "//": "downloadUtils offline/RestAdapter/store-backed fns via mobileAppUtils/downloadUtilsOffline.spec.ts. Not claimed (equivalent): generateAllOverviewLinksForLO instanceId replace (index 0 URLs contain no {instanceId}); getDownloadLinks/ buildOfflineLinkPayload console.* logging. Not claimed (provably equivalent): `??`->`||` on the grades array (arrays are truthy), subLo enrollment-id arg in generatePlayerLinksForLP (course builder falls back to lo.enrollment.id), mergeOfflineLinks overviewLink first-vs-last (course/LP overview URL has no instance id), buildOfflineLinkPayload `?? lo.enrollment?.id` (builder falls back identically), getDownloadLinks empty-ids guard (empty merge yields the same empty payload).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "pc-enrollment-override",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const enrollmentId = courseEnrollmentId ?? lo.enrollment?.id ?? '';",
+      "replace": "const enrollmentId = lo.enrollment?.id ?? '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-enrollment-fallback-lo",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "courseEnrollmentId ?? lo.enrollment?.id ?? ''",
+      "replace": "courseEnrollmentId ?? ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-enrollment-empty",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "courseEnrollmentId ?? lo.enrollment?.id ?? ''",
+      "replace": "courseEnrollmentId ?? lo.enrollment?.id ?? 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-courseid-course-only",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (lo.loType === LO_TYPES.COURSE) {\n    courseId = loId;\n  }\n  const enrollmentId",
+      "replace": "if (true) {\n    courseId = loId;\n  }\n  const enrollmentId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-courseid-never",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (lo.loType === LO_TYPES.COURSE) {\n    courseId = loId;\n  }\n  const enrollmentId",
+      "replace": "if (false) {\n    courseId = loId;\n  }\n  const enrollmentId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-instance-lookup",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.instances?.find(instance => instance.id === instanceId);\n  const loId = lo.id;\n  let courseId",
+      "replace": "lo.instances?.find(instance => instance.id !== instanceId);\n  const loId = lo.id;\n  let courseId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-info-cmi",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO}?${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-info-preview",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`); // 6",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-multi-enrollment",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', courseId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-lo-enrollment",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace('{enrollmentId}', enrollmentId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace('{enrollmentId}', loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-with-grades",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace('{loId}', loId)); // 9",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`); // 9",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-with-room",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace('{loId}', loId)); // 10",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`); // 10",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-with-source-flag",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{showLoContentSource}', 'true')",
+      "replace": ".replace('{showLoContentSource}', 'false')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-room-source-cmi",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}${CMI_ENFORCED_FIELDS_QP}`.replace(",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-lo-info-new",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`); // 13",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-course-notes",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-instance-notes-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      .replace('{courseId}', loId)\n      .replace('{instanceId}', instanceId || '')\n  ); // 15",
+      "replace": "      .replace('{courseId}', courseId)\n      .replace('{instanceId}', instanceId || '')\n  ); // 15",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-instance-notes-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      .replace('{courseId}', loId)\n      .replace('{instanceId}', instanceId || '')\n  ); // 15",
+      "replace": "      .replace('{courseId}', loId)\n      .replace('{instanceId}', '')\n  ); // 15",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-state-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`\n      .replace('{userId}', userId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`\n      .replace('{userId}', accountId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-state-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      .replace('{loId}', loId)\n      .replace('{instanceId}', instanceId || '')\n  ); // 17",
+      "replace": "      .replace('{loId}', loId)\n      .replace('{instanceId}', '')\n  ); // 17",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-control-lo",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace('{loId}', loId)); // 18",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`); // 18",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-control-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace('{courseId}', courseId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace('{courseId}', loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-res-notes",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', loResource.id)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-res-state-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`\n        .replace('{userId}', userId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`\n        .replace('{userId}', accountId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-res-lostate-resource",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`\n        .replace('{userId}', userId)\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', loResource.id)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`\n        .replace('{userId}', userId)\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-res-lostate-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "        .replace('{loResourceId}', loResource.id)\n        .replace('{instanceId}', instanceId || '')\n    ); // 23",
+      "replace": "        .replace('{loResourceId}', loResource.id)\n        .replace('{instanceId}', '')\n    ); // 23",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-canstart-account",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{accountId}', accountId)\n        .replace('{courseId}', courseId.split(':')[1])",
+      "replace": ".replace('{accountId}', userId)\n        .replace('{courseId}', courseId.split(':')[1])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-canstart-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "courseId.split(':')[1])",
+      "replace": "courseId.split(':')[0])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-canstart-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "instanceId?.split('_')[1] || ''",
+      "replace": "instanceId?.split('_')[0] || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-canstart-instance-default",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "instanceId?.split('_')[1] || ''",
+      "replace": "instanceId?.split('_')[1] || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-reset-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.MODULE_RESET}`\n        .replace('{userId}', userId)\n        .replace('{courseId}', courseId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.MODULE_RESET}`\n        .replace('{userId}', accountId)\n        .replace('{courseId}', courseId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-reset-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "        .replace('{courseId}', courseId)\n        .replace('{loResourceId}', loResource.id)\n        .replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "replace": "        .replace('{courseId}', loId + 'x')\n        .replace('{loResourceId}', loResource.id)\n        .replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-reset-reset-flag",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "replace": ".replace('{i_qp_reset}', 'true')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-reset-time",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "replace": "(Date.now() | 0).toString())\n        .replace('{close}', 'false')\n    ); // 26",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-reset-close",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{close}', 'false')\n    ); // 26",
+      "replace": ".replace('{close}', 'true')\n    ); // 26",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-grades-precedence",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loInstance?.enrollment?.loResourceGrades ?? lo.enrollment?.loResourceGrades",
+      "replace": "lo.enrollment?.loResourceGrades ?? loInstance?.enrollment?.loResourceGrades",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-grades-match",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "grade.loResource?.id === loResource.id",
+      "replace": "grade.loResource?.id !== loResource.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-grades-id-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (resourceGrade?.id) {",
+      "replace": "if (resourceGrade) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-grades-link",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(\n          '{loResourceGradeId}',\n          resourceGrade?.id\n        )",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-external-session",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.EXTERNAL_SESSION}`\n          .replace('{loId}', loId)\n          .replace('{loResourceId}', loResource.id)\n          .replace('{resourceId}', resource.id)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.EXTERNAL_SESSION}`\n          .replace('{loId}', loId)\n          .replace('{loResourceId}', loResource.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-external-resource-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{resourceId}', resource.id)",
+      "replace": ".replace('{resourceId}', loResource.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pc-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "playerLinks = playerLinks.filter((item, index) => playerLinks.indexOf(item) === index);\n  return playerLinks;\n}\n\nexport function generatePlayerLinksForLP",
+      "replace": "return playerLinks;\n}\n\nexport function generatePlayerLinksForLP",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-info",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`); // 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-grades-cmi",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}${CMI_ENFORCED_FIELDS_QP}`.replace(",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-preview",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-toc",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace('{loId}', loId)",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-new",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace('{loId}', loId)); // 5",
+      "replace": "`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`); // 5",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-subs-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  const subLOs = lo.subLOs;\n  if (subLOs) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const subLo = subLOs[i];\n      if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP",
+      "replace": "  const subLOs = lo.subLOs;\n  if (false) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const subLo = subLOs[i];\n      if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-lp-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));",
+      "replace": "if (subLo.loType === LO_TYPES.CERTIFICATION) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-cert-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));",
+      "replace": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM) {\n        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-course-branch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (subLo.loType === LO_TYPES.COURSE) {\n        playerLinks = playerLinks.concat(\n          generatePlayerLinksForCourse(",
+      "replace": "} else if (false) {\n        playerLinks = playerLinks.concat(\n          generatePlayerLinksForCourse(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-course-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "            subLo.enrollment?.loInstance?.id,\n            userId,\n            accountId,\n            subLo.enrollment?.id",
+      "replace": "            undefined,\n            userId,\n            accountId,\n            subLo.enrollment?.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "pl-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  // Filter out duplicate playerLinks\n  playerLinks = playerLinks.filter((item, index) => playerLinks.indexOf(item) === index);",
+      "replace": "  // Filter out duplicate playerLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const hostName = getALMConfig().almBaseURL;\n  const loId = lo.id;\n  const userId = state.user.id;",
+      "replace": "const hostName = getALMConfig().primeApiURL;\n  const loId = lo.id;\n  const userId = state.user.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const userId = state.user.id;",
+      "replace": "const userId = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-instance-lookup",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  const loResources = loInstance?.loResources;\n  let offlineSyncLinks",
+      "replace": "const loInstance = lo.instances?.find(instance => instance.id !== instanceId);\n  const loResources = loInstance?.loResources;\n  let offlineSyncLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-courseid",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (lo.loType === LO_TYPES.COURSE) {\n    courseId = loId;\n  }\n\n  offlineSyncLinks.push(",
+      "replace": "  if (true) {\n    courseId = loId;\n  }\n\n  offlineSyncLinks.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-state-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      .replace('{loId}', loId)\n      .replace('{instanceId}', instanceId || '')\n  );\n\n  loResources",
+      "replace": "      .replace('{loId}', loId)\n      .replace('{instanceId}', '')\n  );\n\n  loResources",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-state-const",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`",
+      "replace": "`${hostName}/${PLAYER_API_CONSTS.LO_STATE}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reslostate-const",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`",
+      "replace": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reslostate-resource",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`\n        .replace('{userId}', userId)\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', loResource.id)",
+      "replace": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`\n        .replace('{userId}', userId)\n        .replace('{loId}', loId)\n        .replace('{loResourceId}', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reslostate-inst-const",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`",
+      "replace": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reslostate-inst-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "        .replace('{loResourceId}', loResource.id)\n        .replace('{instanceId}', instanceId || '')\n    );\n\n    offlineSyncLinks.push(",
+      "replace": "        .replace('{loResourceId}', loResource.id)\n        .replace('{instanceId}', '')\n    );\n\n    offlineSyncLinks.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-resstate-const",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`",
+      "replace": "`${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reset-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "        .replace('{courseId}', courseId)\n        .replace('{loResourceId}', loResource.id)\n        .replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "replace": "        .replace('{courseId}', loId + 'x')\n        .replace('{loResourceId}', loResource.id)\n        .replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reset-flag",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{i_qp_reset}', 'false')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "replace": ".replace('{i_qp_reset}', 'true')\n        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reset-time",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "((Date.now() / 1000) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "replace": "((Date.now()) | 0).toString())\n        .replace('{close}', 'false')\n    );\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-reset-close",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{close}', 'false')\n    );\n  });",
+      "replace": ".replace('{close}', 'true')\n    );\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "os-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  offlineSyncLinks = offlineSyncLinks.filter(\n    (item, index) => offlineSyncLinks.indexOf(item) === index\n  );",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-null",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  const state = store.getState();\n  if (!lo) return [];\n  function generateOverviewLinks",
+      "replace": "  const state = store.getState();\n  function generateOverviewLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-lp-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {\n      overviewLinks.push(",
+      "replace": "    if (lo.loType === LO_TYPES.LEARNING_PROGRAM) {\n      overviewLinks.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-cert-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {\n      overviewLinks.push(",
+      "replace": "    if (lo.loType === LO_TYPES.CERTIFICATION) {\n      overviewLinks.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-recursion",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "        generateOverviewLinks(item, subLOInstance?.id || '');",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-lp-encode",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "LPDownloadurls[0]\n          .replace('{loId}', encodeURIComponent(lo.id))",
+      "replace": "LPDownloadurls[0]\n          .replace('{loId}', lo.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-course-encode",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "CourseDownloadurls[0]\n          .replace('{loId}', encodeURIComponent(lo.id))",
+      "replace": "CourseDownloadurls[0]\n          .replace('{loId}', lo.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-lp-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "          .replace('{hostName}', getALMConfig().almBaseURL)\n      );\n      lo.subLOs",
+      "replace": "          .replace('{hostName}', getALMConfig().primeApiURL)\n      );\n      lo.subLOs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-course-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "          .replace('{hostName}', getALMConfig().almBaseURL)\n      );\n    }\n  }\n  generateOverviewLinks",
+      "replace": "          .replace('{hostName}', getALMConfig().primeApiURL)\n      );\n    }\n  }\n  generateOverviewLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "ov-start-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateOverviewLinks(lo, loInstanceId);\n  console.log",
+      "replace": "console.log",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "url: `${baseApiUrl}/learningObjects/${trainingId}`,",
+      "replace": "url: `${baseApiUrl}/learningObjects/`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-include",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "params['include'] = LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES_WITH_SUBLO;",
+      "replace": "params['include'] = LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-params",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    params: params,\n  }).catch",
+      "replace": "    params: {},\n  }).catch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-catch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  }).catch(e => {});",
+      "replace": "  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-return",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "return parsedResponse.learningObject;\n};",
+      "replace": "return parsedResponse;\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "fl-parse-arg",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const parsedResponse = JsonApiParse(response);\n  return parsedResponse.learningObject;",
+      "replace": "const parsedResponse = JsonApiParse('');\n  return parsedResponse.learningObject;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-token",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const accessToken = getALMObject().getAccessToken();",
+      "replace": "const accessToken = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-rate",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "urls = urls.filter(url => !url.includes('rate'));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-rate-inverted",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "urls = urls.filter(url => !url.includes('rate'));",
+      "replace": "urls = urls.filter(url => url.includes('rate'));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-delay",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "delay(index * 100)",
+      "replace": "delay(0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-delay-ms",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "delay(index * 100)",
+      "replace": "delay(index * 50)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-query-join",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "url.includes('?') ? `&access_token=${accessToken}` : `?access_token=${accessToken}`",
+      "replace": "url.includes('?') ? `?access_token=${accessToken}` : `&access_token=${accessToken}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-lower",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "responses[i].status >= 200 &&",
+      "replace": "responses[i].status > 200 &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-lower-199",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "responses[i].status >= 200 &&",
+      "replace": "responses[i].status >= 199 &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-upper",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "responses[i].status < 300",
+      "replace": "responses[i].status <= 300",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-upper-299",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "responses[i].status < 300",
+      "replace": "responses[i].status < 299",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-not",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (!(responses[i].status >= 200 && responses[i].status < 300)) {",
+      "replace": "if ((responses[i].status >= 200 && responses[i].status < 300)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-invalid-return",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "          return false;\n        }\n      }\n      return true;",
+      "replace": "          return true;\n        }\n      }\n      return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-final-return",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      }\n      return true;\n    })\n    .catch",
+      "replace": "      }\n      return false;\n    })\n    .catch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-log-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "console.log('Invalid URL: ', urls[i]);",
+      "replace": "console.log('Invalid URL: ', urls[0]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-catch-return",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      console.log('Error while validating urls: ', err);\n      return false;",
+      "replace": "      console.log('Error while validating urls: ', err);\n      return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "vu-catch-log",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "console.log('Error while validating urls: ', err);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-loLinks",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "mergedLoLinks.push(...(l.loLinks ?? []));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-player",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "mergedPlayer.push(...(l.playerLinks ?? []));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-images",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "mergedImages.push(...(l.imageLinks ?? []));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-resources",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "mergedResources.push(...(l.resources ?? []));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-key-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const key = `${r.id}|${r.resourceLink}|${r.contentType}`;",
+      "replace": "const key = `${r.resourceLink}|${r.contentType}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-key-link",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const key = `${r.id}|${r.resourceLink}|${r.contentType}`;",
+      "replace": "const key = `${r.id}|${r.contentType}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-key-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const key = `${r.id}|${r.resourceLink}|${r.contentType}`;",
+      "replace": "const key = `${r.id}|${r.resourceLink}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-seen-skip",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    if (seenResource.has(key)) {\n      return false;\n    }",
+      "replace": "    if (false) {\n      return false;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-seen-add",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    seenResource.add(key);\n    return true;",
+      "replace": "    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    id: loId,\n    overviewLink: links[0]?.overviewLink ?? '',",
+      "replace": "    id: links[0].id + 'x',\n    overviewLink: links[0]?.overviewLink ?? '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-loLinks-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loLinks: dedupeStringList(mergedLoLinks),",
+      "replace": "loLinks: mergedLoLinks,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-player-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "playerLinks: dedupeStringList(mergedPlayer),",
+      "replace": "playerLinks: mergedPlayer,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "m-images-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "imageLinks: dedupeStringList(mergedImages),",
+      "replace": "imageLinks: mergedImages,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-enrollment-instance-first",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.instances?.find(i => i.id === instanceId)?.enrollment?.id ?? lo.enrollment?.id;",
+      "replace": "lo.enrollment?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-lp-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {\n    downloadLinks = await generateDownloadLinksForLP(lo, instanceId);",
+      "replace": "  if (lo.loType === LO_TYPES.LEARNING_PROGRAM) {\n    downloadLinks = await generateDownloadLinksForLP(lo, instanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-cert-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {\n    downloadLinks = await generateDownloadLinksForLP(lo, instanceId);",
+      "replace": "  if (lo.loType === LO_TYPES.CERTIFICATION) {\n    downloadLinks = await generateDownloadLinksForLP(lo, instanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-lp-resources",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLinks = generateResourceLinksForLP(lo, instanceId);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-lp-player-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "playerLinks = generatePlayerLinksForLP(lo, user.id, user.account.id);",
+      "replace": "playerLinks = generatePlayerLinksForLP(lo, user.account.id, user.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-lp-images",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "imageLinks = generateImageLinksForLP(lo, instanceId);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-course-branch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  } else if (lo.loType === LO_TYPES.COURSE) {\n    downloadLinks = await generateDownloadLinksForCourse(lo, instanceId);",
+      "replace": "  } else if (false) {\n    downloadLinks = await generateDownloadLinksForCourse(lo, instanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-course-resources",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLinks = generateResourceLinksForCourse(lo, instanceId);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-course-player-user",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      instanceId,\n      user.id,\n      user.account.id,\n      courseEnrollmentId",
+      "replace": "      instanceId,\n      user.account.id,\n      user.id,\n      courseEnrollmentId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-course-player-enrollment",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      user.account.id,\n      courseEnrollmentId\n    );",
+      "replace": "      user.account.id,\n      undefined\n    );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-course-images",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "imageLinks = generateImageLinksForCourse(lo, instanceId);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-overview",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "overviewLink: downloadLinks[0],",
+      "replace": "overviewLink: downloadLinks[1],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-loLinks",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loLinks: downloadLinks,",
+      "replace": "loLinks: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "b-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    id: lo.id,\n    overviewLink: downloadLinks[0],",
+      "replace": "    id: '',\n    overviewLink: downloadLinks[0],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "g-empty-payload-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      {\n        id: lo.id,\n        overviewLink: '',",
+      "replace": "      {\n        id: '',\n        overviewLink: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "g-single",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (instanceIds.length === 1) {\n    return [await buildOfflineLinkPayload(lo, instanceIds[0], user)];\n  }",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "g-instance-fallback",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "getInstanceIdsForOfflineDownload(lo, instanceId || undefined)",
+      "replace": "getInstanceIdsForOfflineDownload(lo, undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "g-merge-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "return [mergeOfflineLinks(builtLinks, lo.id)];",
+      "replace": "return [mergeOfflineLinks(builtLinks, '')];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "g-merge-all",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    instanceIds.map(id => buildOfflineLinkPayload(lo, id, user))",
+      "replace": "    instanceIds.slice(0, 1).map(id => buildOfflineLinkPayload(lo, id, user))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-user-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (!user) {\n    return Promise.resolve();\n  }\n  const s =",
+      "replace": "  if (false) {\n    return Promise.resolve();\n  }\n  const s =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-mode-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (s.appState.appMode !== AppMode.INSIDEAPP) {",
+      "replace": "if (s.appState.appMode === AppMode.INSIDEAPP) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-mode-off",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (s.appState.appMode !== AppMode.INSIDEAPP) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-offline-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (requireInOfflineCatalog) {\n    const inOfflineList",
+      "replace": "  if (false) {\n    const inOfflineList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-offline-some",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "s.catalog.offlineTrainings?.some(item => item.id === training.id) ?? false;",
+      "replace": "s.catalog.offlineTrainings?.some(item => item.id !== training.id) ?? false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-offline-default",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "s.catalog.offlineTrainings?.some(item => item.id === training.id) ?? false;",
+      "replace": "s.catalog.offlineTrainings?.some(item => item.id === training.id) ?? true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-offline-return",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    if (!inOfflineList) {\n      return Promise.resolve();\n    }",
+      "replace": "    if (inOfflineList) {\n      return Promise.resolve();\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-instance-default",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "getDownloadLinks(training, instanceId || '', user)",
+      "replace": "getDownloadLinks(training, '', user)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-send",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    sendDeleteContentEvent(offlineLinks);\n    store.dispatch",
+      "replace": "    store.dispatch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-dispatch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    store.dispatch({\n      type: AppEvents.DELETE_DOWNLOAD,\n      value: { loId: training.id },\n    });",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-dispatch-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "type: AppEvents.DELETE_DOWNLOAD,",
+      "replace": "type: AppEvents.DOWNLOAD_CONTENT,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-dispatch-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "value: { loId: training.id },",
+      "replace": "value: { loId: '' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    },
+    {
+      "id": "d-event-name",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {",
+      "replace": "sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsOffline\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "//": "PrimeCommunityPoll pollSubmitCss fill-bar mutation.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "css-guard-requires-stat-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "if (selectedElement && pollStats[i]) {",
+      "replace": "if (selectedElement) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-guard-requires-element-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "if (selectedElement && pollStats[i]) {",
+      "replace": "if (pollStats[i]) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "if (selectedElement && pollStats[i]) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-border-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "        selectedElement.style.borderBottom = 'solid #306EB5 4px';\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-border-width-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "'solid #306EB5 4px'",
+      "replace": "'solid #306EB5 1px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-width-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "        selectedElement.style.width = getVotePercent(parseInt(pollStats[i])) + '%';\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-width-no-percent-sign",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "getVotePercent(parseInt(pollStats[i])) + '%'",
+      "replace": "getVotePercent(parseInt(pollStats[i])) + 'px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-width-uses-index",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "getVotePercent(parseInt(pollStats[i])) + '%'",
+      "replace": "getVotePercent(i) + '%'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-wrong-element-id",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "document.getElementById(props.post.id + '-fill-' + i)",
+      "replace": "document.getElementById(props.post.id + '-fill-' + (i + 1))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-loop-skips-first",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "for (let i = 0; i < pollStats.length; i++) {",
+      "replace": "for (let i = 1; i < pollStats.length; i++) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-loop-skips-last",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "for (let i = 0; i < pollStats.length; i++) {",
+      "replace": "for (let i = 0; i < pollStats.length - 1; i++) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-effect-gated-off",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "    if (alreadyVoted) {\n      pollSubmitCss();",
+      "replace": "    if (false) {\n      pollSubmitCss();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "css-effect-call-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "      pollSubmitCss();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "fill-element-rendered-without-vote",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "{alreadyVoted && <div id={props.post.id + '-fill-' + index}></div>}",
+      "replace": "{<div id={props.post.id + '-fill-' + index}></div>}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars"
+    },
+    {
+      "id": "BUG-effect-deps-include-stats-survives-while-skipped",
+      "file": "src/almLib/components/Community/PrimeCommunityPoll/PrimeCommunityPoll.tsx",
+      "find": "  }, [alreadyVoted]);",
+      "replace": "  }, [alreadyVoted, pollStats]);",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeCommunityPoll\\.fillBars",
+      "//": "Suspected prod bug: bars unstyled for already-voted poll on load. it.skip test covers intended behaviour; adding pollStats to the effect deps would fix it but the skipped test keeps the suite green either way -> 'survives' until unskipped."
+    }
+  ]
+}

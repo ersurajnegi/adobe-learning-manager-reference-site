@@ -1,0 +1,87 @@
+{
+  "//": "useJobAids dimension + unenroll guard",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "dim-desktop-default",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "? '100%' : '70%'",
+      "replace": "? '100%' : '100%'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "dim-tablet-dropped",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "getWidgetConfig().isMobile || CalculateIfTablet()",
+      "replace": "getWidgetConfig().isMobile",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "dim-mobile-dropped",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "getWidgetConfig().isMobile || CalculateIfTablet()",
+      "replace": "CalculateIfTablet()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "dim-option-ignored",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "options?.playerDimension ??",
+      "replace": "undefined ??",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "dim-option-or-instead-nullish",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "options?.playerDimension ??",
+      "replace": "options?.playerDimension &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "launch-lo-dropped",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "LaunchPlayer({ trainingId: training.id, playerDimension, lo: training });",
+      "replace": "LaunchPlayer({ trainingId: training.id, playerDimension });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "unenroll-guard-removed",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "    if (!enrollmentId) {\n      setIsEnrolled(true);\n    }",
+      "replace": "    if (false) {\n      setIsEnrolled(true);\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "unenroll-guard-always",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "    if (!enrollmentId) {\n      setIsEnrolled(true);\n    }",
+      "replace": "    if (true) {\n      setIsEnrolled(true);\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    },
+    {
+      "id": "unenroll-success-flag",
+      "file": "src/almLib/hooks/useJobAids.tsx",
+      "find": "      await APIServiceInstance.unenrollFromTraining(enrollmentId);\n      setIsEnrolled(false);",
+      "replace": "      await APIServiceInstance.unenrollFromTraining(enrollmentId);\n      setIsEnrolled(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useJobAids\\.gaps"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "//": "ALMSocialLearning residuals (ALMSocialLearning.residual.spec.tsx). handleMentionClick is dead code: claim 'mention-click-revives-handleMentionClick' pins that the mention anchor goes through handlePostClick.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "widget-disableLinks-ignored",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (widget?.attributes?.disableLinks) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "widget-disableLinks-always",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (widget?.attributes?.disableLinks) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "config-disableSocialWidgetLink-dropped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb",
+      "replace": "config?.disableLinks || isMobileWeb",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "config-disableLinks-dropped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb",
+      "replace": "config?.disableSocialWidgetLink || isMobileWeb",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "avatar-default-url-check-dropped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {",
+      "replace": "if (!avatarUrl) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "avatar-empty-check-dropped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {",
+      "replace": "if (avatarUrl.includes('default_user_avatar.svg')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "avatar-default-always",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "avatar-default-never",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "header-width-swapped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "return hideExploreButton ? containerWidth : HEADER_WIDTH_WITHOUT_EXPLORE_BTN;",
+      "replace": "return hideExploreButton ? HEADER_WIDTH_WITHOUT_EXPLORE_BTN : containerWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "header-width-constant",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;",
+      "replace": "const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 231;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "header-width-always-container",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "return hideExploreButton ? containerWidth : HEADER_WIDTH_WITHOUT_EXPLORE_BTN;",
+      "replace": "return containerWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "hide-explore-ignores-emptyView",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "const hideExploreButton = emptyView || showExploreBox;",
+      "replace": "const hideExploreButton = showExploreBox;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "hide-explore-ignores-exploreBox",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "const hideExploreButton = emptyView || showExploreBox;",
+      "replace": "const hideExploreButton = emptyView;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "username-max-width",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "userName: containerWidth - 130,",
+      "replace": "userName: containerWidth - 100,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "header-center-class-dropped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "${emptyView ? styles.headerCenter : ''}",
+      "replace": "${''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "header-center-class-always",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "${emptyView ? styles.headerCenter : ''}",
+      "replace": "${styles.headerCenter}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "skip-heading-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "widget.attributes!.heading = GetTranslation('text.skipToSocial', true);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "post-url-board-swapped",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "`/board/${post.parent.id}?postId=${post.id}`",
+      "replace": "`/board/${post.id}?postId=${post.parent.id}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "post-click-gate-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "if (shouldAllowNavigation()) {\n      getALMObject().navigateToSocial(`/board",
+      "replace": "if (true) {\n      getALMObject().navigateToSocial(`/board",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "post-pointer-events-always-auto",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',\n                }}\n                onClick",
+      "replace": "pointerEvents: 'auto',\n                }}\n                onClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "mention-click-revives-handleMentionClick",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "onClick={() => handlePostClick(post)}\n            className={styles.mentionLink}",
+      "replace": "onClick={() => handleMentionClick(user)}\n            className={styles.mentionLink}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "empty-card-button-gate-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "{!isSocialLinkDisabled() && (\n            <button\n              onClick={onExploreClick}\n              className={styles.emptyCardExplore}",
+      "replace": "{true && (\n            <button\n              onClick={onExploreClick}\n              className={styles.emptyCardExplore}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "explore-box-button-gate-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "{!isSocialLinkDisabled() && (\n                <button\n                  onClick={onExploreClick}\n                  className={styles.exploreBoxExplore}",
+      "replace": "{true && (\n                <button\n                  onClick={onExploreClick}\n                  className={styles.exploreBoxExplore}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "footer-button-gate-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "{isSocialLinkDisabled()\n          ? ''",
+      "replace": "{false\n          ? ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    },
+    {
+      "id": "explore-click-gate-removed",
+      "file": "src/almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning.tsx",
+      "find": "function onExploreClick() {\n    if (shouldAllowNavigation()) {",
+      "replace": "function onExploreClick() {\n    if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSocialLearning\\.residual"
+    }
+  ]
+}

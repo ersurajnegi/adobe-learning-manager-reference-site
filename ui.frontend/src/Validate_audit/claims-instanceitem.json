@@ -1,0 +1,60 @@
+{
+  "//": "PrimeInstanceItem residual rows.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "instructors-flag-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": "{showStartDateAndInstructor && instructorsName.length > 0 && (",
+      "replace": "{instructorsName.length > 0 && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    },
+    {
+      "id": "startdate-cell-flag-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": "{showStartDateAndInstructor && (\n          <div role=\"cell\" className={styles.dateWrapper}>",
+      "replace": "{true && (\n          <div role=\"cell\" className={styles.dateWrapper}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    },
+    {
+      "id": "timezone-always-rendered",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": "{timezoneDisplay ? (",
+      "replace": "{true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    },
+    {
+      "id": "timezone-never-rendered",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": "{timezoneDisplay ? (",
+      "replace": "{false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    },
+    {
+      "id": "seat-empty-fallback-to-message",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": "  ) : (\n    ''\n  );\n\n  const languageText",
+      "replace": "  ) : (\n    <span>x</span>\n  );\n\n  const languageText",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    },
+    {
+      "id": "seat-crvc-ignored",
+      "file": "src/almLib/components/Instance/PrimeInstanceItem/PrimeInstanceItem.tsx",
+      "find": ") : hasCrVcModule ? (",
+      "replace": ") : false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceItem\\.behavior\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "//": "PrimeCatalogFilters price clamps/fallback/mobile filterOrder. Spec: PrimeCatalogFilters.interactions.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "start-clamp-lower",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.max(0, Math.min(parsedValue, trainingPrice.end))",
+      "replace": "Math.min(0, Math.min(parsedValue, trainingPrice.end))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "start-clamp-upper",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.max(0, Math.min(parsedValue, trainingPrice.end))",
+      "replace": "Math.max(0, parsedValue)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "start-clamp-minmax-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.max(0, Math.min(parsedValue, trainingPrice.end))",
+      "replace": "Math.max(0, Math.max(parsedValue, trainingPrice.end))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "end-clamp-upper",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.min(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start))",
+      "replace": "Math.max(parsedValue, trainingPrice.start)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "end-clamp-lower",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.min(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start))",
+      "replace": "Math.min(priceRange.maxPrice, parsedValue)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "end-clamp-minmax-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "Math.min(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start))",
+      "replace": "Math.max(priceRange.maxPrice, Math.max(parsedValue, trainingPrice.start))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "type-start-branch-inverted",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "if (type === START) {\n      parsedValue = Math.max",
+      "replace": "if (type !== START) {\n      parsedValue = Math.max",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "empty-value-default",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "parseInt((value as string) || '0')",
+      "replace": "parseInt((value as string) || '5')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "enter-key-gate",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "if (event.key === 'Enter') {",
+      "replace": "if (event.key !== 'Enter') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "enter-key-comma-strip",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "value = value.replaceAll(',', '');",
+      "replace": "value = value;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "update-on-change",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "updatePriceRangeFilter({\n        filterType: FILTER.PRICE_RANGE,\n        data,\n      });\n      return data;",
+      "replace": "return data;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "sync-end-fallback",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "end: priceRange.list[1].value || priceRange.maxPrice,",
+      "replace": "end: priceRange.list[1].value,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "sync-end-ignores-list",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "end: priceRange.list[1].value || priceRange.maxPrice,",
+      "replace": "end: priceRange.maxPrice,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "sync-start",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "start: priceRange.list[0].value,\n        end",
+      "replace": "start: 0,\n        end",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "slider-onChangeEnd",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "onChangeEnd={priceChangeHandler}",
+      "replace": "onChangeEnd={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "price-change-filtertype",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "filterType: FILTER.PRICE_RANGE,\n      data,\n    });\n  };\n\n  const inputEnter",
+      "replace": "filterType: FILTER.PRICE,\n      data,\n    });\n  };\n\n  const inputEnter",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-pricerange-attr-gate",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "catalogAttributes[FILTER.PRICE_RANGE] === 'true' && filter && filter.maxPrice",
+      "replace": "filter && filter.maxPrice",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-pricerange-maxprice-gate",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "catalogAttributes[FILTER.PRICE_RANGE] === 'true' && filter && filter.maxPrice",
+      "replace": "catalogAttributes[FILTER.PRICE_RANGE] === 'true' && filter",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-pricerange-null-branch",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "? showPriceRangeFilter(filter)\n              ? filter.type\n              : null",
+      "replace": "? filter.type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-pricerange-type-string",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "? showPriceRangeFilter(filter)\n              ? filter.type\n              : null",
+      "replace": "? showPriceRangeFilter(filter)\n              ? 'x'\n              : null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-canshowprice-gate-pricerange",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "if (filterType === FILTER.PRICE_RANGE) {\n        if (canShowPriceFilter(account)) {",
+      "replace": "if (filterType === FILTER.PRICE_RANGE) {\n        if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "filterorder-null-filter",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "return type !== null;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "filterorder-learnerstate-before-cities",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "    FILTER.LEARNER_STATE,\n    FILTER.CITIES,",
+      "replace": "    FILTER.CITIES,\n    FILTER.LEARNER_STATE,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "filterorder-levels-before-roles",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "    FILTER.ROLES,\n    FILTER.LEVELS,",
+      "replace": "    FILTER.LEVELS,\n    FILTER.ROLES,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    },
+    {
+      "id": "mobile-filterorder-prop",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters.tsx",
+      "find": "filterOrder={getEnabledFilters()}",
+      "replace": "filterOrder={[]}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogFilters\\.interactions\\.spec"
+    }
+  ]
+}

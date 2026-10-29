@@ -1,0 +1,1185 @@
+{
+  "//": "CustomPages ALMRecommendationsWidget + recommendations.helper. Production bugs (it.skip, no claim): module-level MAX_STRIPS_TO_SHOW/STRIPS_TO_LOAD_COUNT leak after a CPENEW render; products/roles/skills `?.[0].name` throws on empty arrays.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "w-aoi-view-default",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view || AOI_VIEW_TYPE_CONSOLIDATED",
+      "replace": "widget.attributes?.view || AOI_VIEW_TYPE_INDIVIDUAL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-view-branch-inverted",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (view === AOI_VIEW_TYPE_CONSOLIDATED) {",
+      "replace": "if (view !== AOI_VIEW_TYPE_CONSOLIDATED) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-consolidated-stripnum",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "createAoiStripWidget(widget, 1, AOI_VIEW_TYPE_CONSOLIDATED)",
+      "replace": "createAoiStripWidget(widget, 2, AOI_VIEW_TYPE_CONSOLIDATED)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-consolidated-view",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "createAoiStripWidget(widget, 1, AOI_VIEW_TYPE_CONSOLIDATED)",
+      "replace": "createAoiStripWidget(widget, 1, AOI_VIEW_TYPE_INDIVIDUAL)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-individual-initial",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "setAoiStripWidgets(createInitialAoiStrips(widget));",
+      "replace": "setAoiStripWidgets([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-effect-deps",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "[isAoiWidget, widget.attributes?.view]",
+      "replace": "[isAoiWidget]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-effect-skipped-for-aoi",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (!isAoiWidget) return;",
+      "replace": "if (true) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-stripcount-first-only",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "meta?.stripCount && stripNum === 1",
+      "replace": "meta?.stripCount",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-stripcount-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "meta?.stripCount && stripNum === 1",
+      "replace": "stripNum === 1 && false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-stripnum-not-first",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "meta?.stripCount && stripNum === 1",
+      "replace": "meta?.stripCount && stripNum === 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-stripcount-uncapped",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "Math.min(meta.stripCount, MAX_AOI_STRIP_COUNT)",
+      "replace": "meta.stripCount",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-stripcount-min-to-max",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "Math.min(meta.stripCount, MAX_AOI_STRIP_COUNT)",
+      "replace": "Math.max(meta.stripCount, MAX_AOI_STRIP_COUNT)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-skillname-guard",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (meta?.skillName) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-skillname-always",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (meta?.skillName) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-only-matching-strip",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (strip.attributes?.stripNum !== stripNum) return strip;",
+      "replace": "if (false) return strip;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-heading-query",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "getHeading(strip, account, '', { skillName: meta.skillName })",
+      "replace": "getHeading(strip, account, 'q', { skillName: meta.skillName })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-heading-skillname",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "{ skillName: meta.skillName }",
+      "replace": "{ skillName: '' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-heading-account",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "getHeading(strip, account, ''",
+      "replace": "getHeading(strip, {} as any, ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-title-dropped",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "title: headingInfo?.name",
+      "replace": "title: undefined",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-meta-title-attrs-dropped",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "attributes: { ...strip.attributes, title: headingInfo?.name }",
+      "replace": "attributes: { title: headingInfo?.name }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-start-index",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "for (let i = currentCount + 1;",
+      "replace": "for (let i = currentCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-page-size",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "Math.min(currentCount + 3, maxStripCount)",
+      "replace": "Math.min(currentCount + 2, maxStripCount)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-no-cap",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "Math.min(currentCount + 3, maxStripCount)",
+      "replace": "currentCount + 3",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-view",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "createAoiStripWidget(widget, i, AOI_VIEW_TYPE_INDIVIDUAL)",
+      "replace": "createAoiStripWidget(widget, i, AOI_VIEW_TYPE_CONSOLIDATED)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-append",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "setAoiStripWidgets(prev => [...prev, ...newStrips]);",
+      "replace": "setAoiStripWidgets(newStrips);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-render-view-gate",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL &&\n          aoiStripWidgets.length < maxStripCount",
+      "replace": "aoiStripWidgets.length < maxStripCount",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-render-count-gate",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "aoiStripWidgets.length < maxStripCount && (",
+      "replace": "aoiStripWidgets.length <= maxStripCount && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-render-count-gate-removed",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL &&\n          aoiStripWidgets.length < maxStripCount",
+      "replace": "widget.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-meta-stripnum",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "handleAoiStripMeta(strip.attributes?.stripNum, meta)",
+      "replace": "handleAoiStripMeta(1, meta)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-meta-not-wired",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "onMetaReceived={meta => handleAoiStripMeta(strip.attributes?.stripNum, meta)}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-disableLinks",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "disableLinks={disableLinks}\n              isInspectMode={isInspectMode}\n              onMetaReceived",
+      "replace": "disableLinks={false}\n              isInspectMode={isInspectMode}\n              onMetaReceived",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-inspect",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "isInspectMode={isInspectMode}\n              onMetaReceived",
+      "replace": "isInspectMode={false}\n              onMetaReceived",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-aoi-strip-widget-prop",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget={strip}\n              disableLinks={disableLinks}\n              isInspectMode={isInspectMode}\n              onMetaReceived",
+      "replace": "widget={{ ...strip, id: 'z' }}\n              disableLinks={disableLinks}\n              isInspectMode={isInspectMode}\n              onMetaReceived",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-fetch-skipped-for-aoi",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (isAoiWidget) return;\n\n    const fetchData",
+      "replace": "if (false) return;\n\n    const fetchData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-guard-userid",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "!user?.id || !account || isLoading",
+      "replace": "!account || isLoading",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-guard-account",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "!user?.id || !account || isLoading",
+      "replace": "!user?.id || isLoading",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-guard-isloading",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "!user?.id || !account || isLoading",
+      "replace": "!user?.id || !account",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-guard-always-return",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "!user?.id || !account || isLoading",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-isloading-set",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "      setIsLoading(true);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-isloading-reset",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "        setIsLoading(false);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-url",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "/users/${userId}/recommendationStrips",
+      "replace": "/users/${userId}/recommendations",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-method",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "method: 'GET',",
+      "replace": "method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-effect-deps",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "[user?.id, account?.id]",
+      "replace": "[]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-effect-deps-account",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "[user?.id, account?.id]",
+      "replace": "[user?.id]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-effect-deps-user",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "[user?.id, account?.id]",
+      "replace": "[account?.id]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-legacy-userctx-fallback",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "useUserContext() || {}",
+      "replace": "useUserContext()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-prl-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {\n          MAX_STRIPS",
+      "replace": "account?.recommendationAccountType === CPENEW) {\n          MAX_STRIPS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-type-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {\n          MAX_STRIPS",
+      "replace": "!account.prlCriteria.enabled) {\n          MAX_STRIPS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-cap",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "MAX_STRIPS_TO_SHOW = 5;",
+      "replace": "MAX_STRIPS_TO_SHOW = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-page",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "STRIPS_TO_LOAD_COUNT = 2;",
+      "replace": "STRIPS_TO_LOAD_COUNT = 3;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-ignore-discovery",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "new Set(['DISCOVERY_STRIP'])",
+      "replace": "new Set([])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-ignore-filter-inverted",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "(response: any) => !ignoreStrip.has(response.stripType)",
+      "replace": "(response: any) => ignoreStrip.has(response.stripType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-consolidated-branch",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "if (widget.attributes?.view === 'consolidated') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-consolidated-filter",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "response.stripType === 'SUPER_RELEVANT_STRIP'",
+      "replace": "response.stripType !== 'SUPER_RELEVANT_STRIP'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-individual-branch",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "} else if (widget.attributes?.view === 'individual') {",
+      "replace": "} else if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-individual-branch-removed",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "} else if (widget.attributes?.view === 'individual') {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-individual-filter",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "response.stripType !== 'SUPER_RELEVANT_STRIP'\n",
+      "replace": "response.stripType === 'SUPER_RELEVANT_STRIP'\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-cpenew-slice-cap",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "            0,\n            MAX_STRIPS_TO_SHOW\n",
+      "replace": "            0,\n            MAX_STRIPS_TO_SHOW + 1\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-std-slice-cap",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "recommendationCriteriaStripList.slice(0, MAX_STRIPS_TO_SHOW);",
+      "replace": "recommendationCriteriaStripList.slice(0, 5);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-std-slice-removed",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "recommendationCriteriaStripList.slice(0, MAX_STRIPS_TO_SHOW);",
+      "replace": "recommendationCriteriaStripList;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-first-page-size",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);",
+      "replace": "allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-first-page-slice-instead-of-splice",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);",
+      "replace": "allRecommendationCriteriaStripList.slice(0, STRIPS_TO_LOAD_COUNT);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-first-page-attrs",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "makeStripsConfig(nextStripsSet, widget.attributes);\n\n        setRecommendationCriteriaStripList(configuredStrips);",
+      "replace": "makeStripsConfig(nextStripsSet, {});\n\n        setRecommendationCriteriaStripList(configuredStrips);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-first-page-not-set",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "        setRecommendationCriteriaStripList(configuredStrips);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-remaining-not-set",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "        setAllRecommendationCriteriaStripList(allRecommendationCriteriaStripList);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-cpenew-count",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "? 3\n        : STRIPS_TO_LOAD_COUNT",
+      "replace": "? 2\n        : STRIPS_TO_LOAD_COUNT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-std-count",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": ": STRIPS_TO_LOAD_COUNT;\n\n    const nextStripsSet",
+      "replace": ": 3;\n\n    const nextStripsSet",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-prl-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled\n        ? 3",
+      "replace": "account?.recommendationAccountType === CPENEW\n        ? 3",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-next-set",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "allRecommendationCriteriaStripList.slice(0, loadCount);",
+      "replace": "allRecommendationCriteriaStripList.slice(0, loadCount + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-remaining",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "allRecommendationCriteriaStripList.slice(loadCount);",
+      "replace": "allRecommendationCriteriaStripList.slice(0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-attrs",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "makeStripsConfig(nextStripsSet, widget.attributes);\n\n    setRecommendationCriteriaStripList(prev",
+      "replace": "makeStripsConfig(nextStripsSet, {});\n\n    setRecommendationCriteriaStripList(prev",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-replace-not-append",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "setRecommendationCriteriaStripList(prev => [...prev, ...configuredStrips]);",
+      "replace": "setRecommendationCriteriaStripList(configuredStrips);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-remaining-not-set",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "    setAllRecommendationCriteriaStripList(remainingStrips);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-container-gate",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "{allRecommendationCriteriaStripList.length > 0 && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-loadmore-button-not-wired",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "onClick={handleLoadMore}",
+      "replace": "onClick={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-render-strip-flags-disable",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "disableLinks={disableLinks}\n              isInspectMode={isInspectMode}\n            />",
+      "replace": "disableLinks={false}\n              isInspectMode={isInspectMode}\n            />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-render-strip-flags-inspect",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "isInspectMode={isInspectMode}\n            />",
+      "replace": "isInspectMode={false}\n            />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-default-disableLinks",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "disableLinks = false,",
+      "replace": "disableLinks = true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-default-inspect",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "isInspectMode = false }",
+      "replace": "isInspectMode = true }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-prl-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {\n      widget.attributes",
+      "replace": "account?.recommendationAccountType === CPENEW) {\n      widget.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-type-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {\n      widget.attributes",
+      "replace": "!account.prlCriteria.enabled) {\n      widget.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-view-or-explore",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view === 'individual' && account.exploreSkills",
+      "replace": "widget.attributes?.view === 'individual' || account.exploreSkills",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-explore-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view === 'individual' && account.exploreSkills",
+      "replace": "widget.attributes?.view === 'individual'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-view-ignored",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "widget.attributes?.view === 'individual' && account.exploreSkills",
+      "replace": "account.exploreSkills",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-always-true",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "? (showSkillInterestViewUpdate = true)",
+      "replace": ": (showSkillInterestViewUpdate = true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-gate-removed",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "{showSkillInterestViewUpdate() && (",
+      "replace": "{(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-view-nav",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "navigateToSkillsPage(VIEW)",
+      "replace": "navigateToSkillsPage(update)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-update-nav",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "navigateToSkillsPage(update)",
+      "replace": "navigateToSkillsPage(VIEW)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "w-skills-view-label",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/ALMRecommendationsWidget.tsx",
+      "find": "GetTranslation('lo.strip.view')",
+      "replace": "GetTranslation('lo.strip.update')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/ALMRecommendationsWidget\\.spec"
+    },
+    {
+      "id": "h-guard",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "if (!recommendationStripList) {\n    return [];",
+      "replace": "if (false) {\n    return [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-guard-returns-undefined",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "if (!recommendationStripList) {\n    return [];",
+      "replace": "if (!recommendationStripList) {\n    return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-base-widgetRef",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "widgetRef: 'com.adobe.captivateprime.lostrip.reco',\n    type",
+      "replace": "widgetRef: 'x',\n    type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-base-type",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "type: WIDGET_REF_TO_TYPE['com.adobe.captivateprime.lostrip.reco'],",
+      "replace": "type: WIDGET_REF_TO_TYPE['com.adobe.captivateprime.lostrip.myinterest'],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-base-id",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "id: recommendationStrip.id,",
+      "replace": "id: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-base-attrs-spread",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      ...attributes,\n      recommendationConfig: recommendationStrip,",
+      "replace": "      recommendationConfig: recommendationStrip,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-base-config",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationConfig: recommendationStrip,",
+      "replace": "recommendationConfig: {} as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-sr-attrs-spread",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      ...attributes,\n      title: GetTranslation('text.based.on.your.interest'),",
+      "replace": "      title: GetTranslation('text.based.on.your.interest'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-sr-title",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "GetTranslation('text.based.on.your.interest')",
+      "replace": "GetTranslation('text.trending.in.your.network')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-product-attrs-spread",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      ...attributes,\n      title: GetTranslationsReplaced('text.recommended.for', {\n        name: recommendationStrip.products",
+      "replace": "      title: GetTranslationsReplaced('text.recommended.for', {\n        name: recommendationStrip.products",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-product-name",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.products?.[0].name || ''",
+      "replace": "recommendationStrip.roles?.[0].name || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-product-name-fallback",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.products?.[0].name || ''",
+      "replace": "recommendationStrip.products?.[0].name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-role-name",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.roles?.[0].name || ''",
+      "replace": "recommendationStrip.products?.[0].name || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-role-name-fallback",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.roles?.[0].name || ''",
+      "replace": "recommendationStrip.roles?.[0].name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-skill-name",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.skills?.[0].name || ''",
+      "replace": "recommendationStrip.roles?.[0].name || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-skill-name-fallback",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "recommendationStrip.skills?.[0].name || ''",
+      "replace": "recommendationStrip.skills?.[0].name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-discovery-title",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "GetTranslation('text.trending.in.your.network')",
+      "replace": "GetTranslation('text.based.on.your.interest')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-discovery-attrs-spread",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      ...attributes,\n      title: GetTranslation('text.trending.in.your.network'),",
+      "replace": "      title: GetTranslation('text.trending.in.your.network'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-superrelevant",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      case STRIP_TYPES.SUPER_RELEVANT_STRIP:\n        return makeSuperRelevantStripConfig(recommendationStrip, attributes);",
+      "replace": "      case STRIP_TYPES.SUPER_RELEVANT_STRIP:\n        return makeDiscoveryStripConfig(recommendationStrip, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-product",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "return makeProductStripConfig(recommendationStrip, attributes);",
+      "replace": "return makeRoleStripConfig(recommendationStrip, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-role",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "return makeRoleStripConfig(recommendationStrip, attributes);",
+      "replace": "return makeSkillStripConfig(recommendationStrip, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-skill",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "return makeSkillStripConfig(recommendationStrip, attributes);",
+      "replace": "return makeProductStripConfig(recommendationStrip, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-discovery",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "return makeDiscoveryStripConfig(recommendationStrip, attributes);\n      default",
+      "replace": "return makeSuperRelevantStripConfig(recommendationStrip, attributes);\n      default",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-switch-default",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "      default:\n        return makeBaseRecommendationStripConfig(attributes, recommendationStrip);",
+      "replace": "      default:\n        return makeSuperRelevantStripConfig(recommendationStrip, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-const-product",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "PRODUCT_STRIP: 'PRODUCT_STRIP',",
+      "replace": "PRODUCT_STRIP: 'PRODUCT_STRIP_X',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/(ALMRecommendationsWidget|recommendations\\.helper)\\.spec"
+    },
+    {
+      "id": "h-const-role",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "ROLE_STRIP: 'ROLE_STRIP',",
+      "replace": "ROLE_STRIP: 'ROLE_STRIP_X',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-const-super",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "SUPER_RELEVANT_STRIP: 'SUPER_RELEVANT_STRIP',",
+      "replace": "SUPER_RELEVANT_STRIP: 'SUPER_RELEVANT_STRIP_X',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/(ALMRecommendationsWidget|recommendations\\.helper)\\.spec"
+    },
+    {
+      "id": "h-const-skill",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "SKILL_STRIP: 'SKILL_STRIP',",
+      "replace": "SKILL_STRIP: 'SKILL_STRIP_X',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-const-discovery",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "DISCOVERY_STRIP: 'DISCOVERY_STRIP',",
+      "replace": "DISCOVERY_STRIP: 'DISCOVERY_STRIP_X',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/(ALMRecommendationsWidget|recommendations\\.helper)\\.spec"
+    },
+    {
+      "id": "h-isaoi-ref",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "widget.widgetRef === WidgetType.AOI_RECO ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-isaoi-type",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "widget.type === WidgetTypeNew.AOI_RECO",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-isaoi-and",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "widget.widgetRef === WidgetType.AOI_RECO || widget.type",
+      "replace": "widget.widgetRef === WidgetType.AOI_RECO && widget.type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-widgetRef",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "  widgetRef: WidgetType.AOI_RECO,\n  type",
+      "replace": "  widgetRef: WidgetType.ADMIN_RECO,\n  type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-type",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "  type: WidgetTypeNew.AOI_RECO,\n  id",
+      "replace": "  type: WidgetTypeNew.ADMIN_RECO,\n  id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-id",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "`${parentWidget.id}-aoi-strip-${stripNum}`",
+      "replace": "`${parentWidget.id}-strip-${stripNum}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-parent-attrs",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "    ...parentWidget.attributes,\n    view,",
+      "replace": "    view,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-view",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "    view,\n    stripNum,",
+      "replace": "    stripNum,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-aoi-stripnum",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "    view,\n    stripNum,",
+      "replace": "    view,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-initial-start",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "for (let i = 1; i <= BASE_AOI_STRIP_COUNT; i++)",
+      "replace": "for (let i = 0; i <= BASE_AOI_STRIP_COUNT; i++)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-initial-end",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "for (let i = 1; i <= BASE_AOI_STRIP_COUNT; i++)",
+      "replace": "for (let i = 1; i < BASE_AOI_STRIP_COUNT; i++)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-initial-view",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "createAoiStripWidget(parentWidget, i, AOI_VIEW_TYPE_INDIVIDUAL)",
+      "replace": "createAoiStripWidget(parentWidget, i, 'consolidated')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "h-initial-num",
+      "file": "src/almLib/components/CustomPages/ALMRecommendationsWidget/recommendations.helper.ts",
+      "find": "createAoiStripWidget(parentWidget, i, AOI_VIEW_TYPE_INDIVIDUAL)",
+      "replace": "createAoiStripWidget(parentWidget, i + 1, AOI_VIEW_TYPE_INDIVIDUAL)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*CustomPages/recommendations\\.helper\\.spec"
+    }
+  ]
+}

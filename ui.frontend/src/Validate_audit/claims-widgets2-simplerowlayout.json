@@ -1,0 +1,249 @@
+{
+  "//": "ALMSimpleRowLayoutEngine residuals (ALMSimpleRowLayoutEngine.residual.spec.tsx).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "event-detail-key",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "event?.detail?.recommendationsStripList || []",
+      "replace": "event?.detail?.otherKey || []",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "event-detail-ignored",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "event?.detail?.recommendationsStripList || []",
+      "replace": "[]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "event-detail-fallback-dropped",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "event?.detail?.recommendationsStripList || []",
+      "replace": "event?.detail?.recommendationsStripList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "skip-links-config-arg",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "sendSkipLinksEvent(config.widgets, recommendationsStripList);",
+      "replace": "sendSkipLinksEvent([], recommendationsStripList);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "debounce-time-short",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "debounce(sendSkipLinksData, 5000)",
+      "replace": "debounce(sendSkipLinksData, 1000)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "debounce-removed",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "debounce(sendSkipLinksData, 5000)",
+      "replace": "sendSkipLinksData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "listener-passes-event",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "debouncedSendSkipLinksData(e as CustomEvent)",
+      "replace": "debouncedSendSkipLinksData()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "listener-event-name",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "document.addEventListener(PrimeEvent.WIDGETS_TO_RENDER, handleWidgetsToRender);",
+      "replace": "document.addEventListener('OTHER_EVENT', handleWidgetsToRender);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "mount-send-removed",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "    sendSkipLinksData();\n\n    return",
+      "replace": "    return",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "cleanup-removed",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "document.removeEventListener(PrimeEvent.WIDGETS_TO_RENDER, handleWidgetsToRender);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-recommendations-strip",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.RECOMMENDATIONS_STRIP:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-admin-reco",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.ADMIN_RECO:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-bookmarks",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.BOOKMARKS:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-virtual-coach",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.VIRTUAL_COACH:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-trending-reco",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.TRENDING_RECO:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-aoi-reco",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.AOI_RECO:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-discovery-reco",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.DISCOVERY_RECO:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-catalog",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.CATALOG:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "alias-mylearning",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.MYLEARNING:\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "personalized-path-case-null",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "case WidgetTypeNew.PERSONALIZED_PATH_STRIP:\n          return (\n            <ALMPrimeStrip\n              key={`self-learning-paths-${personalizedPathRefreshKey}`}",
+      "replace": "case WidgetTypeNew.PERSONALIZED_PATH_STRIP:\n          return null;\n          return (\n            <ALMPrimeStrip\n              key={`self-learning-paths-${personalizedPathRefreshKey}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "personalized-path-key-dropped",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "key={`self-learning-paths-${personalizedPathRefreshKey}`}",
+      "replace": "key=\"self-learning-paths\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "compliance-label-enabled",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "isComplianceLabelEnabled={account.showComplianceLabel}",
+      "replace": "isComplianceLabelEnabled={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "compliance-label-default",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "complianceLabelDefaultValueId={account.complianceLabelDefaultValueId}",
+      "replace": "complianceLabelDefaultValueId=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "compliance-refresh",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "<ALMCompliance\n                widget={widget}\n                doRefresh={doRefresh}",
+      "replace": "<ALMCompliance\n                widget={widget}\n                doRefresh={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "leaderboard-user",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "<ALMLeaderboard widget={widget} doRefresh={doRefresh} user={user}>",
+      "replace": "<ALMLeaderboard widget={widget} doRefresh={doRefresh}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "leaderboard-refresh",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "<ALMLeaderboard widget={widget} doRefresh={doRefresh} user={user}>",
+      "replace": "<ALMLeaderboard widget={widget} doRefresh={false} user={user}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    },
+    {
+      "id": "catalog-browser-visibility",
+      "file": "src/almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine.tsx",
+      "find": "return account.catalogsVisible ? (",
+      "replace": "return !account.catalogsVisible ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMSimpleRowLayoutEngine\\.residual"
+    }
+  ]
+}

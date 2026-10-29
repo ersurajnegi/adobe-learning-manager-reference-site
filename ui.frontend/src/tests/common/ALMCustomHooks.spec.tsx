@@ -642,7 +642,7 @@ describe('ALMCustomHooks', () => {
         basePagination as any
       );
 
-      expect(getPostedBody()).not.toHaveProperty('filter.skillName');
+      expect(Object.keys(getPostedBody())).not.toContain('filter.skillName');
     });
 
     it('SKILLS_source_doesNotSetProductOrRoleOrCatalogFilters', async () => {
@@ -652,9 +652,9 @@ describe('ALMCustomHooks', () => {
       );
 
       const body = getPostedBody();
-      expect(body).not.toHaveProperty('filter.recommendationProducts');
-      expect(body).not.toHaveProperty('filter.recommendationRoles');
-      expect(body).not.toHaveProperty('filter.catalogIds');
+      expect(Object.keys(body)).not.toContain('filter.recommendationProducts');
+      expect(Object.keys(body)).not.toContain('filter.recommendationRoles');
+      expect(Object.keys(body)).not.toContain('filter.catalogIds');
     });
 
     it('CATALOGS_source_withStringSourceDetails_setsCatalogIds', async () => {
@@ -785,7 +785,7 @@ describe('ALMCustomHooks', () => {
         basePagination as any
       );
 
-      expect(getPostedBody()).not.toHaveProperty('filter.ignoreHigherOrderLOEnrollment');
+      expect(Object.keys(getPostedBody())).not.toContain('filter.ignoreHigherOrderLOEnrollment');
     });
 
     it('bookmarks_omitsIgnoreHigherOrderLOEnrollment', async () => {
@@ -796,7 +796,7 @@ describe('ALMCustomHooks', () => {
         basePagination as any
       );
 
-      expect(getPostedBody()).not.toHaveProperty('filter.ignoreHigherOrderLOEnrollment');
+      expect(Object.keys(getPostedBody())).not.toContain('filter.ignoreHigherOrderLOEnrollment');
     });
 
     it('defaultFilters_keepLegacyRequestShape', async () => {
@@ -809,10 +809,10 @@ describe('ALMCustomHooks', () => {
       expect(params.sort).toBe('-recommendationScore');
       expect(params).not.toHaveProperty('preferredSortPartitionOrder');
       const body = getPostedBody();
-      expect(body).not.toHaveProperty('filter.tagName');
-      expect(body).not.toHaveProperty('filter.learnerState');
+      expect(Object.keys(body)).not.toContain('filter.tagName');
+      expect(Object.keys(body)).not.toContain('filter.learnerState');
       expect(body).not.toHaveProperty('sortLanguage');
-      expect(body).not.toHaveProperty('filter.ignoreHigherOrderLOEnrollment');
+      expect(Object.keys(body)).not.toContain('filter.ignoreHigherOrderLOEnrollment');
       expect(body['filter.ignoreEnhancedLP']).toBe(false);
     });
 
@@ -831,7 +831,7 @@ describe('ALMCustomHooks', () => {
         basePagination as any
       );
 
-      expect(getPostedBody()).not.toHaveProperty('filter.tagName');
+      expect(Object.keys(getPostedBody())).not.toContain('filter.tagName');
     });
 
     it('learnerState_setsFilterLearnerState', async () => {
@@ -929,7 +929,7 @@ describe('ALMCustomHooks', () => {
         basePagination as any
       );
 
-      expect(getPostedBody()).not.toHaveProperty('filter.skillName');
+      expect(Object.keys(getPostedBody())).not.toContain('filter.skillName');
     });
 
     it('CATALOGS_source_withEmptyListSourceDetails_matchesLegacyEmptyBody', async () => {
@@ -972,7 +972,7 @@ describe('ALMCustomHooks', () => {
 
       const body = getPostedBody();
       expect(body.ids).toEqual(['course:1']);
-      expect(body).not.toHaveProperty('filter.skillName');
+      expect(Object.keys(body)).not.toContain('filter.skillName');
     });
   });
 

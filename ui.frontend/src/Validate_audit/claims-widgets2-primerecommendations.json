@@ -1,0 +1,204 @@
+{
+  "//": "ALMPrimeRecommendations residuals: doRefresh effect, load-more splice counts, module page-size defaults, skip-link dispatch (ALMPrimeRecommendations.residual.spec.tsx). The leftover console.log is a smell only (not claimed). splice(0,4) vs splice(0,3) for CPENEW is equivalent (only 3 strips remain after the 5-strip cap).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "refresh-copy-layout-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "strip.layoutAttributes = {\n        ...widget.layoutAttributes,\n        id: strip.layoutAttributes.id,\n      };",
+      "replace": "strip.layoutAttributes = {\n        id: strip.layoutAttributes.id,\n      };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "refresh-keeps-strip-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "id: strip.layoutAttributes.id,\n      };",
+      "replace": "id: widget.layoutAttributes!.id,\n      };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "refresh-toggle-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setDoRefreshState(prev => !prev);",
+      "replace": "setDoRefreshState(prev => prev);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "refresh-toggle-sets-true",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setDoRefreshState(prev => !prev);",
+      "replace": "setDoRefreshState(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-cpenew-count-2",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "allRecommendationCriteriaStripList.splice(0, 3);",
+      "replace": "allRecommendationCriteriaStripList.splice(0, 2);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-cpenew-branch-off",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "if (account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled) {\n      nextStripsSet = allRecommendationCriteriaStripList.splice(0, 3);",
+      "replace": "if (false) {\n      nextStripsSet = allRecommendationCriteriaStripList.splice(0, 3);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-else-uses-page-size",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "nextStripsSet = allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);\n    }\n\n    const configuresStrips = makeStripsConfig(nextStripsSet);",
+      "replace": "nextStripsSet = allRecommendationCriteriaStripList.splice(0, 3);\n    }\n\n    const configuresStrips = makeStripsConfig(nextStripsSet);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-else-page-size-2",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "nextStripsSet = allRecommendationCriteriaStripList.splice(0, STRIPS_TO_LOAD_COUNT);\n    }\n\n    const configuresStrips = makeStripsConfig(nextStripsSet);",
+      "replace": "nextStripsSet = allRecommendationCriteriaStripList.splice(0, 2);\n    }\n\n    const configuresStrips = makeStripsConfig(nextStripsSet);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-appends-not-replaces",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setRecommendationCriteriaStripList(prev => [...prev, ...configuresStrips]);",
+      "replace": "setRecommendationCriteriaStripList(prev => [...configuresStrips]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-more-skiplinks-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setRecommendationCriteriaStripList(prev => [...prev, ...configuresStrips]);\n    updateSkipLinks(configuresStrips as Widget[]);",
+      "replace": "setRecommendationCriteriaStripList(prev => [...prev, ...configuresStrips]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "max-strips-default-12",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "let MAX_STRIPS_TO_SHOW = 12;",
+      "replace": "let MAX_STRIPS_TO_SHOW = 10;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "max-strips-default-12-b",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "let MAX_STRIPS_TO_SHOW = 12;",
+      "replace": "let MAX_STRIPS_TO_SHOW = 13;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-count-default-4",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "let STRIPS_TO_LOAD_COUNT = 4;",
+      "replace": "let STRIPS_TO_LOAD_COUNT = 3;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "load-count-default-4-b",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "let STRIPS_TO_LOAD_COUNT = 4;",
+      "replace": "let STRIPS_TO_LOAD_COUNT = 5;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "cpenew-max-strips-5",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "MAX_STRIPS_TO_SHOW = 5;",
+      "replace": "MAX_STRIPS_TO_SHOW = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "cpenew-load-count-2",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "STRIPS_TO_LOAD_COUNT = 2;",
+      "replace": "STRIPS_TO_LOAD_COUNT = 3;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "cpenew-prl-enabled-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "if (account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {\n        MAX_STRIPS_TO_SHOW = 5;",
+      "replace": "if (account?.recommendationAccountType === CPENEW) {\n        MAX_STRIPS_TO_SHOW = 5;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "initial-config-widget-attributes",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "widget.attributes,\n        widget.layoutAttributes\n      );",
+      "replace": "undefined,\n        widget.layoutAttributes\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "initial-config-layout",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "widget.attributes,\n        widget.layoutAttributes\n      );",
+      "replace": "widget.attributes,\n        undefined\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "initial-skiplinks-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setRecommendationCriteriaStripList(configuresStrips);\n      updateSkipLinks(configuresStrips as Widget[]);",
+      "replace": "setRecommendationCriteriaStripList(configuresStrips);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "initial-skiplinks-event-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "PrimeDispatchEvent(document, PrimeEvent.WIDGETS_TO_RENDER, false, {",
+      "replace": "PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, false, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    },
+    {
+      "id": "initial-remaining-kept",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/ALMPrimeRecommendations.tsx",
+      "find": "setAllRecommendationCriteriaStripList(allRecommendationCriteriaStripList);",
+      "replace": "setAllRecommendationCriteriaStripList([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeRecommendations\\.residual"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "//": "PrimeTrainingsContainer null vs [] trainings. Spec: PrimeTrainingsContainer.null.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "null-treated-as-empty",
+      "file": "src/almLib/components/Catalog/PrimeTrainingsContainer/PrimeTrainingsContainer.tsx",
+      "find": "if (trainings?.length === 0 && !isloading) {",
+      "replace": "if (!trainings?.length && !isloading) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingsContainer\\.null\\.spec"
+    },
+    {
+      "id": "empty-never-message",
+      "file": "src/almLib/components/Catalog/PrimeTrainingsContainer/PrimeTrainingsContainer.tsx",
+      "find": "if (trainings?.length === 0 && !isloading) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingsContainer\\.null\\.spec"
+    },
+    {
+      "id": "empty-ignores-loading",
+      "file": "src/almLib/components/Catalog/PrimeTrainingsContainer/PrimeTrainingsContainer.tsx",
+      "find": "if (trainings?.length === 0 && !isloading) {",
+      "replace": "if (trainings?.length === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingsContainer\\.null\\.spec"
+    }
+  ]
+}

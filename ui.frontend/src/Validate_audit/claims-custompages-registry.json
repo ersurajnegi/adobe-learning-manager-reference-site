@@ -1,0 +1,294 @@
+{
+  "//": "widgetRegistry: all 12 mappings + fallback + register",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "map-wrong-component-html_widget",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "HTML_WIDGET, ALMHtmlWidget as WidgetComponentType);",
+      "replace": "HTML_WIDGET, ALMIframeWidget as WidgetComponentType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-html_widget",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "HTML_WIDGET, ALMHtmlWidget as WidgetComponentType);",
+      "replace": "HTML_WIDGET, (undefined as any) as WidgetComponentType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-custom_content_box",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.CUSTOM_CONTENT_BOX,\n  ALMCustomContentBox as",
+      "replace": "  WidgetType.CUSTOM_CONTENT_BOX,\n  ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-custom_content_box",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.CUSTOM_CONTENT_BOX,\n  ALMCustomContentBox as",
+      "replace": "  WidgetType.CUSTOM_CONTENT_BOX,\n  (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-category",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "CATEGORY, ALMCategoryWidget as",
+      "replace": "CATEGORY, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-category",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "CATEGORY, ALMCategoryWidget as",
+      "replace": "CATEGORY, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-courses_and_paths",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.COURSES_AND_PATHS,\n  ALMCoursePathWidget as",
+      "replace": "  WidgetType.COURSES_AND_PATHS,\n  ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-courses_and_paths",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.COURSES_AND_PATHS,\n  ALMCoursePathWidget as",
+      "replace": "  WidgetType.COURSES_AND_PATHS,\n  (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-iframe",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "IFRAME, ALMIframeWidget as",
+      "replace": "IFRAME, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-iframe",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "IFRAME, ALMIframeWidget as",
+      "replace": "IFRAME, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-calendar",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "CALENDAR, CalendarWidget as",
+      "replace": "CALENDAR, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-calendar",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "CALENDAR, CalendarWidget as",
+      "replace": "CALENDAR, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-compliance",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "COMPLIANCE, ALMCompliance as",
+      "replace": "COMPLIANCE, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-compliance",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "COMPLIANCE, ALMCompliance as",
+      "replace": "COMPLIANCE, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-social",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "SOCIAL, ALMSocialLearning as",
+      "replace": "SOCIAL, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-social",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "SOCIAL, ALMSocialLearning as",
+      "replace": "SOCIAL, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-leaderboard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "LEADERBOARD, ALMLeaderboard as",
+      "replace": "LEADERBOARD, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-leaderboard",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "LEADERBOARD, ALMLeaderboard as",
+      "replace": "LEADERBOARD, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-mylearning",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "MYLEARNING, ALMCoursePathWidget as",
+      "replace": "MYLEARNING, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-mylearning",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "MYLEARNING, ALMCoursePathWidget as",
+      "replace": "MYLEARNING, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-bookmarks",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "BOOKMARKS, ALMCoursePathWidget as",
+      "replace": "BOOKMARKS, ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-bookmarks",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "BOOKMARKS, ALMCoursePathWidget as",
+      "replace": "BOOKMARKS, (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-wrong-component-personalized_path_strip",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.PERSONALIZED_PATH_STRIP,\n  ALMPersonalizedPathWidget as",
+      "replace": "  WidgetType.PERSONALIZED_PATH_STRIP,\n  ALMHtmlWidget as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "map-dropped-personalized_path_strip",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "  WidgetType.PERSONALIZED_PATH_STRIP,\n  ALMPersonalizedPathWidget as",
+      "replace": "  WidgetType.PERSONALIZED_PATH_STRIP,\n  (undefined as any) as",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "get-no-warn",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "      console.warn(`Widget type ${type} not found, using default widget`);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "get-warn-msg",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "`Widget type ${type} not found, using default widget`",
+      "replace": "`not found`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "get-fallback-returns-something",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "      console.warn(`Widget type ${type} not found, using default widget`);\n      return;",
+      "replace": "      console.warn(`Widget type ${type} not found, using default widget`);\n      return this.widgets.get(WidgetType.HTML_WIDGET);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "get-not-found-inverted",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "if (!widget) {",
+      "replace": "if (widget) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "get-always-undefined",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "    return widget;\n  }\n}",
+      "replace": "    return undefined;\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "register-noop",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "    this.widgets.set(type, component);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "register-first-wins",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "    this.widgets.set(type, component);",
+      "replace": "    if (!this.widgets.has(type)) this.widgets.set(type, component);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    },
+    {
+      "id": "register-wrong-key",
+      "file": "src/almLib/components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry.ts",
+      "find": "    this.widgets.set(type, component);",
+      "replace": "    this.widgets.set(WidgetType.HTML_WIDGET, component);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*widgetRegistryMappings\\.spec"
+    }
+  ]
+}

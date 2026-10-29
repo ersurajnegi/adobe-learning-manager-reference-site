@@ -1,0 +1,663 @@
+{
+  "//": "almLib/utils/filters.ts open rows: updateFilterList label-match + Learner-Desktop fallback, getDefaultFiltersState completedViaAlternate URL cleanup (updateURLParams args), getESSearchFilterList, and the singleton order-dependence (each test loads a fresh module copy via jest.isolateModules). Not claimed (provably equivalent): dropping `learnerDesktopParam &&` / `&& filtersFromUrl[param]` guards in updateFilterList (undefined lookups already falsy/parse to []), the `!param` early return in parseLearnerDesktopFormat (caller only passes truthy values), and `!account ||` in getDefaultFiltersState (isAccAltCompletionEnabled(undefined) is falsy).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "ul-react-split",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(',') : [];",
+      "replace": "let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? [filtersFromUrl[type]] : [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-react-ignored",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(',') : [];",
+      "replace": "let filtersFromUrlTypeSplitArray: any[] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-desktop-gate",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (filtersFromUrlTypeSplitArray.length === 0) {\n    const learnerDesktopParam",
+      "replace": "if (false) {\n    const learnerDesktopParam",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-desktop-always",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (filtersFromUrlTypeSplitArray.length === 0) {\n    const learnerDesktopParam",
+      "replace": "if (true) {\n    const learnerDesktopParam",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-desktop-parse",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersFromUrlTypeSplitArray = parseLearnerDesktopFormat(filtersFromUrl[learnerDesktopParam]);",
+      "replace": "filtersFromUrlTypeSplitArray = [filtersFromUrl[learnerDesktopParam]];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "map-catalogs",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "catalogs: 'selectedListableCatalogIds',",
+      "replace": "catalogs: 'selectedListableCatalogIdsX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "map-products",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "products: 'selectedRecommendationProducts',",
+      "replace": "products: 'selectedRecommendationProductsX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "map-roles",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "roles: 'selectedRecommendationRoles',",
+      "replace": "roles: 'selectedRecommendationRolesX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "map-levels",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "levels: 'selectedPrlLevels',",
+      "replace": "levels: 'selectedPrlLevelsX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "map-roles-swapped",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "roles: 'selectedRecommendationRoles',",
+      "replace": "roles: 'selectedRecommendationProducts',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-brackets",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '').replace(/\"/g, '');\n  return parsed",
+      "replace": "param.replace(/\"/g, '');\n  return parsed",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-quotes",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '').replace(/\"/g, '');",
+      "replace": "param.replace(/^\\[|\\]$/g, '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-empty-parsed",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "return parsed ? parsed.split(',').map(s => s.trim()) : [];",
+      "replace": "return parsed.split(',').map(s => s.trim());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-trim",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "parsed.split(',').map(s => s.trim())",
+      "replace": "parsed.split(',')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-split",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "parsed.split(',').map(s => s.trim())",
+      "replace": "[parsed]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-leading-only",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '')",
+      "replace": "param.replace(/^\\[/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "pldf-trailing-only",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '')",
+      "replace": "param.replace(/\\]$/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-match-value",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersFromUrlTypeSplitArray?.includes(String(item.value)) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-match-label",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersFromUrlTypeSplitArray?.includes(item.label)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-match-string",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersFromUrlTypeSplitArray?.includes(String(item.value))",
+      "replace": "filtersFromUrlTypeSplitArray?.includes(item.value)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-match-or-to-and",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersFromUrlTypeSplitArray?.includes(String(item.value)) ||\n      filtersFromUrlTypeSplitArray?.includes(item.label)",
+      "replace": "filtersFromUrlTypeSplitArray?.includes(String(item.value)) &&\n      filtersFromUrlTypeSplitArray?.includes(item.label)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-checked-value",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "item.checked = true;\n    }\n  });\n  return list || [];",
+      "replace": "item.checked = false;\n    }\n  });\n  return list || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-no-mutate-return",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "  return list || [];\n};\n\nexport const updatePriceRangeFilterList",
+      "replace": "  return [];\n};\n\nexport const updatePriceRangeFilterList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "ul-undefined-list",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "  return list || [];\n};\n\nexport const updatePriceRangeFilterList",
+      "replace": "  return list;\n};\n\nexport const updatePriceRangeFilterList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-alt-no-account",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (!account || !isAccAltCompletionEnabled(account)) {",
+      "replace": "if (account && !isAccAltCompletionEnabled(account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-alt-inverted",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (!account || !isAccAltCompletionEnabled(account)) {",
+      "replace": "if (!account || isAccAltCompletionEnabled(account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-alt-never",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (!account || !isAccAltCompletionEnabled(account)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-filter-option",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "item => item.value !== 'completedViaAlternate'",
+      "replace": "item => item.value === 'completedViaAlternate'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-filter-option-none",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "item => item.value !== 'completedViaAlternate'",
+      "replace": "item => true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-guard",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (completedViaAlternateSelected || hasAlternateInLearnerState) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-and",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (completedViaAlternateSelected || hasAlternateInLearnerState) {",
+      "replace": "if (completedViaAlternateSelected && hasAlternateInLearnerState) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-only-param",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (completedViaAlternateSelected || hasAlternateInLearnerState) {",
+      "replace": "if (completedViaAlternateSelected) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-only-state",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (completedViaAlternateSelected || hasAlternateInLearnerState) {",
+      "replace": "if (hasAlternateInLearnerState) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-has-alt-type",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');",
+      "replace": "learnerState.split(',').includes('completedViaAlternate');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-has-alt-includes",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "learnerState.split(',').includes('completedViaAlternate');",
+      "replace": "learnerState.split(',').includes('completed');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-block",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (completedViaAlternateSelected) {\n        urlParamsToUpdate.completedViaAlternateSelected = '';",
+      "replace": "if (false) {\n        urlParamsToUpdate.completedViaAlternateSelected = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-selected-value",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "urlParamsToUpdate.completedViaAlternateSelected = '';",
+      "replace": "urlParamsToUpdate.completedViaAlternateSelected = 'false';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-state-block",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "if (hasAlternateInLearnerState) {\n        urlParamsToUpdate.learnerState",
+      "replace": "if (false) {\n        urlParamsToUpdate.learnerState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-state-filter",
+      "file": "src/almLib/utils/filters.ts",
+      "find": ".filter(s => s !== 'completedViaAlternate')\n          .join(',');",
+      "replace": ".filter(s => s === 'completedViaAlternate')\n          .join(',');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-state-nofilter",
+      "file": "src/almLib/utils/filters.ts",
+      "find": ".filter(s => s !== 'completedViaAlternate')\n          .join(',');",
+      "replace": ".join(',');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-state-join",
+      "file": "src/almLib/utils/filters.ts",
+      "find": ".filter(s => s !== 'completedViaAlternate')\n          .join(',');",
+      "replace": ".filter(s => s !== 'completedViaAlternate')\n          .join(', ');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-update-call",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "      updateURLParams(urlParamsToUpdate);",
+      "replace": "      updateURLParams({});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-no-update",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "      updateURLParams(urlParamsToUpdate);",
+      "replace": "      void urlParamsToUpdate;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-guest",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "!guest &&\n    account?.enableAiCoach &&",
+      "replace": "account?.enableAiCoach &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-aicoach",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "!guest &&\n    account?.enableAiCoach &&",
+      "replace": "!guest &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-dupe",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "!filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-dupe-inverted",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "!filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')",
+      "replace": "filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-coach-order",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "...(filtersDefault.loTypes.list || []),\n      { value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false },",
+      "replace": "{ value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false },\n      ...(filtersDefault.loTypes.list || []),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-coach-checked",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "{ value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false },",
+      "replace": "{ value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: true },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-coach-label",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "label: 'alm.training.virtualCoachJobAids', checked: false }",
+      "replace": "label: 'x', checked: false }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-coach-value",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "{ value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids'",
+      "replace": "{ value: 'coach', label: 'alm.training.virtualCoachJobAids'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-coach-url",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersDefault.loTypes.list = updateFilterList(\n    filtersDefault.loTypes.list,\n    filtersFromUrl,\n    'loTypes'\n  );",
+      "replace": "filtersDefault.loTypes.list = filtersDefault.loTypes.list;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "gdf-learnerstate-url",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "filtersDefault.learnerState.list = updateFilterList(\n    filtersDefault.learnerState.list,\n    filtersFromUrl,\n    'learnerState'\n  );",
+      "replace": "filtersDefault.learnerState.list = filtersDefault.learnerState.list;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-url",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "url: `${esBaseUrl}/searchfilters`,",
+      "replace": "url: `${esBaseUrl}/search`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-base",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "const esBaseUrl = getALMConfig().esBaseUrl;",
+      "replace": "const esBaseUrl = getALMConfig().primeApiURL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-method",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "method: 'POST',\n    headers: { 'Content-Type': 'application/json' },",
+      "replace": "method: 'GET',\n    headers: { 'Content-Type': 'application/json' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-header",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({\n      query,",
+      "replace": "headers: { 'Content-Type': 'text/plain' },\n    body: JSON.stringify({\n      query,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-query",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "body: JSON.stringify({\n      query,\n      filterLoType,",
+      "replace": "body: JSON.stringify({\n      query: '',\n      filterLoType,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-lotype",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "      filterLoType,\n      size: FILTER_SEARCH_PAGE_LIMIT,",
+      "replace": "      filterLoType: type,\n      size: FILTER_SEARCH_PAGE_LIMIT,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-size",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "      size: FILTER_SEARCH_PAGE_LIMIT,\n    }),\n  });\n\n  const data",
+      "replace": "      size: 20,\n    }),\n  });\n\n  const data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-parse",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "const data = JSON.parse(response as string);",
+      "replace": "const data = response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-fallback",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "const items = data[responseKey] || [];",
+      "replace": "const items = data[responseKey];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-key",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "const items = data[responseKey] || [];",
+      "replace": "const items = data[type] || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-label",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "    label: name,\n    value: name,\n    checked: selectedItemsFromStore[name] || false,\n  }));\n};\n\n/**\n * Normalize",
+      "replace": "    label: name,\n    value: name.toLowerCase(),\n    checked: selectedItemsFromStore[name] || false,\n  }));\n};\n\n/**\n * Normalize",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-checked",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "checked: selectedItemsFromStore[name] || false,\n  }));\n};\n\n/**\n * Normalize",
+      "replace": "checked: false,\n  }));\n};\n\n/**\n * Normalize",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-checked-fallback",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "checked: selectedItemsFromStore[name] || false,\n  }));\n};\n\n/**\n * Normalize",
+      "replace": "checked: selectedItemsFromStore[name],\n  }));\n};\n\n/**\n * Normalize",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-skill-param",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skill',",
+      "replace": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skills',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-tag-param",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skill',\n  tagName: 'tag',",
+      "replace": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skill',\n  tagName: 'tags',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-catalog-param",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skill',\n  tagName: 'tag',\n  catalogs: 'catalog',",
+      "replace": "export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {\n  skillName: 'skill',\n  tagName: 'tag',\n  catalogs: 'catalogs',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-skill-key",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "export const ES_FILTER_TYPE_TO_RESPONSE_KEY: { [key: string]: string } = {\n  skillName: 'skills',",
+      "replace": "export const ES_FILTER_TYPE_TO_RESPONSE_KEY: { [key: string]: string } = {\n  skillName: 'skill',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-tag-key",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "  tagName: 'tags',\n  catalogs: 'catalogs',\n};\n\n/**\n * ES server-side",
+      "replace": "  tagName: 'tag',\n  catalogs: 'catalogs',\n};\n\n/**\n * ES server-side",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-catalog-key",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "  tagName: 'tags',\n  catalogs: 'catalogs',\n};",
+      "replace": "  tagName: 'tags',\n  catalogs: 'catalog',\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    },
+    {
+      "id": "es-page-limit",
+      "file": "src/almLib/utils/filters.ts",
+      "find": "const FILTER_SEARCH_PAGE_LIMIT = 10;",
+      "replace": "const FILTER_SEARCH_PAGE_LIMIT = 11;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/filters\\.branches\\.spec"
+    }
+  ]
+}

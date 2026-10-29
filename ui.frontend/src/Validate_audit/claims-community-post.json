@@ -1,0 +1,123 @@
+{
+  "//": "PrimeCommunityPost description update after edit confirmation.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "confirm-callback-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "      EMPTY,\n      () => setPostText(input)\n",
+      "replace": "      EMPTY\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "confirm-callback-sets-empty",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "() => setPostText(input)",
+      "replace": "() => setPostText('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "confirm-callback-noop",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "() => setPostText(input)",
+      "replace": "() => {}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "set-post-text-ignores-input",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "setPostDescription(input);",
+      "replace": "setPostDescription(post.richText);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "description-applied-before-confirmation",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "    await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);\n    showConfirmationDialog(input);",
+      "replace": "    await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);\n    setPostText(input);\n    showConfirmationDialog(input);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "header-description-not-passed",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "          type={POST}\n          description={postDescription}\n          updateObjectHandler",
+      "replace": "          type={POST}\n          updateObjectHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "body-description-not-passed",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "          description={postDescription}\n          submitPoll",
+      "replace": "          submitPoll",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "initial-description-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "useState(post.richText)",
+      "replace": "useState('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "alert-cancel-label-not-empty",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "      EMPTY,\n      () => setPostText",
+      "replace": "      'Cancel',\n      () => setPostText",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "alert-ok-label-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "id: 'alm.community.ok.label',\n        defaultMessage: 'Ok',",
+      "replace": "id: 'alm.community.ok.label',\n        defaultMessage: 'Okay',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "alert-title-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "defaultMessage: 'Post Published',",
+      "replace": "defaultMessage: 'Published',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "patch-args-dropped-input",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);",
+      "replace": "await patchPost(post.id, postingType, resource, isResourceModified, pollOptions);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    },
+    {
+      "id": "alert-before-patch-await-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityPost/PrimeCommunityPost.tsx",
+      "find": "    await patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);\n    showConfirmationDialog(input);",
+      "replace": "    patchPost(post.id, input, postingType, resource, isResourceModified, pollOptions);\n    showConfirmationDialog(input);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityPost\\.description"
+    }
+  ]
+}

@@ -129,7 +129,9 @@ describe('ALMHeader', () => {
       mockGetALMObject.mockReturnValue({ navigateToCatalogPage: mockNavigateToCatalogPage, handleLogIn: mockHandleLogIn } as any);
       const { container } = renderHeader();
       userEvent.click(getLogoButton(container));
+      expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
       expect(mockNavigateToCatalogPage).not.toHaveBeenCalled();
+      expect(mockHandleLogIn).not.toHaveBeenCalled();
     });
   });
 

@@ -1,0 +1,141 @@
+{
+  "//": "PrimeCommunityComment downvote mirror + absent-handler guards.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "down-mirror-guard-disabled",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (!myDownVoteStatus && myUpVoteStatus) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "down-mirror-guard-ignores-upvote",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (!myDownVoteStatus && myUpVoteStatus) {",
+      "replace": "if (!myDownVoteStatus) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "down-mirror-guard-always-when-not-downvoted",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (!myDownVoteStatus && myUpVoteStatus) {",
+      "replace": "if (!myDownVoteStatus || myUpVoteStatus) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "down-vote-delete-swapped",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "myDownVoteStatus ? deleteCommentVote(comment.id, DOWN) : voteComment(comment.id, DOWN);",
+      "replace": "myDownVoteStatus ? voteComment(comment.id, DOWN) : deleteCommentVote(comment.id, DOWN);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "down-vote-wrong-direction",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "voteComment(comment.id, DOWN);",
+      "replace": "voteComment(comment.id, UP);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "delete-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof props.deleteCommentHandler === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "delete-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof props.deleteCommentHandler === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "right-answer-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof props.updateRightAnswerHandler === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "right-answer-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof props.updateRightAnswerHandler === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "right-answer-drops-comment-id",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "props.updateRightAnswerHandler(comment.id, value);",
+      "replace": "props.updateRightAnswerHandler(value);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "update-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof setComment === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "update-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "if (typeof setComment === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "update-text-not-applied",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "      setCommentText(value);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "update-edit-mode-not-exited",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "      setShowEditCommentView(false);\n    }\n  };\n\n  const updateCommentHandler",
+      "replace": "    }\n  };\n\n  const updateCommentHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    },
+    {
+      "id": "update-args-value-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment.tsx",
+      "find": "await setComment(comment.id, value);",
+      "replace": "await setComment(comment.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityComment\\.gaps"
+    }
+  ]
+}

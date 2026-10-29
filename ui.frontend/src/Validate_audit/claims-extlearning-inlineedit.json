@@ -1,0 +1,456 @@
+{
+  "//": "InlineEditForm (edit-flow submit-confirm). New spec via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "hook-settings-dropped",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "useExternalLearningForm(settings, formOptions)",
+      "replace": "useExternalLearningForm(settings)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "hook-options-dropped",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "useExternalLearningForm(settings, formOptions)",
+      "replace": "useExternalLearningForm(undefined as any, formOptions)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "fields-form-prop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "form={settings} state={formState}",
+      "replace": "form={{} as any} state={formState}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "fields-state-prop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "form={settings} state={formState}",
+      "replace": "form={settings} state={{} as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-guard-removed",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (!pendingSubmit) return;\n    onClearPendingSubmit();",
+      "replace": "onClearPendingSubmit();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-guard-inverted",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (!pendingSubmit) return;",
+      "replace": "if (pendingSubmit) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-no-clear",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    onClearPendingSubmit();\n    if (validateForm())",
+      "replace": "    if (validateForm())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-validate-inverted",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "if (!validateForm()) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-validate-skipped",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "if (true) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-no-open",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "if (validateForm()) setIsConfirmOpen(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "pending-deps-no-pendingSubmit",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "[pendingSubmit, validateForm, onClearPendingSubmit, setIsConfirmOpen]",
+      "replace": "[validateForm, onClearPendingSubmit, setIsConfirmOpen]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "cleanup-no-clear-timer",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "cleanup-timer-guard-inverted",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "if (navTimerRef.current !== null) clearTimeout",
+      "replace": "if (navTimerRef.current === null) clearTimeout",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "cleanup-no-dismiss",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      dismissActiveToast();\n    };\n  }, []);",
+      "replace": "    };\n  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "dismiss-no-call",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    closeToastRef.current?.();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "dismiss-no-clear",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    closeToastRef.current = null;\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-no-close-confirm",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    setIsConfirmOpen(false);\n    setIsSubmitting(true);",
+      "replace": "    setIsSubmitting(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-no-is-submitting-true",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    setIsSubmitting(true);\n    try {",
+      "replace": "    try {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-no-await",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "await updateExternalLearning(submissionId, buildPayload());",
+      "replace": "updateExternalLearning(submissionId, buildPayload());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-wrong-id",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "updateExternalLearning(submissionId, buildPayload())",
+      "replace": "updateExternalLearning('', buildPayload())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-empty-payload",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "updateExternalLearning(submissionId, buildPayload())",
+      "replace": "updateExternalLearning(submissionId, {} as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-no-backdrop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      setShowToastBackdrop(true);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-info-no-predismiss",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      dismissActiveToast();\n      closeToastRef.current = ToastQueue.info(",
+      "replace": "      closeToastRef.current = ToastQueue.info(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-info-wrong-message",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submitError'),\n        { timeout: 2000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-info-timeout",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 3000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-nav-delay-shorter",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      }, 2000);",
+      "replace": "      }, 1000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "submit-nav-delay-longer",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      }, 2000);",
+      "replace": "      }, 3000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "timer-no-dismiss",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "        navTimerRef.current = null;\n        dismissActiveToast();\n",
+      "replace": "        navTimerRef.current = null;\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "timer-no-backdrop-reset",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "        setShowToastBackdrop(false);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "timer-no-onSuccess",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "        onSuccess();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "catch-no-log",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      console.error('Error updating external learning', error);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "catch-no-predismiss",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "      dismissActiveToast();\n      closeToastRef.current = ToastQueue.negative(",
+      "replace": "      closeToastRef.current = ToastQueue.negative(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "catch-wrong-message",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "'alm.text.externalLearning.submitError'),\n        { timeout: 3000 }",
+      "replace": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 3000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "catch-timeout",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "'alm.text.externalLearning.submitError'),\n        { timeout: 3000 }",
+      "replace": "'alm.text.externalLearning.submitError'),\n        { timeout: 2000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "catch-uses-info-toast",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "closeToastRef.current = ToastQueue.negative(",
+      "replace": "closeToastRef.current = ToastQueue.info(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "finally-no-reset",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "    } finally {\n      setIsSubmitting(false);\n    }",
+      "replace": "    } finally {\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "backdrop-ignores-confirm",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "{(showToastBackdrop || isConfirmOpen) && ",
+      "replace": "{(showToastBackdrop) && ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "backdrop-ignores-toast",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "{(showToastBackdrop || isConfirmOpen) && ",
+      "replace": "{(isConfirmOpen) && ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-open-prop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "isOpen={isConfirmOpen}",
+      "replace": "isOpen={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-id",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "id=\"external-learning-update-confirm\"",
+      "replace": "id=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-direction",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "direction=\"center\"",
+      "replace": "direction=\"left\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-borderRadius",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "borderRadius=\"all\"",
+      "replace": "borderRadius=\"none\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-outside-click",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "closeOnClickOutside={false}",
+      "replace": "closeOnClickOutside={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-dialogClass",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "dialogClass={addFormStyles.confirmDialog}",
+      "replace": "dialogClass={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "popup-onclose-noop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "onClose={() => setIsConfirmOpen(false)}",
+      "replace": "onClose={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "no-button-noop",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "onClick={() => setIsConfirmOpen(false)}\n            >",
+      "replace": "onClick={() => {}}\n            >",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "yes-not-wired",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "onClick={handleSubmitConfirm}",
+      "replace": "onClick={() => setIsConfirmOpen(false)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "yes-disabled-no-submitting",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "disabled={isSubmitting || isUploading}",
+      "replace": "disabled={isUploading}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "yes-disabled-no-uploading",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "disabled={isSubmitting || isUploading}",
+      "replace": "disabled={isSubmitting}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    },
+    {
+      "id": "yes-disabled-dropped",
+      "file": "src/almLib/components/ExternalLearning/InlineEditForm.tsx",
+      "find": "disabled={isSubmitting || isUploading}",
+      "replace": "disabled={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*InlineEditForm\\.spec"
+    }
+  ]
+}

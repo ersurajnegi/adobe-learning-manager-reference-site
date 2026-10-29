@@ -1,0 +1,114 @@
+{
+  "//": "useRecommendations error/fallback branches",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "type-error-products-dispatch",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "            ? loadRecommendationProducts({\n                items: [] as PrimeUserRecommendationCriteria[],",
+      "replace": "            ? loadRecommendationRoles({\n                items: [] as PrimeUserRecommendationCriteria[],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-error-roles-dispatch",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "            : loadRecommendationRoles({\n                items: [] as PrimeUserRecommendationCriteria[],",
+      "replace": "            : loadRecommendationProducts({\n                items: [] as PrimeUserRecommendationCriteria[],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-error-no-dispatch",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "      } catch (e) {\n        dispatch(\n          isProducts(type)",
+      "replace": "      } catch (e) {\n        void (\n          isProducts(type)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-error-items-nonempty",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "                items: [] as PrimeUserRecommendationCriteria[],\n                next: '',\n              })\n            : loadRecommendationRoles",
+      "replace": "                items: [{}] as PrimeUserRecommendationCriteria[],\n                next: '',\n              })\n            : loadRecommendationRoles",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-roles-error-items",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "            : loadRecommendationRoles({\n                items: [] as PrimeUserRecommendationCriteria[],\n                next: '',",
+      "replace": "            : loadRecommendationRoles({\n                items: [{}] as PrimeUserRecommendationCriteria[],\n                next: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-items-fallback",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "              : parsedResponse.recommendationRoleList) || [],",
+      "replace": "              : parsedResponse.recommendationRoleList),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-next-fallback",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "          next: parsedResponse.links?.next || '',\n        };\n        dispatch(",
+      "replace": "          next: parsedResponse.links?.next,\n        };\n        dispatch(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "type-url",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "/${type}?filter.showAllRecommendationCriteria=true",
+      "replace": "/${type}?filter.showAll=true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "levels-error-no-dispatch",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "    } catch (e) {\n      dispatch(\n        loadRecommendationLevels({",
+      "replace": "    } catch (e) {\n      void (\n        loadRecommendationLevels({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "levels-error-items",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "        loadRecommendationLevels({\n          items: [],",
+      "replace": "        loadRecommendationLevels({\n          items: [{} as any],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "levels-items-fallback",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "items: parsedResponse.data || [],",
+      "replace": "items: parsedResponse.data,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "levels-next-fallback",
+      "file": "src/almLib/hooks/profile/useRecommendations.tsx",
+      "find": "        items: parsedResponse.data || [],\n        next: parsedResponse.links?.next || '',",
+      "replace": "        items: parsedResponse.data || [],\n        next: parsedResponse.links?.next,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    }
+  ]
+}

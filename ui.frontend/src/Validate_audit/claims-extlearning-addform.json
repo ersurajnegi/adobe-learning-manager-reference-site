@@ -1,0 +1,573 @@
+{
+  "//": "PrimeExternalLearningAddForm: access gate, loading, layout, submit-confirm flow, cleanup. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "gate-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "!!account && !canAddExternalLearning(account)",
+      "replace": "!!account && canAddExternalLearning(account)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "gate-no-account-guard",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "!!account && !canAddExternalLearning(account)",
+      "replace": "!canAddExternalLearning(account)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "gate-redirect-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "if (accessDenied) getALMObject().navigateToHomePage();",
+      "replace": "if (!accessDenied) getALMObject().navigateToHomePage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "gate-redirect-removed",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "if (accessDenied) getALMObject().navigateToHomePage();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "gate-render-ignores-denied",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "if (!account || accessDenied) return null;",
+      "replace": "if (!account) return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "gate-render-ignores-missing-account",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "if (!account || accessDenied) return null;",
+      "replace": "if (accessDenied) return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "loader-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{isLoading && <ALMLoader",
+      "replace": "{!isLoading && <ALMLoader",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "fields-ignore-loading",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{!isLoading && externalLearningForm && (",
+      "replace": "{externalLearningForm && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "fields-ignore-form",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{!isLoading && externalLearningForm && (",
+      "replace": "{!isLoading && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "fields-form-prop-dropped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "form={externalLearningForm} state={formState}",
+      "replace": "form={{} as any} state={formState}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "fields-state-prop-dropped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "form={externalLearningForm} state={formState}",
+      "replace": "form={externalLearningForm} state={{} as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-mobile-only",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "deviceContext.isMobile || deviceContext.isTablet",
+      "replace": "deviceContext.isMobile",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-tablet-only",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "deviceContext.isMobile || deviceContext.isTablet",
+      "replace": "deviceContext.isTablet",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-inline-actions-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{!isMobileOrTablet && (",
+      "replace": "{isMobileOrTablet && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-sticky-bar-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{isMobileOrTablet && (\n          <StickyActionBar>",
+      "replace": "{!isMobileOrTablet && (\n          <StickyActionBar>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-offset-class-dropped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "isMobileOrTablet ? ` ${styles.pageContainerStickyOffset}` : ''",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "layout-offset-class-always",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "isMobileOrTablet ? ` ${styles.pageContainerStickyOffset}` : ''",
+      "replace": "` ${styles.pageContainerStickyOffset}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-disabled-no-uploading",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "type=\"button\"\n                    disabled={isUploading || isSubmitting}",
+      "replace": "type=\"button\"\n                    disabled={isSubmitting}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-disabled-no-submitting",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "type=\"button\"\n                    disabled={isUploading || isSubmitting}",
+      "replace": "type=\"button\"\n                    disabled={isUploading}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-disabled-no-uploading",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "type=\"button\"\n              disabled={isUploading || isSubmitting}",
+      "replace": "type=\"button\"\n              disabled={isSubmitting}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-disabled-no-submitting",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "type=\"button\"\n              disabled={isUploading || isSubmitting}",
+      "replace": "type=\"button\"\n              disabled={isUploading}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-validate-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                      if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                      if (!validateForm()) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-validate-skipped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                      if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                      if (true) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-validate-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                if (!validateForm()) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-validate-skipped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                if (true) setIsConfirmOpen(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-submit-no-open",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                      if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                      if (validateForm()) setIsConfirmOpen(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-submit-no-open",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => {\n                if (validateForm()) setIsConfirmOpen(true);",
+      "replace": "onClick={() => {\n                if (validateForm()) setIsConfirmOpen(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "nav-mylearning-wrong-target",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "() => getALMObject().navigateToMyLearningPage(),",
+      "replace": "() => getALMObject().navigateToExternalLearningPage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "nav-cancel-wrong-target",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "useCallback(() => getALMObject().navigateToExternalLearningPage(), [])",
+      "replace": "useCallback(() => getALMObject().navigateToMyLearningPage(), [])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "breadcrumb-mylearning-swapped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onMyLearningClick={handleNavigateToMyLearning}",
+      "replace": "onMyLearningClick={handleCancel}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "breadcrumb-external-swapped",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onExternalLearningClick={handleCancel}",
+      "replace": "onExternalLearningClick={handleNavigateToMyLearning}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "desktop-cancel-wrong-handler",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={handleCancel}>\n                    {GetTranslation('alm.text.cancel', true)}",
+      "replace": "onClick={handleNavigateToMyLearning}>\n                    {GetTranslation('alm.text.cancel', true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "mobile-cancel-wrong-handler",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={handleCancel}\n            >\n              {GetTranslation('alm.text.cancel', true)}",
+      "replace": "onClick={handleNavigateToMyLearning}\n            >\n              {GetTranslation('alm.text.cancel', true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "confirm-yes-not-wired",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={handleSubmitConfirm}",
+      "replace": "onClick={() => setIsConfirmOpen(false)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "confirm-no-not-closing",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClick={() => setIsConfirmOpen(false)}\n                >\n                  {GetTranslation('alm.overview.unenrollment.confirmationNo')}",
+      "replace": "onClick={() => {}}\n                >\n                  {GetTranslation('alm.overview.unenrollment.confirmationNo')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "popup-onclose-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "onClose={() => setIsConfirmOpen(false)}",
+      "replace": "onClose={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "backdrop-ignores-confirm",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{(showToastBackdrop || isConfirmOpen) && ",
+      "replace": "{(showToastBackdrop) && ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "backdrop-ignores-toast",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "{(showToastBackdrop || isConfirmOpen) && ",
+      "replace": "{(isConfirmOpen) && ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-no-close-confirm",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "    setIsConfirmOpen(false);\n    setIsSubmitting(true);",
+      "replace": "    setIsSubmitting(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-no-is-submitting-true",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "    setIsSubmitting(true);\n    try {",
+      "replace": "    try {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-no-await",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "await submitExternalLearning(buildPayload());",
+      "replace": "submitExternalLearning(buildPayload());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-empty-payload",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "await submitExternalLearning(buildPayload());",
+      "replace": "await submitExternalLearning({} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-no-backdrop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      setShowToastBackdrop(true);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-info-no-predismiss",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      dismissActiveToast();\n      closeToastRef.current = ToastQueue.info(",
+      "replace": "      closeToastRef.current = ToastQueue.info(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-info-wrong-message",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submitError'),\n        { timeout: 2000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-info-timeout",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 3000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-nav-delay-shorter",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      }, 2000);",
+      "replace": "      }, 1000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "submit-nav-delay-longer",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      }, 2000);",
+      "replace": "      }, 3000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "timer-no-dismiss",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "        navTimerRef.current = null;\n        dismissActiveToast();\n",
+      "replace": "        navTimerRef.current = null;\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "timer-no-backdrop-reset",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "        setShowToastBackdrop(false);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "timer-no-navigate",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "        getALMObject().navigateToExternalLearningPage();\n      }, 2000);",
+      "replace": "      }, 2000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "timer-wrong-navigate",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "        getALMObject().navigateToExternalLearningPage();\n      }, 2000);",
+      "replace": "        getALMObject().navigateToMyLearningPage();\n      }, 2000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "catch-no-log",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      console.error('Error submitting external learning', error);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "catch-no-predismiss",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      dismissActiveToast();\n      closeToastRef.current = ToastQueue.negative(",
+      "replace": "      closeToastRef.current = ToastQueue.negative(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "catch-wrong-message",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "'alm.text.externalLearning.submitError'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submittedForReview'),\n        { timeout: 2000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "catch-timeout",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "'alm.text.externalLearning.submitError'),\n        { timeout: 2000 }",
+      "replace": "'alm.text.externalLearning.submitError'),\n        { timeout: 5000 }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "catch-uses-info-toast",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "closeToastRef.current = ToastQueue.negative(",
+      "replace": "closeToastRef.current = ToastQueue.info(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "finally-no-reset",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "    } finally {\n      setIsSubmitting(false);\n    }",
+      "replace": "    } finally {\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "dismiss-no-call",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "    closeToastRef.current?.();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "dismiss-no-clear",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "    closeToastRef.current = null;\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "cleanup-no-clear-timer",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "cleanup-timer-guard-inverted",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "if (navTimerRef.current !== null) clearTimeout",
+      "replace": "if (navTimerRef.current === null) clearTimeout",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    },
+    {
+      "id": "cleanup-no-dismiss",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningAddForm.tsx",
+      "find": "      dismissActiveToast();\n    };\n  }, []);",
+      "replace": "    };\n  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningAddFormFlow\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "helper-radius-top",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "top: styles.almDialogBorderRadiusTop",
+      "replace": "top: styles.almDialogBorderRadiusBottom",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-radius-bottom",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "bottom: styles.almDialogBorderRadiusBottom",
+      "replace": "bottom: styles.almDialogBorderRadiusTop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-radius-left",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "left: styles.almDialogBorderRadiusLeft",
+      "replace": "left: styles.almDialogBorderRadiusRight",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-radius-right",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "right: styles.almDialogBorderRadiusRight",
+      "replace": "right: styles.almDialogBorderRadiusLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-radius-all",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "all: styles.almDialogBorderRadiusAll",
+      "replace": "all: styles.almDialogBorderRadiusTop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-radius-miss-fallback",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "borderRadiusClasses[borderRadius] || ''",
+      "replace": "borderRadiusClasses[borderRadius] || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-top",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "top: styles.almDialogTop",
+      "replace": "top: styles.almDialogBottom",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-bottom",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "bottom: styles.almDialogBottom,",
+      "replace": "bottom: styles.almDialogTop,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-left",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "left: styles.almDialogLeft",
+      "replace": "left: styles.almDialogRight",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-right",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "right: styles.almDialogRight",
+      "replace": "right: styles.almDialogLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-center",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "center: styles.almDialogCenter",
+      "replace": "center: styles.almDialogBottom",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-miss-fallback",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "directionClasses[direction] || ''",
+      "replace": "directionClasses[direction] || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-nodir-desktop-or-tablet-drop-tablet",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "deviceContext?.isDesktop || deviceContext?.isTablet) {\n      return styles.almDialogCenter",
+      "replace": "deviceContext?.isDesktop) {\n      return styles.almDialogCenter",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-nodir-drop-desktop",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "deviceContext?.isDesktop || deviceContext?.isTablet) {\n      return styles.almDialogCenter",
+      "replace": "deviceContext?.isTablet) {\n      return styles.almDialogCenter",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "helper-dir-nodir-mobile-center",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "    } else {\n      return styles.almDialogBottom;",
+      "replace": "    } else {\n      return styles.almDialogCenter;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-top-closing-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "top: isClosing ? styles.slideOutToTop : styles.slideInFromTop",
+      "replace": "top: styles.slideInFromTop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-top-inverted",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "top: isClosing ? styles.slideOutToTop : styles.slideInFromTop",
+      "replace": "top: isClosing ? styles.slideInFromTop : styles.slideOutToTop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-bottom-inverted",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "bottom: isClosing ? styles.slideOutToBottom : styles.slideInFromBottom",
+      "replace": "bottom: isClosing ? styles.slideInFromBottom : styles.slideOutToBottom",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-left-wrong",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "left: isClosing ? styles.slideOutToLeft : styles.slideInFromLeft",
+      "replace": "left: isClosing ? styles.slideOutToLeft : styles.slideInFromRight",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-right-wrong-closing",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "right: isClosing ? styles.slideOutToRight : styles.slideInFromRight",
+      "replace": "right: isClosing ? styles.slideOutToLeft : styles.slideInFromRight",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-center-closing-fadein",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "center: isClosing ? styles.fadeOut : styles.fadeIn",
+      "replace": "center: styles.fadeIn",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-center-opening-fadeout",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "center: isClosing ? styles.fadeOut : styles.fadeIn",
+      "replace": "center: styles.fadeOut",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-miss-fallback",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "animationClasses[direction] || ''",
+      "replace": "animationClasses[direction] || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-nodir-desktop-closing",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return isClosing ? styles.fadeOut : styles.fadeIn;",
+      "replace": "return styles.fadeIn;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-nodir-desktop-opening",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return isClosing ? styles.fadeOut : styles.fadeIn;",
+      "replace": "return isClosing ? styles.fadeOut : styles.fadeOut;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-nodir-mobile-closing",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return isClosing ? styles.slideOutToBottom : styles.slideInFromBottom;",
+      "replace": "return styles.slideInFromBottom;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-nodir-mobile-opening",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return isClosing ? styles.slideOutToBottom : styles.slideInFromBottom;",
+      "replace": "return isClosing ? styles.slideOutToBottom : styles.slideOutToBottom;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "anim-nodir-drop-tablet",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "deviceContext?.isDesktop || deviceContext?.isTablet) {\n      return isClosing",
+      "replace": "deviceContext?.isDesktop) {\n      return isClosing",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "dialog-footer-mobile-default",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "deviceContext.isMobile ? 'space-around' : 'right'",
+      "replace": "deviceContext.isMobile ? 'right' : 'right'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogVariants"
+    },
+    {
+      "id": "dialog-footer-desktop-default",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "deviceContext.isMobile ? 'space-around' : 'right'",
+      "replace": "deviceContext.isMobile ? 'space-around' : 'space-around'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/"
+    },
+    {
+      "id": "dialog-uses-animation-class",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "${directionClass} ${borderRadiusClass} ${animationClass}",
+      "replace": "${directionClass} ${borderRadiusClass}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogVariants"
+    },
+    {
+      "id": "dialog-passes-device-context",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "getDirectionClass(direction, deviceContext)",
+      "replace": "getDirectionClass(direction, undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogVariants"
+    },
+    {
+      "id": "dialog-passes-device-context-anim",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "getAnimationClass(direction, deviceContext)",
+      "replace": "getAnimationClass(direction, undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogVariants"
+    },
+    {
+      "id": "dialog-radius-default-all",
+      "file": "src/almLib/components/ALMDialog/ALMDialog.tsx",
+      "find": "borderRadius = 'all'",
+      "replace": "borderRadius = 'top'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/"
+    }
+  ]
+}

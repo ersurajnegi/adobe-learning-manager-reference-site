@@ -1,0 +1,132 @@
+{
+  "//": "FeedbackUtil emit* side-effect functions. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "setup-hidebody-removed",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "  hideBody();\n",
+      "replace": "  ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "setup-disable-nav-removed",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "replace": "/* */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "setup-wrong-nav-event",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "replace": "sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "launched-message-removed",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());",
+      "replace": "/* */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "launched-wrong-type",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "{ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }",
+      "replace": "{ type: PrimeEvent.L1_FEEDBACK_CLOSED }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "launched-links-dropped",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "{ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks()",
+      "replace": "{ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, undefined as any",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-showbody-removed",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "  showBody();\n",
+      "replace": "  ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-enable-nav-removed",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);",
+      "replace": "/* */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-wrong-nav-event",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);",
+      "replace": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-ids-dropped",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "{ type: PrimeEvent.L1_FEEDBACK_CLOSED, notificationIds }",
+      "replace": "{ type: PrimeEvent.L1_FEEDBACK_CLOSED, notificationIds: [] }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-wrong-type",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "{ type: PrimeEvent.L1_FEEDBACK_CLOSED, notificationIds }",
+      "replace": "{ type: PrimeEvent.L1_FEEDBACK_LAUNCHED, notificationIds }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-default-ids",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "notificationIds: string[] = []",
+      "replace": "notificationIds: string[] = undefined as any",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-links-dropped",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "notificationIds },\n    GetPrimeEmitEventLinks()",
+      "replace": "notificationIds },\n    undefined as any",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    },
+    {
+      "id": "closed-hidebody-instead",
+      "file": "src/almLib/components/ALMFeedback/FeedbackUtil.ts",
+      "find": "  showBody();\n",
+      "replace": "  hideBody();\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/FeedbackUtilEmit\\.spec"
+    }
+  ]
+}

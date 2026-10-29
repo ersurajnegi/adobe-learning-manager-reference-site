@@ -1,0 +1,214 @@
+{
+  "//": "useAuthor: updateLearningObject/enrollmentHandler success, getUserDetails success, bookmark not-found, response fallbacks. getUserDetails catch->throw is BLOCKED (unhandled rejection; it.skip).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "ulo-no-dispatch",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "dispatch(updateTrainingsAuthor({ trainings: updatedTrainingList }));\n\n        return response!;",
+      "replace": "return response!;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "ulo-no-splice",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "list[index] = response!;",
+      "replace": "list[index] = list[index];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "ulo-mutates-store",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "const list = [...trainings!];\n        const index = list.findIndex",
+      "replace": "const list = trainings!;\n        const index = list.findIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "ulo-returns-undefined",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "return response!;\n      } catch (error) {\n        throw new Error();",
+      "replace": "return undefined as any;\n      } catch (error) {\n        throw new Error();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "ulo-wrong-include",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "getTraining(loId, DEFUALT_LO_INCLUDE)",
+      "replace": "getTraining(loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "enroll-skips-refresh",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "return updateLearningObject(loId);",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "enroll-no-enroll-call",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "await enrollTraining(loId, loInstanceId, headers);",
+      "replace": "await Promise.resolve();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "enroll-drops-headers",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "enrollTraining(loId, loInstanceId, headers)",
+      "replace": "enrollTraining(loId, loInstanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "enroll-default-headers",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "headers = {}",
+      "replace": "headers = undefined",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "userdetails-no-set",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "setAuthorDetails(parsedResponse.user);",
+      "replace": "setAuthorDetails({} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "userdetails-wrong-url",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "const url = `${baseApiUrl}users/${userId}`;",
+      "replace": "const url = `${baseApiUrl}user/${userId}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "add-bookmark-always-mutate",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "const index = getItemIndexFromList(list, loId, true);\n        if (index !== -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = true;",
+      "replace": "const index = getItemIndexFromList(list, loId, true);\n        if (true) {\n          (list[index] as PrimeLearningObject).isBookmarked = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "add-bookmark-flag-false",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "isBookmarked = true;",
+      "replace": "isBookmarked = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "add-bookmark-inverted-guard",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "if (index !== -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = true;",
+      "replace": "if (index === -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "remove-bookmark-always-mutate",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "if (index !== -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = false;",
+      "replace": "if (true) {\n          (list[index] as PrimeLearningObject).isBookmarked = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "remove-bookmark-flag-true",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "isBookmarked = false;",
+      "replace": "isBookmarked = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "remove-bookmark-inverted-guard",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "if (index !== -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = false;",
+      "replace": "if (index === -1) {\n          (list[index] as PrimeLearningObject).isBookmarked = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "fetch-trainings-fallback",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "trainings: response?.trainings || [],",
+      "replace": "trainings: response?.trainings as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "fetch-next-fallback",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "next: response?.next || '',",
+      "replace": "next: response?.next as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "fetch-meta-fallback",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "const meta = response?.meta || {};",
+      "replace": "const meta = response!.meta as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "loadmore-trainings-fallback",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "trainings: parsedResponse!.trainings || [],",
+      "replace": "trainings: parsedResponse!.trainings as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "loadmore-next-fallback",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "next: parsedResponse!.next || '',",
+      "replace": "next: parsedResponse!.next as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    },
+    {
+      "id": "userdetails-catch-message (BLOCKED, it.skip)",
+      "file": "src/almLib/hooks/author/useAuthor.tsx",
+      "find": "throw new Error('Failed to get user details');",
+      "replace": "throw new Error('x');",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "unobservable: getUserDetails not awaited in effect -> unhandled rejection; intended test is it.skip",
+      "testPathPattern": "tests/hooks/author/useAuthor\\.gaps\\.spec"
+    }
+  ]
+}

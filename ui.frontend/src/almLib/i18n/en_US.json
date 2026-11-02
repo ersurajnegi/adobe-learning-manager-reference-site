@@ -1226,7 +1226,7 @@
   "alm.default.page.BADGES": "|||BADGE|||",
   "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
   "alm.default.page.CONTENTHUB": "Content Hub",
-  "alm.default.widget.noAccess": "You do not have access to this content.",
+  "alm.default.widget.noAccess": "No results available or you may not have access to this content.",
   "alm.widget.inspect.mode.widgetHeight": "height:",
   "alm.widget.inspect.mode.widgetWidth": "width:",
   "alm.widget.inspect.mode.inspectMode": "Inspect mode",

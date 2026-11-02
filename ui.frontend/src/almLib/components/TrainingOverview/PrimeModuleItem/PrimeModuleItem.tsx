@@ -770,8 +770,8 @@ const PrimeModuleItem: React.FC<{
       // assigned, including REJECTED outcomes (e.g. manual scoring) — a rejected
       // submission can still carry a real score the learner should see.
       scoringEnabled: enableGradeScoring,
-      // highestScore (not the per-attempt score) shown as achievedScore/maxScore per Figma.
-      achievedScore: loResourceGrade?.highestScore,
+      // Use the latest score, not the historical highestScore (which can go stale).
+      achievedScore: loResourceGrade?.score,
       maxScore: loResourceGrade?.maxScore,
       submissionUrl,
     };

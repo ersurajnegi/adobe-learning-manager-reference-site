@@ -1,0 +1,50 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "checkbox-true-only",
+      "file": "src/almLib/components/ExternalLearning/externalLearningDetailUtils.tsx",
+      "find": "const isChecked = rawValue === true || rawValue === 'true';",
+      "replace": "const isChecked = rawValue === true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/externalLearningDetailUtils"
+    },
+    {
+      "id": "checkbox-string-only",
+      "file": "src/almLib/components/ExternalLearning/externalLearningDetailUtils.tsx",
+      "find": "const isChecked = rawValue === true || rawValue === 'true';",
+      "replace": "const isChecked = rawValue === 'true';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/externalLearningDetailUtils"
+    },
+    {
+      "id": "checkbox-truthy",
+      "file": "src/almLib/components/ExternalLearning/externalLearningDetailUtils.tsx",
+      "find": "const isChecked = rawValue === true || rawValue === 'true';",
+      "replace": "const isChecked = !!rawValue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/externalLearningDetailUtils"
+    },
+    {
+      "id": "checkbox-not-readonly",
+      "file": "src/almLib/components/ExternalLearning/externalLearningDetailUtils.tsx",
+      "find": "<Checkbox isReadOnly isSelected={isChecked}>",
+      "replace": "<Checkbox isSelected={isChecked}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/externalLearningDetailUtils"
+    },
+    {
+      "id": "checkbox-description-dropped",
+      "file": "src/almLib/components/ExternalLearning/externalLearningDetailUtils.tsx",
+      "find": "{field.description}\n      </Checkbox>",
+      "replace": "</Checkbox>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/externalLearningDetailUtils"
+    }
+  ]
+}

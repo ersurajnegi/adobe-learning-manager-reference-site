@@ -1,0 +1,280 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "next-index-off",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "setCurrentStepIndex(index + 1);\n      setCurrentStep(prlState.wizardSteps[index + 1]);",
+      "replace": "setCurrentStepIndex(index + 1);\n      setCurrentStep(prlState.wizardSteps[index]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "back-guard-index-gt-0-EQUIVALENT",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "if (index > 0) {\n      setCurrentStepIndex(index - 1);",
+      "replace": "if (index >= 0) {\n      setCurrentStepIndex(index - 1);",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/PrlWizard",
+      "//": "Unreachable via UI: the back button is hidden on the first step, so proceedBack never runs at index 0."
+    },
+    {
+      "id": "back-goes-to-wrong-step",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "setCurrentStep(prlState.wizardSteps[index - 1]);",
+      "replace": "setCurrentStep(prlState.wizardSteps[index]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "product-add-uses-roles-flag",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "levels: account.prlCriteria?.products?.levelsEnabled ? [ADVANCED] : undefined,",
+      "replace": "levels: account.prlCriteria?.roles?.levelsEnabled ? [ADVANCED] : undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "role-add-uses-products-flag",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "levels: account.prlCriteria?.roles?.levelsEnabled ? [ADVANCED] : undefined,",
+      "replace": "levels: account.prlCriteria?.products?.levelsEnabled ? [ADVANCED] : undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "product-default-level",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "levels: account.prlCriteria?.products?.levelsEnabled ? [ADVANCED] : undefined,",
+      "replace": "levels: account.prlCriteria?.products?.levelsEnabled ? ['beginner'] : undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "remove-product-filter-inverted",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "selectedProducts.filter(item => item.id !== event.id)",
+      "replace": "selectedProducts.filter(item => item.id === event.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "remove-role-filter-inverted",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "selectedRoles.filter(item => item.id !== event.id)",
+      "replace": "selectedRoles.filter(item => item.id === event.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "add-product-replaces-list",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "updateSelectedProducts([\n      ...prlState.selectedProducts,",
+      "replace": "updateSelectedProducts([\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "add-role-replaces-list",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "updateSelectedRoles([\n      ...prlState.selectedRoles,",
+      "replace": "updateSelectedRoles([\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "submit-sends-products-only",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "        products: prlState.selectedProducts,\n        roles: prlState.selectedRoles,",
+      "replace": "        products: prlState.selectedProducts,\n        roles: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "submit-close-event-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "      await saveUserRecommedations(requestObj);\n      SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_CLOSED }, GetPrimeEmitEventLinks());",
+      "replace": "      await saveUserRecommedations(requestObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "submit-error-view-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "      console.error(error);\n      setCurrentView(POPUP_VIEW.ERROR);",
+      "replace": "      console.error(error);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "submit-in-progress-never-cleared",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "    } finally {\n      setIsSubmitInProgress(false);\n    }",
+      "replace": "    } finally {\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "update-level-missing-id-guard",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "if (!item?.id) {\n      console.error('NO data in custom event : ', JSON.stringify(event.detail));\n      return;\n    }",
+      "replace": "if (false) {\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "update-level-product-branch-ignores-levels-flag",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "if (getIsProductsEnabled(account) && prlCriteria.products?.levelsEnabled) {",
+      "replace": "if (getIsProductsEnabled(account)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "update-level-role-branch-ignores-levels-flag-EQUIVALENT",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "} else if (getIsRolesEnabled(account) && prlCriteria.roles?.levelsEnabled) {",
+      "replace": "} else if (getIsRolesEnabled(account)) {",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/PrlWizard",
+      "//": "Unreachable via UI: updateLevel is only fired from the levels step, which exists only when a levelsEnabled flag is on; with products levels off and roles levels off there is no levels step."
+    },
+    {
+      "id": "update-level-not-found-guard-EQUIVALENT",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "      const index = prlState.selectedRoles.findIndex(role => role.id === item.id);\n      if (index > -1) {",
+      "replace": "      const index = prlState.selectedRoles.findIndex(role => role.id === item.id);\n      if (true) {",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/PrlWizard",
+      "//": "Unobservable: an index of -1 only sets an `-1` property on the array, which the following spread copy drops."
+    },
+    {
+      "id": "level-selector-products-options",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "options = prlState.selectedProducts;\n        headerText",
+      "replace": "options = prlState.selectedRoles;\n        headerText",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "level-selector-first-step-guard-EQUIVALENT",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "    const index = prlState.wizardSteps.findIndex(item => item === currentStep);\n    if (index > 0) {\n      let options = prlState.selectedRoles;",
+      "replace": "    const index = prlState.wizardSteps.findIndex(item => item === currentStep);\n    if (index >= 0) {\n      let options = prlState.selectedRoles;",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/PrlWizard",
+      "//": "Unreachable: the levels step is never the first wizard step."
+    },
+    {
+      "id": "chips-products-step-wrong-options",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "          options={products}\n          selectedOptions={prlState.selectedProducts}",
+      "replace": "          options={roles}\n          selectedOptions={prlState.selectedProducts}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "roles-summary-ignores-products-enabled",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "if (currentStep === WIZARD_STEP.ROLES) {\n      return (\n        <>\n          {isProductsEnabled\n            ? getSelectedOptionsHtml('prl.wizard.selected.products.text', prlState.selectedProducts)\n            : ``}",
+      "replace": "if (currentStep === WIZARD_STEP.ROLES) {\n      return (\n        <>\n          {getSelectedOptionsHtml('prl.wizard.selected.products.text', prlState.selectedProducts)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "roles-heading-ignores-roles-enabled-EQUIVALENT",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "{isRolesEnabled ? getStepHeadingHtml('prl.wizard.select.roles.text') : ``}",
+      "replace": "{getStepHeadingHtml('prl.wizard.select.roles.text')}",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/PrlWizard",
+      "//": "Unreachable: the ROLES step is only in the wizard when roles are enabled."
+    },
+    {
+      "id": "selected-items-joiner",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "items.map(item => item.name).join(', ')",
+      "replace": "items.map(item => item.name).join(',')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "start-wizard-first-step",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "setCurrentStep(prlState.wizardSteps[0]);\n    setCurrentStepIndex(0);",
+      "replace": "setCurrentStep(prlState.wizardSteps[1]);\n    setCurrentStepIndex(0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "can-show-gate-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "if (checkIfWeCanShowPRLWizard(account, products, roles)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "launched-event-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "        SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "cannot-show-closed-event-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "      } else {\n        SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_CLOSED }, GetPrimeEmitEventLinks());\n        setCurrentView(POPUP_VIEW.ERROR);",
+      "replace": "      } else {\n        setCurrentView(POPUP_VIEW.ERROR);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "load-error-view-dropped",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "    } catch (error) {\n      setCurrentView(POPUP_VIEW.ERROR);\n    }\n  };\n\n  const proceedToNextStep",
+      "replace": "    } catch (error) {\n    }\n  };\n\n  const proceedToNextStep",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    },
+    {
+      "id": "initial-selection-from-items",
+      "file": "src/almLib/components/PrlWizard/PrlWizard.tsx",
+      "find": "selectedProducts: items?.products || [],\n        selectedRoles: items?.roles || [],\n      });\n      if (checkIf",
+      "replace": "selectedProducts: [],\n        selectedRoles: items?.roles || [],\n      });\n      if (checkIf",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlWizard"
+    }
+  ]
+}

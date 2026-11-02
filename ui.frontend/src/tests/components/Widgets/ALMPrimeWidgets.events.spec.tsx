@@ -199,9 +199,16 @@ describe('ALMPrimeWidgets event runtime', () => {
       const utils = require('@utils/widgets/utils');
       const overrides = { [MASTHEAD]: { title: 'X' }, [CALENDAR]: { title: 'Y' } };
       await mount({
-        widgetConfig: cfg([[{ widgetRef: MASTHEAD }, { widgetRef: AOI_REF }], [{ widgetRef: CALENDAR }]], {
-          widgetOverrides: overrides,
-        }),
+        widgetConfig: cfg(
+          [
+            [
+              { widgetRef: MASTHEAD, attributes: { tag: 'masthead' } },
+              { widgetRef: AOI_REF, attributes: { tag: 'aoi' } },
+            ],
+            [{ widgetRef: CALENDAR, attributes: { tag: 'calendar' } }],
+          ],
+          { widgetOverrides: overrides }
+        ),
       });
       const widgets = mockGlobal.homePageLayoutConfig.widgets.flatMap((r: any) => r.widgets);
       const byRef = (ref: string) => widgets.find((w: any) => w.widgetRef === ref);
@@ -218,6 +225,20 @@ describe('ALMPrimeWidgets event runtime', () => {
         [CALENDAR, { title: 'Y' }],
       ]);
       expect(utils.fixWidgetAttributes).toHaveBeenCalledTimes(3);
+      expect(utils.fixWidgetAttributes.mock.calls.map((c: any[]) => c[0]?.tag)).toEqual([
+        'masthead',
+        'aoi',
+        'calendar',
+      ]);
+      // Each widget is overridden first, then fixed, before the next widget is processed.
+      const applied = utils.ApplyWidgetOverrides.mock.invocationCallOrder;
+      const fixed = utils.fixWidgetAttributes.mock.invocationCallOrder;
+      for (let i = 0; i < 3; i++) {
+        expect(applied[i]).toBeLessThan(fixed[i]);
+        if (i < 2) {
+          expect(fixed[i]).toBeLessThan(applied[i + 1]);
+        }
+      }
     });
 
     it('init_passesUserToConfigureWidgetsForLayout_andLayoutModeIsEmpty', async () => {

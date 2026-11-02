@@ -1,0 +1,197 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "config-trim-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "activeFields.split(',').map(item => item.trim())",
+      "replace": "activeFields.split(',')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "config-filter-inverted",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "return configuredActiveFields.indexOf(activeField.name) !== -1;",
+      "replace": "return configuredActiveFields.indexOf(activeField.name) === -1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "title-guard-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "      {title && (\n        <section",
+      "replace": "      {true && (\n        <section",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "text-field-needs-no-allowed-values",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "const showTextField = !allowedValuesPresent;",
+      "replace": "const showTextField = allowedValuesPresent;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "dropdown-ignores-multi",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "const showDropdown = allowedValuesPresent && !isMultiValue;",
+      "replace": "const showDropdown = allowedValuesPresent;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "multi-text-ignores-text",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "const isMultiValuedTextField = isMultiValue && showTextField;",
+      "replace": "const isMultiValuedTextField = isMultiValue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "predefined-ignores-allowed-EQUIVALENT",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "const hasPredefinedMultiValues = isMultiValue && allowedValuesPresent;",
+      "replace": "const hasPredefinedMultiValues = isMultiValue;",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields",
+      "//": "Unobservable: with no allowedValues the predefined-switch map renders nothing and the multi-value label is already shown via isMultiValuedTextField."
+    },
+    {
+      "id": "single-text-allowed-for-multi",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "{showTextField && !isMultiValue && (",
+      "replace": "{showTextField && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "empty-fields-obj-not-null-EQUIVALENT",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "JSON.stringify(userFieldData?.fields) === '{}' || userFieldData?.fields == undefined\n                ? null\n                : userFieldData?.fields[activeField.name];",
+      "replace": "userFieldData?.fields == undefined\n                ? null\n                : userFieldData?.fields[activeField.name];",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields",
+      "//": "Text-field copy of the check only: `{}`/undefined both end as '' via `|| ''`. The Picker copy of the same check is covered by render_dropdown_*_selectedKeyNull."
+    },
+    {
+      "id": "text-prefill-fallback-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "value={textFieldValues || ''}\n                          placeholder=\"Type here...\"",
+      "replace": "value={textFieldValues}\n                          placeholder=\"Type here...\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "dropdown-option-name-wrong",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "option.name = allowedValue;",
+      "replace": "option.name = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "dropdown-option-id-wrong",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "option.id = allowedValue;",
+      "replace": "option.id = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "dropdown-only-when-showDropdown-EQUIVALENT",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "              if (showDropdown) {\n                let options",
+      "replace": "              if (true) {\n                let options",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields",
+      "//": "Dead guard: dropDownValue() is only consumed by the Picker, which only renders when showDropdown is true."
+    },
+    {
+      "id": "text-update-wrong-name",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "onChange={value => {\n                            onActiveFieldUpdate(value, activeField.name);\n                          }}\n                          UNSAFE_className={styles.textFieldAlign}\n                        />\n                      )}\n                      {showDropdown",
+      "replace": "onChange={value => {\n                            onActiveFieldUpdate(value, '');\n                          }}\n                          UNSAFE_className={styles.textFieldAlign}\n                        />\n                      )}\n                      {showDropdown",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "picker-update-wrong-name",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "onSelectionChange={value => {\n                            onActiveFieldUpdate(value, activeField.name);",
+      "replace": "onSelectionChange={value => {\n                            onActiveFieldUpdate(value, '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "switch-selected-update-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "updateSelectedMultiValues(allowedValue, value);\n                                  onSwitchValueUpdate",
+      "replace": "onSwitchValueUpdate",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "switch-value-update-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "onSwitchValueUpdate(allowedValue, value, activeField.name);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "switch-field-name-wrong",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "onSwitchValueUpdate(allowedValue, value, activeField.name);",
+      "replace": "onSwitchValueUpdate(allowedValue, value, allowedValue);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "no-bold-inverted",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "predefinedMultiValues?.get(allowedValue)\n                                    ? { fontWeight: 'normal' }\n                                    : { fontWeight: 'bold' }",
+      "replace": "predefinedMultiValues?.get(allowedValue)\n                                    ? { fontWeight: 'bold' }\n                                    : { fontWeight: 'normal' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "multi-label-dropped",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "{isMultiValuedTextField || hasPredefinedMultiValues ? (",
+      "replace": "{false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    },
+    {
+      "id": "multi-label-only-text",
+      "file": "src/almLib/components/ActiveFields/ALMActiveFields.tsx",
+      "find": "{isMultiValuedTextField || hasPredefinedMultiValues ? (",
+      "replace": "{isMultiValuedTextField ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ActiveFields/ALMActiveFields"
+    }
+  ]
+}

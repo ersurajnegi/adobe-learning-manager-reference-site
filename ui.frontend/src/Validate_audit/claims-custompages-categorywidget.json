@@ -1,0 +1,87 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "title-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "GetTranslation(`${widget.id}.title`) || widget.attributes?.title || ''",
+      "replace": "GetTranslation(`${widget.id}.title`) || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "description-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "GetTranslation(`${widget.id}.description`) || widget.attributes?.description || ''",
+      "replace": "GetTranslation(`${widget.id}.description`) || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "title-attr-wins",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "GetTranslation(`${widget.id}.title`) || widget.attributes?.title",
+      "replace": "widget.attributes?.title || GetTranslation(`${widget.id}.title`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "description-wrong-key",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "GetTranslation(`${widget.id}.description`)",
+      "replace": "GetTranslation(`${widget.id}.title`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "cards-with-gap-wrong-width",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "Math.floor(widgetContainerWidth / CARD_WIDTH)",
+      "replace": "Math.floor(widgetContainerWidth / CARD_WIDTH_EXCLUDING_PADDING)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "partial-card-term-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "itemsPerPage: widgetContainerWidth ? noCardsWithGap + cardWithoutGap : ZERO",
+      "replace": "itemsPerPage: widgetContainerWidth ? noCardsWithGap : ZERO",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "partial-card-uses-full-width",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "(widgetContainerWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING",
+      "replace": "(widgetContainerWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    },
+    {
+      "id": "outer-zero-guard-removed-EQUIVALENT",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "itemsPerPage: widgetContainerWidth ? noCardsWithGap + cardWithoutGap : ZERO",
+      "replace": "itemsPerPage: noCardsWithGap + cardWithoutGap",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget",
+      "//": "The outer and two inner widgetContainerWidth guards each independently yield 0 for 0/undefined; removing any ONE is unobservable (documented equivalent)."
+    },
+    {
+      "id": "effect-never-reruns",
+      "file": "src/almLib/components/CustomPages/ALMCategoryWidget/ALMCategoryWidget.tsx",
+      "find": "}, [widgetContainerWidth]);",
+      "replace": "}, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMCategoryWidget"
+    }
+  ]
+}

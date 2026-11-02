@@ -1,0 +1,41 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "mandatory-class-dropped",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.tsx",
+      "find": "className={styles.feedback_mandatory}>",
+      "replace": "className={''}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion"
+    },
+    {
+      "id": "mandatory-class-follows-question-required",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.tsx",
+      "find": "className={styles.feedback_mandatory}>",
+      "replace": "className={question.required ? styles.feedback_mandatory : ''}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion"
+    },
+    {
+      "id": "isRequired-follows-question-required",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.tsx",
+      "find": "isRequired={true}",
+      "replace": "isRequired={question.required}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion"
+    },
+    {
+      "id": "isRequired-hardcoded-false",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion.tsx",
+      "find": "isRequired={true}",
+      "replace": "isRequired={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion"
+    }
+  ]
+}

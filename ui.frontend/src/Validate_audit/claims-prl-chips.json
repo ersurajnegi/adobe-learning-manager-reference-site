@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "emptyJson-gate-removed",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlChips/PrlChips.tsx",
+      "find": "{!isEmptyJson(props.options) &&\n          props.options?.map(",
+      "replace": "{props.options?.map(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlChips"
+    },
+    {
+      "id": "emptyJson-gate-inverted",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlChips/PrlChips.tsx",
+      "find": "{!isEmptyJson(props.options) &&",
+      "replace": "{isEmptyJson(props.options) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlChips"
+    },
+    {
+      "id": "aria-label-fallback-removed",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlChips/PrlChips.tsx",
+      "find": "props.radioGroupAriaLabel || ''",
+      "replace": "props.radioGroupAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlChips"
+    }
+  ]
+}

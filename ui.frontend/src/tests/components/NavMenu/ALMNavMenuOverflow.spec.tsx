@@ -622,4 +622,112 @@ describe('ALMNavMenu — responsive overflow', () => {
       expect(screen.getByTitle('Delta Two').className).not.toContain('dropdownItemSelected');
     });
   });
+
+  describe('top-level submenu hover', () => {
+    const deltaLi = () => screen.getByText('Delta Menu').closest('li')!;
+    const submenu = () => document.querySelector('[class*="submenuDropdown"]') as HTMLElement | null;
+    const renderWide = () => {
+      navWidth = 2000;
+      renderNav();
+      settle();
+    };
+
+    it('hovering opens the submenu listing its sub items, leaving closes it', () => {
+      renderWide();
+      expect(submenu()).toBeNull();
+
+      fireEvent.mouseEnter(deltaLi());
+      expect(screen.getByTitle('Delta One')).toBeInTheDocument();
+      expect(screen.getByTitle('Delta Two')).toBeInTheDocument();
+      expect(screen.getByText('Delta Menu').closest('button')).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.mouseLeave(deltaLi());
+      expect(submenu()).toBeNull();
+      expect(screen.getByText('Delta Menu').closest('button')).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('opens to the right when the 200px submenu ends exactly at the viewport edge', () => {
+      renderWide();
+      wrapperRect = { top: 0, left: 1024 - 200, right: 1024, bottom: 30 };
+
+      fireEvent.mouseEnter(deltaLi());
+
+      expect(submenu()!.className).not.toContain('submenuDropdownLeft');
+    });
+
+    it('opens to the left when the submenu would overflow the viewport by one pixel', () => {
+      renderWide();
+      wrapperRect = { top: 0, left: 1024 - 200 + 1, right: 1024, bottom: 30 };
+
+      fireEvent.mouseEnter(deltaLi());
+
+      expect(submenu()!.className).toContain('submenuDropdownLeft');
+    });
+
+    it('opens to the right when there is plenty of room', () => {
+      renderWide();
+      wrapperRect = { top: 0, left: 100, right: 300, bottom: 30 };
+
+      fireEvent.mouseEnter(deltaLi());
+
+      expect(submenu()!.className).not.toContain('submenuDropdownLeft');
+    });
+
+    it('clicking a catalog sub item navigates to the catalog and closes the submenu', () => {
+      renderWide();
+      fireEvent.mouseEnter(deltaLi());
+
+      fireEvent.click(screen.getByTitle('Delta One'));
+
+      expect(mockNavigateToCatalogPage).toHaveBeenCalledTimes(1);
+      expect(submenu()).toBeNull();
+    });
+
+    it('clicking the submenu parent itself does not navigate', () => {
+      renderWide();
+      fireEvent.mouseEnter(deltaLi());
+
+      fireEvent.click(screen.getByText('Delta Menu').closest('button')!);
+
+      expect(mockNavigateToCatalogPage).not.toHaveBeenCalled();
+      expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cleanup', () => {
+    it('unmounting before the 100ms delay never schedules the animation frame', () => {
+      const raf = jest.spyOn(window, 'requestAnimationFrame');
+      const { unmount } = renderNav();
+
+      act(() => unmount());
+      act(() => void jest.advanceTimersByTime(300));
+
+      expect(raf).not.toHaveBeenCalled();
+    });
+
+    it('a second resize notification cancels the previous pending animation frame', () => {
+      renderNav();
+      settle();
+      const cancel = jest.spyOn(window, 'cancelAnimationFrame');
+      const raf = jest.spyOn(window, 'requestAnimationFrame');
+
+      act(() => {
+        mockResizeCallbacks[0]();
+      });
+
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(raf).toHaveBeenCalledTimes(1);
+    });
+
+    it('unmounting removes the same mousedown listener that was added to the document', () => {
+      const add = jest.spyOn(document, 'addEventListener');
+      const remove = jest.spyOn(document, 'removeEventListener');
+      const { unmount } = renderNav();
+      const added = add.mock.calls.filter(c => c[0] === 'mousedown').pop()![1];
+
+      act(() => unmount());
+
+      expect(remove).toHaveBeenCalledWith('mousedown', added);
+    });
+  });
 });

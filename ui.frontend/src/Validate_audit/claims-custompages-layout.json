@@ -1,0 +1,249 @@
+{
+  "//": "ALMLayout recursive layout renderer",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "layout-guard-removed",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "if (!layout) return null;",
+      "replace": "if (false) return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "container-class",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "className={styles.almLayoutContainer}",
+      "replace": "className=''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "row-id-index",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "{...(index !== undefined && { id: `row-${index}` })}",
+      "replace": "{...(index !== undefined && { id: `row-${index + 1}` })}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "row-id-always-dropped",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "{...(index !== undefined && { id: `row-${index}` })}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "row-id-for-undefined",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "{...(index !== undefined && { id: `row-${index}` })}",
+      "replace": "{...({ id: `row-${index}` })}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "top-row-index-not-passed",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "<RowRenderer key={row.id} row={row} index={index} />",
+      "replace": "<RowRenderer key={row.id} row={row} />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "fullstretch-ignored",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "${isFullStretchRow ? styles.almLayoutRowFullWidth : ''}",
+      "replace": "${''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "fullstretch-always",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "${isFullStretchRow ? styles.almLayoutRowFullWidth : ''}",
+      "replace": "${styles.almLayoutRowFullWidth}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "fullstretch-inverted",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "${isFullStretchRow ? styles.almLayoutRowFullWidth : ''}",
+      "replace": "${!isFullStretchRow ? styles.almLayoutRowFullWidth : ''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "row-class-base",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "const rowClasses = `${styles.almLayoutRow} ",
+      "replace": "const rowClasses = `",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "column-class-base",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "const classes = `${styles.almLayoutColumn} ${styles[`almLayoutColumn${column.colSpan}`]}`;",
+      "replace": "const classes = `${styles[`almLayoutColumn${column.colSpan}`]}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "column-class-span",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "${styles[`almLayoutColumn${column.colSpan}`]}`;",
+      "replace": "${styles[`almLayoutColumn12`]}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "nested-rows-guard",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "if (column.rows?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "nested-rows-truthy-array",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "if (column.rows?.length) {",
+      "replace": "if (column.rows) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "nested-rows-always",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "if (column.rows?.length) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "nested-rows-inverted",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "if (column.rows?.length) {",
+      "replace": "if (!column.rows?.length) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "nested-row-render",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "column.rows.map((row: Row) => <RowRenderer key={row.id} row={row} />)",
+      "replace": "column.rows.map((row: Row) => <RowRenderer key={row.id} row={{ ...row, columns: [] }} />)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "leaf-wrapper-class",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "<div className={styles.widgetContainer}>",
+      "replace": "<div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "leaf-renderWidget-args",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "renderWidget(column, widgets!)",
+      "replace": "renderWidget(column, {} as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "leaf-renderWidget-column",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "renderWidget(column, widgets!)",
+      "replace": "renderWidget({ ...column, id: 'x' }, widgets!)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "catch-log-removed",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "      console.error(`Error rendering widget for column ${column.id}:`, error);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "catch-log-msg",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "`Error rendering widget for column ${column.id}:`",
+      "replace": "`Error`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "catch-log-error-dropped",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "`Error rendering widget for column ${column.id}:`, error)",
+      "replace": "`Error rendering widget for column ${column.id}:`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "catch-rethrow",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "      return null; // Fallback component",
+      "replace": "      throw error;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "catch-fallback-nonnull",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "      return null; // Fallback component",
+      "replace": "      return <div className='fallback'>x</div>;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "columns-not-mapped",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "{columns.map((column: Column) => (\n        <ColumnRenderer key={column.id} column={column} />\n      ))}",
+      "replace": "{columns.slice(0, 1).map((column: Column) => (\n        <ColumnRenderer key={column.id} column={column} />\n      ))}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    },
+    {
+      "id": "rows-not-mapped",
+      "file": "src/almLib/components/CustomPages/ALMLayout/ALMLayout.tsx",
+      "find": "{layout.map((row: Row, index: number) => (",
+      "replace": "{layout.slice(0, 1).map((row: Row, index: number) => (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMLayout\\.spec"
+    }
+  ]
+}

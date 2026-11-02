@@ -59,6 +59,8 @@ const PrimeInstanceItem = (props: any) => {
     hasCrVcModule,
     waitlistPosition,
     instanceLanguage,
+    isPersonalSeatCount,
+    enrollmentOpensOnText,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -104,7 +106,11 @@ const PrimeInstanceItem = (props: any) => {
     return getPreferredLocalizedMetadata(extension.localizedMetadata, contentLocale);
   }, [extension, contentLocale]);
 
-  const seatsAvailableText = seatLimit ? (
+  // A personal (group-reconciled) seat limit of 0 means no eligible seats, not "no limit"
+  const hasSeatLimit = !!seatLimit || (isPersonalSeatCount && seatLimit === 0);
+  const seatsAvailableText = enrollmentOpensOnText ? (
+    <span className={styles.seatNotAvailable}>{enrollmentOpensOnText}</span>
+  ) : hasSeatLimit ? (
     <>
       {seatsAvailable > 0 ? (
         <span className={styles.label}>
@@ -117,7 +123,9 @@ const PrimeInstanceItem = (props: any) => {
       ) : enrollment && enrollment.state === WAITING ? (
         <span>
           {formatMessage({
-            id: `alm.overview.waitlist.position`,
+            id: isPersonalSeatCount
+              ? `alm.overview.waitlist.position.enrollmentOrder`
+              : `alm.overview.waitlist.position`,
           })}
           {waitlistPosition}
         </span>

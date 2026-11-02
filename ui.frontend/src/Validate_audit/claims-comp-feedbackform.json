@@ -1,0 +1,69 @@
+{
+  "//": "PrimeFeedbackForm neither-locale fallback and 500-char clamp. Spec: PrimeFeedbackForm.gaps.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "clamp-removed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "Math.min(textAreaElement.value.length, characterLimitValue)",
+      "replace": "textAreaElement.value.length",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "clamp-max-instead-of-min",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "Math.min(textAreaElement.value.length, characterLimitValue)",
+      "replace": "Math.max(textAreaElement.value.length, characterLimitValue)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "remaining-off-by-one",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "(characterLimitValue - len).toString()",
+      "replace": "(characterLimitValue - len - 1).toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "limit-changed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "const characterLimitValue = 500;",
+      "replace": "const characterLimitValue = 501;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "fallback-arbitrary-first-entry",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "questionText = questionValue(questionItem, 'en-US');",
+      "replace": "questionText = questionItem.localizedMetadata[0].name;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "fallback-removed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "      if (!questionText) {\n        questionText = questionValue(questionItem, 'en-US');",
+      "replace": "      if (false) {\n        questionText = questionValue(questionItem, 'en-US');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    },
+    {
+      "id": "fallback-locale-wrong",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackForm.tsx",
+      "find": "questionText = questionValue(questionItem, 'en-US');",
+      "replace": "questionText = questionValue(questionItem, 'fr-FR');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackForm\\.gaps\\.spec"
+    }
+  ]
+}

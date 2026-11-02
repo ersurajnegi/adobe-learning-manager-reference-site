@@ -1,0 +1,142 @@
+{
+  "//": "PrimeCommunityBoardFilters skill-filter visibility (bug) + dropdown wiring.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "guard-always-hide",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!skills || skills.length === 0) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "guard-never-hide",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!skills || skills.length === 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "guard-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!skills || skills.length === 0) {",
+      "replace": "if (!(!skills || skills.length === 0)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "guard-ignores-undefined",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!skills || skills.length === 0) {",
+      "replace": "if (skills.length === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "empty-entry-filter-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!isSkillEmpty(skill)) skillFilters[skill] = index++;",
+      "replace": "skillFilters[skill] = index++;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "empty-entry-filter-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!isSkillEmpty(skill)) skillFilters[skill] = index++;",
+      "replace": "if (isSkillEmpty(skill)) skillFilters[skill] = index++;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "show-flag-never-set",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "setShowSkillFilter(true);",
+      "replace": "setShowSkillFilter(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "skill-list-not-populated",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "setSkillList(skillFilters);",
+      "replace": "setSkillList({});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "skill-label-key-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "GetTranslation('alm.community.board.skills', true)",
+      "replace": "GetTranslation('alm.community.board.sortBy', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "skill-selected-option-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "selectedOption={selectedSkillFilter}",
+      "replace": "selectedOption={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "sort-selected-default-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "let defaultSortFilter = DATE_UPDATED;",
+      "replace": "let defaultSortFilter = 'Name';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "sort-option-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "    Name: 'name',\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "skill-dropdown-order-swapped-label",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "label={GetTranslation('alm.community.board.skills', true)}",
+      "replace": "label={'Sort by'}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "isSkillEmpty-never-empty",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "return !value || value === '';",
+      "replace": "return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility"
+    },
+    {
+      "id": "BUG-guard-fixed-survives-while-skipped",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardFilters/PrimeCommunityBoardFilters.tsx",
+      "find": "if (!skills || skills.length === 0) {",
+      "replace": "if (!skills || skills.every((s: string) => isSkillEmpty(s))) {",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeCommunityBoardFilters\\.skillVisibility",
+      "//": "Production bug: guard only handles undefined. The intended-behavior tests for ''/',,,'/whitespace are it.skip.each; applying the corrected guard leaves the active suite green (mutation 'survives') until production is fixed and tests unskipped."
+    }
+  ]
+}

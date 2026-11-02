@@ -1,0 +1,600 @@
+{
+  "//": "ALMPrimeStrip residuals: onScroll, card callbacks, MYLEARNING resize dispatch, compact loading cards, numStrips rows (ALMPrimeStrip.residual.spec.tsx). getStripMetaInfo dead numRows=2 and the 'scrollLeft !== firstVisible*CARD_WIDTH' true-mutation (observably equivalent) are not claimed. 'scroll-first-visible-always-zero' is an equivalent mutant (the snap branch's nested scrollTo re-sets firstVisibleItemPosition), so it is not claimed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "scroll-fetching-guard-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "if (fetchingData) return;\n      const { target } = event;",
+      "replace": "if (false) return;\n      const { target } = event;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-threshold-lte",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft",
+      "replace": "(items.length - (itemsPerPage + 5)) * CARD_WIDTH <= target.scrollLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-threshold-plus4",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft",
+      "replace": "(items.length - (itemsPerPage + 4)) * CARD_WIDTH < target.scrollLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-threshold-plus6",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft",
+      "replace": "(items.length - (itemsPerPage + 6)) * CARD_WIDTH < target.scrollLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-fetch-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "      if ((items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft) {\n        fetchMore();\n      }",
+      "replace": "      if ((items.length - (itemsPerPage + 5)) * CARD_WIDTH < target.scrollLeft) {\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-debounce-clear-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "if (scrollTimeout.current) {\n        clearTimeout(scrollTimeout.current);\n      }",
+      "replace": "if (false) {\n        clearTimeout(scrollTimeout.current!);\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-settle-delay-100",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "      }, 500);",
+      "replace": "      }, 100);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-settle-delay-1000",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "      }, 500);",
+      "replace": "      }, 1000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-left-disabled-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "const disableLeftNavIcon = scrollLeft === 0;",
+      "replace": "const disableLeftNavIcon = scrollLeft !== 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-right-disabled-no-offset",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "const disableRightNavIcon = scrollLeft + offsetWidth === scrollWidth;",
+      "replace": "const disableRightNavIcon = scrollLeft === scrollWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-right-disabled-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "const disableRightNavIcon = scrollLeft + offsetWidth === scrollWidth;",
+      "replace": "const disableRightNavIcon = scrollLeft + offsetWidth !== scrollWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-snap-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "if (scrollLeft !== firstVisibleItemPosition * CARD_WIDTH) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-snap-not-smooth",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "scrollTo(positionToScroll, true, ROLL_SCROLL_TIME);",
+      "replace": "scrollTo(positionToScroll, false, ROLL_SCROLL_TIME);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "scroll-snap-behavior",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "          behavior: 'smooth',",
+      "replace": "          behavior: 'auto',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "swipe-remainder-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "numPages * itemsPerPage + (numItems % itemsPerRow)",
+      "replace": "numPages * itemsPerPage + 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "swipe-pages-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "numPages * itemsPerPage + (numItems % itemsPerRow)",
+      "replace": "(numItems % itemsPerRow)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-add-bookmark-arg",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await addBookmarkHandler(loId))",
+      "replace": "(await addBookmarkHandler(''))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-add-bookmark-result",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "return addBookmarkHandler && void (await addBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-add-bookmark-no-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "return await addBookmarkHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-remove-bookmark-arg",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await removeBookmarkHandler(loId))",
+      "replace": "(await removeBookmarkHandler(''))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-remove-bookmark-result",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "replace": "return removeBookmarkHandler && void (await removeBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-remove-bookmark-no-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "replace": "return await removeBookmarkHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-block-arg",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await blockLORecommendationHandler(loId))",
+      "replace": "(await blockLORecommendationHandler(''))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-block-result",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return blockLORecommendationHandler && (await blockLORecommendationHandler(loId));",
+      "replace": "return blockLORecommendationHandler && void (await blockLORecommendationHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-block-no-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return blockLORecommendationHandler && (await blockLORecommendationHandler(loId));",
+      "replace": "return await blockLORecommendationHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-unblock-arg",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await unblockLORecommendationHandler(loId))",
+      "replace": "(await unblockLORecommendationHandler(''))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-unblock-result",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return unblockLORecommendationHandler && (await unblockLORecommendationHandler(loId));",
+      "replace": "return unblockLORecommendationHandler && void (await unblockLORecommendationHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-unblock-no-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return unblockLORecommendationHandler && (await unblockLORecommendationHandler(loId));",
+      "replace": "return await unblockLORecommendationHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-enroll-drops-instance",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await enrollmentHandler(loId, loInstanceId))",
+      "replace": "(await enrollmentHandler(loId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-enroll-swapped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "(await enrollmentHandler(loId, loInstanceId))",
+      "replace": "(await enrollmentHandler(loInstanceId, loId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-enroll-result",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "return enrollmentHandler && void (await enrollmentHandler(loId, loInstanceId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-enroll-no-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "return await enrollmentHandler(loId, loInstanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-name-click-jobaid-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "if (training.loType === JOBAID) {",
+      "replace": "if (training.loType !== JOBAID) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-name-click-jobaid-resource-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "openJobAid(training, resourceLocation);",
+      "replace": "openJobAid(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-name-click-jobaid-return-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "openJobAid(training, resourceLocation);\n      return;",
+      "replace": "openJobAid(training, resourceLocation);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-name-click-widget-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "      return;\n    }\n    handleLinkCLick(training, widget);",
+      "replace": "      return;\n    }\n    handleLinkCLick(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "cb-action-click-widget-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "const handleActionClick = (training: PrimeLearningObject) => {\n    handleLinkCLick(training, widget);",
+      "replace": "const handleActionClick = (training: PrimeLearningObject) => {\n    handleLinkCLick(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-save-action-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showSaveAction={widget.widgetRef !== WidgetType.PERSONALIZED_PATH_STRIP}",
+      "replace": "showSaveAction={widget.widgetRef === WidgetType.PERSONALIZED_PATH_STRIP}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-save-action-always",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showSaveAction={widget.widgetRef !== WidgetType.PERSONALIZED_PATH_STRIP}",
+      "replace": "showSaveAction={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-reco-reason",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "recoReason={arrayItem?.reason}",
+      "replace": "recoReason={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-reco-reason-model",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "recoReasonModel={arrayItem?.reasonModel}",
+      "replace": "recoReasonModel={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-player-launch",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "handlePlayerLaunch={launchPlayerHandler}",
+      "replace": "handlePlayerLaunch={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-l1-feedback",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "handleL1FeedbackLaunch={handleL1FeedbackLaunch}",
+      "replace": "handleL1FeedbackLaunch={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-remove-item",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "removeItemFromList={removeItemFromList}",
+      "replace": "removeItemFromList={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-update-lo",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "updateLearningObject={updateLearningObject}",
+      "replace": "updateLearningObject={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-show-price",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showPrice={canShowPrice(item, account)}",
+      "replace": "showPrice={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-show-progress",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showProgressBar={showProgressBar(item)}",
+      "replace": "showProgressBar={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-show-rating",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showRating={showRating(item, account)}",
+      "replace": "showRating={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-show-add-to-mylearning",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showAddToMyLearning={showAddToMyLearning(widget)}",
+      "replace": "showAddToMyLearning={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-show-skills",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "showSkills={showSkills(widget)}",
+      "replace": "showSkills={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "card-unwrap-learning-object",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "? (element.learningObject as PrimeLearningObject)\n                      : element;",
+      "replace": "? element\n                      : element;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-type-gate",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "fetchedAll &&\n      type === WidgetTypeNew.MYLEARNING &&",
+      "replace": "fetchedAll &&\n      true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-fetchedAll-gate",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "      fetchedAll &&\n      type === WidgetTypeNew.MYLEARNING",
+      "replace": "      true &&\n      type === WidgetTypeNew.MYLEARNING",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-cards-gt",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "layoutAttributes?.cardsToShow! >= numberOfCardsLoaded",
+      "replace": "layoutAttributes?.cardsToShow! > numberOfCardsLoaded",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-cards-always",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "layoutAttributes?.cardsToShow! >= numberOfCardsLoaded &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-fullrow-not-false",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "layoutAttributes?.isFullRow === false",
+      "replace": "layoutAttributes?.isFullRow !== true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-fullrow-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "layoutAttributes?.isFullRow === false",
+      "replace": "layoutAttributes?.isFullRow !== false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-override-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "widget.layoutAttributes!.overrideCardsToShow = true;",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-dispatch-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, false);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "resize-dispatch-bubbles",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, false);",
+      "replace": "PrimeDispatchEvent(document, PrimeEvent.ALM_RESIZE_STRIP, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "loading-compact-inverted",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "getALMConfig()?._cardProperties?.cardLayoutName ===\n                          COMPACT_CARD_LAYOUT",
+      "replace": "getALMConfig()?._cardProperties?.cardLayoutName !==\n                          COMPACT_CARD_LAYOUT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "loading-compact-image-null",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "getALMConfig()._cardProperties.cardLoadingImage",
+      "replace": "null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "loading-count",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "Array.from({ length: itemsPerPage * numRows })",
+      "replace": "Array.from({ length: itemsPerPage + numRows })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "rows-numstrips-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "let numRows = widget.attributes?.numStrips;",
+      "replace": "let numRows: any = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "rows-padding-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "paddingTop: `${_rowIdx > 0 ? EXTRA_PADDING : 0}px`",
+      "replace": "paddingTop: `${0}px`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    },
+    {
+      "id": "rows-items-per-page-ignores-rows",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.tsx",
+      "find": "const itemsPerPage = numCardsToConsider * numRows;",
+      "replace": "const itemsPerPage = numCardsToConsider;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMPrimeStrip\\.residual"
+    }
+  ]
+}

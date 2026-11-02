@@ -1,0 +1,195 @@
+{
+  "//": "externalLearningConstants getLocalizedRecord + safeGetFileName real implementations. Not claimed (provably equivalent): swapping the normalized/denormalized lookups \u2014 one of the two always equals the already-checked exact locale.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "loc-exact-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "  if (record[locale]) return record[locale];\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-exact-wrong-value",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "if (record[locale]) return record[locale];",
+      "replace": "if (record[locale]) return '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-default-locale",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "getALMConfig().locale || 'en-US'",
+      "replace": "getALMConfig().locale || 'fr-FR'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-no-default",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "getALMConfig().locale || 'en-US'",
+      "replace": "getALMConfig().locale as string",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-normalized-not-normalized",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "locale.replace('-', '_')",
+      "replace": "locale",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-denormalized-not-denormalized",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "locale.replace('_', '-')",
+      "replace": "locale",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-normalized-wrong-replace",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "locale.replace('-', '_')",
+      "replace": "locale.replace('-', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-denormalized-wrong-replace",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "locale.replace('_', '-')",
+      "replace": "locale.replace('_', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-normalized-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    record[normalized] ||\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-denormalized-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    record[denormalized] ||\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-en-underscore-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    record['en_US'] ||\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-en-hyphen-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    record['en-US'] ||\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-first-value-removed",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    Object.values(record)[0] ||\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-final-default",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    Object.values(record)[0] ||\n    ''",
+      "replace": "    Object.values(record)[0] ||\n    'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "loc-en-order-swapped",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    record['en_US'] ||\n    record['en-US'] ||",
+      "replace": "    record['en-US'] ||\n    record['en_US'] ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-uses-href",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "new URL(url).pathname.split('/').pop() || '';",
+      "replace": "new URL(url).href.split('/').pop() || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-url-no-pathname",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "new URL(url).pathname.split('/').pop() || '';",
+      "replace": "url.split('/').pop() || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-url-empty-default",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "new URL(url).pathname.split('/').pop() || '';",
+      "replace": "new URL(url).pathname.split('/').pop() || 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-catch-returns-empty",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    return url.split('/').pop() || '';\n  }",
+      "replace": "    return '';\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-catch-empty-default",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    return url.split('/').pop() || '';\n  }",
+      "replace": "    return url.split('/').pop() || 'x';\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    },
+    {
+      "id": "file-catch-first-segment",
+      "file": "src/almLib/components/ExternalLearning/externalLearningConstants.ts",
+      "find": "    return url.split('/').pop() || '';\n  }",
+      "replace": "    return url.split('/')[0] || '';\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*externalLearningConstantsLocalized\\.spec"
+    }
+  ]
+}

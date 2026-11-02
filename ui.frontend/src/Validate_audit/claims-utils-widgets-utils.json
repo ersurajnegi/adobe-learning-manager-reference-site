@@ -1,0 +1,1104 @@
+{
+  "//": "widgets/utils.ts: getHeading arms, window width, layout trio, config event, navigation via widgets/widgetsUtilsLayout.spec.ts. NOT claimed/untested (unreachable): getCachedData/setCachedData ENABLE_BASIC_OFFLINE=true path (constant is false; needs a source change).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "hd-discovery-name",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "name = GetTranslation('text.trending.in.your.network');",
+      "replace": "name = GetTranslation('trending');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-discovery-link",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      name = GetTranslation('text.trending.in.your.network');\n      link = `${GetCatalogPageLink()}?selectedSortOption=-date`;",
+      "replace": "      name = GetTranslation('text.trending.in.your.network');\n      link = `${GetCatalogPageLink()}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-discovery-auto",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "automationid = `primelxp-discovery-strip-${name}`;",
+      "replace": "automationid = `primelxp-discovery-strip`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-browser-name",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "name = GetTranslation('catalog.browser.name', true);",
+      "replace": "name = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-browser-link",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      name = GetTranslation('catalog.browser.name', true);\n      link = GetCatalogPageLink();",
+      "replace": "      name = GetTranslation('catalog.browser.name', true);\n      link = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-browser-auto",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "automationid = 'primelxp-browsecatalog';",
+      "replace": "automationid = 'primelxp-browse';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-personalized-title-attr",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.attributes?.title ||\n        GetTranslation('alm.strip.personalizedpath.title', true)",
+      "replace": "GetTranslation('alm.strip.personalizedpath.title', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-personalized-fallback",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "'Personalized Learning Paths';",
+      "replace": "'';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-personalized-description",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "description = widget.attributes?.description || '';",
+      "replace": "description = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-personalized-auto",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "automationid = 'primelxp-personalizedpathstrip';",
+      "replace": "automationid = 'primelxp-pps';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-catalog-progress",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (sortToUse == 'progress') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-catalog-progress-literal",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (sortToUse == 'progress') {",
+      "replace": "if (sortToUse == 'progressx') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-catalog-default-sort",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const sortToUse = widget.attributes?.sort || 'name';",
+      "replace": "const sortToUse = widget.attributes?.sort || 'date';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-catalog-link-sort",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "link = `${GetCatalogPageLink()}?selectedSortOption=${sortToUse}`;",
+      "replace": "link = `${GetCatalogPageLink()}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-catalog-name",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "name = widget.attributes!.heading || '';\n      const sortToUse",
+      "replace": "name = '';\n      const sortToUse",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-admin-seeall-flag",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (widget.attributes!.enableAnnouncementRecoUGWLink && account?.filterPanelSetting!.groups) {",
+      "replace": "if (account?.filterPanelSetting!.groups) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-admin-seeall-groups",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (widget.attributes!.enableAnnouncementRecoUGWLink && account?.filterPanelSetting!.groups) {",
+      "replace": "if (widget.attributes!.enableAnnouncementRecoUGWLink) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-admin-seeall-or",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (widget.attributes!.enableAnnouncementRecoUGWLink && account?.filterPanelSetting!.groups) {",
+      "replace": "if (widget.attributes!.enableAnnouncementRecoUGWLink || account?.filterPanelSetting!.groups) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-individual",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.attributes?.view == AOI_VIEW_TYPE_INDIVIDUAL &&",
+      "replace": "widget.attributes?.view != AOI_VIEW_TYPE_INDIVIDUAL &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-extra-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "        extraDetails &&\n        extraDetails.skillName",
+      "replace": "        extraDetails.skillName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-skillname-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "        extraDetails &&\n        extraDetails.skillName\n",
+      "replace": "        extraDetails\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-suffix",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "name += ' - ' + extraDetails.skillName;",
+      "replace": "name += extraDetails.skillName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-hide-explore",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const forceHideExploreSkills = widget.attributes!.hideExploreSkills === true;",
+      "replace": "const forceHideExploreSkills = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-explore-account",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "showAOIExploreLinks = account.exploreSkills && !forceHideExploreSkills;",
+      "replace": "showAOIExploreLinks = !forceHideExploreSkills;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-disable-links",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (widget.attributes!.disableLinks) {\n        showAOIExploreLinks = false;",
+      "replace": "if (false) {\n        showAOIExploreLinks = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-auto",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "automationid = stripNum ? AOI_STRIP + '-' + stripNum : AOI_STRIP;",
+      "replace": "automationid = AOI_STRIP;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-auto-sep",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "AOI_STRIP + '-' + stripNum",
+      "replace": "AOI_STRIP + stripNum",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-aoi-padded",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "link = `${GetSkillsPageLink()}?${MODE}=${VIEW}`;\n      needPaddedHeading = true;",
+      "replace": "link = `${GetSkillsPageLink()}?${MODE}=${VIEW}`;\n      needPaddedHeading = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-name",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "name = widget.attributes!.heading || '';\n      headerAriaLabel",
+      "replace": "name = '';\n      headerAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-aria",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "headerAriaLabel = widget.attributes?.headerAriaLabel || '';",
+      "replace": "headerAriaLabel = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-link",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "link = widget.attributes!.link;",
+      "replace": "link = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-cpenew",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {",
+      "replace": "if (!account.prlCriteria?.enabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-prl",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {",
+      "replace": "if (account.recommendationAccountType === CPENEW) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-seeall-cleared",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "        seeAllLink = '';\n        const isMobileWithoutSkillsPage",
+      "replace": "        seeAllLink = link;\n        const isMobileWithoutSkillsPage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-else-seeall",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      } else {\n        seeAllLink = link;",
+      "replace": "      } else {\n        seeAllLink = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-mobile",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp",
+      "replace": "getWidgetConfig()?.isMobile || !getALMConfig()?.learnerMobileApp",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-mobile-app",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp",
+      "replace": "getWidgetConfig()?.isMobile",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-striptype",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "stripType === 'SUPER_RELEVANT_STRIP' &&",
+      "replace": "stripType !== 'SUPER_RELEVANT_STRIP' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-mobile-neg",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "        !isMobileWithoutSkillsPage &&\n        account?.exploreSkills",
+      "replace": "        isMobileWithoutSkillsPage &&\n        account?.exploreSkills",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-explore",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "        !isMobileWithoutSkillsPage &&\n        account?.exploreSkills",
+      "replace": "        !isMobileWithoutSkillsPage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-show-flags",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "? (showAOIExploreLinks = true)\n          : (showAOIExploreLinks = false);",
+      "replace": "? (showAOIExploreLinks = false)\n          : (showAOIExploreLinks = true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-heading-class",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "headingClass = widget.attributes?.headingClass;",
+      "replace": "headingClass = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "hd-reco-auto",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "automationid = `primelxp-recommendation-strip-${name}`;",
+      "replace": "automationid = `primelxp-recommendation-strip`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-min-padding",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const MIN_LEFT_RIGHT_BOX_PADDING = 5;",
+      "replace": "const MIN_LEFT_RIGHT_BOX_PADDING = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-too-small",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (availableWidth < CARD_WIDTH + 2 * MIN_LEFT_RIGHT_BOX_PADDING) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-too-small-cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const cardsToShowWhenSizeIsTooSmall = DEFAULT_MAX_CARDS;",
+      "replace": "const cardsToShowWhenSizeIsTooSmall = 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-inner-recalc",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "innerWidth = availableWidth + 2 * MIN_LEFT_RIGHT_BOX_PADDING;",
+      "replace": "innerWidth = availableWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-max-floor",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "Math.floor(availableWidth / CARD_WIDTH)",
+      "replace": "Math.ceil(availableWidth / CARD_WIDTH)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-max-cap",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (maxCardsPossiblePerRow > DEFAULT_MAX_CARDS) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-mobile-600",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (availableWidth < 600) {",
+      "replace": "if (availableWidth <= 600) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-950",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "} else if (availableWidth < 950) {",
+      "replace": "} else if (availableWidth <= 950) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-1250",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "} else if (availableWidth < 1250) {",
+      "replace": "} else if (availableWidth <= 1250) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-1550",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "} else if (availableWidth < 1550) {",
+      "replace": "} else if (availableWidth <= 1550) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-2cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "parentContainerWidth = `${CARD_WIDTH * 2}px`;",
+      "replace": "parentContainerWidth = `${CARD_WIDTH * 3}px`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-3cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "parentContainerWidth = `${CARD_WIDTH * 3}px`;",
+      "replace": "parentContainerWidth = `${CARD_WIDTH * 2}px`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-4cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "parentContainerWidth = `${CARD_WIDTH * 4}px`;",
+      "replace": "parentContainerWidth = `${CARD_WIDTH * 3}px`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-5cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "parentContainerWidth = `${CARD_WIDTH * 5}px`;",
+      "replace": "parentContainerWidth = `${CARD_WIDTH * 4}px`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ww-mobile-flag",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    parentContainerWidth = '100%';\n    isMobile = true;",
+      "replace": "    parentContainerWidth = '100%';\n    isMobile = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-mobile-or-config",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const isMobileView = isMobile || widgetConfig.isMobile;\n  layoutConfigObj",
+      "replace": "const isMobileView = isMobile;\n  layoutConfigObj",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-mobile-or-window",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const isMobileView = isMobile || widgetConfig.isMobile;\n  layoutConfigObj",
+      "replace": "const isMobileView = widgetConfig.isMobile;\n  layoutConfigObj",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-row-cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };",
+      "replace": "let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow: 1, id: randomIdGenerator() };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-row-id",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: randomIdGenerator() };",
+      "replace": "let widgetRow: any = { parentContainerWidth, maxCardsPossiblePerRow, id: '' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-layout-attrs-default",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.layoutAttributes = widget.layoutAttributes || {};\n      widget.attributes = widget.attributes || {};",
+      "replace": "widget.layoutAttributes = widget.layoutAttributes || {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-container-width",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.layoutAttributes.parentContainerWidth = parentContainerWidth;\n      widget.attributes.disableLinks",
+      "replace": "widget.attributes.disableLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-disable-links",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.attributes.disableLinks = widgetConfig.disableLinks || false;",
+      "replace": "widget.attributes.disableLinks = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-type",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widget.type = WIDGET_REF_TO_TYPE[widget.widgetRef as keyof typeof WIDGET_REF_TO_TYPE];",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-mobile-branch-inverted",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, widgets, maxCardsPossiblePerRow, index);",
+      "replace": "      !isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, widgets, maxCardsPossiblePerRow, index);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-push-row",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "layoutConfig.widgets.push(widgetRow);",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-row-widgets",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "widgetRow.widgets = widgets;",
+      "replace": "widgetRow.widgets = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "gen-layout-mode",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "layoutConfig.layoutMode = layoutConfigObj.layoutMode;",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-mobile-or-config",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const isMobileView = isMobile || widgetConfig.isMobile;\n  layoutConfig.widgets.forEach",
+      "replace": "const isMobileView = isMobile;\n  layoutConfig.widgets.forEach",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-mobile-or-window",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const isMobileView = isMobile || widgetConfig.isMobile;\n  layoutConfig.widgets.forEach",
+      "replace": "const isMobileView = widgetConfig.isMobile;\n  layoutConfig.widgets.forEach",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-row-width",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    config.parentContainerWidth = parentContainerWidth;",
+      "replace": "    config.parentContainerWidth = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-row-cards",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    config.maxCardsPossiblePerRow = maxCardsPossiblePerRow;",
+      "replace": "    config.maxCardsPossiblePerRow = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-widget-width",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      widget.layoutAttributes.parentContainerWidth = parentContainerWidth;\n      isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, config.widgets",
+      "replace": "      isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, config.widgets",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "upd-mobile-branch-inverted",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, config.widgets",
+      "replace": "      !isMobileView\n        ? setWidgetAttributesForMobileView(widget)\n        : setWidgetAttributes(widget, config.widgets",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-social-key",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "[WIDGET_REF_MAP_NAME.SOCIAL]: 'enableSocialLearning',",
+      "replace": "[WIDGET_REF_MAP_NAME.SOCIAL]: 'catalogsVisible',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-browse-key",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "[WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: 'catalogsVisible',",
+      "replace": "[WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: 'enableSocialLearning',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-social-entry-dropped",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    [WIDGET_REF_MAP_NAME.SOCIAL]: 'enableSocialLearning',\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-browse-entry-dropped",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    [WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: 'catalogsVisible',\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-leaderboard-flag",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "return user?.gamificationEnabled;",
+      "replace": "return account?.gamificationEnabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-leaderboard-always",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "return user?.gamificationEnabled;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-leaderboard-ref",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (widget.widgetRef === WIDGET_REF_MAP_NAME.LEADERBOARD) {",
+      "replace": "if (widget.widgetRef === WIDGET_REF_MAP_NAME.CALENDAR) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-flag-lookup",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "return accountFeatureFlag ? account?.[accountFeatureFlag] : true;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-default-keep",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "return accountFeatureFlag ? account?.[accountFeatureFlag] : true;",
+      "replace": "return accountFeatureFlag ? account?.[accountFeatureFlag] : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "cfg-account-source",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const account = user?.account;",
+      "replace": "const account = undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-valid-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (!isWidgetValid(widgetId, widgets)) {\n      return;\n    }\n    dispatchALMConfigEvent(widgetId);",
+      "replace": "dispatchALMConfigEvent(widgetId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-detail-widget-key",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const widgetId = customEvent.detail?.widgetId;\n\n    if (!isWidgetValid(widgetId, widgets)) {\n      return;\n    }\n    dispatchALMConfigEvent",
+      "replace": "const widgetId = customEvent.detail?.widgetIds;\n\n    if (!isWidgetValid(widgetId, widgets)) {\n      return;\n    }\n    dispatchALMConfigEvent",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-widget-id",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_WidgetId: widgetId,",
+      "replace": "ALM_WidgetId: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-token",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_token: nativeExtensionToken,",
+      "replace": "ALM_token: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-api",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_primeApiUrl: primeApiURL,",
+      "replace": "ALM_primeApiUrl: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-locale",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_locale: locale,",
+      "replace": "ALM_locale: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-user",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_userId: userId,",
+      "replace": "ALM_userId: accountId,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-account",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "ALM_accountId: accountId,",
+      "replace": "ALM_accountId: userId,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-userid-path",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const userId = userResponse?.user?.id;",
+      "replace": "const userId = userResponse?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-accountid-path",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "const accountId = userResponse?.user?.account?.id;",
+      "replace": "const accountId = userResponse?.user?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-event-name",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG,",
+      "replace": "new CustomEvent(PrimeEvent.ALM_EB_GET_CONFIG,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-dispatch",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "  document.dispatchEvent(configEvent);\n};",
+      "replace": "};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-add-listener",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "  document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);\n\n  return () => {\n    document.removeEventListener(\n      PrimeEvent.ALM_EB_GET_CONFIG,",
+      "replace": "  return () => {\n    document.removeEventListener(\n      PrimeEvent.ALM_EB_GET_CONFIG,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "ev-cleanup",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    document.removeEventListener(\n      PrimeEvent.ALM_EB_GET_CONFIG,\n      handleGetConfigRequest as EventListener\n    );",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "valid-widget-id-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (!widgetId || !widgets) {\n    return false;\n  }\n  return Object.values(widgets).some(widget => widget.id === widgetId);",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "valid-widget-some",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "Object.values(widgets).some(widget => widget.id === widgetId)",
+      "replace": "Object.values(widgets).length > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-mylearning",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "MYLEARNING: () => almObject.navigateToMyLearningPage(),",
+      "replace": "MYLEARNING: () => almObject.navigateToCatalogPage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-saved",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "SAVED_BY_ME: () => almObject.navigateToSavedByMePage?.(),",
+      "replace": "SAVED_BY_ME: () => almObject.navigateToHomePage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-saved-optional",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "almObject.navigateToSavedByMePage?.()",
+      "replace": "almObject.navigateToSavedByMePage()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-catalog",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "CATALOG: () => almObject.navigateToCatalogPage(),",
+      "replace": "CATALOG: () => almObject.navigateToSkillsPage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-skills",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "SKILLS: () => almObject.navigateToSkillsPage(),",
+      "replace": "SKILLS: () => almObject.navigateToCatalogPage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-home",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "HOME: () => almObject.navigateToHomePage(),",
+      "replace": "HOME: () => almObject.navigateToMyLearningPage(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-custom-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      if (!pageId) {\n        console.log('Navigation failed: pageId is required for CUSTOM_PAGE');\n        return;\n      }",
+      "replace": "      if (false) {\n        console.log('Navigation failed: pageId is required for CUSTOM_PAGE');\n        return;\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-custom-arg",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "almObject.navigateToCustomPage(pageId);",
+      "replace": "almObject.navigateToCustomPage(trainingId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-overview-guard-and",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (!trainingId || !instanceId) {",
+      "replace": "if (!trainingId && !instanceId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-overview-guard-training",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (!trainingId || !instanceId) {",
+      "replace": "if (!instanceId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-overview-guard-instance",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "if (!trainingId || !instanceId) {",
+      "replace": "if (!trainingId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-overview-args",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "almObject.navigateToTrainingOverviewPage(trainingId, instanceId);",
+      "replace": "almObject.navigateToTrainingOverviewPage(instanceId, trainingId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-instance-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "      if (!trainingId) {\n        console.log('Navigation failed: trainingId is required for INSTANCE_PAGE');",
+      "replace": "      if (false) {\n        console.log('Navigation failed: trainingId is required for INSTANCE_PAGE');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-instance-arg",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "almObject.navigateToInstancePage(trainingId);",
+      "replace": "almObject.navigateToInstancePage(instanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-action-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "  if (navigateAction) {\n    navigateAction();\n  }",
+      "replace": "  navigateAction();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-valid-guard",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    if (!isWidgetValid(widgetId, widgets)) {\n      return;\n    }\n\n    navigateToPageHandler",
+      "replace": "    navigateToPageHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-detail-default",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "customEvent.detail || {};",
+      "replace": "customEvent.detail;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-add-listener",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "  document.addEventListener(PrimeEvent.ALM_EB_NAVIGATE, handleNavigationRequest as EventListener);\n\n  return",
+      "replace": "  return",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-cleanup",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "    document.removeEventListener(\n      PrimeEvent.ALM_EB_NAVIGATE,\n      handleNavigationRequest as EventListener\n    );",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    },
+    {
+      "id": "nav-passes-ids",
+      "file": "src/almLib/utils/widgets/utils.ts",
+      "find": "navigateToPageHandler(navigateToPage, pageId, trainingId, instanceId);",
+      "replace": "navigateToPageHandler(navigateToPage, pageId, instanceId, trainingId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/widgetsUtilsLayout\\.spec"
+    }
+  ]
+}

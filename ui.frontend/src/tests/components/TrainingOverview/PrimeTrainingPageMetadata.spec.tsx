@@ -11,13 +11,16 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
+import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import { createStore } from 'redux';
 import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData';
 import { AlertType } from '@common/Alert/AlertDialog';
 import { AppMode, DownloadStatus } from '@utils/mobileAppUtils/appConstants';
+import { PrimeLearningObject } from '@models/PrimeModels';
 import {
   CONTENT,
   ADOBE_COMMERCE,
@@ -25,6 +28,8 @@ import {
   ALM_FETCH_CART,
   PAPI_ERROR_CODES,
 } from '@utils/constants';
+
+let mockRenderRealPopup = false;
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
@@ -122,8 +127,13 @@ jest.mock('@components/Common/ALMTooltip', () => ({
 }));
 
 jest.mock('@components/ALMPopup', () => ({
-  ALMPopup: ({ children, isOpen }: any) =>
-    isOpen ? <div data-testid="popup">{children}</div> : null,
+  ALMPopup: (props: any) => {
+    if (mockRenderRealPopup) {
+      const { ALMPopup } = jest.requireActual('@components/ALMPopup/ALMPopup');
+      return <ALMPopup {...props} />;
+    }
+    return props.isOpen ? <div id={props.id} data-testid="popup">{props.children}</div> : null;
+  },
   ALMPopupContent: ({ children }: any) => <div>{children}</div>,
 }));
 
@@ -178,7 +188,7 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 jest.mock('@hooks', () => ({
   ...jest.requireActual('@hooks'),
-  useProfile: () => ({ updateProfileSettings: jest.fn() }),
+  useProfile: jest.fn(),
 }));
 
 const mockAlmAlert = jest.fn();
@@ -269,6 +279,7 @@ jest.mock('@utils/lo-utils', () => ({
 }));
 
 jest.mock('@utils/instance', () => ({
+  ...jest.requireActual('@utils/instance'),
   checkIfEnrollmentDeadlineNotPassed: () => true,
   checkIfUnenrollmentDeadlinePassed: () => false,
   hasTeamBasedActivity: (trainingInstance: any) =>
@@ -314,6 +325,15 @@ jest.mock('@utils/mobileAppUtils/downloadUtils', () => ({
 }));
 
 jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
+
+const mockLaunchModuleInPopup = jest.fn();
+const mockCancelPendingModulePopup = jest.fn();
+const mockOpenPendingModulePopup = jest.fn();
+jest.mock('@utils/module-popup', () => ({
+  LaunchModuleInPopup: (...args: any[]) => mockLaunchModuleInPopup(...args),
+  CancelPendingModulePopup: (...args: any[]) => mockCancelPendingModulePopup(...args),
+  OpenPendingModulePopup: (...args: any[]) => mockOpenPendingModulePopup(...args),
+}));
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -420,6 +440,7 @@ describe('PrimeTrainingPageMetaData', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsPrimeUserLoggedIn.mockReturnValue(true);
+    require('@hooks').useProfile.mockReturnValue({ updateProfileSettings: jest.fn() });
     // Restore jest.fn() implementations cleared by resetMocks:true
     const hooks = require('@utils/hooks');
     hooks.getEnrollment.mockReturnValue(null);
@@ -541,7 +562,11 @@ describe('PrimeTrainingPageMetaData', () => {
         const { container } = renderComponent({
           training: makeTraining({
             enrollment: { enrollmentSource: 'AUTO_ENROLL', loInstance: { isAET: true } },
-            instances: [makeInstance(), makeInstance({ id: 'instance2' }), makeInstance({ id: 'instance3' })],
+            instances: [
+              makeInstance(),
+              makeInstance({ id: 'instance2' }),
+              makeInstance({ id: 'instance3' }),
+            ],
           }),
         });
 
@@ -569,32 +594,82 @@ describe('PrimeTrainingPageMetaData', () => {
     it.each([
       ['skills', 'React', 'authors', 'Metadata Author'],
       ['authors', 'Metadata Author', 'skills', 'React'],
-    ])('render_customCss_hidesOnlyTheTargetedMetadataSection_%s', (id, text, otherId, otherText) => {
-      const { container } = renderComponent({
-        training: makeTraining({ authorNames: ['Metadata Author'] }),
-        skills: [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }],
-      });
-      const section = container.querySelector(`[data-id="${id}"]`);
-      const otherSection = container.querySelector(`[data-id="${otherId}"]`);
-      expect(section).toBeVisible();
-      expect(otherSection).toBeVisible();
-
-      const stylesheet = document.createElement('style');
-      stylesheet.textContent = `[data-id="${id}"] { display: none; }`;
-      document.head.appendChild(stylesheet);
-      try {
-        expect(section).not.toBeVisible();
-        expect(screen.getByText(text, { exact: false })).not.toBeVisible();
+    ])(
+      'render_customCss_hidesOnlyTheTargetedMetadataSection_%s',
+      (id, text, otherId, otherText) => {
+        const { container } = renderComponent({
+          training: makeTraining({ authorNames: ['Metadata Author'] }),
+          skills: [
+            { name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 },
+          ],
+        });
+        const section = container.querySelector(`[data-id="${id}"]`);
+        const otherSection = container.querySelector(`[data-id="${otherId}"]`);
+        expect(section).toBeVisible();
         expect(otherSection).toBeVisible();
-        expect(screen.getByText(otherText, { exact: false })).toBeVisible();
-      } finally {
-        stylesheet.remove();
+
+        const stylesheet = document.createElement('style');
+        stylesheet.textContent = `[data-id="${id}"] { display: none; }`;
+        document.head.appendChild(stylesheet);
+        try {
+          expect(section).not.toBeVisible();
+          expect(screen.getByText(text, { exact: false })).not.toBeVisible();
+          expect(otherSection).toBeVisible();
+          expect(screen.getByText(otherText, { exact: false })).toBeVisible();
+        } finally {
+          stylesheet.remove();
+        }
+        expect(section).toBeVisible();
       }
-      expect(section).toBeVisible();
-    });
+    );
   });
 
   describe('Skills Section', () => {
+    const makeSkill = (
+      name: string,
+      state: string,
+      credits = 10,
+      learningObjectId = 'course1'
+    ) => ({
+      learningObjectId,
+      credits,
+      type: 'learningObjectSkill',
+      skillLevel: {
+        name: 'Intermediate',
+        level: '2',
+        maxCredits: 100,
+        skill: { name, state },
+      },
+    });
+
+    const renderTrainingSkills = (training: PrimeLearningObject) => {
+      const { useTrainingSkills } =
+        jest.requireActual<typeof import('@utils/hooks')>('@utils/hooks');
+      const MetadataWithTrainingSkills = () => {
+        const skills = useTrainingSkills(training);
+        return (
+          <PrimeTrainingPageMetaData
+            {...defaultProps}
+            training={training}
+            skills={skills}
+            deletePersonalizedPathHandler={jest.fn(async () => {})}
+            personalizedPathEnrollmentHandler={jest.fn(async () => {})}
+          />
+        );
+      };
+
+      return render(
+        <Provider store={mockStore}>
+          <IntlProvider
+            locale="en-US"
+            messages={{ 'alm.training.skill.credits': '{x} credits' }}
+          >
+            <MetadataWithTrainingSkills />
+          </IntlProvider>
+        </Provider>
+      );
+    };
+
     it('skills_nonEmpty_skillsSectionShown', () => {
       const skills = [
         { name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 },
@@ -608,6 +683,79 @@ describe('PrimeTrainingPageMetaData', () => {
     it('skills_empty_skillsSectionHidden', () => {
       const { container } = renderComponent({ skills: [] });
       expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+    });
+
+    it.each(['Deleted', 'DELETED'])(
+      'skills_%sSkillsExcluded_activeAndRetiredRowsKeepTheirCredits',
+      state => {
+        const training = makeTraining({
+          skills: [
+            makeSkill('React', 'Active'),
+            makeSkill('React', state, 90),
+            makeSkill('Obsolete skill', state),
+            makeSkill('Legacy skill', 'Retired', 4),
+          ],
+        });
+        const { container } = renderTrainingSkills(training);
+
+        expect(within(container).getByText('React -')).toHaveTextContent(
+          'React - Intermediate 10 credits'
+        );
+        expect(within(container).getByText('Legacy skill -')).toHaveTextContent(
+          'Legacy skill - Intermediate 4 credits'
+        );
+        expect(container).not.toHaveTextContent('Obsolete skill');
+      }
+    );
+
+    it('skills_allDeleted_skillsSectionAndHeadingHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({ skills: [makeSkill('Obsolete skill', 'Deleted')] })
+      );
+
+      expect(container.querySelector('[data-id="skills"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+      expect(container).not.toHaveTextContent('Obsolete skill');
+    });
+
+    it('skills_deletedParentWithActiveChild_skillsSectionAndHeadingHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({
+          loType: 'learningProgram',
+          skills: [makeSkill('Deleted parent skill', 'Deleted')],
+          subLOs: [
+            makeTraining({
+              id: 'child-course',
+              skills: [makeSkill('Child skill', 'Active', 5, 'child-course')],
+            }),
+          ],
+        })
+      );
+
+      expect(container.querySelector('[data-id="skills"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeNull();
+      expect(container).not.toHaveTextContent('Deleted parent skill');
+      expect(container).not.toHaveTextContent('Child skill');
+    });
+
+    it('skills_inheritedFromChildCourse_deletedSkillsHidden', () => {
+      const { container } = renderTrainingSkills(
+        makeTraining({
+          skills: [],
+          subLOs: [
+            makeTraining({
+              id: 'child-course',
+              skills: [
+                makeSkill('Child skill', 'Active', 5, 'child-course'),
+                makeSkill('Deleted child skill', 'Deleted', 10, 'child-course'),
+              ],
+            }),
+          ],
+        })
+      );
+
+      expect(container).toHaveTextContent('Child skill - Intermediate 5 credits');
+      expect(container).not.toHaveTextContent('Deleted child skill');
     });
   });
 
@@ -631,7 +779,9 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Certification Sections', () => {
     it('certification_showsCertificationTypeSections', () => {
-      const { container } = renderComponent({ training: makeTraining({ loType: 'certification' }) });
+      const { container } = renderComponent({
+        training: makeTraining({ loType: 'certification' }),
+      });
       expect(screen.getByText('alm.overview.certification.type')).toBeInTheDocument();
       expect(screen.getByText('alm.overview.certification.validity')).toBeInTheDocument();
       expect(container.querySelectorAll('[data-id="certification-type"]')).toHaveLength(1);
@@ -682,7 +832,9 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
         training: makeTraining({
           authorNames: ['Placeholder'], // only needed to satisfy the showAuthors gate
-          authorDetails: [{ authorId: 'ext1', authorName: 'External Author', authorType: 'External' }],
+          authorDetails: [
+            { authorId: 'ext1', authorName: 'External Author', authorType: 'External' },
+          ],
         }),
       });
 
@@ -720,14 +872,20 @@ describe('PrimeTrainingPageMetaData', () => {
     // actually clamped to two lines. jsdom reports scrollHeight/clientHeight as 0,
     // so we stub the getters to drive the two branches deterministically.
     it('author name clamped (content overflows the 2-line clamp) → button carries the full-name title', () => {
-      const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100);
-      const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
+      const scrollSpy = jest
+        .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+        .mockReturnValue(100);
+      const clientSpy = jest
+        .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+        .mockReturnValue(40);
       try {
         renderComponent({
           showAuthorInfo: 'true',
           training: makeTraining({
             authorNames: ['Placeholder'], // satisfies the showAuthors gate
-            authors: [{ id: 'auth1', name: 'A Very Long Author Name', avatarUrl: 'https://x/a.png' }],
+            authors: [
+              { id: 'auth1', name: 'A Very Long Author Name', avatarUrl: 'https://x/a.png' },
+            ],
           }),
         });
         const authorButton = screen.getByText('A Very Long Author Name').closest('button');
@@ -739,8 +897,12 @@ describe('PrimeTrainingPageMetaData', () => {
     });
 
     it('author name fits (no overflow) → button has no title attribute', () => {
-      const scrollSpy = jest.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(20);
-      const clientSpy = jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40);
+      const scrollSpy = jest
+        .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+        .mockReturnValue(20);
+      const clientSpy = jest
+        .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+        .mockReturnValue(40);
       try {
         renderComponent({
           showAuthorInfo: 'true',
@@ -793,6 +955,191 @@ describe('PrimeTrainingPageMetaData', () => {
       // isCourse && !isCourseEnrollable && !isCourseEnrolled → action='' → no button
       renderComponent({ isCourseEnrollable: false, isCourseEnrolled: false });
       expect(screen.queryByText('alm.overview.button.enroll')).toBeNull();
+    });
+  });
+
+  describe('Enrollment Window (reserved-group open date)', () => {
+    // modifyTime is mocked to a constant; formatMessage falls back to the message
+    // id (IntlProvider has no messages), so we assert on the id strings emitted by
+    // the enrollmentOpensOn / .reservedGroup branches.
+    const OPENS_ON = 'alm.training.overview.enrollmentOpensOn';
+    const OPENS_ON_GROUP = 'alm.training.overview.enrollmentOpensOn.reservedGroup';
+    const DEADLINE_PASSED = 'alm.training.overview.enrollmentDeadline.passed';
+
+    const FUTURE_DATE = new Date(Date.now() + 30 * 86400000).toISOString();
+    const PAST_DATE = new Date(Date.now() - 30 * 86400000).toISOString();
+
+    const enrollButton = (container: HTMLElement) =>
+      container.querySelector('[data-automationid="alm.overview.button.enroll"]');
+
+    it('openForAllInFuture_notInReservedGroup_showsGenericOpensOnMessage', () => {
+      renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: FUTURE_DATE }),
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+    });
+
+    it('openForAllInFuture_enrollButtonDisabled', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: FUTURE_DATE }),
+      });
+      expect(enrollButton(container)).toBeDisabled();
+      expect(enrollButton(container)?.getAttribute('aria-describedby')).toBe(
+        screen.getByText(OPENS_ON).id
+      );
+      expect(screen.getByText(OPENS_ON).id).not.toBe('');
+    });
+
+    it('keeps enrollment disabled while group membership is unresolved', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForAll: PAST_DATE,
+          enrollmentOpenDateForGroups: FUTURE_DATE,
+        }),
+        instanceSummary: {},
+      });
+      expect(enrollButton(container)).toBeDisabled();
+      expect(enrollButton(container)).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('openForAllInPast_noMessage_enrollButtonEnabled', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ enrollmentOpenDateForAll: PAST_DATE }),
+      });
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('noOpenDates_noMessage_enrollButtonEnabled', () => {
+      const { container } = renderComponent();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('inReservedGroup_groupDateInFuture_showsReservedGroupMessage', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: FUTURE_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.getByText(OPENS_ON_GROUP)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+    });
+
+    it('inReservedGroup_noGroupDate_fallsBackToOpenForAll_windowNotOpen', () => {
+      // server-core EnrollmentWindowPolicy: without an open-for-groups date, reserved-group
+      // members are gated on open-for-all like everyone else.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: undefined,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(enrollButton(container)).toBeDisabled();
+    });
+
+    it('inReservedGroup_groupOpensEarlier_windowOpen_noMessage_enrollEnabled', () => {
+      // Reserved-group date already passed while open-for-all is still in the
+      // future: the group learner can enroll now.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: true },
+      });
+      expect(screen.queryByText(OPENS_ON_GROUP)).toBeNull();
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+      expect(enrollButton(container)).not.toBeDisabled();
+    });
+
+    it('notInReservedGroup_groupDateIgnored_usesOpenForAll_windowNotOpen', () => {
+      // Non-group learner: the (past) group date is ignored; only the (future)
+      // open-for-all date applies, so the window is still closed.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentOpenDateForGroups: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: false },
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(enrollButton(container)).toBeDisabled();
+    });
+
+    it('windowNotOpen_seatCountHidden_UIL04', () => {
+      // UI-L04: personal seat count must not appear alongside the "opens on" message.
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10, enrollmentOpenDateForAll: FUTURE_DATE }),
+        instanceSummary: { enrollmentCount: 2, seatLimit: 10 },
+      });
+      expect(screen.getByText(OPENS_ON)).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="seats-available"]')).toBeNull();
+    });
+
+    it('windowOpen_seatCountShown', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10, enrollmentOpenDateForAll: PAST_DATE }),
+        instanceSummary: { enrollmentCount: 2, seatLimit: 10 },
+      });
+      expect(container.querySelector('[data-automationid="seats-available"]')).toBeInTheDocument();
+    });
+
+    it('groupEnrollment_zeroPersonalSeats_showsNoSeatsInsteadOfZero', () => {
+      // Pool-reconciled seatLimit of 0 (all seats reserved for other groups) must render the
+      // "no seats" message, not a bare "0".
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10 }),
+        instanceSummary: { enrollmentCount: 0, seatLimit: 0, inReservedGroup: false },
+      });
+      expect(
+        container.querySelector('[data-automationid="seats-unavailable"]')
+      ).toBeInTheDocument();
+      expect(screen.queryByText('0')).toBeNull();
+    });
+
+    it('groupEnrollment_seatsAvailable_usesPersonalSeatLabel', () => {
+      const { container } = renderComponent({
+        trainingInstance: makeInstance({ seatLimit: 10 }),
+        instanceSummary: { enrollmentCount: 1, seatLimit: 4, inReservedGroup: true },
+      });
+      expect(container.querySelector('[data-automationid="seats-available"]')?.textContent).toBe(
+        'alm.overview.seatsAvailable.personal'
+      );
+    });
+
+    it('instanceRetired_windowMessageHidden', () => {
+      renderComponent({
+        trainingInstance: makeInstance({
+          state: 'Retired',
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+      });
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
+    });
+
+    it('enrollmentDeadlinePassed_takesPrecedenceOverWindowMessage', () => {
+      // When both the enrollment deadline has passed and the window has not opened,
+      // only the deadline-passed message is shown.
+      renderComponent({
+        trainingInstance: makeInstance({
+          enrollmentDeadline: PAST_DATE,
+          enrollmentOpenDateForAll: FUTURE_DATE,
+        }),
+      });
+      expect(screen.getByText(DEADLINE_PASSED)).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.button.enroll')).toHaveAttribute(
+        'aria-describedby',
+        screen.getByText(DEADLINE_PASSED).id
+      );
+      expect(screen.queryByText(OPENS_ON)).toBeNull();
     });
   });
 
@@ -905,7 +1252,9 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: makeInstance({ state: 'Retired' }),
         isRegisterInterestEnabled: true,
       });
-      expect(document.querySelector('[data-automationid="unregisterInterest"]')).toBeInTheDocument();
+      expect(
+        document.querySelector('[data-automationid="unregisterInterest"]')
+      ).toBeInTheDocument();
     });
 
     it('clicking register-interest → calls registerInterestHandler(POST) and shows the success alert', async () => {
@@ -1157,6 +1506,7 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(screen.getByText('alm.instance.enrolled')).toBeInTheDocument();
       expect(screen.getByText('alm.visit.enrolled.instance')).toBeInTheDocument();
+      expect(screen.getByText('alm.overview.button.enroll')).toBeDisabled();
     });
   });
 
@@ -1386,7 +1736,11 @@ describe('PrimeTrainingPageMetaData', () => {
       return renderComponent({
         trainingInstance: makeInstance({
           loResources: [
-            { id: 'resource-1', multipleAttemptEnabled: true, multipleAttempt: { maxAttemptCount: 3 } },
+            {
+              id: 'resource-1',
+              multipleAttemptEnabled: true,
+              multipleAttempt: { maxAttemptCount: 3 },
+            },
           ],
         }),
         lastPlayingLoResourceId: 'resource-1',
@@ -1509,7 +1863,10 @@ describe('PrimeTrainingPageMetaData', () => {
 
       it('error mentioning "exceeds the maximum qty allowed" → shows the qty-specific error alert', async () => {
         const addToCartHandler = jest.fn(() =>
-          Promise.resolve({ error: [{ message: 'exceeds the maximum qty allowed' }], totalQuantity: 0 })
+          Promise.resolve({
+            error: [{ message: 'exceeds the maximum qty allowed' }],
+            totalQuantity: 0,
+          })
         );
         await renderCartAction({ usageType: ADOBE_COMMERCE }, { addToCartHandler });
 
@@ -1587,9 +1944,17 @@ describe('PrimeTrainingPageMetaData', () => {
       const withFakeWindowParent = (run: (fakeParent: { location: string }) => Promise<void>) => {
         const fakeParent = { location: '' };
         const originalParent = window.parent;
-        Object.defineProperty(window, 'parent', { value: fakeParent, writable: true, configurable: true });
+        Object.defineProperty(window, 'parent', {
+          value: fakeParent,
+          writable: true,
+          configurable: true,
+        });
         return run(fakeParent).finally(() => {
-          Object.defineProperty(window, 'parent', { value: originalParent, writable: true, configurable: true });
+          Object.defineProperty(window, 'parent', {
+            value: originalParent,
+            writable: true,
+            configurable: true,
+          });
         });
       };
 
@@ -1647,11 +2012,16 @@ describe('PrimeTrainingPageMetaData', () => {
 
     beforeEach(() => {
       consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      mockUseDeviceTypeContext.mockReturnValue({ isDesktop: false, isTablet: false, isMobile: true });
+      mockUseDeviceTypeContext.mockReturnValue({
+        isDesktop: false,
+        isTablet: false,
+        isMobile: true,
+      });
       window.parent.postMessage = jest.fn();
     });
     afterEach(() => {
       consoleErrorSpy.mockRestore();
+      mockRenderRealPopup = false;
       mockALMConfig.handleShareExternally = originalHandleShareExternally;
       window.parent.postMessage = originalParentPostMessage;
     });
@@ -1659,12 +2029,66 @@ describe('PrimeTrainingPageMetaData', () => {
     const clickShareButton = () =>
       fireEvent.click(document.querySelector('[data-automationid="share"]')!.closest('button')!);
 
+    it('opens the real Share popup without changing Preview action eligibility', async () => {
+      mockRenderRealPopup = true;
+      CSS.escape = (value: string) =>
+        String(value).replace(/[^a-zA-Z0-9_-]/g, character => '\\' + character);
+      require('@utils/hooks').getEnrollment.mockReturnValue({
+        id: 'enrollment1',
+        state: 'ENROLLED',
+      });
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        enableOffline: true,
+        contentLocales: [],
+        extensions: [],
+      });
+      require('@utils/mobileAppUtils/downloadUtils').showDownloadButton.mockReturnValue(true);
+      const store = createStore(() => ({
+        ...mockStore.getState(),
+        appState: { appMode: AppMode.INSIDEAPP, downloadProgress: [] },
+      }));
+      render(
+        <SpectrumProvider theme={defaultTheme}>
+          <Provider store={store}>
+            <IntlProvider locale="en-US">
+              <PrimeTrainingPageMetaData
+                {...defaultProps}
+                isPreviewEnabled={true}
+                training={makeTraining({ hasPreview: true })}
+              />
+            </IntlProvider>
+          </Provider>
+        </SpectrumProvider>
+      );
+      await act(async () => {});
+      expect(document.querySelector('[data-automationid="bookmark"]')).not.toBeInTheDocument();
+      expect(document.querySelector('[data-automationid="delete-path"]')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'alm.instance.actions' })).not.toBeInTheDocument();
+      const share = document.querySelector('[data-automationid="share"]')!.closest('button')!;
+      share.getBoundingClientRect = jest.fn(() => ({ top: 500, bottom: 532, height: 32 }) as DOMRect);
+      fireEvent.click(share);
+      const popup = document.getElementById('share-popup')!;
+      expect(popup).toBeInTheDocument();
+      expect(popup.style.top).toBe('476px');
+      fireEvent.mouseDown(popup);
+      expect(popup).toBeInTheDocument();
+      expect(screen.getByText('alm.text.shareViaEmail')).toBeInTheDocument();
+      expect(screen.getByText('alm.text.shareLink')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('alm.text.shareLink').closest('button')!);
+      expect(screen.queryByText('alm.text.shareViaEmail')).not.toBeInTheDocument();
+    });
+
     it('handleShareExternally=false, click share → opens the popup with email/link actions', () => {
       renderComponent();
+      const actionRow = document.querySelector('[data-automationid="share"]')!
+        .closest('button')!.parentElement!.parentElement!.parentElement!;
+      const footerLayout = actionRow.parentElement!;
       clickShareButton();
 
       expect(screen.getByText('alm.text.shareViaEmail')).toBeInTheDocument();
       expect(screen.getByText('alm.text.shareLink')).toBeInTheDocument();
+      expect(document.getElementById('share-popup')!.parentElement).toBe(footerLayout);
     });
 
     it('handleShareExternally=true, click share → posts a shareLoInTeams message instead of opening the menu', () => {
@@ -1691,7 +2115,11 @@ describe('PrimeTrainingPageMetaData', () => {
 
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://test.com');
         expect(screen.queryByText('alm.text.shareViaEmail')).not.toBeInTheDocument(); // menu closed
-        expect(mockAlmAlert).toHaveBeenCalledWith(true, 'URL copied successfully', AlertType.success);
+        expect(mockAlmAlert).toHaveBeenCalledWith(
+          true,
+          'URL copied successfully',
+          AlertType.success
+        );
       } finally {
         jest.runOnlyPendingTimers();
         jest.useRealTimers();
@@ -1907,7 +2335,10 @@ describe('PrimeTrainingPageMetaData', () => {
       const hooks = require('@utils/hooks');
       hooks.getEnrollment.mockReturnValue({ id: 'e1', state: 'STARTED', progressPercent: 50 });
       const unEnrollmentHandler = jest.fn(() => Promise.resolve());
-      renderComponent({ training: makeTraining({ unenrollmentAllowed: true }), unEnrollmentHandler });
+      renderComponent({
+        training: makeTraining({ unenrollmentAllowed: true }),
+        unEnrollmentHandler,
+      });
 
       fireEvent.click(screen.getByText('alm.text.unenroll.course'));
       await confirmAction();
@@ -1927,7 +2358,10 @@ describe('PrimeTrainingPageMetaData', () => {
       const hooks = require('@utils/hooks');
       hooks.getEnrollment.mockReturnValue({ id: 'e1', state: 'STARTED', progressPercent: 50 });
       const unEnrollmentHandler = jest.fn(() => Promise.reject(new Error('unenroll failed')));
-      renderComponent({ training: makeTraining({ unenrollmentAllowed: true }), unEnrollmentHandler });
+      renderComponent({
+        training: makeTraining({ unenrollmentAllowed: true }),
+        unEnrollmentHandler,
+      });
 
       fireEvent.click(screen.getByText('alm.text.unenroll.course'));
       await confirmAction();
@@ -2221,7 +2655,7 @@ describe('PrimeTrainingPageMetaData', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('neither the instance nor the training has metadata for contentLocale → falls back to the training\'s raw first localizedMetadata entry instead of an empty instance name', () => {
+    it("neither the instance nor the training has metadata for contentLocale → falls back to the training's raw first localizedMetadata entry instead of an empty instance name", () => {
       // Simulates getPreferredLocalizedMetadata finding nothing for contentLocale at
       // either level (e.g. a training only authored in a locale the learner isn't
       // browsing in) — the blocked-switch message must still name an instance rather
@@ -2439,7 +2873,7 @@ describe('PrimeTrainingPageMetaData', () => {
       );
     });
 
-    it('flex-LP confirmation dialog lists each section\'s courses with their selected instance name (flexLPInstanceConfirmationMessage)', async () => {
+    it("flex-LP confirmation dialog lists each section's courses with their selected instance name (flexLPInstanceConfirmationMessage)", async () => {
       // getCourseInstanceMapping/checkIfEntityIsValid are pure lookups over the
       // courseInstanceMapping prop — restore them to real so the fixture actually drives
       // the rendered instance name, instead of the static "always {}" mock.
@@ -2507,7 +2941,7 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(enrollmentHandler).not.toHaveBeenCalled();
     });
 
-    it('primaryEnrollment is waitlisted (UPDATE_ENROLLMENT_ACTION) → confirming dispatches updateEnrollmentHandler with the non-empty request (updateOrEnrollFlexLP\'s non-ENROLL_ACTION branch)', async () => {
+    it("primaryEnrollment is waitlisted (UPDATE_ENROLLMENT_ACTION) → confirming dispatches updateEnrollmentHandler with the non-empty request (updateOrEnrollFlexLP's non-ENROLL_ACTION branch)", async () => {
       const updateEnrollmentHandler = jest.fn(() => Promise.resolve({}));
       renderComponent({
         isFlexLPOrContainsFlexLP: true,
@@ -2821,8 +3255,7 @@ describe('PrimeTrainingPageMetaData', () => {
         'alm.module.click.description',
         'text.continue',
         'alm.overview.cancel',
-        expect.any(Function),
-        undefined
+        expect.any(Function)
       );
       expect(mockEnrollHandler).not.toHaveBeenCalled();
 
@@ -3020,6 +3453,23 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(downloadButton).toBeInTheDocument();
     });
 
+    it('updates the Download action label and disabled state as the download progresses', async () => {
+      const { container, store } = await renderWithDownloadButton([]);
+      const button = () => container.querySelector('[data-automationid="download-lo"]')!;
+      expect(button()).toHaveAttribute('aria-label', expect.stringContaining('alm.text.downloadTraining'));
+      setDownloadProgress(store, [{ loId: trainingId, downloadStatus: DownloadStatus.STARTED, downloadProgressValue: 25 }]);
+      expect(button()).toHaveAttribute('aria-label', 'app.download.progressText');
+      expect(button()).toBeDisabled();
+      setDownloadProgress(store, [{ loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 }]);
+      expect(button()).toHaveAttribute('aria-label', 'alm.app.offline.deleteDownload.title');
+      expect(button()).not.toBeDisabled();
+      fireEvent.click(button());
+      expect(mockConfirmationAlert).toHaveBeenCalledWith(
+        'alm.app.offline.deleteDownload.title', expect.anything(),
+        'alm.app.offline.deleteDownload.ok', 'text.cancel', expect.any(Function)
+      );
+    });
+
     it('does not render the download button when showDownloadButton returns false', async () => {
       const { container } = await renderWithDownloadButton([], false);
 
@@ -3042,11 +3492,7 @@ describe('PrimeTrainingPageMetaData', () => {
         { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
       ]);
 
-      expect(mockAlmAlert).toHaveBeenCalledWith(
-        true,
-        'alm.download.completed',
-        AlertType.success
-      );
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.download.completed', AlertType.success);
     });
 
     it('downloadFailed_userInitiated_errorAlertShown', async () => {
@@ -3231,9 +3677,309 @@ describe('PrimeTrainingPageMetaData', () => {
         renderComponent();
         await act(async () => {});
 
-        expect(
-          screen.queryByText('alm.extension.overview.other.details')
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText('alm.extension.overview.other.details')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('Post-enrollment module launch (enrollViaModuleClick)', () => {
+      const popupState = {
+        id: 'course1',
+        moduleId: 'course1_inst_mod_0',
+        instanceId: 'instance1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        launchMode: 'POPUP',
+        internalResourceId: '1635138',
+        moduleType: 'Elearning',
+      };
+
+      beforeEach(() => {
+        const overview = require('@utils/overview');
+        overview.checkIsEnrolled.mockReturnValue(true);
+      });
+
+      it('popupMode_afterEnrollment_opensPopupAndSkipsPlayer', async () => {
+        const mockLaunchPlayerHandler = jest.fn();
+        mockLaunchModuleInPopup.mockReturnValue(true);
+
+        renderComponent({
+          enrollViaModuleClick: popupState,
+          launchPlayerHandler: mockLaunchPlayerHandler,
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockLaunchModuleInPopup).toHaveBeenCalledWith({
+          internalResourceId: '1635138',
+          courseId: 'course1',
+          instanceId: 'instance1',
+          moduleId: 'course1_inst_mod_0',
+          moduleType: 'Elearning',
+          userId: 'user123',
+          contentLocale: 'en-US',
+          usePending: true,
+        });
+        expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      });
+
+      it('popupMode_withoutInternalResourceId_launchesNothing', async () => {
+        const mockLaunchPlayerHandler = jest.fn();
+
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, internalResourceId: undefined },
+          launchPlayerHandler: mockLaunchPlayerHandler,
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+        expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      });
+
+      it('popupMode_skipPlayerLaunch_opensNothing', async () => {
+        const mockLaunchPlayerHandler = jest.fn();
+
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, skipPlayerLaunch: true },
+          launchPlayerHandler: mockLaunchPlayerHandler,
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+        expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      });
+
+      it('popupMode_confirmationDialogShown_popupOpensOnlyOnContinue', async () => {
+        const setEnrollViaModuleClick = jest.fn();
+
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+          setEnrollViaModuleClick,
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockConfirmationAlert).toHaveBeenCalled();
+        expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+
+        const onContinue = mockConfirmationAlert.mock.calls[0][4];
+        await act(async () => {
+          onContinue();
+        });
+
+        expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+      });
+
+      it('popupMode_confirmationDialogShown_cancelOpensNoPopup', async () => {
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, isAutoPlay: false },
+          setEnrollViaModuleClick: jest.fn(),
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockConfirmationAlert.mock.calls[0][5]).toBeUndefined();
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ['embedMode', { launchMode: 'EMBED' }],
+        ['withoutInternalResourceId', { internalResourceId: undefined }],
+        ['skipPlayerLaunch', { skipPlayerLaunch: true }],
+      ])('%s_confirmationDialogContinue_opensNoPopup', async (_name, override) => {
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, isAutoPlay: false, ...override },
+          setEnrollViaModuleClick: jest.fn(),
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(() => Promise.resolve({ id: 'enrollment1' })),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        const onContinue = mockConfirmationAlert.mock.calls[0][4];
+        await act(async () => {
+          onContinue();
+        });
+
+        expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+      });
+
+      it('popupMode_enrollmentFails_closesPendingPopup', async () => {
+        renderComponent({
+          enrollViaModuleClick: popupState,
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(() => Promise.reject(new Error('boom'))),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+        expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+      });
+
+      it('popupMode_enrollmentBlocked_closesPendingPopupAndClearsState', async () => {
+        const setEnrollViaModuleClick = jest.fn();
+
+        // Enrolled in another instance, no multi-enrollment or instance switch: the Enroll button is disabled.
+        renderComponent({
+          training: makeTraining({
+            enrollment: {
+              id: 'enr1',
+              state: 'ENROLLED',
+              loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+            },
+          }),
+          enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+          setEnrollViaModuleClick,
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(),
+          isCourseEnrollable: true,
+        });
+        await act(async () => {});
+
+        expect(mockCancelPendingModulePopup).toHaveBeenCalled();
+        expect(setEnrollViaModuleClick).toHaveBeenCalledWith([]);
+        expect(mockConfirmationAlert).not.toHaveBeenCalled();
+        expect(mockLaunchModuleInPopup).not.toHaveBeenCalled();
+      });
+
+      it('popupMode_courseEnrollabilityStillLoading_keepsPendingPopupAndState', async () => {
+        const setEnrollViaModuleClick = jest.fn();
+
+        renderComponent({
+          enrollViaModuleClick: { ...popupState, isAutoPlay: true },
+          setEnrollViaModuleClick,
+          launchPlayerHandler: jest.fn(),
+          enrollmentHandler: jest.fn(),
+          isCourseEnrollable: false,
+        });
+        await act(async () => {});
+
+        expect(mockCancelPendingModulePopup).not.toHaveBeenCalled();
+        expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+      });
+
+      describe('further confirmation dialogs after Continue', () => {
+        // Real state so the first dialog appears once, as in the app where the module click is cleared.
+        const StatefulMetaData = ({ initial, ...props }: any) => {
+          const [enrollViaModuleClick, setEnrollViaModuleClick] = React.useState(initial);
+          return (
+            <PrimeTrainingPageMetaData
+              {...defaultProps}
+              {...props}
+              enrollViaModuleClick={enrollViaModuleClick}
+              setEnrollViaModuleClick={setEnrollViaModuleClick}
+            />
+          );
+        };
+
+        const renderAndContinue = async (props: any = {}, initial: any = {}) => {
+          render(
+            <Provider store={mockStore}>
+              <IntlProvider locale="en-US">
+                <StatefulMetaData
+                  initial={{ ...popupState, isAutoPlay: false, ...initial }}
+                  launchPlayerHandler={jest.fn()}
+                  enrollmentHandler={jest.fn(() => Promise.resolve({ id: 'enrollment1' }))}
+                  isCourseEnrollable={true}
+                  {...props}
+                />
+              </IntlProvider>
+            </Provider>
+          );
+          await act(async () => {});
+          expect(mockConfirmationAlert).toHaveBeenCalledTimes(1);
+          await act(async () => {
+            mockConfirmationAlert.mock.calls[0][4]();
+          });
+        };
+
+        const enrolledElsewhere = {
+          id: 'enr1',
+          state: 'ENROLLED',
+          progressPercent: 10,
+          loInstance: { id: 'instance2', localizedMetadata: [{ name: 'Instance 2' }] },
+        };
+
+        const SessionConflictDialog = () =>
+          require('@components/SessionConflict/SessionConflictDialog').default;
+
+        it('sessionConflict_popupClosedForDialogAndReopenedOnItsEnrollClick', async () => {
+          require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+          await renderAndContinue();
+
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+          const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+          const onEnroll = jest.fn();
+          confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+
+          expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+
+          mockConfirmationAlert.mock.calls[1][4]();
+
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+          expect(onEnroll).toHaveBeenCalledTimes(1);
+        });
+
+        it('sessionConflict_embedMode_enrollClickOpensNoPopup', async () => {
+          require('@utils/hooks').getConflictingSessions.mockResolvedValue([{ id: 's1' }]);
+
+          await renderAndContinue({}, { launchMode: 'EMBED' });
+
+          const { confirmationDialog } = SessionConflictDialog().mock.calls[0][0];
+          const onEnroll = jest.fn();
+          confirmationDialog('title', 'body', 'enroll', 'cancel', onEnroll);
+          mockConfirmationAlert.mock.calls[1][4]();
+
+          expect(mockOpenPendingModulePopup).not.toHaveBeenCalled();
+          expect(onEnroll).toHaveBeenCalledTimes(1);
+        });
+
+        it('multiEnrollmentDialog_popupClosedForDialogAndReopenedOnConfirm', async () => {
+          require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+          await renderAndContinue({
+            training: makeTraining({ multienrollmentEnabled: true, enrollment: enrolledElsewhere }),
+          });
+
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+          expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+          expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+          await act(async () => {
+            mockConfirmationAlert.mock.calls[1][4]();
+          });
+
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(2);
+        });
+
+        it('instanceSwitchDialog_popupClosedAndNotReopenedOnConfirm', async () => {
+          require('@utils/hooks').hasSingleActiveInstance.mockReturnValue(false);
+
+          await renderAndContinue({
+            training: makeTraining({ instanceSwitchEnabled: true, enrollment: enrolledElsewhere }),
+          });
+
+          expect(mockCancelPendingModulePopup).toHaveBeenCalledTimes(1);
+          expect(mockConfirmationAlert).toHaveBeenCalledTimes(2);
+
+          await act(async () => {
+            mockConfirmationAlert.mock.calls[1][4]();
+          });
+
+          expect(mockOpenPendingModulePopup).toHaveBeenCalledTimes(1);
+        });
       });
     });
 
@@ -3457,6 +4203,44 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Delete personalized path', () => {
+    it.each([
+      ['course', 'someone-else', false, false],
+      ['personalizedPath', 'user123', false, false],
+      ['personalizedPath', 'someone-else', false, false],
+    ])('mobile Preview hides path actions for %s created by %s', (loType, createdByUserId, bookmarkVisible, deleteVisible) => {
+      mockUseDeviceTypeContext.mockReturnValue({ isDesktop: false, isTablet: false, isMobile: true });
+      renderComponent({
+        isPreviewEnabled: true,
+        training: makeTraining({ loType, createdByUserId, hasPreview: true }),
+      });
+      expect(document.querySelector('button[data-automationid="preview"]')).toBeInTheDocument();
+      expect(Boolean(document.querySelector('[data-automationid="bookmark"]'))).toBe(bookmarkVisible);
+      expect(Boolean(document.querySelector('[data-automationid="delete-path"]'))).toBe(deleteVisible);
+      expect(document.querySelector('[data-automationid="share"]')).toBeInTheDocument();
+    });
+
+    it.each(['user123', 'someone-else'])(
+      'mobilePersonalizedPath_createdBy_%s_doesNotShowBookmark',
+      createdByUserId => {
+        mockUseDeviceTypeContext.mockReturnValue({
+          isDesktop: false,
+          isTablet: false,
+          isMobile: true,
+        });
+        renderComponent({
+          training: makeTraining({ loType: 'personalizedPath', createdByUserId }),
+        });
+
+        expect(document.querySelector('[data-automationid="bookmark"]')).toBeNull();
+        expect(document.querySelector('[data-automationid="share"]')).toBeInTheDocument();
+        if (createdByUserId === 'user123') {
+          expect(document.querySelector('[data-automationid="delete-path"]')).toBeInTheDocument();
+        } else {
+          expect(document.querySelector('[data-automationid="delete-path"]')).not.toBeInTheDocument();
+        }
+      }
+    );
+
     // isCreatedByCurrentUser = isPersonalizedPath && training.createdByUserId === user?.id
     // (mocked user.id is 'user123' — see userContextProvider mock above).
     const ownedPathTraining = () =>
@@ -3474,7 +4258,10 @@ describe('PrimeTrainingPageMetaData', () => {
     };
 
     it('does not render the delete-path button for a personalized path the current user did not create', () => {
-      const training = makeTraining({ loType: 'personalizedPath', createdByUserId: 'someone-else' });
+      const training = makeTraining({
+        loType: 'personalizedPath',
+        createdByUserId: 'someone-else',
+      });
       renderComponent({ training, deletePersonalizedPathHandler: jest.fn() });
 
       expect(document.querySelector('[data-automationid="delete-path"]')).toBeNull();
@@ -3632,9 +4419,7 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: {
             id: 'instance2',
             localizedMetadata: [],
-            loResources: [
-              { teamBasedActivity: true, submissionState: 'APPROVED' },
-            ],
+            loResources: [{ teamBasedActivity: true, submissionState: 'APPROVED' }],
           },
         },
       });

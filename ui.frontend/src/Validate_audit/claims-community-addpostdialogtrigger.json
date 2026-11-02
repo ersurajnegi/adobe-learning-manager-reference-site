@@ -1,0 +1,132 @@
+{
+  "//": "AddPostDialogTrigger auto-launch + absent-handler guards.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "autolaunch-ref-guard-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (props.openDialog && !showDialog.current) {",
+      "replace": "if (props.openDialog) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "autolaunch-ignores-openDialog",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (props.openDialog && !showDialog.current) {",
+      "replace": "if (!showDialog.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "autolaunch-never-marks-launched",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "showDialog.current = true;",
+      "replace": "showDialog.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "autolaunch-click-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "launchDialog.click();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "autolaunch-disabled",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (props.openDialog && !showDialog.current) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "close-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (typeof props.closeDialogHandler === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "close-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (typeof props.closeDialogHandler === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "close-spectrum-close-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "    close();\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (typeof saveHandler === 'function') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-guard-never",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "if (typeof saveHandler === 'function') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-result-not-returned",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "return await saveHandler(",
+      "replace": "await saveHandler(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-args-event-leaks",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "return await saveHandler(input, postingType, resource, isResourceModified, pollOptions);",
+      "replace": "return await saveHandler(event, input, postingType, resource, isResourceModified, pollOptions);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-mobile-toggle-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "    if (props.inMobileView) {\n      setMobileDialogOpen(prevState => !prevState);\n    }\n    if (typeof saveHandler",
+      "replace": "    if (typeof saveHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    },
+    {
+      "id": "save-mobile-toggle-always",
+      "file": "src/almLib/components/Community/PrimeCommunityAddPostDialogTrigger/PrimeCommunityAddPostDialogTrigger.tsx",
+      "find": "    if (props.inMobileView) {\n      setMobileDialogOpen(prevState => !prevState);\n    }\n    if (typeof saveHandler",
+      "replace": "    if (true) {\n      setMobileDialogOpen(prevState => !prevState);\n    }\n    if (typeof saveHandler",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityAddPostDialogTrigger\\.gaps"
+    }
+  ]
+}

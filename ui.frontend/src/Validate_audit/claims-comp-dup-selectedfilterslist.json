@@ -1,0 +1,141 @@
+{
+  "//": "Duplicate-pair check. Run against BOTH copies first: for PrimeCheckBox both copies killed the same 20/22 (the 2 survivors were the same equivalent mutant `automation-always`, dropped); for PrimeSelectedFiltersList the Catalog/ copy killed a strict subset of the PrimeCatalogFilters/ copy's kills (it additionally missed catalog-data-id-guard-dropped; both missed the exactly-5 boundary, now covered by PrimeSelectedFiltersList.boundary.spec.tsx). Catalog/ copies deleted as provably redundant; claims below run against the surviving specs.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "max5-to-6",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "const maxVisibleFilters = 5;",
+      "replace": "const maxVisibleFilters = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "max5-to-4",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "const maxVisibleFilters = 5;",
+      "replace": "const maxVisibleFilters = 4;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "toggle-gt-to-gte",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "selectedFilters.length > maxVisibleFilters",
+      "replace": "selectedFilters.length >= maxVisibleFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "toggle-noop",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "setShowAll(prevState => !prevState);",
+      "replace": "setShowAll(prevState => prevState);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "showall-ignored",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "const filtersToRender = showAll\n    ? selectedFilters",
+      "replace": "const filtersToRender = false\n    ? selectedFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "toggle-label-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "{!showAll ? GetTranslation('alm.text.showMore') : GetTranslation('alm.text.showLess')}",
+      "replace": "{showAll ? GetTranslation('alm.text.showMore') : GetTranslation('alm.text.showLess')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "price-start-not-reset",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "      filter.data.start = 0;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "price-end-not-reset",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "      filter.data.end = 0;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "price-branch-gone",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "if (filter.filterType === FILTER.PRICE_RANGE) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "price-calls-updateFilters",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "      updatePriceRangeFilter(filter);",
+      "replace": "      updateFilters(filter);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "catalog-branch-gone",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "filter.filterType === FILTER.CATALOGS && filter.data?.id",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "catalog-data-id-guard-dropped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "filter.filterType === FILTER.CATALOGS && filter.data?.id",
+      "replace": "filter.filterType === FILTER.CATALOGS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "catalog-label-id",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "label: filter.data.id, checked: false",
+      "replace": "label: filter.labelToShow, checked: false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "standard-not-unchecked",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "      filter.checked = false;\n      updateFilters(filter);",
+      "replace": "      updateFilters(filter);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    },
+    {
+      "id": "standard-no-update",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList.tsx",
+      "find": "      filter.checked = false;\n      updateFilters(filter);",
+      "replace": "      filter.checked = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeSelectedFiltersList\\.(boundary\\.)?spec"
+    }
+  ]
+}

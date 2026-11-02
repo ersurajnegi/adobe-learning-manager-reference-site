@@ -1,0 +1,1149 @@
+{
+  "//": "almLib/utils/catalog.ts open rows: getPRLFiltersForESApi + prlCriteria forwarding, Learner-Desktop URL-param fallbacks (parseLearnerDesktopParam), ES sort ordering, priceRange + alternate-completion gating, getStructuredLocationList malformed input. getCatalogParamsForAPI (unexported, unreferenced dead code) cannot be reached from tests without production changes - reported, not claimed. Not claimed (equivalent): `!param` early return in parseLearnerDesktopParam (callers pass truthy only), dropping `.trim()` in splitStringOrNull's blank guard (blank entries are filtered afterwards anyway), and `!row ||` in getStructuredLocationList (Array.isArray(undefined) is already false).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "aclp-has-alt",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const hasCompletedViaAlternate = allStates.includes(COMPLETED_VIA_ALTERNATE);",
+      "replace": "const hasCompletedViaAlternate = !allStates.includes(COMPLETED_VIA_ALTERNATE);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-no-alt-states",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "learnerStates: allStates,\n      alternateCompletionMode: null,",
+      "replace": "learnerStates: [],\n      alternateCompletionMode: null,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-no-alt-mode",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "learnerStates: allStates,\n      alternateCompletionMode: null,\n      alternateCompleteLoExclude: null,",
+      "replace": "learnerStates: allStates,\n      alternateCompletionMode: ALTERNATE_COMPLETION_LO_MODES.UNION,\n      alternateCompleteLoExclude: null,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-no-alt-exclude",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "alternateCompletionMode: null,\n      alternateCompleteLoExclude: null,",
+      "replace": "alternateCompletionMode: null,\n      alternateCompleteLoExclude: COMPLETED_LOWERCASE,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-other-filter",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE)",
+      "replace": "allStates",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-has-completed",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "otherStates.includes(COMPLETED_LOWERCASE)",
+      "replace": "!otherStates.includes(COMPLETED_LOWERCASE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-mode-empty",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (otherStates.length === 0) {\n      return ALTERNATE_COMPLETION_LO_MODES.INTERSECTION;",
+      "replace": "if (otherStates.length !== 0) {\n      return ALTERNATE_COMPLETION_LO_MODES.INTERSECTION;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-mode-union-const",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "    return ALTERNATE_COMPLETION_LO_MODES.UNION;\n  };",
+      "replace": "    return ALTERNATE_COMPLETION_LO_MODES.INTERSECTION;\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-exclude-has-completed",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (hasCompleted) {\n      return null;\n    }\n    return COMPLETED_LOWERCASE;",
+      "replace": "if (hasCompleted) {\n      return COMPLETED_LOWERCASE;\n    }\n    return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "aclp-return-other",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "learnerStates: otherStates,\n    alternateCompletionMode: getCompletionMode(),",
+      "replace": "learnerStates: allStates,\n    alternateCompletionMode: getCompletionMode(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pld-brackets",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '').replace(/\"/g, '')",
+      "replace": "param.replace(/\"/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pld-quotes",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '').replace(/\"/g, '')",
+      "replace": "param.replace(/^\\[|\\]$/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pld-leading-only",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '')",
+      "replace": "param.replace(/^\\[/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pld-trailing-only",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "param.replace(/^\\[|\\]$/g, '')",
+      "replace": "param.replace(/\\]$/g, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-catalogs-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const catalogsFromUrl = queryParams.selectedListableCatalogIds\n    ? parseLearnerDesktopParam(queryParams.selectedListableCatalogIds)\n    : '';",
+      "replace": "const catalogsFromUrl = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-catalogs-parse",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "? parseLearnerDesktopParam(queryParams.selectedListableCatalogIds)",
+      "replace": "? queryParams.selectedListableCatalogIds",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const productsFromUrl = queryParams.selectedRecommendationProducts\n    ? parseLearnerDesktopParam(queryParams.selectedRecommendationProducts)\n    : queryParams.products || '';",
+      "replace": "const productsFromUrl = queryParams.products || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-parse",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "? parseLearnerDesktopParam(queryParams.selectedRecommendationProducts)",
+      "replace": "? queryParams.selectedRecommendationProducts",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-plain",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "    : queryParams.products || '';",
+      "replace": "    : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const rolesFromUrl = queryParams.selectedRecommendationRoles\n    ? parseLearnerDesktopParam(queryParams.selectedRecommendationRoles)\n    : queryParams.roles || '';",
+      "replace": "const rolesFromUrl = queryParams.roles || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-parse",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "? parseLearnerDesktopParam(queryParams.selectedRecommendationRoles)",
+      "replace": "? queryParams.selectedRecommendationRoles",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-plain",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "    : queryParams.roles || '';",
+      "replace": "    : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const levelsFromUrl = queryParams.selectedPrlLevels\n    ? parseLearnerDesktopParam(queryParams.selectedPrlLevels)\n    : queryParams.levels || '';",
+      "replace": "const levelsFromUrl = queryParams.levels || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-parse",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "? parseLearnerDesktopParam(queryParams.selectedPrlLevels)",
+      "replace": "? queryParams.selectedPrlLevels",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-plain",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "    : queryParams.levels || '';",
+      "replace": "    : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-pref-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const products = productsFromState || productsFromUrl;",
+      "replace": "const products = productsFromUrl || productsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-no-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const products = productsFromState || productsFromUrl;",
+      "replace": "const products = productsFromUrl;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-products-no-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const products = productsFromState || productsFromUrl;",
+      "replace": "const products = productsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-pref-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const roles = rolesFromState || rolesFromUrl;",
+      "replace": "const roles = rolesFromUrl || rolesFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-no-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const roles = rolesFromState || rolesFromUrl;",
+      "replace": "const roles = rolesFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-roles-no-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const roles = rolesFromState || rolesFromUrl;",
+      "replace": "const roles = rolesFromUrl;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-pref-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const levels = levelsFromState || levelsFromUrl;",
+      "replace": "const levels = levelsFromUrl || levelsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-no-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const levels = levelsFromState || levelsFromUrl;",
+      "replace": "const levels = levelsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-levels-no-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const levels = levelsFromState || levelsFromUrl;",
+      "replace": "const levels = levelsFromUrl;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-catalogs-pref-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const catalogs = catalogsFromState || catalogsFromUrl;",
+      "replace": "const catalogs = catalogsFromUrl || catalogsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-catalogs-no-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const catalogs = catalogsFromState || catalogsFromUrl;",
+      "replace": "const catalogs = catalogsFromState;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "url-catalogs-no-state",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const catalogs = catalogsFromState || catalogsFromUrl;",
+      "replace": "const catalogs = catalogsFromUrl;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "cat-ids-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (catalogs) {\n      params['filter.catalogIds']",
+      "replace": "if (!catalogs) {\n      params['filter.catalogIds']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "cat-ids-split",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "params['filter.catalogIds'] = splitStringIntoArray(catalogs);",
+      "replace": "params['filter.catalogIds'] = [catalogs];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pr-attr",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {",
+      "replace": "if (priceRange) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pr-value",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {",
+      "replace": "if (isAttributeEnabled(catalogAttributes?.priceRange)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pr-split",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "params['filter.priceRange'] = splitStringIntoArray(priceRange);",
+      "replace": "params['filter.priceRange'] = [priceRange];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "pr-key",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "params['filter.priceRange'] =",
+      "replace": "params['filter.price_range'] =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-account-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (isAccAltCompletionEnabled(user.account)) {\n        if (alternateCompletionParams.alternateCompletionMode) {",
+      "replace": "if (true) {\n        if (alternateCompletionParams.alternateCompletionMode) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-account-inverted",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (isAccAltCompletionEnabled(user.account)) {\n        if (alternateCompletionParams.alternateCompletionMode) {",
+      "replace": "if (!isAccAltCompletionEnabled(user.account)) {\n        if (alternateCompletionParams.alternateCompletionMode) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-mode-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (alternateCompletionParams.alternateCompletionMode) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-mode-key",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "params['filter.alternateCompleteLo.mode'] =",
+      "replace": "params['filter.alternateCompleteLo.modeX'] =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-exclude-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (alternateCompletionParams.alternateCompleteLoExclude !== null) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-exclude-inverted",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (alternateCompletionParams.alternateCompleteLoExclude !== null) {",
+      "replace": "if (alternateCompletionParams.alternateCompleteLoExclude === null) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "alt-exclude-key",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "params['filter.alternateCompleteLo.exclude'] =",
+      "replace": "params['filter.alternateCompleteLo.excludeX'] =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "ls-length-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (alternateCompletionParams.learnerStates.length > 0) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "ls-length-never",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (alternateCompletionParams.learnerStates.length > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "ls-attr",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {",
+      "replace": "if (learnerState) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-enabled",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlCriteria?.enabled) {\n      const { products: prlCriteriaProducts",
+      "replace": "if (true) {\n      const { products: prlCriteriaProducts",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-enabled",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaProducts?.enabled &&\n        products &&",
+      "replace": "products &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-value",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaProducts?.enabled &&\n        products &&",
+      "replace": "prlCriteriaProducts?.enabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-attr-or-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.products) || productsFromUrl)\n      ) {",
+      "replace": "(isAttributeEnabled(catalogAttributes?.products))\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-attr-only-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.products) || productsFromUrl)\n      ) {",
+      "replace": "(productsFromUrl)\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-no-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.products) || productsFromUrl)\n      ) {",
+      "replace": "true\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-levels-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaProducts.levelsEnabled,",
+      "replace": "true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-levels-roleflag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaProducts.levelsEnabled,",
+      "replace": "prlCriteriaRoles.levelsEnabled,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-enabled",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaRoles?.enabled &&\n        roles &&",
+      "replace": "roles &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-value",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaRoles?.enabled &&\n        roles &&",
+      "replace": "prlCriteriaRoles?.enabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-attr-or-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.roles) || rolesFromUrl)\n      ) {",
+      "replace": "(isAttributeEnabled(catalogAttributes?.roles))\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-attr-only-url",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.roles) || rolesFromUrl)\n      ) {",
+      "replace": "(rolesFromUrl)\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-no-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "(isAttributeEnabled(catalogAttributes?.roles) || rolesFromUrl)\n      ) {",
+      "replace": "true\n      ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-levels-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaRoles.levelsEnabled,",
+      "replace": "true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-levels-prodflag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlCriteriaRoles.levelsEnabled,",
+      "replace": "prlCriteriaProducts.levelsEnabled,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-roles-arg",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "        params['filter.recommendationRoles'] = getPRLFilters(\n          roles,",
+      "replace": "        params['filter.recommendationRoles'] = getPRLFilters(\n          products,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "prl-products-arg",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "        params['filter.recommendationProducts'] = getPRLFilters(\n          products,",
+      "replace": "        params['filter.recommendationProducts'] = getPRLFilters(\n          roles,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlFilters = prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};",
+      "replace": "const prlFilters = {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-inverted",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlFilters = prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};",
+      "replace": "const prlFilters = !prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria as any) : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-spread",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "      cities: splitStringOrNull(cities),\n      ...prlFilters,",
+      "replace": "      cities: splitStringOrNull(cities),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-args",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};",
+      "replace": "getPRLFiltersForESApi(roles, products, levels, prlCriteria) : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-products",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlProductsEnabled && products) {",
+      "replace": "if (prlProductsEnabled && products) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-products-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlProductsEnabled && products) {",
+      "replace": "if (prlEnabled && products) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-products-value",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlProductsEnabled && products) {",
+      "replace": "if (prlEnabled && prlProductsEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-roles",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlRolesEnabled && roles) {",
+      "replace": "if (prlRolesEnabled && roles) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-roles-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlRolesEnabled && roles) {",
+      "replace": "if (prlEnabled && roles) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-enabled-roles-value",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlEnabled && prlRolesEnabled && roles) {",
+      "replace": "if (prlEnabled && prlRolesEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-product-names",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlFilters.recommendationProductNames = splitStringOrNull(products);",
+      "replace": "prlFilters.recommendationProductNames = splitStringOrNull(roles);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-product-levels-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlProductsLevelsEnabled) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-product-levels-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlProductsLevelsEnabled) {",
+      "replace": "if (prlRolesLevelsEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-product-levels-val",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlFilters.recommendationProductLevels = splitStringOrNull(levels);",
+      "replace": "prlFilters.recommendationProductLevels = splitStringOrNull(products);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-role-names",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlFilters.recommendationRoleNames = splitStringOrNull(roles);",
+      "replace": "prlFilters.recommendationRoleNames = splitStringOrNull(products);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-role-levels-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlRolesLevelsEnabled) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-role-levels-flag",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (prlRolesLevelsEnabled) {",
+      "replace": "if (prlProductsLevelsEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-role-levels-val",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "prlFilters.recommendationRoleLevels = splitStringOrNull(levels);",
+      "replace": "prlFilters.recommendationRoleLevels = splitStringOrNull(roles);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-level-flag-path",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlProductsLevelsEnabled = prlCriteria?.products?.levelsEnabled;",
+      "replace": "const prlProductsLevelsEnabled = prlCriteria?.roles?.levelsEnabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-roles-flag-path",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlRolesLevelsEnabled = prlCriteria?.roles?.levelsEnabled;",
+      "replace": "const prlRolesLevelsEnabled = prlCriteria?.products?.levelsEnabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-products-enabled-path",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlProductsEnabled = prlCriteria?.products?.enabled;",
+      "replace": "const prlProductsEnabled = prlCriteria?.roles?.enabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-prl-roles-enabled-path",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const prlRolesEnabled = prlCriteria?.roles?.enabled;",
+      "replace": "const prlRolesEnabled = prlCriteria?.products?.enabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-split-blank",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const filtered = result.filter(item => item.trim() !== '');",
+      "replace": "const filtered = result;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-split-null",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "return filtered.length > 0 ? filtered : null;",
+      "replace": "return filtered;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-request-prl",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "filters: getFiltersObjectForESApi(filterState, prlCriteria),",
+      "replace": "filters: getFiltersObjectForESApi(filterState),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-desc",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const isDescending = sort.startsWith('-');",
+      "replace": "const isDescending = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-desc-inverted",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const isDescending = sort.startsWith('-');",
+      "replace": "const isDescending = !sort.startsWith('-');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-slice",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const baseSortKey = isDescending ? sort.slice(1) : sort;",
+      "replace": "const baseSortKey = sort;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-slice-n",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "sort.slice(1)",
+      "replace": "sort.slice(2)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-map",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "let sortName = ES_SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;",
+      "replace": "let sortName = baseSortKey;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-fallback",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "ES_SORT_FIELD_MAP[baseSortKey] ?? baseSortKey",
+      "replace": "ES_SORT_FIELD_MAP[baseSortKey] ?? 'publishDate'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-relevance",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "relevance: '_score',",
+      "replace": "relevance: 'relevance',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-map-date",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "date: 'publishDate',",
+      "replace": "date: 'date',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-name-locale",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (sortName === 'name') {\n    const localePrefix = locale.split('-')[0];",
+      "replace": "if (sortName === 'name') {\n    const localePrefix = locale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-name-prefix",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "sortName = `name_${localePrefix}`;",
+      "replace": "sortName = 'name';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-name-gate",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (sortName === 'name') {",
+      "replace": "if (sortName !== 'name') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-desc-set",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const ES_DESCENDING_FIELDS = new Set(['_score']);",
+      "replace": "const ES_DESCENDING_FIELDS = new Set([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-order-or",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const sortOrder = isDescending || ES_DESCENDING_FIELDS.has(sortName) ? 'desc' : 'asc';",
+      "replace": "const sortOrder = isDescending ? 'desc' : 'asc';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-order-and",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "isDescending || ES_DESCENDING_FIELDS.has(sortName)",
+      "replace": "isDescending && ES_DESCENDING_FIELDS.has(sortName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-order-set-only",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "isDescending || ES_DESCENDING_FIELDS.has(sortName)",
+      "replace": "ES_DESCENDING_FIELDS.has(sortName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-order-values",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "? 'desc' : 'asc';\n\n  const requestObject",
+      "replace": "? 'asc' : 'desc';\n\n  const requestObject",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-locale-default",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "const locale = getALMConfig().locale || ENGLISH_LOCALE;",
+      "replace": "const locale = getALMConfig().locale || 'de-DE';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-lang",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "lang: [locale],",
+      "replace": "lang: [ENGLISH_LOCALE],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-query",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "query: searchText,",
+      "replace": "query: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-search-default",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "searchText: string = '',",
+      "replace": "searchText: string = 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "es-sort-obj-name",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "      name: sortName,\n      order: sortOrder,",
+      "replace": "      name: baseSortKey,\n      order: sortOrder,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-null-guard",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (!raw) return null;",
+      "replace": "if (!raw) return {} as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-catch",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "} catch {\n    return null;\n  }",
+      "replace": "} catch {\n    return [];\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-string-parse",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "payload = typeof raw === 'string' ? JSON.parse(raw) : raw;",
+      "replace": "payload = raw as StructuredLocationFilterPayload;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-row-id",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "r => r?.id === 'locationId'",
+      "replace": "r => r?.id !== 'locationId'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-row-missing",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (!row || !Array.isArray(row.value)) return null;",
+      "replace": "if (!Array.isArray(row?.value)) return [] as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-row-array",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "if (!row || !Array.isArray(row.value)) return null;",
+      "replace": "if (!row) return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-id-string",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "typeof item?.id === 'string' && item.id.trim() !== ''",
+      "replace": "item?.id.trim() !== ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-id-trim",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "typeof item?.id === 'string' && item.id.trim() !== ''",
+      "replace": "typeof item?.id === 'string' && item.id !== ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-id-type",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "typeof item?.id === 'string' && item.id.trim() !== ''",
+      "replace": "item?.id && item.id.trim() !== ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-name",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "name: formatLocationCompound(item)",
+      "replace": "name: item.id as string",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    },
+    {
+      "id": "sl-id",
+      "file": "src/almLib/utils/catalog.ts",
+      "find": "id: item.id as string, name",
+      "replace": "id: formatLocationCompound(item), name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/catalog\\.branches\\.spec"
+    }
+  ]
+}

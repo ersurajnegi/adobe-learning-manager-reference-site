@@ -1,0 +1,178 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "active-child-route-removed",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "return item.subItems.some(subItem => subItem.route === location.pathname);",
+      "replace": "return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "active-child-some-to-every",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "item.subItems.some(subItem",
+      "replace": "item.subItems.every(subItem",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "active-own-route-ignored",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "if (item.route === location.pathname) return true;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "active-class-never",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "${isActive ? styles.menuLinkSelected : ''}",
+      "replace": "${''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "active-class-inverted",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "${isActive ? styles.menuLinkSelected : ''}",
+      "replace": "${!isActive ? styles.menuLinkSelected : ''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "pos-top-offset-half",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "rect.top + rect.height / 3",
+      "replace": "rect.top + rect.height / 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "pos-top-no-height",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "rect.top + rect.height / 3",
+      "replace": "rect.top",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "pos-top-not-set",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "setSubmenuTop(rect.top + rect.height / 3);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "pos-maxheight-margin",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "${submenuTop + 16}px",
+      "replace": "${submenuTop}px",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "pos-style-top-dropped",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "style={{ top: submenuTop, maxHeight",
+      "replace": "style={{ top: 0, maxHeight",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "scroll-reset-removed",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "if (submenuEl) submenuEl.scrollTop = 0;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "scroll-reset-wrong-value",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "submenuEl.scrollTop = 0;",
+      "replace": "submenuEl.scrollTop = 10;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "icons-showIcons-ignored-render",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "if (!showIcons || !iconName) return null;",
+      "replace": "if (!iconName) return null;",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar",
+      "//": "Provably equivalent mutant: renderIcon is only ever called from call sites already gated by `showIcons && iconName`, so the guard inside renderIcon is redundant (dead defensive check). Not a test gap."
+    },
+    {
+      "id": "icons-menu-slot-showIcons-ignored",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "{showIcons && item.iconName && (\n          <span className={`${styles.menuIcon}`}>",
+      "replace": "{item.iconName && (\n          <span className={`${styles.menuIcon}`}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "icons-submenu-slot-showIcons-ignored",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "{showIcons && subItem.iconName && (",
+      "replace": "{subItem.iconName && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "icons-svg-fallback-removed",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "if (!svgString) return null;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "icons-noiconname-guard",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "if (!showIcons || !iconName) return null;",
+      "replace": "if (!showIcons) return null;",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar",
+      "//": "Provably equivalent mutant: renderIcon is only ever called from call sites already gated by `showIcons && iconName`, so the guard inside renderIcon is redundant (dead defensive check). Not a test gap."
+    },
+    {
+      "id": "icons-selected-flag-inverted",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "renderIcon(item.iconName, isActive)",
+      "replace": "renderIcon(item.iconName, !isActive)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    },
+    {
+      "id": "showIcons-default-false",
+      "file": "src/almLib/components/Sidebar/ALMSidebar.tsx",
+      "find": "showIcons = true",
+      "replace": "showIcons = false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Sidebar/ALMSidebar"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "//": "ObjectInput toolbar variants, preview hide, tooltip placeholder.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "toolbar-ternary-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "const toolbarOptions = props.concisedToolbarOptions\n",
+      "replace": "const toolbarOptions = !props.concisedToolbarOptions\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "toolbar-always-concise",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "const toolbarOptions = props.concisedToolbarOptions\n",
+      "replace": "const toolbarOptions = true\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "toolbar-always-full",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "const toolbarOptions = props.concisedToolbarOptions\n",
+      "replace": "const toolbarOptions = false\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "concise-color-row-gains-background",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "        [{ color: [] }],\n",
+      "replace": "        [{ color: [] }, { background: [] }],\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "full-toolbar-drops-align",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "        [{ align: [] }],\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "full-toolbar-drops-indent",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "        [{ indent: '-1' }, { indent: '+1' }],\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "full-toolbar-drops-header",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "        [{ header: 1 }, { header: 2 }],\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-position-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "position:${props.concisedToolbarOptions ? 'absolute' : 'fixed'} !important;",
+      "replace": "position:${props.concisedToolbarOptions ? 'fixed' : 'absolute'} !important;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-position-always-fixed",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "position:${props.concisedToolbarOptions ? 'absolute' : 'fixed'} !important;",
+      "replace": "position:fixed !important;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "preview-hide-branch-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "    } else if (userInputText === emptyString) {\n      setShowLinkPreview(false);\n    }\n",
+      "replace": "    }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "preview-hide-always",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "else if (userInputText === emptyString) {",
+      "replace": "else if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "preview-hide-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "else if (userInputText === emptyString) {",
+      "replace": "else if (userInputText !== emptyString) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "preview-hide-sets-true",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "    } else if (userInputText === emptyString) {\n      setShowLinkPreview(false);",
+      "replace": "    } else if (userInputText === emptyString) {\n      setShowLinkPreview(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "preview-show-on-first-change-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "if (!showLinkPreview) {\n      setShowLinkPreview(true);",
+      "replace": "if (false) {\n      setShowLinkPreview(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-placeholder-not-set",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "tooltipInputElement.setAttribute('placeholder', tooltipPlaceholder);",
+      "replace": "tooltipInputElement.setAttribute('placeholder', 'https://quilljs.com');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "if (tooltipInputElement) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-selector-too-broad",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "'.ql-tooltip input[placeholder=\"https://quilljs.com\"]'",
+      "replace": "'input[placeholder=\"https://quilljs.com\"]'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-selector-any-placeholder",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "'.ql-tooltip input[placeholder=\"https://quilljs.com\"]'",
+      "replace": "'.ql-tooltip input'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-listener-not-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "document.removeEventListener('click', handleTooltipClick);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-listener-never-added",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "document.addEventListener('click', handleTooltipClick);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    },
+    {
+      "id": "tooltip-text-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "const tooltipPlaceholder = 'Please enter a link';",
+      "replace": "const tooltipPlaceholder = 'Enter link';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectInput\\.gaps"
+    }
+  ]
+}

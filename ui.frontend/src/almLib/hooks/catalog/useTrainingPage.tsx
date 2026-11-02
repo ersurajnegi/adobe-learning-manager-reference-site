@@ -28,6 +28,7 @@ import {
 } from '../../models/PrimeModels';
 import { getJobaidUrl, isJobaidContentTypeUrl } from '../../utils/catalog';
 import { getModuleNumericId, isNLModulePreviewable } from '../../utils/overview';
+import { PrimeEvent } from '../../utils/widgets/common';
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
@@ -81,6 +82,7 @@ import {
   restorePreviousBreadcrumbPath,
 } from '../../utils/breadcrumbUtils';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
+import { getEnrollmentErrorCode, getEnrollmentErrorMessage } from '../../utils/instance';
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -361,8 +363,7 @@ export const useTrainingPage = (
         }
         return emptyResponse;
       } catch (error: any) {
-        const errorId = JSON.parse(error.responseText).errorId;
-        throw new Error(errorId);
+        throw new Error(getEnrollmentErrorCode(error));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -404,7 +405,7 @@ export const useTrainingPage = (
         }
         return emptyResponse;
       } catch (error) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(true, getEnrollmentErrorMessage(error), AlertType.error);
         return emptyResponse;
       }
     },
@@ -460,7 +461,7 @@ export const useTrainingPage = (
         });
         setRefreshTraining(prevState => !prevState);
       } catch (error) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(true, getEnrollmentErrorMessage(error), AlertType.error);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -625,6 +626,17 @@ export const useTrainingPage = (
 
   const autoLaunchedModuleIdRef = useRef<string | null>(null);
   const isModuleRouteLaunchRef = useRef(false);
+
+  // A popup module reports completion out of band, so reload the overview once it closes.
+  useEffect(() => {
+    const refreshOnPopupClose = (event: Event) => {
+      if (!(event as CustomEvent).detail?.preview) {
+        setRefreshTraining(prevState => !prevState);
+      }
+    };
+    document.addEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
+    return () => document.removeEventListener(PrimeEvent.MODULE_POPUP_CLOSED, refreshOnPopupClose);
+  }, []);
 
   const launchPlayerHandler = useCallback(
     async ({

@@ -1,0 +1,52 @@
+{
+  "//": "PrimeCommunityObjectActions actionClickHandler guard (bug) tests.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "action-handler-calls-view-instead",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectActions/PrimeCommunityObjectActions.tsx",
+      "find": "props.actionClickHandler();",
+      "replace": "props.viewButtonClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectActions\\.guards"
+    },
+    {
+      "id": "action-handler-call-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectActions/PrimeCommunityObjectActions.tsx",
+      "find": "      props.actionClickHandler();\n",
+      "replace": "      // dropped\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectActions\\.guards"
+    },
+    {
+      "id": "action-guard-on-nothing-throws-when-absent",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectActions/PrimeCommunityObjectActions.tsx",
+      "find": "if (typeof props.downVoteButtonClickHandler === 'function') {\n      props.actionClickHandler();",
+      "replace": "if (true) {\n      props.actionClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectActions\\.guards"
+    },
+    {
+      "id": "action-guard-never-calls",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectActions/PrimeCommunityObjectActions.tsx",
+      "find": "if (typeof props.downVoteButtonClickHandler === 'function') {\n      props.actionClickHandler();",
+      "replace": "if (false) {\n      props.actionClickHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityObjectActions\\.guards"
+    },
+    {
+      "id": "BUG-guard-corrected-survives-while-skipped",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectActions/PrimeCommunityObjectActions.tsx",
+      "find": "if (typeof props.downVoteButtonClickHandler === 'function') {\n      props.actionClickHandler();",
+      "replace": "if (typeof props.actionClickHandler === 'function') {\n      props.actionClickHandler();",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeCommunityObjectActions\\.guards",
+      "//": "Production bug: wrong-prop guard. Intended-behavior tests are it.skip; with the CORRECT guard applied the suite stays green, i.e. the mutation 'survives' until production is fixed and tests unskipped."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "//": "PrimeTrainingPage cert-proof upload gap (startFileUpload / cancel / getCertUploadSection COMPLETED / getSubmissionFileName). Closed via the fixing-react-test-gaps skill (6 tests in 'Certificate Proof Upload flow').",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "certproof-upload-ids-passed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "(await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted))",
+      "replace": "(await updateCertificationProofUrl(url, trainingInstance.id, training.id, dateCompleted))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-upload-error-alert",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "almAlert(true, errorMessage as string, AlertType.error);\n      setCertProofFileName('');",
+      "replace": "setCertProofFileName('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-upload-error-resets-filename",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "almAlert(true, errorMessage as string, AlertType.error);\n      setCertProofFileName('');",
+      "replace": "almAlert(true, errorMessage as string, AlertType.error);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-cancel-calls-cancelUploadFile",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "cancelUploadFile(store.getState().fileUpload.fileName);\n    setIsUploading(false);",
+      "replace": "setIsUploading(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-cancel-hides-progress",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "cancelUploadFile(store.getState().fileUpload.fileName);\n    setIsUploading(false);",
+      "replace": "cancelUploadFile(store.getState().fileUpload.fileName);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-completed-routes-to-approved-section",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "      case COMPLETED:\n        return getFileApprovedSection();",
+      "replace": "      case COMPLETED:\n        return '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-submission-filename-last-segment",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "const urlWithoutParams = url?.split('?')[0];",
+      "replace": "const urlWithoutParams = url;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-manager-approved-no-url",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "const certificateApprovedByManager = enrollment?.state === COMPLETED && !enrollment?.url;",
+      "replace": "const certificateApprovedByManager = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "certproof-button-enabled-on-file-selected",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "setDisableCertProofUpload(false);",
+      "replace": "setDisableCertProofUpload(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    }
+  ]
+}

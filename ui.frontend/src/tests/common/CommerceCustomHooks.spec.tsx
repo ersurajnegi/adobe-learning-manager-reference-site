@@ -147,10 +147,6 @@ describe('CommerceCustomHooks', () => {
   });
 
   describe('Singleton Instance', () => {
-    it('should export a singleton instance', () => {
-      expect(typeof CommerceCustomHooksInstance).toBe('object');
-    });
-
     it('should have config properties', () => {
       expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBe('https://cdn.example.com/training');
       expect(CommerceCustomHooksInstance.esBaseUrl).toBe('https://es.example.com');

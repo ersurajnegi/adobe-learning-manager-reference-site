@@ -33,14 +33,14 @@ jest.mock('@utils/hooks', () => ({
   },
   filterChecklistResources: (instance: any) =>
     instance.loResources?.filter(
-      (r: any) => r.resourceType === 'Activity' && r.resourceSubType === 'Checklist'
+      (r: any) => r.resourceType === 'Activity' && r.resourceSubType === 'CHECKLIST'
     ) || [],
 }));
 
 jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
-  checkLoResourceForModuleLocking: () => false,
-  isNonBlockingChecklistModule: () => false,
+  checkLoResourceForModuleLocking: jest.fn(),
+  isNonBlockingChecklistModule: jest.fn(),
   isNLModulePreviewable: (_training: any, loResource: any) =>
     !!mockGetALMConfig().nlPublicContentConfig?.nlContentConsumption &&
     !!loResource?.publicallyConsumable,
@@ -146,6 +146,10 @@ describe('PrimeModuleList', () => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue({ guest: false });
     mockIsUserLoggedIn.mockReturnValue(true);
+    // resetMocks:true wipes jest.fn() implementations; restore the "not locked / blocking" defaults.
+    const overview = jest.requireMock('@utils/overview');
+    overview.checkLoResourceForModuleLocking.mockReturnValue(false);
+    overview.isNonBlockingChecklistModule.mockReturnValue(false);
   });
 
   describe('Rendering', () => {
@@ -458,7 +462,7 @@ describe('PrimeModuleList', () => {
     it('previousModuleIsChecklist_noOrderEnforcement_nextModuleUnlocked', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
-      checklistResource.resourceSubType = 'Checklist';
+      checklistResource.resourceSubType = 'CHECKLIST';
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
       const loResources = [checklistResource, contentResource];
       const instance = createMockInstance(loResources);
@@ -477,7 +481,7 @@ describe('PrimeModuleList', () => {
     it('previousChecklistPassed_orderEnforced_nextModuleUnlocked', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
-      checklistResource.resourceSubType = 'Checklist';
+      checklistResource.resourceSubType = 'CHECKLIST';
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
       const loResources = [checklistResource, contentResource];
       const instance = createMockInstance(loResources);
@@ -493,6 +497,112 @@ describe('PrimeModuleList', () => {
       });
 
       expect(screen.getByTestId('module-item-module1').getAttribute('data-can-play')).toBe('true');
+    });
+  });
+
+  describe('Module Locking — Checklist (order enforced, enrolled)', () => {
+    const makeChecklist = (overrides: any = {}) =>
+      createMockLoResource('checklist1', 'Checklist', 'Content', {
+        resourceType: 'Activity',
+        resourceSubType: 'CHECKLIST',
+        ...overrides,
+      });
+
+    const renderAfterChecklist = (checklist: any, loResourceGrades: any[]) => {
+      const next = createMockLoResource('module1', 'Module 1', 'Content');
+      const loResources = [checklist, next];
+      const instance = createMockInstance(loResources);
+      instance.enrollment = { loResourceGrades } as any;
+      renderComponent({
+        loResources,
+        training: createMockTraining({ isSubLoOrderEnforced: true }),
+        trainingInstance: instance,
+        isParentLOEnrolled: true,
+      });
+      return screen.getByTestId('module-item-module1').getAttribute('data-can-play');
+    };
+
+    beforeEach(() => {
+      // Pure derivation over the resource's own fields — run the real implementation.
+      jest
+        .requireMock('@utils/overview')
+        .isNonBlockingChecklistModule.mockImplementation(
+          jest.requireActual('@utils/overview').isNonBlockingChecklistModule
+        );
+    });
+
+    it('previousChecklistEvaluationPending_evenIfGradePassed_nextModuleLocked', () => {
+      const canPlay = renderAfterChecklist(
+        makeChecklist({ checklistEvaluationStatus: 'PENDING', isChecklistMandatory: true }),
+        [{ id: 'grade-checklist1', hasPassed: true }]
+      );
+      expect(canPlay).toBe('false');
+    });
+
+    it('previousChecklistHasNoGrade_orderEnforced_nextModuleLocked', () => {
+      const canPlay = renderAfterChecklist(makeChecklist({ isChecklistMandatory: false }), []);
+      expect(canPlay).toBe('false');
+    });
+
+    it('previousChecklistNonBlocking_notPassed_nextModuleUnlocked', () => {
+      const canPlay = renderAfterChecklist(makeChecklist({ isChecklistMandatory: false }), [
+        { id: 'grade-checklist1', hasPassed: false },
+      ]);
+      expect(canPlay).toBe('true');
+    });
+
+    it('previousChecklistMandatory_notPassed_nextModuleLocked', () => {
+      const canPlay = renderAfterChecklist(makeChecklist({ isChecklistMandatory: true }), [
+        { id: 'grade-checklist1', hasPassed: false },
+      ]);
+      expect(canPlay).toBe('false');
+    });
+  });
+
+  describe('Module Locking — checkLoResourceForModuleLocking', () => {
+    beforeEach(() => {
+      jest
+        .requireMock('@utils/overview')
+        .checkLoResourceForModuleLocking.mockImplementation(
+          jest.requireActual('@utils/overview').checkLoResourceForModuleLocking
+        );
+    });
+
+    it('orderEnforced_enrolledWithNoPreviousModuleGrades_secondModuleLocked_firstUnlocked', () => {
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content'),
+        createMockLoResource('module2', 'Module 2', 'Content'),
+      ];
+      const instance = createMockInstance(loResources);
+      instance.enrollment = { loResourceGrades: [] } as any;
+
+      renderComponent({
+        loResources,
+        training: createMockTraining({ isSubLoOrderEnforced: true }),
+        trainingInstance: instance,
+        isParentLOEnrolled: true,
+      });
+
+      expect(screen.getByTestId('module-item-module1').getAttribute('data-can-play')).toBe('true');
+      expect(screen.getByTestId('module-item-module2').getAttribute('data-can-play')).toBe('false');
+    });
+
+    it('orderEnforced_enrolledWithPreviousModuleCompleted_secondModuleUnlocked', () => {
+      const loResources = [
+        createMockLoResource('module1', 'Module 1', 'Content'),
+        createMockLoResource('module2', 'Module 2', 'Content'),
+      ];
+      const instance = createMockInstance(loResources);
+      instance.enrollment = { loResourceGrades: [{ id: 'module1', completed: true }] } as any;
+
+      renderComponent({
+        loResources,
+        training: createMockTraining({ isSubLoOrderEnforced: true }),
+        trainingInstance: instance,
+        isParentLOEnrolled: true,
+      });
+
+      expect(screen.getByTestId('module-item-module2').getAttribute('data-can-play')).toBe('true');
     });
   });
 

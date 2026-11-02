@@ -1,0 +1,149 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "sep-tie-always-full",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "user.rank === leaderBoardUserList[index + 1].rank\n                  ? styles.smallSeparator\n                  : styles.seperator",
+      "replace": "false\n                  ? styles.smallSeparator\n                  : styles.seperator",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "sep-tie-always-small",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "user.rank === leaderBoardUserList[index + 1].rank\n                  ? styles.smallSeparator",
+      "replace": "true\n                  ? styles.smallSeparator",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "sep-tie-inverted",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "user.rank === leaderBoardUserList[index + 1].rank",
+      "replace": "user.rank !== leaderBoardUserList[index + 1].rank",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "sep-last-row-gets-separator",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "index !== leaderBoardUserList.length - 1 &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "prev-rank-always-null",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "previousLearnerRank={index > 0 ? leaderBoardUserList[index - 1].rank : null}",
+      "replace": "previousLearnerRank={null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "prev-rank-uses-own",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "leaderBoardUserList[index - 1].rank : null",
+      "replace": "leaderBoardUserList[index].rank : null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "chevron-inverted",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "isCollapsed ? <ChevronDown size=\"S\" /> : <ChevronUp size=\"S\" />",
+      "replace": "isCollapsed ? <ChevronUp size=\"S\" /> : <ChevronDown size=\"S\" />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-empty-array-fallback-enabled",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": ": ({} as PrimeGamificationSettings)",
+      "replace": ": ({ enabled: true } as PrimeGamificationSettings)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-find-by-wrong-name",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "gamificationRules.find(item => item.name === typeOfRule)",
+      "replace": "gamificationRules.find(item => item.name !== typeOfRule)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-count-fallback",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "count: ruleItem?.count || 0,",
+      "replace": "count: ruleItem?.count || 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-points-fallback",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "points: ruleItem?.points || 0,",
+      "replace": "points: ruleItem?.points || 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-count-dropped",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "count: ruleItem?.count || 0,",
+      "replace": "count: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "rules-points-dropped",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "points: ruleItem?.points || 0,",
+      "replace": "points: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "widgetcfg-optional-chain",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "getWidgetConfig()?.disableLeaderBoardWidgetLink ?? false",
+      "replace": "getWidgetConfig().disableLeaderBoardWidgetLink ?? false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "widgetcfg-default-true",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "getWidgetConfig()?.disableLeaderBoardWidgetLink ?? false",
+      "replace": "getWidgetConfig()?.disableLeaderBoardWidgetLink ?? true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    },
+    {
+      "id": "seeall-handler-guard-removed",
+      "file": "src/almLib/components/ALMLpLeaderBoard/ALMLpLeaderBoard.tsx",
+      "find": "getALMObject().handleLpLeaderBoardSeeAllModal &&\n      getALMObject()",
+      "replace": "getALMObject()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMLpLeaderBoard/"
+    }
+  ]
+}

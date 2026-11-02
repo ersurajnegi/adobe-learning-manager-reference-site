@@ -1,0 +1,438 @@
+{
+  "//": "overview.ts mandatory-constraint + alt-completion + locking via overviewLocking.spec.ts (real global/lo-utils) Not claimed (provably equivalent mutants): sec0 `!section.mandatory`/`loIndex===0` (both already covered by notAllTrainingsRequired / empty previous list), previous-section `.mandatory` re-check and getPreviousRequiredSections mandatory filter (both outcomes return false), isCurrentOrPreviousTrainingsCompleted current-LO check (completed LOs return early in checkIsTrainingLocked).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "mand-filter-dropped",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "return constraints.filter(c => c.mandatory).map(c => c.prerequisiteLOId);",
+      "replace": "return constraints.map(c => c.prerequisiteLOId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "mand-filter-inverted",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "constraints.filter(c => c.mandatory)",
+      "replace": "constraints.filter(c => !c.mandatory)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "mand-id-field",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "c => c.prerequisiteLOId",
+      "replace": "c => c.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "mand-length-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (constraints?.length) {",
+      "replace": "if (constraints) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "mand-length-guard-off",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (constraints?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "mand-null-sentinel",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  return null;\n};\n\nexport const arePrerequisitesEnforcedAndCompleted",
+      "replace": "  return [];\n};\n\nexport const arePrerequisitesEnforcedAndCompleted",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-null-check",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "mandatoryIds === null",
+      "replace": "mandatoryIds === undefined",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-filter-by-id",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "prerequisiteLOs.filter(lo => mandatoryIds.includes(lo.id))",
+      "replace": "prerequisiteLOs.filter(lo => !mandatoryIds.includes(lo.id))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-alt-flag-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&",
+      "replace": "(!l.isAlternateComplete) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-alt-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-alt-flag-only",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&",
+      "replace": "(!isAccAltCompletionEnabled(account)) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-pass-status",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(shouldConsiderPassStatus && !l.enrollment.hasPassed))",
+      "replace": "(!l.enrollment.hasPassed))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-state-completed",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "l.enrollment.state !== COMPLETED ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prereq-enforced-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "!training.prerequisiteLOs?.length || !training.isPrerequisiteEnforced",
+      "replace": "!training.prerequisiteLOs?.length",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-self-alt-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && training.isAlternateComplete)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-self-alt-flag-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && training.isAlternateComplete)",
+      "replace": "(training.isAlternateComplete)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-self-complete-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(training.enrollment && isTrainingCompleted(training.enrollment)) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-order-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (!isSubLoOrderEnforced) {\n    return false;\n  }\n\n  if (training.enrollment?.progressPercent > 0)",
+      "replace": "if (false) {\n    return false;\n  }\n\n  if (training.enrollment?.progressPercent > 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-progress-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (training.enrollment?.progressPercent > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-prereq-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (!arePrerequisitesEnforcedAndCompleted(parentLO, account, shouldConsiderPassStatus)) {\n    return true;",
+      "replace": "if (false) {\n    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-unenrolled-index",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (subLoIndex > 0) {\n        // CPRIME-83034",
+      "replace": "if (subLoIndex >= 0) {\n        // CPRIME-83034",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-unenrolled-sections-index",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "subLoIndex = sections[loSectionIndex].loIds.findIndex(loId => loId === training.id);\n      }\n\n      if (subLoIndex > 0)",
+      "replace": "subLoIndex = subLOs.findIndex(item => item.id === training.id);\n      }\n\n      if (subLoIndex > 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-unenrolled-order-guard",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "    if (isSubLoOrderEnforced) {\n      let subLoIndex",
+      "replace": "    if (true) {\n      let subLoIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "locked-sections-vs-certification",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (sections) {\n    return checkIsTrainingLockedInsideSections(",
+      "replace": "  if (false) {\n    return checkIsTrainingLockedInsideSections(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-notall-mandatory",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "!section.mandatory || section.mandatoryLOCount !== section.loIds.length;",
+      "replace": "!section.mandatory;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-notall-count",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "section.mandatoryLOCount !== section.loIds.length",
+      "replace": "section.mandatoryLOCount === section.loIds.length",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec0-notall",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "if (!section.mandatory || loIndex === 0 || notAllTrainingsRequired) {",
+      "replace": "if (!section.mandatory || loIndex === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec0-previous-slice",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "section.loIds.slice(0, loIndex)",
+      "replace": "section.loIds.slice(0, loIndex + 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec0-previous-inverted",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "return !isCurrentOrPreviousTrainingsCompleted(\n      trainingEnrollment,",
+      "replace": "return isCurrentOrPreviousTrainingsCompleted(\n      trainingEnrollment,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-prev-section-not-completed-return",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (previousSectionMandatoryLOsNotCompleted) {\n    return true;",
+      "replace": "  if (previousSectionMandatoryLOsNotCompleted) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-prev-reverse-loop",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "for (let i = currentSectionIdx - 1; i >= 0; i--) {\n    if (sections[i].mandatory) {",
+      "replace": "for (let i = currentSectionIdx; i >= 0; i--) {\n    if (sections[i].mandatory) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-later-notall",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (notAllTrainingsRequired) {\n    return false;\n  }\n\n  // For Section Index > 0 and LO Index > 0",
+      "replace": "  if (false) {\n    return false;\n  }\n\n  // For Section Index > 0 and LO Index > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-later-index0-unlocked",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (loIndex === 0) {\n    // If previous section is optional then open the first LO\n    if (!previousSection.mandatory) {\n      return false;\n    }\n    return false;\n  }",
+      "replace": "  if (loIndex === 0) {\n    return true;\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-mandatory-count-gte",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "return completedLOs >= mandatoryLOCount;",
+      "replace": "return completedLOs > mandatoryLOCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-completed-alt",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && lo?.isAlternateComplete) ||\n      lo?.enrollment?.progressPercent === 100",
+      "replace": "false ||\n      lo?.enrollment?.progressPercent === 100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-completed-alt-flag",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && lo?.isAlternateComplete) ||",
+      "replace": "(lo?.isAlternateComplete) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-completed-progress",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "lo?.enrollment?.progressPercent === 100 ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "sec-completed-state",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "lo?.enrollment?.state === COMPLETED\n    );",
+      "replace": "false\n    );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "cert-first-index",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (subLoIndex === 0) {\n    return false;\n  }\n\n  if (!training.enrollment) {",
+      "replace": "  if (subLoIndex === 1) {\n    return false;\n  }\n\n  if (!training.enrollment) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "cert-no-enrollment",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  if (!training.enrollment) {\n    return true;\n  }",
+      "replace": "  if (!training.enrollment) {\n    return false;\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "cert-section-slice",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "sections[loSectionIndex].loIds.slice(0, subLoIndex)",
+      "replace": "sections[loSectionIndex].loIds.slice(0, subLoIndex + 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "cert-previous-slice",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "parentSubLOs.slice(0, subLoIndex)",
+      "replace": "parentSubLOs.slice(0, subLoIndex + 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "cert-result-inverted",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "  return !isCurrentOrPreviousTrainingsCompleted(\n    training.enrollment,",
+      "replace": "  return isCurrentOrPreviousTrainingsCompleted(\n    training.enrollment,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prev-alt-ignored",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && lo.isAlternateComplete) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prev-alt-flag",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(isAccAltCompletionEnabled(account) && lo.isAlternateComplete) ||",
+      "replace": "(lo.isAlternateComplete) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prev-pass-status",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "(!shouldConsiderPassStatus || lo.enrollment.hasPassed))",
+      "replace": "(true))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prev-completed-check",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "isTrainingCompleted(lo.enrollment) &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    },
+    {
+      "id": "prev-every-to-some",
+      "file": "src/almLib/utils/overview.ts",
+      "find": "return previousLos.every(",
+      "replace": "return previousLos.some(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/overviewLocking\\.spec"
+    }
+  ]
+}

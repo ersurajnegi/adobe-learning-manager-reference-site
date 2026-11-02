@@ -566,6 +566,27 @@ governing permissions and limitations under the License.
   fill: var(--prime-success-color);
 }
 
+.mobileActionContainer {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.mobileActionContainer .backgroundButton {
+  width: 32px;
+}
+.mobileActionContainer .actionContainer {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.mobileActionContainer .bookmarkButton,
+.mobileActionContainer .previewButton,
+.mobileActionContainer .shareButton {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;
@@ -629,6 +650,16 @@ governing permissions and limitations under the License.
   }
   .backgroundButton {
     width: 32px;
+    flex-shrink: 0;
+  }
+  .bookmarkButton,
+  .previewButton,
+  .shareButton {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
   .almEnrollPopupText {
     overflow: hidden;

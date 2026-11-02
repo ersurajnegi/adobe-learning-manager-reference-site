@@ -61,6 +61,8 @@ const PrimeInstanceCardMobile = (props: any) => {
     instanceName,
     languageText,
     seatsAvailableText,
+    isPersonalSeatCount,
+    enrollmentOpensOnText,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -102,7 +104,9 @@ const PrimeInstanceCardMobile = (props: any) => {
       enrollment,
       waitlistPosition,
       hasCrVcModule,
-      styles
+      styles,
+      isPersonalSeatCount,
+      enrollmentOpensOnText
     );
   };
 

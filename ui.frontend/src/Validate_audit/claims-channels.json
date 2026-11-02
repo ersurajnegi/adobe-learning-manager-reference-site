@@ -1,0 +1,1736 @@
+{
+  "//": "channels hooks: useRecordingSocial/Comments/View, useChannels, useChannelsApi behavior claims. Omitted as equivalent/unobservable: fetchComments board/post guards (redundant with effect+submit guards), isMountedRef guards (setState-after-unmount is a silent no-op in React 17 here), useChannels `ch.recordings || []` (reshapeChannels already normalizes), useRecordingSocial setStats function-updater branch (no caller passes a function).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "soc-cachekey-recid",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "? `${channelId}::rec::${recordingId}`",
+      "replace": "? makeCacheKey(channelId, sourceKey, postId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-cachekey-recid"
+    },
+    {
+      "id": "soc-cachekey-sk-first",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "return `${channelId}::${sourceKey || postId}`;",
+      "replace": "return `${channelId}::${postId || sourceKey}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-cachekey-sk-first"
+    },
+    {
+      "id": "soc-cachekey-sk-only",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "return `${channelId}::${sourceKey || postId}`;",
+      "replace": "return `${channelId}::${sourceKey}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-cachekey-sk-only"
+    },
+    {
+      "id": "soc-init-from-cache",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "useState<PostStats | null>(() => statsCache.get(cacheKey) ?? null)",
+      "replace": "useState<PostStats | null>(() => null)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-init-from-cache"
+    },
+    {
+      "id": "soc-setstats-cache-write",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "statsCache.set(cacheKey, next);",
+      "replace": "void next;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-setstats-cache-write"
+    },
+    {
+      "id": "soc-rotation-effect",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "setStatsRaw(statsCache.get(cacheKey) ?? null);\n  }, [cacheKey]);",
+      "replace": "}, [cacheKey]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-rotation-effect"
+    },
+    {
+      "id": "soc-load-guard-enabled",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!enabled || !channelId || !boardId) {",
+      "replace": "if (!channelId || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-guard-enabled"
+    },
+    {
+      "id": "soc-load-guard-channel",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!enabled || !channelId || !boardId) {",
+      "replace": "if (!enabled || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-guard-channel"
+    },
+    {
+      "id": "soc-load-guard-board",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!enabled || !channelId || !boardId) {",
+      "replace": "if (!enabled || !channelId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-guard-board"
+    },
+    {
+      "id": "soc-load-postid-param-never",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n      if (postId) {",
+      "replace": "\n      if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-postid-param-never"
+    },
+    {
+      "id": "soc-load-postid-param-always",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n      if (postId) {",
+      "replace": "\n      if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-postid-param-always"
+    },
+    {
+      "id": "soc-load-sk-param-never",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n      if (sourceKey) {",
+      "replace": "\n      if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-sk-param-never"
+    },
+    {
+      "id": "soc-load-sk-param-always",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n      if (sourceKey) {",
+      "replace": "\n      if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-sk-param-always"
+    },
+    {
+      "id": "soc-load-string-parse",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "const body = typeof res === 'string' ? JSON.parse(res) : res;\n        const fresh",
+      "replace": "const body = res;\n        const fresh",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-string-parse"
+    },
+    {
+      "id": "soc-load-likecount-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          likeCount: body.meta?.likeCount ?? 0,",
+      "replace": "\n          likeCount: body.meta?.likeCount ?? 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-likecount-default"
+    },
+    {
+      "id": "soc-load-viewcount-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          viewCount: body.meta?.viewCount ?? 0,",
+      "replace": "\n          viewCount: body.meta?.viewCount ?? 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-viewcount-default"
+    },
+    {
+      "id": "soc-load-isliked-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          isLiked: body.meta?.isLiked ?? false,",
+      "replace": "\n          isLiked: body.meta?.isLiked ?? true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-isliked-default"
+    },
+    {
+      "id": "soc-load-postid-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          postId: body.meta?.postId ?? null,",
+      "replace": "\n          postId: body.meta?.postId ?? '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-postid-default"
+    },
+    {
+      "id": "soc-load-meta-optional",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          likeCount: body.meta?.likeCount ?? 0,",
+      "replace": "\n          likeCount: body.meta.likeCount ?? 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-meta-optional"
+    },
+    {
+      "id": "soc-load-meta-isliked-server",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n          isLiked: body.meta?.isLiked ?? false,",
+      "replace": "\n          isLiked: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-meta-isliked-server"
+    },
+    {
+      "id": "soc-load-preserve-cached-isliked",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "fresh.isLiked = cached.isLiked;\n        }",
+      "replace": "fresh.isLiked = fresh.isLiked;\n        }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-preserve-cached-isliked"
+    },
+    {
+      "id": "soc-load-catch-clears",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "// Stats unavailable \u2014 don't clear cached state",
+      "replace": "setStats(null);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-load-catch-clears"
+    },
+    {
+      "id": "soc-toggle-guard-stats",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!stats || !boardId || isLiking) {",
+      "replace": "if (!boardId || isLiking) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-guard-stats"
+    },
+    {
+      "id": "soc-toggle-guard-board",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!stats || !boardId || isLiking) {",
+      "replace": "if (!stats || isLiking) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-guard-board"
+    },
+    {
+      "id": "soc-toggle-guard-isliking",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!stats || !boardId || isLiking) {",
+      "replace": "if (!stats || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-guard-isliking"
+    },
+    {
+      "id": "soc-toggle-guard-postid",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!resolvedPostId) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-guard-postid"
+    },
+    {
+      "id": "soc-toggle-resolve-order",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "stats.postId || postId;",
+      "replace": "postId || stats.postId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-resolve-order"
+    },
+    {
+      "id": "soc-toggle-resolve-statsonly",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "stats.postId || postId;",
+      "replace": "stats.postId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-resolve-statsonly"
+    },
+    {
+      "id": "soc-toggle-flip",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "isLiked: !wasLiked,",
+      "replace": "isLiked: wasLiked,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-flip"
+    },
+    {
+      "id": "soc-toggle-inc",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": ": stats.likeCount + 1,",
+      "replace": ": stats.likeCount - 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-inc"
+    },
+    {
+      "id": "soc-toggle-dec",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "Math.max(0, stats.likeCount - 1)",
+      "replace": "Math.max(0, stats.likeCount + 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-dec"
+    },
+    {
+      "id": "soc-toggle-nofloor",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "Math.max(0, stats.likeCount - 1)",
+      "replace": "(stats.likeCount - 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-nofloor"
+    },
+    {
+      "id": "soc-toggle-ternary-swap",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "likeCount: wasLiked ? Math.max",
+      "replace": "likeCount: !wasLiked ? Math.max",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-ternary-swap"
+    },
+    {
+      "id": "soc-toggle-method-swap",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "method: wasLiked ? 'DELETE' : 'POST',",
+      "replace": "method: wasLiked ? 'POST' : 'DELETE',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-method-swap"
+    },
+    {
+      "id": "soc-toggle-no-optimistic",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "setStats(optimistic);",
+      "replace": "void optimistic;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-no-optimistic"
+    },
+    {
+      "id": "soc-toggle-no-isliking-true",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "setIsLiking(true);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-no-isliking-true"
+    },
+    {
+      "id": "soc-toggle-no-isliking-false",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "setIsLiking(false);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-no-isliking-false"
+    },
+    {
+      "id": "soc-toggle-url-postid",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "postId: resolvedPostId,\n    });",
+      "replace": "postId: postId,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-url-postid"
+    },
+    {
+      "id": "soc-toggle-rollback-islike",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "isLiked: wasLiked,\n        likeCount: stats.likeCount,",
+      "replace": "isLiked: optimistic.isLiked,\n        likeCount: stats.likeCount,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-rollback-islike"
+    },
+    {
+      "id": "soc-toggle-rollback-count",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "likeCount: stats.likeCount,\n      };",
+      "replace": "likeCount: optimistic.likeCount,\n      };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-rollback-count"
+    },
+    {
+      "id": "soc-toggle-rollback-nowrite",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "setStats(rolled);",
+      "replace": "void rolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-toggle-rollback-nowrite"
+    },
+    {
+      "id": "soc-refetch-guard-channel",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!channelId || !boardId || isRefetchingRef.current) {",
+      "replace": "if (!boardId || isRefetchingRef.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-guard-channel"
+    },
+    {
+      "id": "soc-refetch-guard-board",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!channelId || !boardId || isRefetchingRef.current) {",
+      "replace": "if (!channelId || isRefetchingRef.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-guard-board"
+    },
+    {
+      "id": "soc-refetch-guard-inflight",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!channelId || !boardId || isRefetchingRef.current) {",
+      "replace": "if (!channelId || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-guard-inflight"
+    },
+    {
+      "id": "soc-refetch-flag-set",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "isRefetchingRef.current = true;",
+      "replace": "isRefetchingRef.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-flag-set"
+    },
+    {
+      "id": "soc-refetch-flag-reset",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "isRefetchingRef.current = false;\n    }\n  }",
+      "replace": "}\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-flag-reset"
+    },
+    {
+      "id": "soc-refetch-postid-never",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "({ boardId: String(boardId) });\n    if (postId) {",
+      "replace": "({ boardId: String(boardId) });\n    if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-postid-never"
+    },
+    {
+      "id": "soc-refetch-postid-always",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "({ boardId: String(boardId) });\n    if (postId) {",
+      "replace": "({ boardId: String(boardId) });\n    if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-postid-always"
+    },
+    {
+      "id": "soc-refetch-sk-never",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "}\n    if (sourceKey) {",
+      "replace": "}\n    if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-sk-never"
+    },
+    {
+      "id": "soc-refetch-sk-always",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "}\n    if (sourceKey) {",
+      "replace": "}\n    if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-sk-always"
+    },
+    {
+      "id": "soc-refetch-string-parse",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "const body = typeof res === 'string' ? JSON.parse(res) : res;\n      const fresh",
+      "replace": "const body = res;\n      const fresh",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-string-parse"
+    },
+    {
+      "id": "soc-refetch-likecount-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n        likeCount: body.meta?.likeCount ?? 0,",
+      "replace": "\n        likeCount: body.meta?.likeCount ?? 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-likecount-default"
+    },
+    {
+      "id": "soc-refetch-viewcount-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n        viewCount: body.meta?.viewCount ?? 0,",
+      "replace": "\n        viewCount: body.meta?.viewCount ?? 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-viewcount-default"
+    },
+    {
+      "id": "soc-refetch-isliked-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n        isLiked: body.meta?.isLiked ?? false,",
+      "replace": "\n        isLiked: body.meta?.isLiked ?? true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-isliked-default"
+    },
+    {
+      "id": "soc-refetch-postid-default",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n        postId: body.meta?.postId ?? null,",
+      "replace": "\n        postId: body.meta?.postId ?? '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-postid-default"
+    },
+    {
+      "id": "soc-refetch-meta-optional",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "\n        likeCount: body.meta?.likeCount ?? 0,",
+      "replace": "\n        likeCount: body.meta.likeCount ?? 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-meta-optional"
+    },
+    {
+      "id": "soc-refetch-preserve-isliked",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "fresh.isLiked = cached.isLiked; // preserve optimistic like state",
+      "replace": "fresh.isLiked = fresh.isLiked;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-preserve-isliked"
+    },
+    {
+      "id": "soc-refetch-catch-clears",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "// ignore \u2014 stale stats are fine",
+      "replace": "setStats(null);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-refetch-catch-clears"
+    },
+    {
+      "id": "soc-canlike-board",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "Boolean(stats && boardId && (stats.postId || postId))",
+      "replace": "Boolean(stats && (stats.postId || postId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-canlike-board"
+    },
+    {
+      "id": "soc-canlike-stats",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "Boolean(stats && boardId && (stats.postId || postId))",
+      "replace": "Boolean(boardId && (stats?.postId || postId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-canlike-stats"
+    },
+    {
+      "id": "soc-canlike-postid",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "Boolean(stats && boardId && (stats.postId || postId))",
+      "replace": "Boolean(stats && boardId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-canlike-postid"
+    },
+    {
+      "id": "soc-canlike-prop-only",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "(stats.postId || postId))",
+      "replace": "(postId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-canlike-prop-only"
+    },
+    {
+      "id": "soc-canlike-stats-only",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "(stats.postId || postId))",
+      "replace": "(stats.postId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingSocial",
+      "//comment": "soc-canlike-stats-only"
+    },
+    {
+      "id": "com-fetch-guard-channel",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!boardId || !postId || !channelId) return;",
+      "replace": "if (!boardId || !postId) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-guard-channel"
+    },
+    {
+      "id": "com-fetch-no-loading-true",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "setIsLoading(true);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-no-loading-true"
+    },
+    {
+      "id": "com-fetch-no-error-clear",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "      setCommentError(null);\n      try {",
+      "replace": "      try {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-no-error-clear"
+    },
+    {
+      "id": "com-fetch-abort-after-get",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (signal?.aborted) return;\n        const body",
+      "replace": "const body",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-abort-after-get"
+    },
+    {
+      "id": "com-fetch-abort-in-catch",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (signal?.aborted) return;\n        setCommentError",
+      "replace": "setCommentError",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-abort-in-catch"
+    },
+    {
+      "id": "com-fetch-finally-abort",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!signal?.aborted) setIsLoading(false);",
+      "replace": "setIsLoading(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-finally-abort"
+    },
+    {
+      "id": "com-fetch-finally-never",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!signal?.aborted) setIsLoading(false);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-finally-never"
+    },
+    {
+      "id": "com-fetch-string-parse",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "const body = typeof res === 'string' ? JSON.parse(res) : res;",
+      "replace": "const body = res;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-string-parse"
+    },
+    {
+      "id": "com-fetch-data-default",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "(body.data || [])",
+      "replace": "(body.data)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-data-default"
+    },
+    {
+      "id": "com-fetch-attrs-default",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "item.attributes || {}",
+      "replace": "item.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-attrs-default"
+    },
+    {
+      "id": "com-map-id",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "id: item.id || '',",
+      "replace": "id: item.id,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-id"
+    },
+    {
+      "id": "com-map-text",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "text: attrs.text || '',",
+      "replace": "text: attrs.text,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-text"
+    },
+    {
+      "id": "com-map-userid",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "userId: attrs.userId || '',",
+      "replace": "userId: attrs.userId,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-userid"
+    },
+    {
+      "id": "com-map-username",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "userName: attrs.userName || '',",
+      "replace": "userName: attrs.userName,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-username"
+    },
+    {
+      "id": "com-map-initials",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "initials: attrs.initials || '',",
+      "replace": "initials: attrs.initials,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-initials"
+    },
+    {
+      "id": "com-map-date",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "dateCreated: attrs.dateCreated || '',",
+      "replace": "dateCreated: attrs.dateCreated,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-map-date"
+    },
+    {
+      "id": "com-fetch-no-set",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "setComments(mapped);",
+      "replace": "void mapped;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-no-set"
+    },
+    {
+      "id": "com-fetch-load-error-key",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "GetTranslation('evc.learner.comments.error.load')",
+      "replace": "GetTranslation('evc.learner.comments.error.post')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-load-error-key"
+    },
+    {
+      "id": "com-fetch-url",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "comments?${params.toString()}`,\n        });\n        if (signal",
+      "replace": "comment?${params.toString()}`,\n        });\n        if (signal",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-fetch-url"
+    },
+    {
+      "id": "com-effect-abort-cleanup",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "return () => controller.abort();",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-effect-abort-cleanup"
+    },
+    {
+      "id": "com-effect-deps",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "}, [boardId, postId]); // eslint",
+      "replace": "}, [boardId]); // eslint",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-effect-deps"
+    },
+    {
+      "id": "com-submit-trim",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "const text = commentText.trim();",
+      "replace": "const text = commentText;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-trim"
+    },
+    {
+      "id": "com-submit-guard-text",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!text || !boardId || !postId || !channelId || isPosting) return;",
+      "replace": "if (!boardId || !postId || !channelId || isPosting) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-guard-text"
+    },
+    {
+      "id": "com-submit-guard-board",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!text || !boardId || !postId || !channelId || isPosting) return;",
+      "replace": "if (!text || !postId || !channelId || isPosting) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-guard-board"
+    },
+    {
+      "id": "com-submit-guard-post",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!text || !boardId || !postId || !channelId || isPosting) return;",
+      "replace": "if (!text || !boardId || !channelId || isPosting) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-guard-post"
+    },
+    {
+      "id": "com-submit-guard-channel",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!text || !boardId || !postId || !channelId || isPosting) return;",
+      "replace": "if (!text || !boardId || !postId || isPosting) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-guard-channel"
+    },
+    {
+      "id": "com-submit-guard-isposting",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (!text || !boardId || !postId || !channelId || isPosting) return;",
+      "replace": "if (!text || !boardId || !postId || !channelId) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-guard-isposting"
+    },
+    {
+      "id": "com-submit-no-isposting-true",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "setIsPosting(true);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-no-isposting-true"
+    },
+    {
+      "id": "com-submit-no-error-clear",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "setIsPosting(true);\n    setCommentError(null);",
+      "replace": "setIsPosting(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-no-error-clear"
+    },
+    {
+      "id": "com-submit-method",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "method: 'POST',",
+      "replace": "method: 'PUT',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-method"
+    },
+    {
+      "id": "com-submit-body",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "body: JSON.stringify({ text }),",
+      "replace": "body: JSON.stringify({ text: commentText }),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-body"
+    },
+    {
+      "id": "com-submit-headers",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "headers: { 'Content-Type': 'application/json' },",
+      "replace": "headers: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-headers"
+    },
+    {
+      "id": "com-submit-no-clear-text",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "setCommentText('');",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-no-clear-text"
+    },
+    {
+      "id": "com-submit-no-refetch",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "await fetchComments();",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-no-refetch"
+    },
+    {
+      "id": "com-submit-post-error-key",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "GetTranslation('evc.learner.comments.error.post')",
+      "replace": "GetTranslation('evc.learner.comments.error.load')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-post-error-key"
+    },
+    {
+      "id": "com-submit-no-isposting-false",
+      "file": "src/almLib/hooks/channels/useRecordingComments.ts",
+      "find": "if (isMountedRef.current) setIsPosting(false);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingComments",
+      "//comment": "com-submit-no-isposting-false"
+    },
+    {
+      "id": "view-guard-tracked",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "if (viewTracked.current || !resolvedPostId || !boardId) {",
+      "replace": "if (!resolvedPostId || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-guard-tracked"
+    },
+    {
+      "id": "view-guard-post",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "if (viewTracked.current || !resolvedPostId || !boardId) {",
+      "replace": "if (viewTracked.current || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-guard-post"
+    },
+    {
+      "id": "view-guard-board",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "if (viewTracked.current || !resolvedPostId || !boardId) {",
+      "replace": "if (viewTracked.current || !resolvedPostId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-guard-board"
+    },
+    {
+      "id": "view-flag-set-before-guard",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "if (viewTracked.current || !resolvedPostId || !boardId) {\n      return;\n    }\n    viewTracked.current = true;",
+      "replace": "const was = viewTracked.current;\n    viewTracked.current = true;\n    if (was || !resolvedPostId || !boardId) {\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-flag-set-before-guard"
+    },
+    {
+      "id": "view-flag-never-set",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "    viewTracked.current = true;\n    const",
+      "replace": "    const",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-flag-never-set"
+    },
+    {
+      "id": "view-flag-no-reset",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "viewTracked.current = false;",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-flag-no-reset"
+    },
+    {
+      "id": "view-url",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "/view?${params.toString()}",
+      "replace": "/views?${params.toString()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-url"
+    },
+    {
+      "id": "view-method",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "method: 'POST',",
+      "replace": "method: 'PUT',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-method"
+    },
+    {
+      "id": "view-param-post",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "postId: resolvedPostId,",
+      "replace": "postId: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-param-post"
+    },
+    {
+      "id": "view-no-refetch",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "refetchStats();",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-no-refetch"
+    },
+    {
+      "id": "view-no-callback",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "onViewTracked?.();",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-no-callback"
+    },
+    {
+      "id": "view-refetch-before-post",
+      "file": "src/almLib/hooks/channels/useRecordingView.ts",
+      "find": "refetchStats();\n      onViewTracked?.();\n    } catch {",
+      "replace": "} catch {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useRecordingView",
+      "//comment": "view-refetch-before-post"
+    },
+    {
+      "id": "ch-liked-empty-guard",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (likedPostIds.size === 0) {",
+      "replace": "if (likedPostIds.size !== 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-empty-guard"
+    },
+    {
+      "id": "ch-liked-postid-truthy",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (rec.postId && likedPostIds.has(pid) && !seenPostIds.has(pid)) {",
+      "replace": "if (likedPostIds.has(pid) && !seenPostIds.has(pid)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-postid-truthy"
+    },
+    {
+      "id": "ch-liked-has",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (rec.postId && likedPostIds.has(pid) && !seenPostIds.has(pid)) {",
+      "replace": "if (rec.postId && !seenPostIds.has(pid)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-has"
+    },
+    {
+      "id": "ch-liked-dedup",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (rec.postId && likedPostIds.has(pid) && !seenPostIds.has(pid)) {",
+      "replace": "if (rec.postId && likedPostIds.has(pid)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-dedup"
+    },
+    {
+      "id": "ch-liked-seen-add",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "seenPostIds.add(pid);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-seen-add"
+    },
+    {
+      "id": "ch-liked-null-when-none",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "likedRecs.length > 0\n            ? {",
+      "replace": "true\n            ? {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-null-when-none"
+    },
+    {
+      "id": "ch-liked-sort",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "recordings: sortByDateDesc(likedRecs),",
+      "replace": "recordings: likedRecs,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-sort"
+    },
+    {
+      "id": "ch-liked-count",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "recordingCount: likedRecs.length,",
+      "replace": "recordingCount: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-count"
+    },
+    {
+      "id": "ch-liked-id",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "id: 'liked',",
+      "replace": "id: 'likedx',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-id"
+    },
+    {
+      "id": "ch-liked-name",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "name: GetTranslation('evc.learner.liked.channel.name'),",
+      "replace": "name: GetTranslation('evc.learner.strip.liked'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-name"
+    },
+    {
+      "id": "ch-liked-desc",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "description: GetTranslation('evc.learner.strip.liked'),",
+      "replace": "description: GetTranslation('evc.learner.liked.channel.name'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-desc"
+    },
+    {
+      "id": "ch-liked-state",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "state: 'PSEUDO',",
+      "replace": "state: 'ACTIVE',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-state"
+    },
+    {
+      "id": "ch-liked-pseudo",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "isPseudo: true,",
+      "replace": "isPseudo: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-pseudo"
+    },
+    {
+      "id": "ch-liked-color",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "colorBase: 'var(--prime-channels-liked-color)',",
+      "replace": "colorBase: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-color"
+    },
+    {
+      "id": "ch-liked-subscribed",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "isSubscribed: false,\n                enabled: true,",
+      "replace": "isSubscribed: true,\n                enabled: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-subscribed"
+    },
+    {
+      "id": "ch-liked-enabled",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "enabled: true,\n                state",
+      "replace": "enabled: false,\n                state",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-enabled"
+    },
+    {
+      "id": "ch-liked-boardid",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "boardId: null,\n                isSubscribed",
+      "replace": "boardId: 0,\n                isSubscribed",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-liked-boardid"
+    },
+    {
+      "id": "ch-refresh-no-loading",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(setChannelsLoading(true));",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-no-loading"
+    },
+    {
+      "id": "ch-refresh-no-reshape",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(loadChannels(reshaped));",
+      "replace": "dispatch(loadChannels(result.channels));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-no-reshape"
+    },
+    {
+      "id": "ch-refresh-no-viewed",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(setViewedPosts(viewed));\n      buildLikedChannel",
+      "replace": "buildLikedChannel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-no-viewed"
+    },
+    {
+      "id": "ch-refresh-init-always",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (!initializedRef.current) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-init-always"
+    },
+    {
+      "id": "ch-refresh-init-never-set",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "initializedRef.current = true;",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-init-never-set"
+    },
+    {
+      "id": "ch-refresh-error-default",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "e.message || 'Failed to load channels'",
+      "replace": "e.message",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-error-default"
+    },
+    {
+      "id": "ch-refresh-error-message",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "e.message || 'Failed to load channels'",
+      "replace": "'Failed to load channels'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refresh-error-message"
+    },
+    {
+      "id": "ch-refreshliked-channels",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "buildLikedChannel(channels || [], likedPostIds);",
+      "replace": "buildLikedChannel([], likedPostIds);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refreshliked-channels"
+    },
+    {
+      "id": "ch-refreshviewed-no-dispatch",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(setViewedPosts(viewed));\n    } catch {",
+      "replace": "void viewed;\n    } catch {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-refreshviewed-no-dispatch"
+    },
+    {
+      "id": "ch-display-search-off",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (searchQuery) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-search-off"
+    },
+    {
+      "id": "ch-display-search-name",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "fuzzyMatch(searchQuery, ch.name || '')",
+      "replace": "fuzzyMatch(searchQuery, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-search-name"
+    },
+    {
+      "id": "ch-display-subscribed-off",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (selectedTab === CHANNEL_TAB.SUBSCRIBED) {\n      return filtered.filter((ch: EVCChannel) => ch.isSubscribed);",
+      "replace": "if (selectedTab === CHANNEL_TAB.SUBSCRIBED) {\n      return filtered;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-subscribed-off"
+    },
+    {
+      "id": "ch-display-new-tab-off",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "if (selectedTab === CHANNEL_TAB.NEW) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-new-tab-off"
+    },
+    {
+      "id": "ch-display-new-subscribed",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "return filtered.filter(\n        (ch: EVCChannel) =>\n          ch.isSubscribed &&",
+      "replace": "return filtered.filter(\n        (ch: EVCChannel) =>\n          true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-new-subscribed"
+    },
+    {
+      "id": "ch-display-new-newrecs",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)\n      );",
+      "replace": "(false || (ch.deletedRecordings || []).length > 0)\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-new-newrecs"
+    },
+    {
+      "id": "ch-display-new-deletedrecs",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)\n      );",
+      "replace": "((ch.newRecordings || []).length > 0 || false)\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-new-deletedrecs"
+    },
+    {
+      "id": "ch-display-liked-empty",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "      return [];\n    }\n    return filtered.filter((ch: EVCChannel) => (ch.recordings || []).length > 0);",
+      "replace": "      return filtered;\n    }\n    return filtered.filter((ch: EVCChannel) => (ch.recordings || []).length > 0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-liked-empty"
+    },
+    {
+      "id": "ch-display-default-has-recs",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "return filtered.filter((ch: EVCChannel) => (ch.recordings || []).length > 0);",
+      "replace": "return filtered;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-display-default-has-recs"
+    },
+    {
+      "id": "ch-count-subscribed",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "(channels || []).filter((ch: EVCChannel) => ch.isSubscribed).length,",
+      "replace": "(channels || []).length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-count-subscribed"
+    },
+    {
+      "id": "ch-count-new-subscribed",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "(channels || []).filter(\n        (ch: EVCChannel) =>\n          ch.isSubscribed &&",
+      "replace": "(channels || []).filter(\n        (ch: EVCChannel) =>\n          true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-count-new-subscribed"
+    },
+    {
+      "id": "ch-count-new-newrecs",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)\n      ).length,",
+      "replace": "(false || (ch.deletedRecordings || []).length > 0)\n      ).length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-count-new-newrecs"
+    },
+    {
+      "id": "ch-count-new-deleted",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)\n      ).length,",
+      "replace": "((ch.newRecordings || []).length > 0 || false)\n      ).length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-count-new-deleted"
+    },
+    {
+      "id": "ch-settab-dispatch",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(setChannelsTab(tab));",
+      "replace": "void tab;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-settab-dispatch"
+    },
+    {
+      "id": "ch-setsearch-dispatch",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(setChannelsSearch(query));",
+      "replace": "void query;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-setsearch-dispatch"
+    },
+    {
+      "id": "ch-toggle-no-api",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "await toggleSubscriptionApi(channelId, subscribe);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-toggle-no-api"
+    },
+    {
+      "id": "ch-toggle-no-dispatch",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(updateChannelSubscription(channelId, subscribe));",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-toggle-no-dispatch"
+    },
+    {
+      "id": "ch-toggle-arg-flip",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "dispatch(updateChannelSubscription(channelId, subscribe));",
+      "replace": "dispatch(updateChannelSubscription(channelId, !subscribe));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-toggle-arg-flip"
+    },
+    {
+      "id": "ch-toggle-no-rethrow",
+      "file": "src/almLib/hooks/channels/useChannels.ts",
+      "find": "throw e;",
+      "replace": "void e;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannels\\.behavior",
+      "//comment": "ch-toggle-no-rethrow"
+    },
+    {
+      "id": "api-recent-skip",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (actType === EVC_ACTIVITY_TYPE.RECENTLY_ADDED) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-recent-skip"
+    },
+    {
+      "id": "api-deleted-bucket",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (actType === EVC_ACTIVITY_TYPE.DELETED) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-deleted-bucket"
+    },
+    {
+      "id": "api-new-bucket",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "} else if (actType === EVC_ACTIVITY_TYPE.NEW) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-new-bucket"
+    },
+    {
+      "id": "api-deleted-as-new",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (actType === EVC_ACTIVITY_TYPE.DELETED) {",
+      "replace": "if (actType === EVC_ACTIVITY_TYPE.NEW) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-deleted-as-new"
+    },
+    {
+      "id": "api-chid-per-channel",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "const chId = String(rec.channelId);",
+      "replace": "const chId = '5';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-chid-per-channel"
+    },
+    {
+      "id": "api-recording-type-filter",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (item.type === 'channelRecording') {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-recording-type-filter"
+    },
+    {
+      "id": "api-pseudo-skip",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (attrs.state === 'PSEUDO') continue;",
+      "replace": "if (false) continue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-pseudo-skip"
+    },
+    {
+      "id": "api-backfill-hex-guard",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (!hexColor) continue;",
+      "replace": "if (false) continue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-backfill-hex-guard"
+    },
+    {
+      "id": "api-backfill-new",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "      ...channel.newRecordings,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-backfill-new"
+    },
+    {
+      "id": "api-backfill-deleted",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "      ...channel.deletedRecordings,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-backfill-deleted"
+    },
+    {
+      "id": "api-backfill-recordings",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "      ...channel.recordings,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-backfill-recordings"
+    },
+    {
+      "id": "api-viewed-item-null",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (item && item.postId != null && item.viewedAtMs != null) {",
+      "replace": "if (item.postId != null && item.viewedAtMs != null) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-item-null"
+    },
+    {
+      "id": "api-viewed-postid",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (item && item.postId != null && item.viewedAtMs != null) {",
+      "replace": "if (item && item.viewedAtMs != null) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-postid"
+    },
+    {
+      "id": "api-viewed-ts",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "if (item && item.postId != null && item.viewedAtMs != null) {",
+      "replace": "if (item && item.postId != null) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-ts"
+    },
+    {
+      "id": "api-viewed-postid-truthy",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "item.postId != null &&",
+      "replace": "item.postId &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-postid-truthy"
+    },
+    {
+      "id": "api-viewed-ts-truthy",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "item.viewedAtMs != null) {",
+      "replace": "item.viewedAtMs) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-ts-truthy"
+    },
+    {
+      "id": "api-viewed-number",
+      "file": "src/almLib/hooks/channels/useChannelsApi.ts",
+      "find": "result[String(item.postId)] = Number(item.viewedAtMs);",
+      "replace": "result[String(item.postId)] = item.viewedAtMs;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/channels/useChannelsApi",
+      "//comment": "api-viewed-number"
+    }
+  ]
+}

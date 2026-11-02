@@ -1,0 +1,645 @@
+{
+  "//": "almLib/utils/instance.ts open rows: getInstanceIdsForOfflineDownload, getResourceBasedOnLocale fallbacks, deadline boundaries (both sides), getInstancesByLocale modes, locale dropdown, team-activity helpers. Closed via fixing-react-test-gaps in instance.branches.spec.ts. Not claimed (equivalent): removing the `deadlineStr &&` guard in the enrollment/completion deadline checks (new Date(undefined) is NaN, so `< now` is already false).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "ido-states-enrolled",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "new Set(['ENROLLED', 'STARTED', 'COMPLETED'])",
+      "replace": "new Set(['STARTED', 'COMPLETED'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-states-started",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "new Set(['ENROLLED', 'STARTED', 'COMPLETED'])",
+      "replace": "new Set(['ENROLLED', 'COMPLETED'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-states-completed",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "new Set(['ENROLLED', 'STARTED', 'COMPLETED'])",
+      "replace": "new Set(['ENROLLED', 'STARTED'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-states-extra",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "new Set(['ENROLLED', 'STARTED', 'COMPLETED'])",
+      "replace": "new Set(['ENROLLED', 'STARTED', 'COMPLETED', 'PENDING_APPROVAL'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-no-instances",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "(lo.instances ?? [])",
+      "replace": "(lo.instances as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-state-guard",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "inst.enrollment?.state && OFFLINE_DOWNLOAD_ENROLLMENT_STATES.has(inst.enrollment.state)",
+      "replace": "OFFLINE_DOWNLOAD_ENROLLMENT_STATES.has(inst.enrollment!.state)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-state-has",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "inst.enrollment?.state && OFFLINE_DOWNLOAD_ENROLLMENT_STATES.has(inst.enrollment.state)",
+      "replace": "inst.enrollment?.state && !OFFLINE_DOWNLOAD_ENROLLMENT_STATES.has(inst.enrollment.state)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-map-id",
+      "file": "src/almLib/utils/instance.ts",
+      "find": ".map(inst => inst.id);",
+      "replace": ".map(inst => inst.enrollment!.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-unique",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "const uniqueDownloadInstanceIds = [...new Set(downloadInstanceIds)];",
+      "replace": "const uniqueDownloadInstanceIds = downloadInstanceIds;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-return-gate",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (uniqueDownloadInstanceIds.length > 0) {",
+      "replace": "if (uniqueDownloadInstanceIds.length > 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-return-gate-never",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (uniqueDownloadInstanceIds.length > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-primary",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "lo.enrollment?.loInstance?.id || (fallbackInstanceId ? String(fallbackInstanceId) : '');",
+      "replace": "(fallbackInstanceId ? String(fallbackInstanceId) : '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-fallback",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "lo.enrollment?.loInstance?.id || (fallbackInstanceId ? String(fallbackInstanceId) : '');",
+      "replace": "lo.enrollment?.loInstance?.id || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-fallback-string",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "(fallbackInstanceId ? String(fallbackInstanceId) : '');",
+      "replace": "(fallbackInstanceId ? fallbackInstanceId : '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-fallback-order",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "lo.enrollment?.loInstance?.id || (fallbackInstanceId ? String(fallbackInstanceId) : '');",
+      "replace": "(fallbackInstanceId ? String(fallbackInstanceId) : '') || lo.enrollment?.loInstance?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-empty",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "return primaryInstanceId ? [primaryInstanceId] : [];",
+      "replace": "return [primaryInstanceId];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "ido-empty-inverted",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "return primaryInstanceId ? [primaryInstanceId] : [];",
+      "replace": "return primaryInstanceId ? [] : [primaryInstanceId];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "end-lt",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) < new Date() ? false : true;",
+      "replace": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) <= new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "end-gt",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) < new Date() ? false : true;",
+      "replace": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) > new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "end-values",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) < new Date() ? false : true;",
+      "replace": "enrollmentDeadlineStr && new Date(enrollmentDeadlineStr) < new Date() ? true : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "end-field",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "const enrollmentDeadlineStr = instance.enrollmentDeadline;",
+      "replace": "const enrollmentDeadlineStr = instance.completionDeadline;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "cdn-lt",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "completionDeadlineStr && new Date(completionDeadlineStr) < new Date() ? false : true;",
+      "replace": "completionDeadlineStr && new Date(completionDeadlineStr) <= new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "cdn-gt",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "completionDeadlineStr && new Date(completionDeadlineStr) < new Date() ? false : true;",
+      "replace": "completionDeadlineStr && new Date(completionDeadlineStr) > new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "cdn-values",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "completionDeadlineStr && new Date(completionDeadlineStr) < new Date() ? false : true;",
+      "replace": "completionDeadlineStr && new Date(completionDeadlineStr) < new Date() ? true : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "cdn-field",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "const completionDeadlineStr = instance.completionDeadline;",
+      "replace": "const completionDeadlineStr = instance.enrollmentDeadline;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "und-ge",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) >= new Date() ? false : true;",
+      "replace": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) > new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "und-lt",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) >= new Date() ? false : true;",
+      "replace": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) <= new Date() ? false : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "und-values",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) >= new Date() ? false : true;",
+      "replace": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) >= new Date() ? true : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "und-none",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "unenrollmentDeadlineStr && new Date(unenrollmentDeadlineStr) >= new Date() ? false : true;",
+      "replace": "unenrollmentDeadlineStr ? (new Date(unenrollmentDeadlineStr) >= new Date() ? false : true) : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "und-field",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "const unenrollmentDeadlineStr = instance.unenrollmentDeadline;",
+      "replace": "const unenrollmentDeadlineStr = instance.completionDeadline;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-guard",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (!loResource || !loResource.resources) {",
+      "replace": "if (!loResource) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-guard2",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (!loResource || !loResource.resources) {",
+      "replace": "if (!loResource.resources) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-guard-value",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "return {} as PrimeResource;",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-match",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.resources.filter(item => item.locale === locale)[0] ||",
+      "replace": "loResource.resources.filter(item => item.locale !== locale)[0] ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-match-dropped",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "    loResource.resources.filter(item => item.locale === locale)[0] ||\n",
+      "replace": "    ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-match-last",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.resources.filter(item => item.locale === locale)[0] ||",
+      "replace": "loResource.resources.filter(item => item.locale === locale).pop() ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-en",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.resources.filter(item => item.locale === 'en-US')[0] ||",
+      "replace": "loResource.resources.filter(item => item.locale === 'en-GB')[0] ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-en-dropped",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "    loResource.resources.filter(item => item.locale === 'en-US')[0] ||\n",
+      "replace": "    ",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-first",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "    loResource.resources[0]\n  );",
+      "replace": "    loResource.resources[1]\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "rbl-first-dropped",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "    loResource.resources[0]\n  );",
+      "replace": "    ({} as any)\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-all",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (locale === 'all') {\n      return item;",
+      "replace": "if (locale === 'all') {\n      return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-all-branch",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (locale === 'all') {",
+      "replace": "if (locale !== 'all') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-notassigned-branch",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "} else if (locale === 'notAssigned') {\n      return !item.locale;",
+      "replace": "} else if (locale === 'notAssigned') {\n      return !!item.locale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-notassigned-undefined-only",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "return !item.locale;",
+      "replace": "return item.locale === undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-notassigned-null-only",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "return !item.locale;",
+      "replace": "return item.locale === null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-match",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "} else if (item.locale === locale) {",
+      "replace": "} else if (item.locale !== locale) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-match-never",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "} else if (item.locale === locale) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-tostring",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "getInstancesByLocale(listArray, selectedLanguage.toString());",
+      "replace": "getInstancesByLocale(listArray, selectedLanguage as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-notassigned-const",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "locale === 'notAssigned'",
+      "replace": "locale === 'unassigned'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "fil-all-const",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "locale === 'all'",
+      "replace": "locale === 'any'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gli-add",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loInstanceLocales.add(instance.locale);",
+      "replace": "loInstanceLocales.add(instance.locale || 'x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gli-no-add",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loInstanceLocales.add(instance.locale);",
+      "replace": "void instance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-all-key",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "languageDropdownObject['all'] = GetTranslation('alm.instance.all');",
+      "replace": "languageDropdownObject['all'] = GetTranslation('alm.instance.notAssigned');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-all-drop",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "languageDropdownObject['all'] = GetTranslation('alm.instance.all');",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-has",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(contentLocale.locale)) {",
+      "replace": "if (!loInstanceLocales.has(contentLocale.locale)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-always",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(contentLocale.locale)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-name",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "languageDropdownObject[contentLocale.locale] = contentLocale.name;",
+      "replace": "languageDropdownObject[contentLocale.locale] = contentLocale.locale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-undefined",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {",
+      "replace": "if (loInstanceLocales.has(null)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-null",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {",
+      "replace": "if (loInstanceLocales.has(undefined)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-and",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {",
+      "replace": "if (loInstanceLocales.has(undefined) && loInstanceLocales.has(null)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-na-key",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "languageDropdownObject['notAssigned'] = GetTranslation('alm.instance.notAssigned');",
+      "replace": "languageDropdownObject['notAssigned'] = GetTranslation('alm.instance.all');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "gld-na-always",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "if (loInstanceLocales.has(undefined) || loInstanceLocales.has(null)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tbt-default",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "res.teamBasedActivity ?? false) ?? false;",
+      "replace": "res.teamBasedActivity ?? true) ?? false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tbt-some",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "trainingInstance?.loResources?.some((res: any) => res.teamBasedActivity ?? false)",
+      "replace": "trainingInstance?.loResources?.every((res: any) => res.teamBasedActivity ?? false)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tbt-fallback",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "res.teamBasedActivity ?? false) ?? false;",
+      "replace": "res.teamBasedActivity ?? false) ?? true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-team",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.teamBasedActivity &&\n      loResource.submissionState &&",
+      "replace": "loResource.submissionState &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-state",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.teamBasedActivity &&\n      loResource.submissionState &&\n",
+      "replace": "loResource.teamBasedActivity &&\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-pending",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "loResource.submissionState !== PENDING_SUBMISSION",
+      "replace": "loResource.submissionState === PENDING_SUBMISSION",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-pending-dropped",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "      loResource.submissionState &&\n      loResource.submissionState !== PENDING_SUBMISSION",
+      "replace": "      loResource.submissionState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-some",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "!!currentInstance?.loResources?.some(",
+      "replace": "!!currentInstance?.loResources?.every(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    },
+    {
+      "id": "tsb-negate",
+      "file": "src/almLib/utils/instance.ts",
+      "find": "  !!currentInstance?.loResources?.some(",
+      "replace": "  !currentInstance?.loResources?.some(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/instance\\.branches\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,447 @@
+{
+  "//": "BadgeElement: guarded tests rewritten (no more silent if(element)), sentence assembly with realistic translations, fallbacks. Removed be-checkbox-aria-hidden: Spectrum Checkbox does not forward aria-hidden to the DOM (verified), so mutation is unobservable/equivalent.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "be-pdf-click-guard",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "onClick={e => {\n                if (status) {\n                  e.preventDefault();\n                  handleDownloadPdfClick(e, id);",
+      "replace": "onClick={e => {\n                if (!status) {\n                  e.preventDefault();\n                  handleDownloadPdfClick(e, id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-pdf-handler-args",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "handleDownloadPdfClick(e, id);",
+      "replace": "handleDownloadPdfClick(e, badge.imageUrl);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-pdf-no-call",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "handleDownloadPdfClick(e, id);",
+      "replace": "void id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-img-click-guard",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "if (status) {\n                  e.preventDefault();\n                  handleDownloadImgClick(e, badge.imageUrl);",
+      "replace": "if (!status) {\n                  e.preventDefault();\n                  handleDownloadImgClick(e, badge.imageUrl);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-img-handler-args",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "handleDownloadImgClick(e, badge.imageUrl);",
+      "replace": "handleDownloadImgClick(e, id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-img-no-call",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "handleDownloadImgClick(e, badge.imageUrl);",
+      "replace": "void id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-select-increment",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "setNum(num + 1);",
+      "replace": "setNum(num - 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-select-decrement",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "setNum(num - 1);\n    } else",
+      "replace": "setNum(num + 1);\n    } else",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-select-branch",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "if (selected) {\n      setNum(num - 1);",
+      "replace": "if (!selected) {\n      setNum(num - 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-select-toggle",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "setSelected(!selected);",
+      "replace": "setSelected(selected);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-navigate-course",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "getALMObject().navigateToTrainingOverviewPage(loDetails);",
+      "replace": "getALMObject().navigateToMyLearningPage({ skillName: loDetails });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-navigate-loType-gate",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "if (loModel?.loType) {\n      getALMObject()",
+      "replace": "if (!loModel?.loType) {\n      getALMObject()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-navigate-skill",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "navigateToMyLearningPage({ skillName: loModel?.skill?.name })",
+      "replace": "navigateToMyLearningPage({ skillName: loModel?.name })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-lodetails",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const loDetails = loModel?.id;",
+      "replace": "const loDetails = loModel?.loType;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-status",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const status = dateAchieved ? true : false;",
+      "replace": "const status = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-formatted-date-guard",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "dateAchieved && GetFormattedDate(dateAchieved, uiLocale)",
+      "replace": "GetFormattedDate(dateAchieved, uiLocale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-formatted-date-locale",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "GetFormattedDate(dateAchieved, uiLocale)",
+      "replace": "GetFormattedDate(dateAchieved, ENGLISH_LOCALE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-locale-fallback",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "user?.uiLocale || ENGLISH_LOCALE",
+      "replace": "user?.uiLocale || 'xx'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-locale-no-fallback",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "user?.uiLocale || ENGLISH_LOCALE",
+      "replace": "user?.uiLocale",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-user-ctx-fallback",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "useUserContext() || {}",
+      "replace": "useUserContext()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-type-key",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "GetTranslation(`alm.text.${loModel.loType}`, true)",
+      "replace": "GetTranslation('alm.text.course', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-type-skill-default",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "GetTranslation('alm.text.skill', true)",
+      "replace": "GetTranslation('alm.text.course', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-type-loType-gate",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "loModel?.loType\n    ? GetTranslation",
+      "replace": "loModel\n    ? GetTranslation",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-metadata-gate",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "loModel?.localizedMetadata\n    ? getPreferredLocalizedMetadata(loModel.localizedMetadata, uiLocale)\n    : null",
+      "replace": "null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-metadata-locale",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "getPreferredLocalizedMetadata(loModel.localizedMetadata, uiLocale)",
+      "replace": "getPreferredLocalizedMetadata(loModel.localizedMetadata, ENGLISH_LOCALE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-skilllevel-check",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "loModel?.type === SKILL_LEVEL",
+      "replace": "loModel?.type !== SKILL_LEVEL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-skill-name",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "loModel?.skill?.name : (localizedMetadata",
+      "replace": "loModel?.name : (localizedMetadata",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-badgename-fallback",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const badgeName = badge?.name || '';",
+      "replace": "const badgeName = badge?.name || 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-link-aria-status",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "? badgeTypeName\n            : GetTranslationsReplaced(",
+      "replace": "? 'x'\n            : GetTranslationsReplaced(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-link-aria-notcompleted",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "'alm.badge.type.notCompleted.label',\n                {\n                  badgeTypeName: badgeTypeName,",
+      "replace": "'alm.badge.type.notCompleted.label',\n                {\n                  badgeTypeName: 'y',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-completed-key",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "'alm.badge.type.completed',",
+      "replace": "'alm.badge.type.notCompleted',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-completed-date-arg",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "badgeAquiredForType,\n          formattedDate,",
+      "replace": "badgeAquiredForType,\n          formattedDate: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-completed-parts0",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{parts[0]}\n          {badgeAquiredForType} {badgeTypeLink}\n          {parts[1]}\n        </>\n      );\n    } else {",
+      "replace": "{parts[1]}\n          {badgeAquiredForType} {badgeTypeLink}\n          {parts[0]}\n        </>\n      );\n    } else",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-completed-parts1",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{parts[1]}\n        </>\n      );\n    } else {",
+      "replace": "{null}\n        </>\n      );\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-completed-type-missing",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{parts[0]}\n          {badgeAquiredForType} {badgeTypeLink}\n          {parts[1]}\n        </>\n      );\n    } else {",
+      "replace": "{parts[0]}\n          {badgeTypeLink}\n          {parts[1]}\n        </>\n      );\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-notcompleted-key",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "'alm.badge.type.notCompleted',\n        {",
+      "replace": "'alm.badge.type.completed',\n        {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-notcompleted-parts0",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const parts = notCompletedText.split(badgeAquiredForType);\n      return (\n        <>\n          {parts[0]}",
+      "replace": "const parts = notCompletedText.split(badgeAquiredForType);\n      return (\n        <>\n          {parts[1]}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-notcompleted-parts1",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{parts[1]}\n        </>\n      );\n    }\n  };",
+      "replace": "{parts[0]}\n        </>\n      );\n    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-notcompleted-type-missing",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{parts[0]}\n          {badgeAquiredForType} {badgeTypeLink}\n          {parts[1]}\n        </>\n      );\n    }\n  };",
+      "replace": "{parts[0]}\n          {badgeTypeLink}\n          {parts[1]}\n        </>\n      );\n    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-split-token",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const parts = notCompletedText.split(badgeAquiredForType);",
+      "replace": "const parts = notCompletedText.split('zzz');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-split-token-completed",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "const parts = completedText.split(badgeAquiredForType);",
+      "replace": "const parts = completedText.split('zzz');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-checkbox-gate",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "{showSelectCheckbox && (",
+      "replace": "{!showSelectCheckbox && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-checkbox-config",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "!getALMConfig().learnerMobileApp",
+      "replace": "getALMConfig().learnerMobileApp",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-checkbox-disabled",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "isDisabled={!status}",
+      "replace": "isDisabled={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-tabindex-pdf",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "tabIndex={status ? 0 : -1}\n              onClick={e => {\n                if (status) {\n                  e.preventDefault();\n                  handleDownloadPdfClick",
+      "replace": "tabIndex={0}\n              onClick={e => {\n                if (status) {\n                  e.preventDefault();\n                  handleDownloadPdfClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-status-text",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "status ? (\n                <span className={styles.achieved}>",
+      "replace": "!status ? (\n                <span className={styles.achieved}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-pdf-label-badgename",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)",
+      "replace": "GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName: 'x' }, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-img-label-badgename",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "GetTranslationsReplaced('alm.badge.downloadImg', { badgeName }, true)",
+      "replace": "GetTranslationsReplaced('alm.badge.downloadImg', { badgeName: 'x' }, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    },
+    {
+      "id": "be-img-src",
+      "file": "src/almLib/components/Badges/BadgeElement/BadgeElement.tsx",
+      "find": "src={badge.imageUrl}",
+      "replace": "src=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*BadgeElement(Sentence)?\\.spec"
+    }
+  ]
+}

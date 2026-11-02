@@ -1,0 +1,213 @@
+{
+  "//": "fontLoading real-module spec (fontLoadingModule.spec.ts). Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "guard-removed",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "if (d.getElementById(scrId)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "scrid",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "var scrId = 'primetypekit';",
+      "replace": "var scrId = 'primetypekitX';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "kitid-src",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "kitId: 'mfr7zpj',",
+      "replace": "kitId: 'zzzzzzz',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "timeout-ms",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "scriptTimeout: 3000,",
+      "replace": "scriptTimeout: 4000,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "timeout-class-remove",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "h.className.replace(/\\bwf-loading\\b/g, '') + ' wf-inactive'",
+      "replace": "h.className + ' wf-inactive'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "timeout-inactive-name",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "+ ' wf-inactive'",
+      "replace": "+ ' wf-xx'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "loading-class",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "h.className += ' wf-loading';",
+      "replace": "h.className += ' wf-xx';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "src-prefix",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "'//use.typekit.net/'",
+      "replace": "'//example.net/'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "async-false",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "tk.async = true;",
+      "replace": "tk.async = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "id-unset",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "tk.id = scrId;",
+      "replace": "tk.id = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "onreadystatechange-unwired",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "tk.onload = (tk as any).onreadystatechange = function",
+      "replace": "tk.onload = function",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "guard-complete",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "a !== 'complete' && a !== 'loaded'",
+      "replace": "a !== 'complete'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "guard-loaded",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "a !== 'complete' && a !== 'loaded'",
+      "replace": "a !== 'loaded'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "guard-always-skip",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "if (f || (a && a !== 'complete' && a !== 'loaded')) return;",
+      "replace": "if (true) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "guard-and-or",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "(a && a !== 'complete' && a !== 'loaded')",
+      "replace": "(a || a !== 'complete' && a !== 'loaded')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "f-flag-ignored",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "if (f || (a &&",
+      "replace": "if (false || (a &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "f-never-set",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "f = true;",
+      "replace": "f = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "timeout-not-cleared",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "clearTimeout(t);",
+      "replace": "void t;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "typekit-load-skipped",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "Typekit.load(config);",
+      "replace": "void config;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "typekit-global-name",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "(window as any)['Typekit']",
+      "replace": "(window as any)['TypekitX']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "catch-removed",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "} catch (e) {}",
+      "replace": "} catch (e) { throw e; }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "insertBefore-skipped",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "s.parentNode?.insertBefore(tk, s);",
+      "replace": "void s;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    },
+    {
+      "id": "insert-after",
+      "file": "src/almLib/utils/fontLoading.ts",
+      "find": "insertBefore(tk, s)",
+      "replace": "insertBefore(tk, null)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/fontLoadingModule\\.spec"
+    }
+  ]
+}

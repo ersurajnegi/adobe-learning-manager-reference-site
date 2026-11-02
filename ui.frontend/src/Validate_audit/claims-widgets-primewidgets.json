@@ -1,0 +1,764 @@
+{
+  "//": "ALMPrimeWidgets.tsx event runtime. Not claimed: dropping the outer `return true` after the row insertion (provably equivalent: Array.some only visits the original length and later anchors shift right, so only inserted stripNum>=3 rows are visited); onResize/onResizeInternal_lxpv/updateDimensionsAndScroll_lxpv (return undefined / no-op; unobservable), `maxStripCount > MAX_AOI_STRIP_COUNT` -> `>=` (equivalent), `extraStripList.length > 0` -> `>= 0` (equivalent).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "msg-type-always",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "event.data?.type === 'ALM_CHAT_PERSONALIZED_PATH_CREATED'",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "msg-key-not-incremented",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "setPersonalizedPathRefreshKey(k => k + 1);",
+      "replace": "setPersonalizedPathRefreshKey(k => k);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "msg-listener-not-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      window.removeEventListener('message', handlePathCreatedMessage);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "msg-listener-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    window.addEventListener('message', handlePathCreatedMessage);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "msg-ppkey-initial",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "useState(0);\n\n  useEffect(() => {\n    function handlePathCreatedMessage",
+      "replace": "useState(1);\n\n  useEffect(() => {\n    function handlePathCreatedMessage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-keydown-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      document.addEventListener('keydown', keydownShortcuts_lxpv);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-account-fallback",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "setAccount(response?.user?.account || ({} as PrimeAccount));",
+      "replace": "setAccount(response?.user?.account as PrimeAccount);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-user-fallback",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "setUser(response?.user || ({} as PrimeUser));",
+      "replace": "setUser(response?.user as PrimeUser);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-configure-user",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "configureWidgets_lxpv(response?.user);",
+      "replace": "configureWidgets_lxpv(undefined);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-resize-event-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "getWindowObject().addEventListener(\n        'resize',",
+      "replace": "getWindowObject().addEventListener(\n        'scroll',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-resize-debounce-wait",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        }, 100)\n      );",
+      "replace": "        }, 200)\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-resize-inner-delay-shorter",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "          }, 100);\n        }, 100)",
+      "replace": "          }, 99);\n        }, 100)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-resize-inner-delay-longer",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "          }, 100);\n        }, 100)",
+      "replace": "          }, 101);\n        }, 100)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "init-resize-no-update",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "            updateLayoutConfig();\n          }, 100);",
+      "replace": "          }, 100);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "state-source-prop-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    if (widgetConfig) {\n      return widgetConfig;\n    }",
+      "replace": "    if (false) {\n      return widgetConfig;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "state-source-page-setting",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "return config?.pageSetting;",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "state-doRefresh-initial",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "const [doRefresh, setDoRefresh] = useState(false);",
+      "replace": "const [doRefresh, setDoRefresh] = useState(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-load-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    document.addEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-hide-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    document.addEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-force-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    document.addEventListener(PrimeEvent.FORCE_RELAYOUT, doForceLayout);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-resize-strip-not-added",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    document.addEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-load-not-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      document.removeEventListener(PrimeEvent.LOAD_EXTRA_STRIPS, loadMoreStrips_lxpv);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-hide-not-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      document.removeEventListener(PrimeEvent.HIDE_EXTRA_STRIPS, hideExtraStrips_lxpv);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-resize-strip-not-removed",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      document.removeEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);\n    };",
+      "replace": "    };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "evt-effect-deps-static",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "  }, [extraStripList_lxpv.length]);",
+      "replace": "  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "force-no-toggle",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "const doForceLayout = () => {\n    setDoRefresh(value => !value);",
+      "replace": "const doForceLayout = () => {\n    setDoRefresh(value => value);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "resize-strip-no-update",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    updateWidgetsForLayout(homePageLayoutConfig);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "resize-strip-no-toggle",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    updateWidgetsForLayout(homePageLayoutConfig);\n    setDoRefresh(value => !value);",
+      "replace": "    updateWidgetsForLayout(homePageLayoutConfig);\n    setDoRefresh(value => value);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-detail-guard-only-detail",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "if (!eventDetail || (eventDetail && !eventDetail.maxStripCount)) {",
+      "replace": "if (!eventDetail) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-detail-guard-off",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "if (!eventDetail || (eventDetail && !eventDetail.maxStripCount)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-cap-not-applied",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      maxStripCount = MAX_AOI_STRIP_COUNT;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-cap-value",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "export const MAX_AOI_STRIP_COUNT = 5;",
+      "replace": "export const MAX_AOI_STRIP_COUNT = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-base-count",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "export const BASE_AOI_STRIP_COUNT = 2;",
+      "replace": "export const BASE_AOI_STRIP_COUNT = 3;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-loop-start",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "let i = BASE_AOI_STRIP_COUNT + 1;",
+      "replace": "let i = BASE_AOI_STRIP_COUNT;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-loop-end-exclusive",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "i <= maxStripCount; i++",
+      "replace": "i < maxStripCount; i++",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-strip-widgetRef",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        widgetRef: MYINTEREST_RECO_WIDGET_REF,\n        type: WidgetTypeNew.AOI_RECO,",
+      "replace": "        widgetRef: 'other',\n        type: WidgetTypeNew.AOI_RECO,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-strip-type",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "type: WidgetTypeNew.AOI_RECO,",
+      "replace": "type: WidgetTypeNew.MYLEARNING,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-strip-view",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },",
+      "replace": "attributes: { view: 'consolidated', stripNum: i },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-strip-num",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: i },",
+      "replace": "attributes: { view: AOI_VIEW_TYPE_INDIVIDUAL, stripNum: 1 },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-strip-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "id: `${elementIdPrefix}${AOI_VIEW_TYPE_INDIVIDUAL}-${i}`,",
+      "replace": "id: `${elementIdPrefix}${i}`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-no-insert",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "if (extraStripList.length > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-anchor-ref",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "element.widgetRef === MYINTEREST_RECO_WIDGET_REF &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-anchor-view",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "element.attributes?.view === AOI_VIEW_TYPE_INDIVIDUAL &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-anchor-stripnum",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "element.attributes?.stripNum === 2",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-layoutattrs-not-copied",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "              strip.layoutAttributes = {\n                ...element.layoutAttributes,\n                id: strip.layoutAttributes?.id,",
+      "replace": "              strip.layoutAttributes = {\n                id: strip.layoutAttributes?.id,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-layoutattrs-id-overwritten",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "                id: strip.layoutAttributes?.id,\n              };",
+      "replace": "                id: element.layoutAttributes?.id,\n              };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-anchor-search-continues",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "            return true;\n          }\n        });\n        if (returnVal) {",
+      "replace": "          }\n        });\n        if (returnVal) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-row-not-copied",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "              ...currenntWidget,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-row-widgets",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "widgets: [strip] as never[],",
+      "replace": "widgets: [] as never[],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-row-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "              id: randomIdGenerator(),\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-splice-position",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "homePageLayoutConfig.widgets.splice(index + 1 + innerIndex, 0, widget as never);",
+      "replace": "homePageLayoutConfig.widgets.splice(index + innerIndex, 0, widget as never);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-splice-order",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "homePageLayoutConfig.widgets.splice(index + 1 + innerIndex, 0, widget as never);",
+      "replace": "homePageLayoutConfig.widgets.splice(index + 1, 0, widget as never);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-index-recorded",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "extraStripListIndex.push(index + 1 + innerIndex);",
+      "replace": "extraStripListIndex.push(index);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-index-not-stored",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setExtraStripList_lxpv(extraStripListIndex);",
+      "replace": "    setExtraStripList_lxpv([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "load-no-toggle",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setDoRefresh(value => !value);\n    setExtraStripList_lxpv(extraStripListIndex);",
+      "replace": "    setExtraStripList_lxpv(extraStripListIndex);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "hide-splice-count",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "splice(extraStripList_lxpv[0], extraStripList_lxpv.length)",
+      "replace": "splice(extraStripList_lxpv[0], 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "hide-splice-start",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "splice(extraStripList_lxpv[0], extraStripList_lxpv.length)",
+      "replace": "splice(extraStripList_lxpv[1], extraStripList_lxpv.length)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "hide-list-not-reset",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setExtraStripList_lxpv([]);\n    setDoRefresh(value => !value);",
+      "replace": "    setDoRefresh(value => !value);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "hide-no-toggle",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setExtraStripList_lxpv([]);\n    setDoRefresh(value => !value);",
+      "replace": "    setExtraStripList_lxpv([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-alt-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "isAltPressed && key > 48 && key < 53",
+      "replace": "key > 48 && key < 53",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-lower-bound",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "key > 48 && key < 53",
+      "replace": "key >= 48 && key < 53",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-upper-bound",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "key > 48 && key < 53",
+      "replace": "key > 48 && key <= 53",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-which-only",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "const key = event.which || event.keyCode;",
+      "replace": "const key = event.which;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-no-preventDefault",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      event.preventDefault();\n      SendMessageToParent(",
+      "replace": "      SendMessageToParent(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-message-key",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "key: key }))",
+      "replace": "key: 0 }))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-message-type",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "type: PrimeEvent.KEYBOARD_SHORTCUTS,",
+      "replace": "type: PrimeEvent.ALM_SKIP_LINKS,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "key-message-target",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        GetPrimeEmitEventLinks()\n      );\n    }\n  };",
+      "replace": "        '*'\n      );\n    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-passes-user",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "configureWidgetsForLayout(layoutWidgetConfig, user!)",
+      "replace": "configureWidgetsForLayout(layoutWidgetConfig, undefined as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-id-counter",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "currentWidgetCount++,",
+      "replace": "currentWidgetCount,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-override-lookup",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "widgetOverrides[widget.widgetRef]",
+      "replace": "widgetOverrides[widget.type as any]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-layout-id-prefix",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "const id = elementIdPrefix + currentWidgetIndex;",
+      "replace": "const id = currentWidgetIndex + '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-fix-attributes",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        fixWidgetAttributes(rowWidgets[jj].attributes);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-layoutmode-empty",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "layoutMode: '',",
+      "replace": "layoutMode: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-home-config-not-set",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setHomePageLayoutConfig(homePageLayoutConfig);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-generate-not-called",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    generateWidgetsForLayout(layoutConfigObj, homePageLayoutConfig);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "cfg-init-done",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    setInitDone_lxpv(true);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-init-gate",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "{initDone_lxpv && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-doRefresh-prop",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "doRefresh={doRefresh}",
+      "replace": "doRefresh={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-aoi-count-prop",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "aoiStripCount={extraStripList_lxpv.length}",
+      "replace": "aoiStripCount={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-ppkey-prop",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "personalizedPathRefreshKey={personalizedPathRefreshKey}",
+      "replace": "personalizedPathRefreshKey={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-account-prop",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "account={account!}",
+      "replace": "account={user as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "render-user-prop",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "user={user!}",
+      "replace": "user={account as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec"
+    },
+    {
+      "id": "KNOWN-force-relayout-cleanup-missing",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "      document.removeEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);\n    };",
+      "replace": "      document.removeEventListener(PrimeEvent.ALM_RESIZE_STRIP, updateLayoutConfig);\n      document.removeEventListener(PrimeEvent.FORCE_RELAYOUT, doForceLayout);\n    };",
+      "auditVerdict": "KNOWN-SURVIVOR",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec",
+      "//": "Applies the missing cleanup. Survives because the covering test 'unmount_removesForceRelayoutListener' is it.skip (production bug: FORCE_RELAYOUT listener never removed)."
+    },
+    {
+      "id": "KNOWN-keydown-cleanup-missing",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "    init();\n  }, []);",
+      "replace": "    init();\n    return () => {\n      document.removeEventListener('keydown', keydownShortcuts_lxpv);\n    };\n  }, []);",
+      "auditVerdict": "KNOWN-SURVIVOR",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets\\.events\\.spec",
+      "//": "Applies the missing cleanup. Survives because 'unmount_removesKeydownShortcutListener' is it.skip (production bug: keydown shortcut listener never removed)."
+    }
+  ]
+}

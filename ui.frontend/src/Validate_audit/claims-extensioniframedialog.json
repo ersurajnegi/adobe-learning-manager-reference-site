@@ -1,0 +1,411 @@
+{
+  "//": "ALMExtensionIframeDialog: postMessage token handling, sizing, autolaunch, cleanup. Closed via fixing-react-test-gaps. NOTE: no event.origin check exists in production (it.skip'd test message_foreignOrigin_isIgnored); missing-extension crash also it.skip'd. Dropped provably-equivalent mutants: token-guard-removed (getParsedJwt try/catch returns undefined for missing token, same fallthrough) and listener-added-each-render (re-registering the listener with cleanup is behaviorally identical apart from fresher closure).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "type-check-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "event.data && event.data.type === 'ALM_EXTENSION_APP'",
+      "replace": "event.data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "type-check-inverted",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "event.data.type === 'ALM_EXTENSION_APP'",
+      "replace": "event.data.type !== 'ALM_EXTENSION_APP'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "data-guard-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "event.data && event.data.type",
+      "replace": "event.data.type",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "invoke-point-inverted",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL",
+      "replace": "tokenObject?.invokePoint !== InvocationType.LEARNER_ENROLL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "invoke-point-always",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "tokenObject?.invokePoint === InvocationType.LEARNER_ENROLL",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "extresult-not-1",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "tokenObject.extResult === 1",
+      "replace": "tokenObject.extResult !== 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "extresult-truthy",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "tokenObject.extResult === 1",
+      "replace": "tokenObject.extResult",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "proceed-not-called",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "onProceed(event.data.extToken)",
+      "replace": "onProceed()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "proceed-typeof-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "typeof onProceed === 'function' && onProceed",
+      "replace": "onProceed",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "success-no-return",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "onProceed(event.data.extToken);\n              return;",
+      "replace": "onProceed(event.data.extToken);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "success-no-enable-nav",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "showDialog.current = false;\n              sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);",
+      "replace": "showDialog.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "success-keeps-showdialog",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "showDialog.current = false;\n              sendEvent",
+      "replace": "showDialog.current = true;\n              sendEvent",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "failure-error-dropped",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "hideDialog(tokenObject.extError);",
+      "replace": "hideDialog(null);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "failure-no-return",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "hideDialog(tokenObject.extError);\n            return;",
+      "replace": "hideDialog(tokenObject.extError);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "fallthrough-close-message",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "hideDialog(null);\n      }",
+      "replace": "hideDialog('');\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "fallthrough-close-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "        hideDialog(null);\n      }\n    };",
+      "replace": "      }\n    };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "hide-no-enable-nav",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);\n    setTimeout",
+      "replace": "setTimeout",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "hide-onclose-typeof-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "typeof onClose === 'function' && onClose(message)",
+      "replace": "onClose(message)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "hide-onclose-message-dropped",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "onClose(message)",
+      "replace": "onClose()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "hide-default-message",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "message: string | null = ''",
+      "replace": "message: string | null = null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "listener-not-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "window.removeEventListener('message', handleMessageFromIframe);",
+      "replace": "/* kept */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "disable-nav-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "replace": "/* removed */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "disable-nav-wrong-event",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "replace": "sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "autolaunch-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "launchDialog.click();",
+      "replace": "/* removed */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "autolaunch-guard-inverted",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "if (!showDialog.current) {",
+      "replace": "if (showDialog.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "autolaunch-flag-not-set",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "launchDialog.click();\n      showDialog.current = true;",
+      "replace": "launchDialog.click();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-guard-or",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "if (width && height && parentElement)",
+      "replace": "if ((width || height) && parentElement)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-guard-width-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "if (width && height && parentElement)",
+      "replace": "if (height && parentElement)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-guard-height-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "if (width && height && parentElement)",
+      "replace": "if (width && parentElement)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-mobile-inverted",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "const isMobileOrTableView = isScreenBelowDesktop();",
+      "replace": "const isMobileOrTableView = !isScreenBelowDesktop();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-mobile-ignored",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "const isMobileOrTableView = isScreenBelowDesktop();",
+      "replace": "const isMobileOrTableView = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-width-ignored",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.width = `${isMobileOrTableView ? 90 : width}%`",
+      "replace": "parentElement.style.width = `${isMobileOrTableView ? 90 : height}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-maxwidth-mobile",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.maxWidth = `${isMobileOrTableView ? 90 : width}%`",
+      "replace": "parentElement.style.maxWidth = `${width}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-maxwidth-desktop",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.maxWidth = `${isMobileOrTableView ? 90 : width}%`",
+      "replace": "parentElement.style.maxWidth = `${isMobileOrTableView ? 90 : height}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-height-desktop",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.height = `${isMobileOrTableView ? 90 : height}%`",
+      "replace": "parentElement.style.height = `${isMobileOrTableView ? 90 : width}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-height-mobile",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.height = `${isMobileOrTableView ? 90 : height}%`",
+      "replace": "parentElement.style.height = `${height}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-maxheight-desktop",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.maxHeight = `${isMobileOrTableView ? 90 : height}%`",
+      "replace": "parentElement.style.maxHeight = `${isMobileOrTableView ? 90 : width}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-maxheight-mobile",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.maxHeight = `${isMobileOrTableView ? 90 : height}%`",
+      "replace": "parentElement.style.maxHeight = `${height}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "size-mobile-percent",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "parentElement.style.width = `${isMobileOrTableView ? 90 : width}%`",
+      "replace": "parentElement.style.width = `${isMobileOrTableView ? 80 : width}%`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "theme-bg-guard-removed",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "if (themeData) {",
+      "replace": "if (!themeData) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "theme-bg-name-wrong",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "getModalBackgroundColor(themeData.name)",
+      "replace": "getModalBackgroundColor('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "iframe-src-dropped",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "<iframe src={href}",
+      "replace": "<iframe src=''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "dialog-classes-dropped",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "`${classes} ${styles.extensionDialogContainer}`",
+      "replace": "`${styles.extensionDialogContainer}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "label-locale-ignored",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "getPreferredLocalizedMetadata(extension.localizedMetadata, locale)",
+      "replace": "getPreferredLocalizedMetadata(extension.localizedMetadata, 'en-US')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    },
+    {
+      "id": "onDismiss-unwired",
+      "file": "src/almLib/components/Common/ALMExtensionIframeDialog/ALMExtensionIframeDialog.tsx",
+      "find": "onDismiss={hideDialog}",
+      "replace": "onDismiss={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMExtensionIframeDialog\\.spec"
+    }
+  ]
+}

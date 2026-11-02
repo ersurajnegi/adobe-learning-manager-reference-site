@@ -1,0 +1,136 @@
+{
+  "//": "Batch A: PrimeModuleList, PrimeDiscussionItem (blocked by prod bug), PrimeTrainingGradebookSummary, PrimeTrainingGradebookBanner.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "modulelist-pending-lock",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "if (previousResource.checklistEvaluationStatus === PENDING) {\n          return true;",
+      "replace": "if (previousResource.checklistEvaluationStatus === PENDING) {\n          return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Row: checklist previous-PENDING -> lock. Closed by previousChecklistEvaluationPending_evenIfGradePassed_nextModuleLocked."
+    },
+    {
+      "id": "modulelist-empty-grade-lock",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "if (!filteredPreviousResourceGrade.length) {\n          return true;",
+      "replace": "if (!filteredPreviousResourceGrade.length) {\n          return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Row: empty previous-grade -> lock. Closed by previousChecklistHasNoGrade_orderEnforced_nextModuleLocked."
+    },
+    {
+      "id": "modulelist-nonblocking-unlock",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "isNonBlockingChecklistModule(previousResource) ||\n          filteredPreviousResourceGrade[0].hasPassed",
+      "replace": "filteredPreviousResourceGrade[0].hasPassed",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Row: non-blocking checklist -> unlock. Real isNonBlockingChecklistModule restored via requireActual; closed by previousChecklistNonBlocking_notPassed_nextModuleUnlocked."
+    },
+    {
+      "id": "modulelist-blocking-lock-fallthrough",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "          return false;\n        }\n        return true;\n      }\n    }",
+      "replace": "          return false;\n        }\n        return false;\n      }\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Mandatory-checklist-not-passed lock (final return true) \u2014 guarded by previousChecklistMandatory_notPassed_nextModuleLocked."
+    },
+    {
+      "id": "modulelist-checklock-true-return",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "return checkLoResourceForModuleLocking(loResource, trainingInstance);",
+      "replace": "return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Row: checkLoResourceForModuleLocking true-return. Real impl restored via requireActual; closed by orderEnforced_enrolledWithNoPreviousModuleGrades_secondModuleLocked_firstUnlocked."
+    },
+    {
+      "id": "modulelist-checklock-result-negated",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleList/PrimeModuleList.tsx",
+      "find": "return checkLoResourceForModuleLocking(loResource, trainingInstance);",
+      "replace": "return !checkLoResourceForModuleLocking(loResource, trainingInstance);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeModuleList",
+      "//comment": "Result must be passed through un-negated (also covered by the completed-previous unlock test)."
+    },
+    {
+      "id": "discussionitem-null-context-fallback",
+      "file": "src/almLib/components/TrainingOverview/PrimeDiscussionItem/PrimeDiscussionItem.tsx",
+      "find": "useUserContext() || {};",
+      "replace": "useUserContext();",
+      "auditVerdict": "BLOCKED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeDiscussionItem",
+      "//comment": "BLOCKED by production bug: the `|| {}` fallback is ineffective because JSX reads `user.id` unguarded, so a null context throws either way. Intended-behavior test is it.skip; mutation survives until `user?.id` is used."
+    },
+    {
+      "id": "gradebooksummary-onfocus-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary.tsx",
+      "find": "        onFocus={show}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookSummary",
+      "//comment": "Row: onFocus={show}. Closed by 'opens the popover on keyboard focus' (focusIn -> popover present + aria-expanded true)."
+    },
+    {
+      "id": "gradebooksummary-onfocus-noop",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary.tsx",
+      "find": "        onFocus={show}\n",
+      "replace": "        onFocus={hide}\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookSummary",
+      "//comment": "onFocus wired to hide must be caught too (popover absent after focus)."
+    },
+    {
+      "id": "gradebooksummary-tooltip-para2-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary.tsx",
+      "find": "{GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookSummary",
+      "//comment": "Coverage retained after deleting the redundant smoke test: the main tooltip test still asserts para2."
+    },
+    {
+      "id": "gradebooksummary-tooltip-para1-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary.tsx",
+      "find": "{GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookSummary",
+      "//comment": "Same, for para1."
+    },
+    {
+      "id": "gradebookbanner-onpress-noop",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookBanner/PrimeTrainingGradebookBanner.tsx",
+      "find": "onPress={onViewGradebook}",
+      "replace": "onPress={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookBanner",
+      "//comment": "Redundant 'once' test deleted; remaining 2x test must still catch an unwired handler."
+    },
+    {
+      "id": "gradebookbanner-onpress-double-fire",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingGradebookBanner/PrimeTrainingGradebookBanner.tsx",
+      "find": "onPress={onViewGradebook}",
+      "replace": "onPress={() => { onViewGradebook(); onViewGradebook(); }}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingGradebookBanner",
+      "//comment": "Double-fire per click would be 4 calls; the 2x test (exact count) catches it, so the deleted 'once' test added nothing."
+    }
+  ]
+}

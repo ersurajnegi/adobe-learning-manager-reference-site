@@ -1,0 +1,233 @@
+{
+  "//": "PrimeCommunityLinkPreview gaps (fixing-react-test-gaps).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "aem-branch-disabled",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "} else if (url.indexOf(getALMConfig().trainingOverviewPath) !== -1) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "aem-loid-wrong-split-index",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "url.split('trainingId/')[1]",
+      "replace": "url.split('trainingId/')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "viewmode-ignores-viewMode-flag",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "props.viewMode && currentInput.indexOf('href=\"') > -1",
+      "replace": "currentInput.indexOf('href=\"') > -1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "viewmode-ignores-href-presence",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "props.viewMode && currentInput.indexOf('href=\"') > -1",
+      "replace": "props.viewMode",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "viewmode-branch-disabled",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "props.viewMode && currentInput.indexOf('href=\"') > -1",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "viewmode-href-end-quote-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "indexOf('\"'))",
+      "replace": "indexOf(\"'\"))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "dedupe-guard-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "if (postPreviewUrl !== '' && url === postPreviewUrl) return;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "dedupe-guard-always",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "if (postPreviewUrl !== '' && url === postPreviewUrl) return;",
+      "replace": "if (postPreviewUrl !== '') return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "lo-imageurl-branch-disabled",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "if (lo.imageUrl) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "lo-imageurl-branch-forced",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "if (lo.imageUrl) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "color-code-modulo-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "parseInt(id, 10) % 12",
+      "replace": "parseInt(id, 10) % 11",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "color-id-segment-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "loId!.split(':')[1]",
+      "replace": "loId!.split(':')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "theme-ignored",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "theme ? themesMap[theme.name] : themesMap['Prime Default']",
+      "replace": "themesMap['Prime Default']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "theme-fallback-missing",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "theme ? themesMap[theme.name] : themesMap['Prime Default']",
+      "replace": "themesMap[theme!.name]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "theme-ternary-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "theme ? themesMap[theme.name] : themesMap['Prime Default']",
+      "replace": "!theme ? themesMap[theme!.name] : themesMap['Prime Default']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "description-fallback-forced",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "descriptionData && descriptionData !== '' && lo.localizedMetadata.length != 0",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "description-fallback-never",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "descriptionData && descriptionData !== '' && lo.localizedMetadata.length != 0",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "copied-url-flag-false",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "setCopiedUrl(sharedUrl);",
+      "replace": "setCopiedUrl(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "lo-preview-url-blank",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "setPostPreviewUrl(url);",
+      "replace": "setPostPreviewUrl('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "lo-type-blank",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "setPostLoType(lo.loType);",
+      "replace": "setPostLoType('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "lo-title-blank",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "setPostPreviewTitle(title);",
+      "replace": "setPostPreviewTitle('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "external-iframely-uses-link-href",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "/api/iframely/oembed?url=${url}`",
+      "replace": "/api/iframely/oembed?url=${firstLink.href}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "aem-api-endpoint-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "iframelyApi = `${getALMConfig().primeApiURL}/learningObjects/${loId}`;\n      sharedUrl = true;\n    } else {",
+      "replace": "iframelyApi = `${getALMConfig().almBaseURL}/learningObjects/${loId}`;\n      sharedUrl = true;\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview"
+    },
+    {
+      "id": "CERT-BUG-regex-fixed-survives-while-skipped",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "const regex = '/certificationId=(d+)/';",
+      "replace": "const regex = /certificationId=(\\d+)/;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview",
+      "//": "Production bug: broken cert regex. The intended-behavior test is it.skip (production not fixed), so even the *correct* regex mutation 'survives'. Unskip the test after fixing production."
+    },
+    {
+      "id": "CERT-BUG-branch-removed-survives-while-skipped",
+      "file": "src/almLib/components/Community/PrimeCommunityLinkPreview/PrimeCommunityLinkPreview.tsx",
+      "find": "if (url.indexOf('certificationId') !== -1) {",
+      "replace": "if (false) {",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeCommunityLinkPreview",
+      "//": "Cert branch only exercised by the it.skip bug test."
+    }
+  ]
+}

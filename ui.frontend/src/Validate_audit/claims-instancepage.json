@@ -1,0 +1,1239 @@
+{
+  "//": "PrimeInstancePage: sorting, extension dispatch, view toggle, language filter, price gating, derived classroom flags, location/instructor/seat derivation, no-active-instance alert. Closed via fixing-react-test-gaps. Not claimed (equivalent): filter-effect `list.length` guard (empty list filters to [] anyway); hasCrVcModule's `loType === COURSE` (showStartDateAndInstructor already implies a course); `if (account)` guard in the extension effect (observable only as an unhandled rejection).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "cmp-progress-swap",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return b.enrollment.progressPercent - a.enrollment.progressPercent;",
+      "replace": "return a.enrollment.progressPercent - b.enrollment.progressPercent;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "initial-unenrolled-order-asc",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "sortList(unenrolledInstanceList, COMPLETION_DATE, false)",
+      "replace": "sortList(unenrolledInstanceList, COMPLETION_DATE, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "initial-concat-order",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setList(instanceList.concat(unenrolledInstanceList))",
+      "replace": "setList(unenrolledInstanceList.concat(instanceList))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "getInstances-flag-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "const value = enrolled ? item.enrollment : !item.enrollment;",
+      "replace": "const value = enrolled ? !item.enrollment : item.enrollment;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "applySort-no-toggle",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setIsAscendingOrder(prevState => !prevState)",
+      "replace": "setIsAscendingOrder(prevState => prevState)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "applySort-initial-order-desc",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "const [isAscendingOrder, setIsAscendingOrder] = useState(true);",
+      "replace": "const [isAscendingOrder, setIsAscendingOrder] = useState(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "applySort-order-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "sortList(list, sortParam, isAscendingOrder)",
+      "replace": "sortList(list, sortParam, !isAscendingOrder)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "applySort-result-ignored",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setList(sortedList as any[]);",
+      "replace": "setList(list);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "name-sort-first-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "? listCopy.sort((arr1, arr2) => arr2[sortParam].localeCompare(arr1[sortParam]))",
+      "replace": "? listCopy.sort((arr1, arr2) => arr1[sortParam].localeCompare(arr2[sortParam]))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "name-sort-second-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": ": listCopy.sort((arr1, arr2) => arr1[sortParam].localeCompare(arr2[sortParam]));",
+      "replace": ": listCopy.sort((arr1, arr2) => arr2[sortParam].localeCompare(arr1[sortParam]));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "location-sort-first-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return sort(arr1[sortParam][0], arr2[sortParam][0]);",
+      "replace": "return sort(arr2[sortParam][0], arr1[sortParam][0]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "location-sort-second-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return sort(arr2[sortParam][0], arr1[sortParam][0]);",
+      "replace": "return sort(arr1[sortParam][0], arr2[sortParam][0]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "date-sort-first-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return sort(dateA, dateB, 'date');",
+      "replace": "return sort(dateB, dateA, 'date');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "date-sort-second-click-swapped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return sort(dateB, dateA, 'date');",
+      "replace": "return sort(dateA, dateB, 'date');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sort-first-falsy-flipped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (!value1) {\n    return 1;",
+      "replace": "if (!value1) {\n    return -1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sort-second-falsy-flipped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (!value2) {\n    return -1;",
+      "replace": "if (!value2) {\n    return 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sort-date-compare-reversed",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "value1.getTime() - value2.getTime()",
+      "replace": "value2.getTime() - value1.getTime()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sort-string-compare-reversed",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": ": value2.localeCompare(value1);",
+      "replace": ": value1.localeCompare(value2);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sortList-startDate-unsorted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "sortParam === COMPLETION_DATE || sortParam === 'startDate'",
+      "replace": "sortParam === COMPLETION_DATE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sortList-completion-unsorted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "sortParam === COMPLETION_DATE || sortParam === 'startDate'",
+      "replace": "sortParam === 'startDate'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sortList-location-branch-removed",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (sortParam === LOCATION) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "sortList-name-branch-removed",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (sortParam === 'name') {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "header-name-sorts-startDate",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => applySort('name')}",
+      "replace": "onClick={() => applySort('startDate')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "header-startDate-sorts-name",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => applySort('startDate')}",
+      "replace": "onClick={() => applySort('name')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "header-completion-sorts-name",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => applySort(COMPLETION_DATE)}",
+      "replace": "onClick={() => applySort('name')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "header-location-sorts-name",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => applySort(LOCATION)}",
+      "replace": "onClick={() => applySort('name')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showColumn-always-true",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "item[columnName]?.length > 0",
+      "replace": "item[columnName]?.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showColumn-instances-always-true",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return instances.length > 0;",
+      "replace": "return instances.length >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "completion-header-always",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "{showColumn(COMPLETION_DATE) && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "location-header-always",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "{showColumn(LOCATION) && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-completion-column-flag-false",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "name={item.name}\n                              showCompletionDateColumn={showColumn(COMPLETION_DATE)}",
+      "replace": "name={item.name}\n                              showCompletionDateColumn={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-showLocation-always",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor ? showColumn(LOCATION) : false\n                              }",
+      "replace": "true\n                              }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-list-sets-tile",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}",
+      "replace": "onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-grid-sets-list",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClick={() => setTrainingsLayout(TILE_VIEW, setviewType)}",
+      "replace": "onClick={() => setTrainingsLayout(LIST_VIEW, setviewType)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-list-shade-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "viewType === LIST_VIEW ? styles.viewButtonShaded : styles.viewButton",
+      "replace": "viewType !== LIST_VIEW ? styles.viewButtonShaded : styles.viewButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-grid-shade-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "viewType === TILE_VIEW ? styles.viewButtonShaded : styles.viewButton",
+      "replace": "viewType !== TILE_VIEW ? styles.viewButtonShaded : styles.viewButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-aria-pressed-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "aria-pressed={viewType === TILE_VIEW}",
+      "replace": "aria-pressed={viewType === LIST_VIEW}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "toggle-shown-without-no-instance-gate",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "{!showNoActiveInstanceMessage && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isListView-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return viewType === LIST_VIEW;",
+      "replace": "return viewType !== LIST_VIEW;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "initial-view-ignores-account",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "useState(getInitialView(account?.viewType || LIST_VIEW))",
+      "replace": "useState(LIST_VIEW)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-dropdown-hidden-for-single-locale",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loInstanceLocales.size === 1 && loInstanceLocales.has(undefined)",
+      "replace": "loInstanceLocales.size === 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-dropdown-hidden-for-any-unassigned",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loInstanceLocales.size === 1 && loInstanceLocales.has(undefined)",
+      "replace": "loInstanceLocales.has(undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-dropdown-never-hidden",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setShowLanguageDropdown(false);",
+      "replace": "setShowLanguageDropdown(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-dropdown-never-shown",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setShowLanguageDropdown(true);",
+      "replace": "setShowLanguageDropdown(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-picker-quiet-ignores-tablet",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "isQuiet={isMobile || isTablet ? true : false}",
+      "replace": "isQuiet={isMobile ? true : false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-picker-quiet-ignores-mobile",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "isQuiet={isMobile || isTablet ? true : false}",
+      "replace": "isQuiet={isTablet ? true : false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-picker-default-key",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "defaultSelectedKey=\"all\"",
+      "replace": "defaultSelectedKey=\"en-US\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-selection-ignored",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage!)}",
+      "replace": "onSelectionChange={selectedLanguage => setSelectedLanguage('all')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-initial-selection",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "useState<Key>('all')",
+      "replace": "useState<Key>('fr-FR')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-filter-ignores-selection",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "filterInstanceList(list, selectedLanguage)",
+      "replace": "filterInstanceList(list, 'all')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-item-instanceLanguage-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extension={loInstanceExtension}\n                              extensionClickHandler={extensionClickHandler}\n                              instanceLanguage={languageDropdownObject[item.locale]}",
+      "replace": "extension={loInstanceExtension}\n                              extensionClickHandler={extensionClickHandler}\n                              instanceLanguage={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lang-dropdown-object-contentLocales",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "account.contentLocales,\n        loInstanceLocales",
+      "replace": "[],\n        loInstanceLocales",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "price-value-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return canShowPrice(training, account) ? training.price : undefined;",
+      "replace": "return canShowPrice(training, account) ? undefined : training.price;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "price-header-always",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "{canShowPrice(training, account) && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "price-header-never",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "{canShowPrice(training, account) && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-allowed-check-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extension && isExtensionAllowed(extension) && setLoInstanceExtension(extension);",
+      "replace": "extension && setLoInstanceExtension(extension);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-null-guard-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extension && isExtensionAllowed(extension) && setLoInstanceExtension(extension);",
+      "replace": "isExtensionAllowed(extension) && setLoInstanceExtension(extension);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-requires-training-id",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training && training.id && getLoInstanceExtension();",
+      "replace": "training && getLoInstanceExtension();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-wrong-invocation-type",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "InvocationType.LEARNER_INSTANCE_ROW",
+      "replace": "InvocationType.LEARNER_ENROLL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-overrides-ignored",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training.extensionOverrides,",
+      "replace": "undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-click-no-extension-guard",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (!loInstanceExtension) {\n      return;",
+      "replace": "if (false) {\n      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-click-stopPropagation-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "event && event.stopPropagation();",
+      "replace": "event && event;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-userId-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "const userId = userResponse?.user?.id;",
+      "replace": "const userId = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-loId-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loId: training?.id,",
+      "replace": "loId: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-loInstanceId-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loInstanceId,\n      authToken:",
+      "replace": "loInstanceId: 'x',\n      authToken:",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-authToken-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "authToken: getTokenForNativeExtensions(),",
+      "replace": "authToken: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-locale-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "      locale,\n      invokePoint:",
+      "replace": "      locale: 'xx',\n      invokePoint:",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-invokePoint-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "invokePoint: loInstanceExtension.invocationType,",
+      "replace": "invokePoint: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-inapp-treated-as-newtab",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "launchType === EXTENSION_LAUNCH_TYPE.IN_APP",
+      "replace": "launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-newtab-treated-as-inapp",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB",
+      "replace": "launchType === EXTENSION_LAUNCH_TYPE.IN_APP",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-inapp-url-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setExtensionAppIframeUrl(url.href);",
+      "replace": "setExtensionAppIframeUrl(loInstanceExtension.url);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-iframe-close-keeps-url",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "setExtensionAppIframeUrl('');",
+      "replace": "setExtensionAppIframeUrl('x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-dialog-width-height-swapped-w",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "width={`${loInstanceExtension.width}`}",
+      "replace": "width={`${loInstanceExtension.height}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-dialog-width-height-swapped-h",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "height={`${loInstanceExtension.height}`}",
+      "replace": "height={`${loInstanceExtension.width}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-dialog-action",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "action={InvocationType.LEARNER_ENROLL}",
+      "replace": "action={InvocationType.LEARNER_INSTANCE_ROW}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-dialog-onClose-noop",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onClose={iframeCloseHandler}",
+      "replace": "onClose={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-dialog-onProceed-noop",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "onProceed={iframeCloseHandler}",
+      "replace": "onProceed={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-item-extension-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extension={loInstanceExtension}\n                              extensionClickHandler={extensionClickHandler}",
+      "replace": "extension={null}\n                              extensionClickHandler={extensionClickHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "ext-mobile-extension-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extension={loInstanceExtension}\n                        extensionClickHandler={extensionClickHandler}",
+      "replace": "extension={null}\n                        extensionClickHandler={extensionClickHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lp-nav-without-hook-check",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {",
+      "replace": "if (isEnrolled(training, LEARNING_PROGRAM)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lp-nav-without-lp-check",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (isEnrolled(training, LEARNING_PROGRAM) && almObject.handleInstanceNavigationAfterEnroll) {",
+      "replace": "if (almObject.handleInstanceNavigationAfterEnroll) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lp-nav-course-type",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "isEnrolled(training, LEARNING_PROGRAM) && almObject",
+      "replace": "isEnrolled(training, COURSE) && almObject",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "lp-nav-no-early-return",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return almObject.handleInstanceNavigationAfterEnroll();",
+      "replace": "almObject.handleInstanceNavigationAfterEnroll();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-dedupe-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (!containsElement(skillList, skill.skillLevel?.skill.name))",
+      "replace": "if (true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "skills-join-separator",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return skillList.join(', ');",
+      "replace": "return skillList.join(',');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showStart-classroom-format-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "(training.loFormat === CLASSROOM ||",
+      "replace": "(false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showStart-vc-format-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training.loFormat === VIRTUAL_CLASSROOM ||\n      (activeInstances?.[0]?.loResources && areCrVcrModulesOnly",
+      "replace": "false ||\n      (activeInstances?.[0]?.loResources && areCrVcrModulesOnly",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showStart-all-cr-modules-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "(activeInstances?.[0]?.loResources && areCrVcrModulesOnly(activeInstances[0].loResources)) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showStart-blended-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training.loFormat === BLENDED);",
+      "replace": "false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "showStart-course-check-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training.loType === COURSE &&\n    (training.loFormat === CLASSROOM ||",
+      "replace": "(training.loFormat === CLASSROOM ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "hasCrVc-always-true",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "isClassroomOrVC(loResource))).length > 0;",
+      "replace": "isClassroomOrVC(loResource))).length >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "hasCrVc-requires-instance",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "activeInstances[0] &&\n    training.loType === COURSE &&",
+      "replace": "training.loType === COURSE &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "areCrVcrModulesOnly-some",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return loResources?.every(loResource => isClassroomOrVC(loResource));",
+      "replace": "return loResources?.some(loResource => isClassroomOrVC(loResource));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isClassroomOrVC-vc-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM",
+      "replace": "loResource.resourceType === CLASSROOM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isClassroomOrVC-classroom-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loResource.resourceType === CLASSROOM || loResource.resourceType === VIRTUAL_CLASSROOM",
+      "replace": "loResource.resourceType === VIRTUAL_CLASSROOM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isCrVc-classroom-format-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "const isCrVcCourse =\n    training.loFormat === CLASSROOM ||",
+      "replace": "const isCrVcCourse =\n    false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isCrVc-vc-format-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "training.loFormat === VIRTUAL_CLASSROOM ||\n    (training.loType === COURSE &&",
+      "replace": "false ||\n    (training.loType === COURSE &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isCrVc-course-check-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "(training.loType === COURSE &&\n      activeInstances",
+      "replace": "(activeInstances",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "isCrVc-all-cr-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "activeInstances?.[0]?.loResources &&\n      areCrVcrModulesOnly(activeInstances[0].loResources));",
+      "replace": "false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-waitlist-ungated",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor ? waitlistPosition : null\n                              }",
+      "replace": "true ? waitlistPosition : null\n                              }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-waitlist-null-when-classroom",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor ? waitlistPosition : null\n                              }",
+      "replace": "null\n                              }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-hasCrVc-ungated",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}\n                              waitlistPosition",
+      "replace": "hasCrVcModule={hasCrVcModule}\n                              waitlistPosition",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-seatsAvailable-ungated",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor ? item.seatsAvailable : null\n                              }",
+      "replace": "item.seatsAvailable\n                              }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-seatLimit-ungated",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "seatLimit={showStartDateAndInstructor ? item.seatLimit : null}\n                              isPersonalSeatCount",
+      "replace": "seatLimit={item.seatLimit}\n                              isPersonalSeatCount",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-startDate-null",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "startDate={showStartDateAndInstructor ? item.startDate : null}\n                              location=",
+      "replace": "startDate={null}\n                              location=",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-location-null",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "location={showStartDateAndInstructor ? item.location : null}\n                              instructorsName",
+      "replace": "location={null}\n                              instructorsName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-instructors-null",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor ? item.instructorsName : null\n                              }",
+      "replace": "null\n                              }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "item-showStart-flag-false",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "showStartDateAndInstructor={showStartDateAndInstructor ? true : false}\n                              showLocation",
+      "replace": "showStartDateAndInstructor={false}\n                              showLocation",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-extension-metadata-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "extensionLocalizedMetadata={extensionLocalizedMetadata}",
+      "replace": "extensionLocalizedMetadata={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-loFormat-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "loFormat={loFormat}",
+      "replace": "loFormat={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-instanceName-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "instanceName={instanceName}",
+      "replace": "instanceName={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-languageText-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "languageText={languageText}",
+      "replace": "languageText={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-seatsAvailableText-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "seatsAvailableText={seatsAvailableText}",
+      "replace": "seatsAvailableText={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "mobile-hasCrVc-ungated",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}\n                        waitlistPosition",
+      "replace": "hasCrVcModule={hasCrVcModule}\n                        waitlistPosition",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-roomName-branch-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "} else if (resource.room?.roomName) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-roomLocation-branch-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "} else if (resource.roomLocation) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-plain-location-branch-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "resource.contentType !== VIRTUAL_CLASSROOM && resource.location",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-vc-url-not-excluded",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "resource.contentType !== VIRTUAL_CLASSROOM && resource.location",
+      "replace": "resource.location",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-non-classroom-not-skipped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (!isClassroomOrVC(loResource)) {\n      return '';",
+      "replace": "if (false) {\n      return '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-geography-branch-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (geographyLine) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-structured-flag-forced",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "formatStructuredGeography(resource.room, structuredEnabled)",
+      "replace": "formatStructuredGeography(resource.room, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "loc-structured-flag-ignores-account",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "isStructuredLocationEnabled(account)",
+      "replace": "isStructuredLocationEnabled({} as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "instructors-branch-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (resource.instructorNames?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "startdate-latest-instead-of-earliest",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "return dateArray.sort((a, b) => a - b)[0];",
+      "replace": "return dateArray.sort((a, b) => b - a)[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "startdate-undated-not-skipped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (resource.dateStart) dateArray.push(new Date(resource.dateStart));",
+      "replace": "dateArray.push(new Date(resource.dateStart));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-subtract-to-add",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "item.seatLimit - (enrollmentCount || 0)",
+      "replace": "item.seatLimit + (enrollmentCount || 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-enrollment-default-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "item.seatLimit - (enrollmentCount || 0)",
+      "replace": "item.seatLimit - enrollmentCount",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-no-limit-fallback",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": ": -1;",
+      "replace": ": 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-personal-inverted",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "instanceSummary?.inReservedGroup !== undefined;",
+      "replace": "instanceSummary?.inReservedGroup === undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-summary-for-non-classroom",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "if (isClassroomOrVC(loResource)) {\n                instanceSummary",
+      "replace": "if (true) {\n                instanceSummary",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "seats-no-break",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "instanceSummary?.inReservedGroup !== undefined;\n                break;",
+      "replace": "instanceSummary?.inReservedGroup !== undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-mail-id",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "elementId === 'mailLink'",
+      "replace": "elementId === 'xLink'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-catalog-id",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "elementId === 'catalogLink'",
+      "replace": "elementId === 'xLink'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-mailto-target",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "`mailto:${adminEmail}`",
+      "replace": "`mailto:`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-admin-link-index",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "learnerHelpLinks[1]?.localizedHelpLink",
+      "replace": "learnerHelpLinks[0]?.localizedHelpLink",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-emailList-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "emailList: adminEmail,",
+      "replace": "emailList: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    },
+    {
+      "id": "alert-email-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstancePage/PrimeInstancePage.tsx",
+      "find": "email: adminEmail,",
+      "replace": "email: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstancePage\\.behavior\\.spec"
+    }
+  ]
+}

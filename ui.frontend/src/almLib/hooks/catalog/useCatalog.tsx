@@ -32,7 +32,6 @@ import { useFilter } from './useFilter';
 import { useSearch } from './useSearch';
 import { QueryParams } from '../../utils/restAdapter';
 import { getTraining } from '../../utils/lo-utils';
-import { GetTranslation } from '../../utils/translationService';
 import { debounce } from '../../utils/catalog';
 import { JOB_AID_ID, UPDATE_LO_ERROR } from '../../utils/constants';
 import { PrimeDispatchEvent } from '../../utils/widgets/base/EventHandlingBase';
@@ -42,6 +41,7 @@ import { getALMConfig } from '../../utils/global';
 import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { FilterListObject } from '../../utils/filters';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
+import { getEnrollmentErrorMessage } from '../../utils/instance';
 // Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
@@ -253,7 +253,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        throw new Error(GetTranslation('alm.enrollment.error'));
+        throw new Error(getEnrollmentErrorMessage(error));
       }
     },
 

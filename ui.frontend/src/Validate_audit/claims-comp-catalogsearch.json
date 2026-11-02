@@ -1,0 +1,78 @@
+{
+  "//": "PrimeCatalogSearch Search In checkbox + filter dropdown outside click. Spec: PrimeCatalogSearch.searchin.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "checkbox-onchange-noop",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "onChange={checked => updateSnippet(checked, item)}",
+      "replace": "onChange={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "checkbox-checked-negated",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "updateSnippet(checked, item)",
+      "replace": "updateSnippet(!checked, item)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "checkbox-item-dropped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "updateSnippet(checked, item)",
+      "replace": "updateSnippet(checked, {} as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "checkbox-isselected",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "isSelected={item.checked}",
+      "replace": "isSelected={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "outside-filter-contains-inverted",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "!searchFilterDropdownRef.current.contains(e.target)",
+      "replace": "searchFilterDropdownRef.current.contains(e.target)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "outside-filter-no-close",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "      e.stopPropagation();\n      setShowSearchInDropdown(false);",
+      "replace": "      e.stopPropagation();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "outside-filter-close-always-true",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "      !searchFilterDropdownRef.current.contains(e.target)\n    ) {\n      e.stopPropagation();\n      setShowSearchInDropdown(false);",
+      "replace": "      true\n    ) {\n      e.stopPropagation();\n      setShowSearchInDropdown(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    },
+    {
+      "id": "focus-closes-dropdown",
+      "file": "src/almLib/components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch.tsx",
+      "find": "onFocus={() => setShowSearchInDropdown(false)}",
+      "replace": "onFocus={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogSearch\\.searchin\\.spec"
+    }
+  ]
+}

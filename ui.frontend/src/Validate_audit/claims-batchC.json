@@ -1,0 +1,366 @@
+{
+  "//": "Batch C: PrimeTrainingItemContainerHeader + PrimeCourseItemContainer gaps, closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "header-debounce-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "const loClickHandler = debounce(onClickHandler);",
+      "replace": "const loClickHandler = onClickHandler;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: debounce(onClickHandler) wrapping"
+    },
+    {
+      "id": "header-parent-trainingid-branch-dead",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "window.location.href.includes('trainingId/')",
+      "replace": "window.location.href.includes('trainingIdX/')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-trainingid-wrong-index",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "parentLoId = splitStringIntoArray(window.location.href, 'trainingId/')[1];",
+      "replace": "parentLoId = splitStringIntoArray(window.location.href, 'trainingId/')[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-trainingid-segment-not-trimmed",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "parentLoId = splitStringIntoArray(parentLoId, '/')[0];\n      } else if (window.location.href.includes(`${LEARNING_PROGRAM}/`))",
+      "replace": "parentLoId = parentLoId;\n      } else if (window.location.href.includes(`${LEARNING_PROGRAM}/`))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-certification-branch-dead",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "window.location.href.includes(`${CERTIFICATION}/`)",
+      "replace": "window.location.href.includes(`${CERTIFICATION}x/`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-certification-prefix-dropped",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "parentLoId = `${CERTIFICATION}:${splitStringIntoArray(parentLoId, '/')[0]}`;",
+      "replace": "parentLoId = `${splitStringIntoArray(parentLoId, '/')[0]}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-course-branch-dead",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "window.location.href.includes(`${COURSE}/`)",
+      "replace": "window.location.href.includes(`${COURSE}x/`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-parent-course-prefix-dropped",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "parentLoId = `${COURSE}:${splitStringIntoArray(parentLoId, '/')[0]}`;",
+      "replace": "parentLoId = `${splitStringIntoArray(parentLoId, '/')[0]}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: parentLoId URL parsing"
+    },
+    {
+      "id": "header-external-author-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "const displayedAuthorName = shouldShowOnlyExternalAuthor(training)",
+      "replace": "const displayedAuthorName = !shouldShowOnlyExternalAuthor(training)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: displayedAuthorName external-author branch"
+    },
+    {
+      "id": "header-external-author-wrong-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader.tsx",
+      "find": "GetTranslation('alm.text.externalAuthor')",
+      "replace": "GetTranslation('alm.text.externalAuthorWrong')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingItemContainerHeader",
+      "//comment": "Header row: displayedAuthorName external-author branch"
+    },
+    {
+      "id": "course-unenroll-deadline-negated",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "enrolledTrainingInstance.unenrollmentDeadline &&\n      checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance)",
+      "replace": "enrolledTrainingInstance.unenrollmentDeadline &&\n      !checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations unenrollment-deadline"
+    },
+    {
+      "id": "course-unenroll-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "'alm.error.flexlp.unDeadline_final'",
+      "replace": "'alm.error.flexlp.unDeadline_finalX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations unenrollment-deadline message"
+    },
+    {
+      "id": "course-enroll-deadline-check-negated",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "if (!checkIfEnrollmentDeadlineNotPassed(instance)) {",
+      "replace": "if (checkIfEnrollmentDeadlineNotPassed(instance)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations enrollment-deadline"
+    },
+    {
+      "id": "course-enroll-deadline-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "GetTranslation('alm.error.flexlp.enDeadline', true)",
+      "replace": "GetTranslation('alm.error.flexlp.enDeadlineX', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations enrollment-deadline message"
+    },
+    {
+      "id": "course-seat-and-to-or",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "? instance.seatLimit > 0 && seatsAvailable > 0",
+      "replace": "? instance.seatLimit > 0 || seatsAvailable > 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations seat-limit"
+    },
+    {
+      "id": "course-seat-available-negated",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "if (!isSeatAvailable) {",
+      "replace": "if (isSeatAvailable) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations seat-limit"
+    },
+    {
+      "id": "course-seat-error-key",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "GetTranslation('alm.error.flexlp.seatLimit', true)",
+      "replace": "GetTranslation('alm.error.flexlp.seatLimitX', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations seat-limit message"
+    },
+    {
+      "id": "course-seats-available-arithmetic",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "seatLimit - (enrollmentCount || 0)",
+      "replace": "seatLimit + (enrollmentCount || 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations seats computation"
+    },
+    {
+      "id": "course-enroll-deadline-metadata-dropped",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "instanceMetadata.current.enrollmentDeadline = instance.enrollmentDeadline;",
+      "replace": "instanceMetadata.current.enrollmentDeadline = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: handleFlexLPValidations / getInstanceInfo enrollment-deadline display"
+    },
+    {
+      "id": "course-new-instance-compare-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "return selectedInstanceId !== enrolledInstanceId || (isPartOfLP && !isParentLOEnrolled);",
+      "replace": "return selectedInstanceId === enrolledInstanceId || (isPartOfLP && !isParentLOEnrolled);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance case-1"
+    },
+    {
+      "id": "course-new-instance-parent-lp-clause-dropped",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "return selectedInstanceId !== enrolledInstanceId || (isPartOfLP && !isParentLOEnrolled);",
+      "replace": "return selectedInstanceId !== enrolledInstanceId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance case-2"
+    },
+    {
+      "id": "course-new-instance-no-enrollment-false",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "// Case-3 if no enrollment present for the training\n    return true;",
+      "replace": "// Case-3 if no enrollment present for the training\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance case-3"
+    },
+    {
+      "id": "course-selected-instance-index-fallback",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "selectedInstance = filteredInstanceList[parseInt(key)];",
+      "replace": "selectedInstance = filteredInstanceList[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance getSelectedInstance index key"
+    },
+    {
+      "id": "course-validation-ignores-new-instance",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "} else if (isFlexLPValidationEnabled && isNewInstance && instance) {",
+      "replace": "} else if (isFlexLPValidationEnabled && instance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance validation only for new instance"
+    },
+    {
+      "id": "course-validation-ignores-flag",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "} else if (isFlexLPValidationEnabled && isNewInstance && instance) {",
+      "replace": "} else if (isNewInstance && instance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: updateInstanceIdHandler / isNewInstanceSelected / getSelectedInstance validation gated by isFlexLPValidationEnabled"
+    },
+    {
+      "id": "course-info-error-branch-disabled",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "if (instanceMetadata.current.instanceSwitchErrorMessage) {\n      return (",
+      "replace": "if (false) {\n      return (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo error"
+    },
+    {
+      "id": "course-info-unenroll-diff-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "!isDiffInstance &&\n      enrolledTrainingInstance.unenrollmentDeadline",
+      "replace": "isDiffInstance &&\n      enrolledTrainingInstance.unenrollmentDeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo unenrollment-deadline display"
+    },
+    {
+      "id": "course-info-unenroll-passed-note-negated",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "{checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance) ? (",
+      "replace": "{!checkIfUnenrollmentDeadlinePassed(enrolledTrainingInstance) ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo deadline-passed note"
+    },
+    {
+      "id": "course-info-seats-threshold",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "instanceMetadata.current.availableSeats > 0 &&",
+      "replace": "instanceMetadata.current.availableSeats >= 0 &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo seats display"
+    },
+    {
+      "id": "course-info-seats-label-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "instanceMetadata.current.availableSeats > 0 && (",
+      "replace": "false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo seats display"
+    },
+    {
+      "id": "course-info-enrollment-deadline-label-removed",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "{instanceMetadata.current.enrollmentDeadline && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: getInstanceInfo enrollment-deadline display"
+    },
+    {
+      "id": "course-retired-with-enrollment-excluded",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {",
+      "replace": "if (!isInstanceRetired) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: createInstanceList retired-instance filtering"
+    },
+    {
+      "id": "course-retired-without-enrollment-included",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "if (!isInstanceRetired || (isInstanceRetired && instance.enrollment)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: createInstanceList retired-instance filtering"
+    },
+    {
+      "id": "course-shownotes-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "showNotes={isEnrolled}",
+      "replace": "showNotes={!isEnrolled}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: showNotes={isEnrolled}"
+    },
+    {
+      "id": "course-shownotes-always-true",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "showNotes={isEnrolled}",
+      "replace": "showNotes={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: showNotes={isEnrolled}"
+    },
+    {
+      "id": "course-shownotes-always-false",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer.tsx",
+      "find": "showNotes={isEnrolled}",
+      "replace": "showNotes={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseItemContainer",
+      "//comment": "Course row: showNotes={isEnrolled}"
+    }
+  ]
+}

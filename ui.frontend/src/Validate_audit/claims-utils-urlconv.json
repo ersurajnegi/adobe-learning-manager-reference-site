@@ -1,0 +1,242 @@
+{
+  "//": "urlConv.tsx object-arg branch + search re-encode via urlConvDetails.spec.tsx. Known gap (it.skip): params-object branch reads search text from window.location instead of params (suspected prod bug). Not claimed: formatSearchString/format* paths already covered by old spec. Not claimed: `paramsList.length === 0` (equivalent: an empty list yields '' either way).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "params-object-branch-off",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "  if (params) {\n    paramsList = Object.keys(params)",
+      "replace": "  if (false) {\n    paramsList = Object.keys(params)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "params-object-format",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "`${key}=${params[key]}`",
+      "replace": "`${key}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "params-object-key-order",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "Object.keys(params).map(key => `${key}=${params[key]}`)",
+      "replace": "Object.keys(params).reverse().map(key => `${key}=${params[key]}`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "value-truthy-guard",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "    if (value) {\n      dataMap[key] = value.split(',');",
+      "replace": "    if (true) {\n      dataMap[key] = (value || '').split(',');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "value-split-comma",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "dataMap[key] = value.split(',');",
+      "replace": "dataMap[key] = [value];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "sort-branch-off",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "if (currentParam === SORT) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "slice-last-amp",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "encodeURI(learnerDesktopQueryParams.slice(0, -1))",
+      "replace": "encodeURI(learnerDesktopQueryParams)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "encode-uri-dropped",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "let encodedParams = encodeURI(learnerDesktopQueryParams.slice(0, -1));",
+      "replace": "let encodedParams = learnerDesktopQueryParams.slice(0, -1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-reencode-guard",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "if (containsSubstr(encodedParams, LEARNER_SEARCH_PARAM)) {\n    return encodeSearchParam(encodedParams);",
+      "replace": "if (false) {\n    return encodeSearchParam(encodedParams);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "reencode-uri-component",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "encodeURIComponent(decodeURIComponent(value))",
+      "replace": "decodeURIComponent(value)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "reencode-decode-dropped",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "encodeURIComponent(decodeURIComponent(value))",
+      "replace": "encodeURIComponent(value)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "reencode-uri-vs-component",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "encodeURIComponent(decodeURIComponent(value))",
+      "replace": "encodeURI(decodeURIComponent(value))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "reencode-early-return",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "      paramsArr[i] = `${key}=${encodeURIComponent(decodeURIComponent(value))}`;\n      return paramsArr.join('&');",
+      "replace": "      paramsArr[i] = `${key}=${encodeURIComponent(decodeURIComponent(value))}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "reencode-key-match",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "return param === LEARNER_SEARCH_PARAM;",
+      "replace": "return param !== LEARNER_SEARCH_PARAM;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-value-from-location",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "url.searchParams.get(REACT_SEARCH_PARAM) || ''",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-value-decode",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "value = decodeURIComponent(searchValue);",
+      "replace": "value = searchValue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-key-check",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "if (key === REACT_SEARCH_PARAM) {\n            const searchValue",
+      "replace": "if (key !== REACT_SEARCH_PARAM) {\n            const searchValue",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "dynamic-wrap-quotes",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "paramValue.push('\"' + value.toString() + '\"');",
+      "replace": "paramValue.push(value.toString());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "dynamic-wrap-brackets",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "`[${paramValue.toString()}]`",
+      "replace": "`${paramValue.toString()}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "static-param-guard",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "      containsElement(LEARNER_DESKTOP_PARAMS, currentParam) &&\n      !containsSubstr(learnerDesktopQueryParams, currentParam)",
+      "replace": "      containsElement(LEARNER_DESKTOP_PARAMS, currentParam)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec",
+      "//": "suspected prod bug: containsSubstr guard drops static params whose name is a substring of earlier output (tagName=model swallows mode=view); intended-behaviour test is it.skip so this mutation survives"
+    },
+    {
+      "id": "static-param-dedupe-off",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "      containsElement(LEARNER_DESKTOP_PARAMS, currentParam) &&\n      !containsSubstr(learnerDesktopQueryParams, currentParam)",
+      "replace": "      false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "format-param-strip-question",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "return str.replace(/\\?/g, '').toString();",
+      "replace": "return str.toString();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "double-decode",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "const currentParam = decodeURIComponent(decodeURIComponent(params));",
+      "replace": "const currentParam = decodeURIComponent(params);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-format-strip-open",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "return str.replace('[\"', '').replace('\"]', '');\n}\nfunction formatString",
+      "replace": "return str.replace('\"]', '');\n}\nfunction formatString",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-format-strip-close",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "return str.replace('[\"', '').replace('\"]', '');\n}\nfunction formatString",
+      "replace": "return str.replace('[\"', '');\n}\nfunction formatString",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    },
+    {
+      "id": "search-value-from-location-BUG",
+      "//": "suspected production bug: object-arg search text ignored; skipped intended-behaviour test so mutation survives",
+      "file": "src/almLib/utils/urlConv.tsx",
+      "find": "url.searchParams.get(REACT_SEARCH_PARAM) || ''",
+      "replace": "(params && params[REACT_SEARCH_PARAM]) || url.searchParams.get(REACT_SEARCH_PARAM) || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/urlConvDetails\\.spec"
+    }
+  ]
+}

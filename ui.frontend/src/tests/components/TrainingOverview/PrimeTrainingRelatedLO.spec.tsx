@@ -225,5 +225,24 @@ describe('PrimeTrainingRelatedLO', () => {
       expect(handleRedirectionForLoggedIn).not.toHaveBeenCalled();
       expect(handleRedirectionForNonLoggedIn).not.toHaveBeenCalled();
     });
+
+    it('nameClick_getTrainingRejects_rethrowsAndDoesNotRedirect', async () => {
+      const loUtils = require('@utils/lo-utils');
+      loUtils.getTraining.mockRejectedValue(new Error('network'));
+      const { handleRedirectionForLoggedIn, handleRedirectionForNonLoggedIn } = require(
+        '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper'
+      );
+      renderComponent();
+      // The handler is async and its promise is discarded by React's onClick,
+      // so invoke the bound prop directly to observe the rejection.
+      const link = screen.getByRole('link', { name: 'Test Course' });
+      const propsKey = Object.keys(link).find(k => k.startsWith('__reactProps'))!;
+      const onClick = (link as any)[propsKey].onClick as () => Promise<void>;
+
+      await expect(onClick()).rejects.toThrow(Error);
+
+      expect(handleRedirectionForLoggedIn).not.toHaveBeenCalled();
+      expect(handleRedirectionForNonLoggedIn).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,0 +1,2906 @@
+{
+  "//": "almLib/common: ESCustomHooks, CommerceCustomHooks, useAlert, useConfirmationAlert gaps (specs: ESCustomHooks.methods, CommerceCustomHooks.methods, Alert/useAlert.initial, Alert/useConfirmationAlert).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "es-enrollToTraining-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToTraining-redirect-guard"
+    },
+    {
+      "id": "es-enrollToTraining-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToTraining-login-guard"
+    },
+    {
+      "id": "es-enrollToTraining-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToTraining-delegate-result"
+    },
+    {
+      "id": "es-enrollToTraining-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToTraining-delegate-args"
+    },
+    {
+      "id": "es-unenrollFromTraining-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-unenrollFromTraining-redirect-guard"
+    },
+    {
+      "id": "es-unenrollFromTraining-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-unenrollFromTraining-login-guard"
+    },
+    {
+      "id": "es-unenrollFromTraining-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-unenrollFromTraining-delegate-result"
+    },
+    {
+      "id": "es-unenrollFromTraining-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-unenrollFromTraining-delegate-args"
+    },
+    {
+      "id": "es-enrollToPersonalizedPath-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToPersonalizedPath-redirect-guard"
+    },
+    {
+      "id": "es-enrollToPersonalizedPath-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToPersonalizedPath-login-guard"
+    },
+    {
+      "id": "es-enrollToPersonalizedPath-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToPersonalizedPath-delegate-result"
+    },
+    {
+      "id": "es-enrollToPersonalizedPath-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-enrollToPersonalizedPath-delegate-args"
+    },
+    {
+      "id": "es-deletePersonalizedPath-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deletePersonalizedPath-redirect-guard"
+    },
+    {
+      "id": "es-deletePersonalizedPath-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deletePersonalizedPath-login-guard"
+    },
+    {
+      "id": "es-deletePersonalizedPath-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deletePersonalizedPath-delegate-result"
+    },
+    {
+      "id": "es-deletePersonalizedPath-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deletePersonalizedPath-delegate-args"
+    },
+    {
+      "id": "es-getAllDiscussions-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getAllDiscussions-redirect-guard"
+    },
+    {
+      "id": "es-getAllDiscussions-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getAllDiscussions-login-guard"
+    },
+    {
+      "id": "es-getAllDiscussions-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getAllDiscussions-delegate-result"
+    },
+    {
+      "id": "es-getAllDiscussions-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getAllDiscussions-delegate-args"
+    },
+    {
+      "id": "es-loadMoreBadges-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreBadges-redirect-guard"
+    },
+    {
+      "id": "es-loadMoreBadges-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreBadges-login-guard"
+    },
+    {
+      "id": "es-loadMoreBadges-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreBadges-delegate-result"
+    },
+    {
+      "id": "es-loadMoreBadges-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreBadges-delegate-args"
+    },
+    {
+      "id": "es-loadMoreDiscussion-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreDiscussion-redirect-guard"
+    },
+    {
+      "id": "es-loadMoreDiscussion-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreDiscussion-login-guard"
+    },
+    {
+      "id": "es-loadMoreDiscussion-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreDiscussion-delegate-result"
+    },
+    {
+      "id": "es-loadMoreDiscussion-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-loadMoreDiscussion-delegate-args"
+    },
+    {
+      "id": "es-postDiscussion-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-postDiscussion-redirect-guard"
+    },
+    {
+      "id": "es-postDiscussion-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-postDiscussion-login-guard"
+    },
+    {
+      "id": "es-postDiscussion-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-postDiscussion-delegate-result"
+    },
+    {
+      "id": "es-postDiscussion-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-postDiscussion-delegate-args"
+    },
+    {
+      "id": "es-deleteDiscussion-redirect-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deleteDiscussion-redirect-guard"
+    },
+    {
+      "id": "es-deleteDiscussion-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deleteDiscussion-login-guard"
+    },
+    {
+      "id": "es-deleteDiscussion-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deleteDiscussion-delegate-result"
+    },
+    {
+      "id": "es-deleteDiscussion-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-deleteDiscussion-delegate-args"
+    },
+    {
+      "id": "es-getTrainingsForAuthor-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort, url);\n    }\n  }\n",
+      "replace": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (true) {\n      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort, url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingsForAuthor-login-guard"
+    },
+    {
+      "id": "es-getTrainingsForAuthor-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort, url);\n    }\n  }\n",
+      "replace": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingsForAuthor-delegate-result"
+    },
+    {
+      "id": "es-getTrainingsForAuthor-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort, url);\n    }\n  }\n",
+      "replace": "\n  async getTrainingsForAuthor(authorId: string, authorType: string, sort: string, url?: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingsForAuthor(authorId, authorType, sort);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingsForAuthor-delegate-args"
+    },
+    {
+      "id": "es-getTrainingInstanceSummary-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (true) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingInstanceSummary-login-guard"
+    },
+    {
+      "id": "es-getTrainingInstanceSummary-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingInstanceSummary-delegate-result"
+    },
+    {
+      "id": "es-getTrainingInstanceSummary-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingInstanceSummary-delegate-args"
+    },
+    {
+      "id": "es-getTrainingInstanceSummary-guest-return",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return undefined;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getTrainingInstanceSummary-guest-return"
+    },
+    {
+      "id": "es-getUsersBadges-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (true) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getUsersBadges-login-guard"
+    },
+    {
+      "id": "es-getUsersBadges-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getUsersBadges-delegate-result"
+    },
+    {
+      "id": "es-getUsersBadges-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getUsersBadges-delegate-args"
+    },
+    {
+      "id": "es-getCatalogsByIds-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (true) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCatalogsByIds-login-guard"
+    },
+    {
+      "id": "es-getCatalogsByIds-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCatalogsByIds-delegate-result"
+    },
+    {
+      "id": "es-getCatalogsByIds-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds();\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCatalogsByIds-delegate-args"
+    },
+    {
+      "id": "es-fetchCourseInstanceMapping-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (true) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-fetchCourseInstanceMapping-login-guard"
+    },
+    {
+      "id": "es-fetchCourseInstanceMapping-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-fetchCourseInstanceMapping-delegate-result"
+    },
+    {
+      "id": "es-fetchCourseInstanceMapping-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-fetchCourseInstanceMapping-delegate-args"
+    },
+    {
+      "id": "es-getCoursePathWidgetRecommendations-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (true) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCoursePathWidgetRecommendations-login-guard"
+    },
+    {
+      "id": "es-getCoursePathWidgetRecommendations-delegate-result",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCoursePathWidgetRecommendations-delegate-result"
+    },
+    {
+      "id": "es-getCoursePathWidgetRecommendations-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCoursePathWidgetRecommendations-delegate-args"
+    },
+    {
+      "id": "es-getCoursePathWidgetRecommendations-guest-return",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return undefined;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getCoursePathWidgetRecommendations-guest-return"
+    },
+    {
+      "id": "es-getExternalLearningSettings-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearningSettings() {\n    return ALMCustomHooksInstance.getExternalLearningSettings();\n  }\n",
+      "replace": "\n  async getExternalLearningSettings() {\n    return ALMCustomHooksInstance.getUserById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearningSettings-wrong-target"
+    },
+    {
+      "id": "es-getExternalLearnings-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings(params);\n  }\n",
+      "replace": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(params);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearnings-wrong-target"
+    },
+    {
+      "id": "es-getExternalLearnings-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings(params);\n  }\n",
+      "replace": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearnings-arg-dropped"
+    },
+    {
+      "id": "es-getExternalLearningsByUrl-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);\n  }\n",
+      "replace": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(url);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearningsByUrl-wrong-target"
+    },
+    {
+      "id": "es-getExternalLearningsByUrl-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);\n  }\n",
+      "replace": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearningsByUrl-arg-dropped"
+    },
+    {
+      "id": "es-getExternalLearningById-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(id);\n  }\n",
+      "replace": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearnings(id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearningById-wrong-target"
+    },
+    {
+      "id": "es-getExternalLearningById-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(id);\n  }\n",
+      "replace": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getExternalLearningById-arg-dropped"
+    },
+    {
+      "id": "es-submitExternalLearning-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(payload);\n  }\n",
+      "replace": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(payload);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-submitExternalLearning-wrong-target"
+    },
+    {
+      "id": "es-submitExternalLearning-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(payload);\n  }\n",
+      "replace": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-submitExternalLearning-arg-dropped"
+    },
+    {
+      "id": "es-updateExternalLearning-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(id, payload);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-updateExternalLearning-wrong-target"
+    },
+    {
+      "id": "es-updateExternalLearning-arg-swap",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(payload, id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-updateExternalLearning-arg-swap"
+    },
+    {
+      "id": "es-updateExternalLearning-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-updateExternalLearning-arg-dropped"
+    },
+    {
+      "id": "es-getUserById-wrong-target",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById(userId);\n  }\n",
+      "replace": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(userId);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getUserById-wrong-target"
+    },
+    {
+      "id": "es-getUserById-arg-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById(userId);\n  }\n",
+      "replace": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getUserById-arg-dropped"
+    },
+    {
+      "id": "co-getExternalLearningSettings-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearningSettings() {\n    return ALMCustomHooksInstance.getExternalLearningSettings();\n  }\n",
+      "replace": "\n  async getExternalLearningSettings() {\n    return ALMCustomHooksInstance.getUserById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearningSettings-wrong-target"
+    },
+    {
+      "id": "co-getExternalLearnings-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings(params);\n  }\n",
+      "replace": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(params);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearnings-wrong-target"
+    },
+    {
+      "id": "co-getExternalLearnings-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings(params);\n  }\n",
+      "replace": "\n  async getExternalLearnings(params: QueryParams) {\n    return ALMCustomHooksInstance.getExternalLearnings();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearnings-arg-dropped"
+    },
+    {
+      "id": "co-getExternalLearningsByUrl-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);\n  }\n",
+      "replace": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(url);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearningsByUrl-wrong-target"
+    },
+    {
+      "id": "co-getExternalLearningsByUrl-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);\n  }\n",
+      "replace": "\n  async getExternalLearningsByUrl(url: string) {\n    return ALMCustomHooksInstance.getExternalLearningsByUrl();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearningsByUrl-arg-dropped"
+    },
+    {
+      "id": "co-getExternalLearningById-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(id);\n  }\n",
+      "replace": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearnings(id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearningById-wrong-target"
+    },
+    {
+      "id": "co-getExternalLearningById-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(id);\n  }\n",
+      "replace": "\n  async getExternalLearningById(id: string) {\n    return ALMCustomHooksInstance.getExternalLearningById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getExternalLearningById-arg-dropped"
+    },
+    {
+      "id": "co-submitExternalLearning-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(payload);\n  }\n",
+      "replace": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(payload);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-submitExternalLearning-wrong-target"
+    },
+    {
+      "id": "co-submitExternalLearning-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(payload);\n  }\n",
+      "replace": "\n  async submitExternalLearning(payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-submitExternalLearning-arg-dropped"
+    },
+    {
+      "id": "co-updateExternalLearning-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.submitExternalLearning(id, payload);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-updateExternalLearning-wrong-target"
+    },
+    {
+      "id": "co-updateExternalLearning-arg-swap",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(payload, id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-updateExternalLearning-arg-swap"
+    },
+    {
+      "id": "co-updateExternalLearning-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id, payload);\n  }\n",
+      "replace": "\n  async updateExternalLearning(id: string, payload: object) {\n    return ALMCustomHooksInstance.updateExternalLearning(id);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-updateExternalLearning-arg-dropped"
+    },
+    {
+      "id": "co-getUserById-wrong-target",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById(userId);\n  }\n",
+      "replace": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getExternalLearningById(userId);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUserById-wrong-target"
+    },
+    {
+      "id": "co-getUserById-arg-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById(userId);\n  }\n",
+      "replace": "\n  async getUserById(userId: string) {\n    return ALMCustomHooksInstance.getUserById();\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUserById-arg-dropped"
+    },
+    {
+      "id": "es-getSearchFilterList-login-true",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (true) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getSearchFilterList-login-true"
+    },
+    {
+      "id": "es-getSearchFilterList-login-false",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (false) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getSearchFilterList-login-false"
+    },
+    {
+      "id": "es-getSearchFilterList-delegate-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getSearchFilterList-delegate-args"
+    },
+    {
+      "id": "es-getSearchFilterList-guest-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getSearchFilterList-guest-args"
+    },
+    {
+      "id": "es-getSearchFilterList-guest-wrong-args",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(query, type, selectedItemsFromStore);\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ): Promise<FilterListObject[]> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return await getESSearchFilterList(type, query, selectedItemsFromStore);\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-getSearchFilterList-guest-wrong-args"
+    },
+    {
+      "id": "es-gf-login-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "async getFilters() {\n    if (isUserLoggedIn()) {",
+      "replace": "async getFilters() {\n    if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-login-guard"
+    },
+    {
+      "id": "es-gf-data-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "    if (data) {\n      const { terms } = data;",
+      "replace": "    if (true) {\n      const { terms } = data;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-data-guard"
+    },
+    {
+      "id": "es-gf-skillName-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "skillsList = updateFilterList(skillsList, queryParams, 'skillName');",
+      "replace": "skillsList = skillsList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-skillName-update-dropped"
+    },
+    {
+      "id": "es-gf-skillName-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "skillsList = updateFilterList(skillsList, queryParams, 'skillName');",
+      "replace": "skillsList = updateFilterList(skillsList, queryParams, 'tagName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-skillName-update-wrongkey"
+    },
+    {
+      "id": "es-gf-skillName-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: skillsList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-skillName-list-wired"
+    },
+    {
+      "id": "es-gf-tagName-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "tagsList = updateFilterList(tagsList, queryParams, 'tagName');",
+      "replace": "tagsList = tagsList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-tagName-update-dropped"
+    },
+    {
+      "id": "es-gf-tagName-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "tagsList = updateFilterList(tagsList, queryParams, 'tagName');",
+      "replace": "tagsList = updateFilterList(tagsList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-tagName-update-wrongkey"
+    },
+    {
+      "id": "es-gf-tagName-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: tagsList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-tagName-list-wired"
+    },
+    {
+      "id": "es-gf-cities-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "citiesList = updateFilterList(citiesList, queryParams, 'cities');",
+      "replace": "citiesList = citiesList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-cities-update-dropped"
+    },
+    {
+      "id": "es-gf-cities-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "citiesList = updateFilterList(citiesList, queryParams, 'cities');",
+      "replace": "citiesList = updateFilterList(citiesList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-cities-update-wrongkey"
+    },
+    {
+      "id": "es-gf-cities-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: citiesList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-cities-list-wired"
+    },
+    {
+      "id": "es-gf-catalogs-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "catalogList = updateFilterList(catalogList, queryParams, 'catalogs');",
+      "replace": "catalogList = catalogList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-catalogs-update-dropped"
+    },
+    {
+      "id": "es-gf-catalogs-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "catalogList = updateFilterList(catalogList, queryParams, 'catalogs');",
+      "replace": "catalogList = updateFilterList(catalogList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-catalogs-update-wrongkey"
+    },
+    {
+      "id": "es-gf-catalogs-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: catalogList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-catalogs-list-wired"
+    },
+    {
+      "id": "es-gf-products-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "productsList = updateFilterList(productsList, queryParams, 'products');",
+      "replace": "productsList = productsList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-products-update-dropped"
+    },
+    {
+      "id": "es-gf-products-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "productsList = updateFilterList(productsList, queryParams, 'products');",
+      "replace": "productsList = updateFilterList(productsList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-products-update-wrongkey"
+    },
+    {
+      "id": "es-gf-products-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: productsList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-products-list-wired"
+    },
+    {
+      "id": "es-gf-roles-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "rolesList = updateFilterList(rolesList, queryParams, 'roles');",
+      "replace": "rolesList = rolesList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-roles-update-dropped"
+    },
+    {
+      "id": "es-gf-roles-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "rolesList = updateFilterList(rolesList, queryParams, 'roles');",
+      "replace": "rolesList = updateFilterList(rolesList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-roles-update-wrongkey"
+    },
+    {
+      "id": "es-gf-roles-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: rolesList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-roles-list-wired"
+    },
+    {
+      "id": "es-gf-levels-update-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "levelsList = updateFilterList(levelsList, queryParams, 'levels');",
+      "replace": "levelsList = levelsList || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-update-dropped"
+    },
+    {
+      "id": "es-gf-levels-update-wrongkey",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "levelsList = updateFilterList(levelsList, queryParams, 'levels');",
+      "replace": "levelsList = updateFilterList(levelsList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-update-wrongkey"
+    },
+    {
+      "id": "es-gf-levels-list-wired",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "list: levelsList,",
+      "replace": "list: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-list-wired"
+    },
+    {
+      "id": "es-gf-skill-value",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let skillsList = terms?.loSkillNames?.map((item: string) => ({\n        value: item,",
+      "replace": "let skillsList = terms?.loSkillNames?.map((item: string) => ({\n        value: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-skill-value"
+    },
+    {
+      "id": "es-gf-skill-label",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let skillsList = terms?.loSkillNames?.map((item: string) => ({\n        value: item,\n        label: item,",
+      "replace": "let skillsList = terms?.loSkillNames?.map((item: string) => ({\n        value: item,\n        label: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-skill-label"
+    },
+    {
+      "id": "es-gf-tag-value",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let tagsList = terms?.tags?.map((item: string) => ({\n        value: item,",
+      "replace": "let tagsList = terms?.tags?.map((item: string) => ({\n        value: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-tag-value"
+    },
+    {
+      "id": "es-gf-city-value",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let citiesList = terms?.cities?.map((item: string) => ({\n        value: item,",
+      "replace": "let citiesList = terms?.cities?.map((item: string) => ({\n        value: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-city-value"
+    },
+    {
+      "id": "es-gf-catalog-id",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "        id: item,\n        name: item,",
+      "replace": "        id: \"x\",\n        name: item,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-catalog-id"
+    },
+    {
+      "id": "es-gf-catalog-name",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "        id: item,\n        name: item,",
+      "replace": "        id: item,\n        name: \"x\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-catalog-name"
+    },
+    {
+      "id": "es-gf-product-label",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({\n        value: item,\n        label: item,",
+      "replace": "let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({\n        value: item,\n        label: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-product-label"
+    },
+    {
+      "id": "es-gf-role-value",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({\n        value: item,",
+      "replace": "let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({\n        value: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-role-value"
+    },
+    {
+      "id": "es-gf-level-label",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "let levelsList: any[] = recommendationLevels?.map((item: string) => ({\n        value: item,\n        label: item,",
+      "replace": "let levelsList: any[] = recommendationLevels?.map((item: string) => ({\n        value: item,\n        label: item + \"!\",",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-level-label"
+    },
+    {
+      "id": "es-gf-levels-or-and",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "terms.recommendationRoleLevels || terms.recommendationProductLevels",
+      "replace": "terms.recommendationRoleLevels && terms.recommendationProductLevels",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-or-and"
+    },
+    {
+      "id": "es-gf-levels-role-only",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "terms.recommendationRoleLevels || terms.recommendationProductLevels",
+      "replace": "terms.recommendationRoleLevels",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-role-only"
+    },
+    {
+      "id": "es-gf-levels-product-only",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "terms.recommendationRoleLevels || terms.recommendationProductLevels",
+      "replace": "terms.recommendationProductLevels",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-product-only"
+    },
+    {
+      "id": "es-gf-levels-swapped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "terms.recommendationRoleLevels || terms.recommendationProductLevels",
+      "replace": "terms.recommendationProductLevels || terms.recommendationRoleLevels",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-levels-swapped"
+    },
+    {
+      "id": "es-gf-default-spread-top",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "      return {\n        ...defaultFiltersState,\n        skillName: {",
+      "replace": "      return {\n        skillName: {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-top"
+    },
+    {
+      "id": "es-gf-default-spread-skillName",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "          ...defaultFiltersState.skillName,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-skillName"
+    },
+    {
+      "id": "es-gf-default-spread-tagName",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "          ...defaultFiltersState.tagName,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-tagName"
+    },
+    {
+      "id": "es-gf-default-spread-catalogs",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "          ...defaultFiltersState.catalogs,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-catalogs"
+    },
+    {
+      "id": "es-gf-default-spread-cities",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "          ...defaultFiltersState.cities,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-cities"
+    },
+    {
+      "id": "es-gf-default-spread-products",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "            ...defaultFiltersState.products,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-products"
+    },
+    {
+      "id": "es-gf-default-spread-roles",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "            ...defaultFiltersState.roles,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-roles"
+    },
+    {
+      "id": "es-gf-default-spread-levels",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "            ...defaultFiltersState.levels,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-default-spread-levels"
+    },
+    {
+      "id": "es-gf-attr-skill-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.SKILL_NAME, terms?.loSkillNames || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-skill-dropped"
+    },
+    {
+      "id": "es-gf-attr-tag-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.TAG_NAME, terms?.tags || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-tag-dropped"
+    },
+    {
+      "id": "es-gf-attr-catalog-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.CATALOGS, catalogList || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-catalog-dropped"
+    },
+    {
+      "id": "es-gf-attr-city-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.CITIES, terms?.cities || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-city-dropped"
+    },
+    {
+      "id": "es-gf-attr-skill-empty",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.SKILL_NAME, terms?.loSkillNames || []);",
+      "replace": "setALMAttribute(FILTER.SKILL_NAME, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-skill-empty"
+    },
+    {
+      "id": "es-gf-attr-tag-empty",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.TAG_NAME, terms?.tags || []);",
+      "replace": "setALMAttribute(FILTER.TAG_NAME, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-tag-empty"
+    },
+    {
+      "id": "es-gf-attr-catalog-raw",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.CATALOGS, catalogList || []);",
+      "replace": "setALMAttribute(FILTER.CATALOGS, terms?.catalogNames || []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-catalog-raw"
+    },
+    {
+      "id": "es-gf-attr-city-empty",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.CITIES, terms?.cities || []);",
+      "replace": "setALMAttribute(FILTER.CITIES, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-city-empty"
+    },
+    {
+      "id": "es-gf-attr-skill-key",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.SKILL_NAME,",
+      "replace": "setALMAttribute(FILTER.TAG_NAME,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-skill-key"
+    },
+    {
+      "id": "es-gf-attr-products-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.PRODUCTS, terms.recommendationProductNames || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-products-dropped"
+    },
+    {
+      "id": "es-gf-attr-roles-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.ROLES, terms.recommendationRoleNames || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-roles-dropped"
+    },
+    {
+      "id": "es-gf-attr-levels-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.LEVELS, terms.recommendationLevels || []);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-levels-dropped"
+    },
+    {
+      "id": "es-gf-attr-products-key",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.PRODUCTS,",
+      "replace": "setALMAttribute(FILTER.ROLES,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-products-key"
+    },
+    {
+      "id": "es-gf-attr-roles-key",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.ROLES,",
+      "replace": "setALMAttribute(FILTER.PRODUCTS,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-roles-key"
+    },
+    {
+      "id": "es-gf-attr-levels-key",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.LEVELS,",
+      "replace": "setALMAttribute(FILTER.ROLES,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-levels-key"
+    },
+    {
+      "id": "es-gf-attr-products-guard-true",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationProductNames) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-products-guard-true"
+    },
+    {
+      "id": "es-gf-attr-products-guard-false",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationProductNames) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-products-guard-false"
+    },
+    {
+      "id": "es-gf-attr-roles-guard-true",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationRoleNames) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-roles-guard-true"
+    },
+    {
+      "id": "es-gf-attr-roles-guard-false",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationRoleNames) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-roles-guard-false"
+    },
+    {
+      "id": "es-gf-attr-levels-guard-true",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationLevels) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-levels-guard-true"
+    },
+    {
+      "id": "es-gf-attr-levels-guard-false",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (terms?.recommendationLevels) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-levels-guard-false"
+    },
+    {
+      "id": "es-gf-attr-products-raw",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.PRODUCTS, terms.recommendationProductNames || []);",
+      "replace": "setALMAttribute(FILTER.PRODUCTS, productsList);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-products-raw"
+    },
+    {
+      "id": "es-gf-attr-levels-from-rolelevels",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.LEVELS, terms.recommendationLevels || []);",
+      "replace": "setALMAttribute(FILTER.LEVELS, terms.recommendationRoleLevels || []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-attr-levels-from-rolelevels"
+    },
+    {
+      "id": "es-gf-url",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "url: `${esBaseUrl}/filterableData`",
+      "replace": "url: `${esBaseUrl}/filterable`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-gf-url"
+    },
+    {
+      "id": "es-cpwt-product-source-name-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "WIDGET_SOURCE.PRODUCT_SOURCE && sourceName",
+      "replace": "WIDGET_SOURCE.PRODUCT_SOURCE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-product-source-name-guard"
+    },
+    {
+      "id": "es-cpwt-role-source-name-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "WIDGET_SOURCE.ROLE_SOURCE && sourceName",
+      "replace": "WIDGET_SOURCE.ROLE_SOURCE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-role-source-name-guard"
+    },
+    {
+      "id": "es-cpwt-catalog-source-name-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "WIDGET_SOURCE.CATALOG_SOURCE && sourceName",
+      "replace": "WIDGET_SOURCE.CATALOG_SOURCE",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-catalog-source-name-guard"
+    },
+    {
+      "id": "es-cpwt-product-source-ignored",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "source === WIDGET_SOURCE.PRODUCT_SOURCE && sourceName",
+      "replace": "sourceName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-product-source-ignored"
+    },
+    {
+      "id": "es-cpwt-role-source-ignored",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "source === WIDGET_SOURCE.ROLE_SOURCE && sourceName",
+      "replace": "sourceName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-role-source-ignored"
+    },
+    {
+      "id": "es-cpwt-catalog-source-ignored",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "source === WIDGET_SOURCE.CATALOG_SOURCE && sourceName",
+      "replace": "sourceName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-catalog-source-ignored"
+    },
+    {
+      "id": "es-cpwt-empty-loids-truthy",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "if (loIds && loIds.length > 0) {",
+      "replace": "if (loIds) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-empty-loids-truthy"
+    },
+    {
+      "id": "es-cpwt-sourcedetails-guard",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "sourceDetails && !Array.isArray(sourceDetails) && typeof sourceDetails === 'object'",
+      "replace": "!Array.isArray(sourceDetails) && typeof sourceDetails === 'object'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-sourcedetails-guard"
+    },
+    {
+      "id": "es-cpwt-nonobject-details-used",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "? sourceDetails.name\n          : undefined;",
+      "replace": "? sourceDetails.name\n          : sourceDetails;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cpwt-nonobject-details-used"
+    },
+    {
+      "id": "es-cat-image-wrong-field",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),",
+      "replace": "...(item.contentImageUrl && { imageUrl: item.id }),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cat-image-wrong-field"
+    },
+    {
+      "id": "es-cat-image-always",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),",
+      "replace": "...{ imageUrl: item.contentImageUrl },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cat-image-always"
+    },
+    {
+      "id": "es-cat-image-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cat-image-dropped"
+    },
+    {
+      "id": "es-cat-item-spread-dropped",
+      "file": "src/almLib/common/ESCustomHooks.tsx",
+      "find": "        ...item,\n        ...(item.contentImageUrl",
+      "replace": "        ...(item.contentImageUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ESCustomHooks",
+      "//comment": "es-cat-item-spread-dropped"
+    },
+    {
+      "id": "co-loadMore-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "replace": "\n  async loadMore(url: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMore-redirect-guard"
+    },
+    {
+      "id": "co-loadMore-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "replace": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMore-login-guard"
+    },
+    {
+      "id": "co-loadMore-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "replace": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMore-delegate-result"
+    },
+    {
+      "id": "co-loadMore-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore(url);\n    }\n  }\n",
+      "replace": "\n  async loadMore(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMore();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMore-delegate-args"
+    },
+    {
+      "id": "co-enrollToTraining-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToTraining-redirect-guard"
+    },
+    {
+      "id": "co-enrollToTraining-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToTraining-login-guard"
+    },
+    {
+      "id": "co-enrollToTraining-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToTraining-delegate-result"
+    },
+    {
+      "id": "co-enrollToTraining-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params, headers);\n    }\n  }\n",
+      "replace": "\n  async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToTraining(params);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToTraining-delegate-args"
+    },
+    {
+      "id": "co-unenrollFromTraining-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-unenrollFromTraining-redirect-guard"
+    },
+    {
+      "id": "co-unenrollFromTraining-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-unenrollFromTraining-login-guard"
+    },
+    {
+      "id": "co-unenrollFromTraining-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-unenrollFromTraining-delegate-result"
+    },
+    {
+      "id": "co-unenrollFromTraining-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining(enrollmentId);\n    }\n  }\n",
+      "replace": "\n  async unenrollFromTraining(enrollmentId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.unenrollFromTraining();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-unenrollFromTraining-delegate-args"
+    },
+    {
+      "id": "co-enrollToPersonalizedPath-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToPersonalizedPath-redirect-guard"
+    },
+    {
+      "id": "co-enrollToPersonalizedPath-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToPersonalizedPath-login-guard"
+    },
+    {
+      "id": "co-enrollToPersonalizedPath-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToPersonalizedPath-delegate-result"
+    },
+    {
+      "id": "co-enrollToPersonalizedPath-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async enrollToPersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.enrollToPersonalizedPath();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-enrollToPersonalizedPath-delegate-args"
+    },
+    {
+      "id": "co-deletePersonalizedPath-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deletePersonalizedPath-redirect-guard"
+    },
+    {
+      "id": "co-deletePersonalizedPath-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deletePersonalizedPath-login-guard"
+    },
+    {
+      "id": "co-deletePersonalizedPath-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deletePersonalizedPath-delegate-result"
+    },
+    {
+      "id": "co-deletePersonalizedPath-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath(id);\n    }\n  }\n",
+      "replace": "\n  async deletePersonalizedPath(id: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deletePersonalizedPath();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deletePersonalizedPath-delegate-args"
+    },
+    {
+      "id": "co-getAllDiscussions-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getAllDiscussions-redirect-guard"
+    },
+    {
+      "id": "co-getAllDiscussions-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getAllDiscussions-login-guard"
+    },
+    {
+      "id": "co-getAllDiscussions-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getAllDiscussions-delegate-result"
+    },
+    {
+      "id": "co-getAllDiscussions-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params, trainingId);\n    }\n  }\n",
+      "replace": "\n  async getAllDiscussions(params: QueryParams, trainingId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getAllDiscussions(params);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getAllDiscussions-delegate-args"
+    },
+    {
+      "id": "co-loadMoreBadges-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreBadges-redirect-guard"
+    },
+    {
+      "id": "co-loadMoreBadges-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreBadges-login-guard"
+    },
+    {
+      "id": "co-loadMoreBadges-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreBadges-delegate-result"
+    },
+    {
+      "id": "co-loadMoreBadges-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreBadges(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreBadges();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreBadges-delegate-args"
+    },
+    {
+      "id": "co-loadMoreDiscussion-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreDiscussion-redirect-guard"
+    },
+    {
+      "id": "co-loadMoreDiscussion-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreDiscussion-login-guard"
+    },
+    {
+      "id": "co-loadMoreDiscussion-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreDiscussion-delegate-result"
+    },
+    {
+      "id": "co-loadMoreDiscussion-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion(url);\n    }\n  }\n",
+      "replace": "\n  async loadMoreDiscussion(url: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreDiscussion();\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-loadMoreDiscussion-delegate-args"
+    },
+    {
+      "id": "co-postDiscussion-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-postDiscussion-redirect-guard"
+    },
+    {
+      "id": "co-postDiscussion-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-postDiscussion-login-guard"
+    },
+    {
+      "id": "co-postDiscussion-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-postDiscussion-delegate-result"
+    },
+    {
+      "id": "co-postDiscussion-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId, body);\n    }\n  }\n",
+      "replace": "\n  async postDiscussion(trainingId: string, body: Object) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.postDiscussion(trainingId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-postDiscussion-delegate-args"
+    },
+    {
+      "id": "co-deleteDiscussion-redirect-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (false) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deleteDiscussion-redirect-guard"
+    },
+    {
+      "id": "co-deleteDiscussion-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (true) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deleteDiscussion-login-guard"
+    },
+    {
+      "id": "co-deleteDiscussion-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deleteDiscussion-delegate-result"
+    },
+    {
+      "id": "co-deleteDiscussion-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);\n    }\n  }\n",
+      "replace": "\n  async deleteDiscussion(loId: string, discussionPostId: string) {\n    if (redirectToLoginAndAbort()) {\n      return;\n    }\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.deleteDiscussion(loId);\n    }\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-deleteDiscussion-delegate-args"
+    },
+    {
+      "id": "co-getTrainingInstanceSummary-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (true) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getTrainingInstanceSummary-login-guard"
+    },
+    {
+      "id": "co-getTrainingInstanceSummary-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getTrainingInstanceSummary-delegate-result"
+    },
+    {
+      "id": "co-getTrainingInstanceSummary-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getTrainingInstanceSummary-delegate-args"
+    },
+    {
+      "id": "co-getTrainingInstanceSummary-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getTrainingInstanceSummary(trainingId: string, instanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);\n    }\n    return undefined;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getTrainingInstanceSummary-guest-return"
+    },
+    {
+      "id": "co-getUsersBadges-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (true) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUsersBadges-login-guard"
+    },
+    {
+      "id": "co-getUsersBadges-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUsersBadges-delegate-result"
+    },
+    {
+      "id": "co-getUsersBadges-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUsersBadges-delegate-args"
+    },
+    {
+      "id": "co-getUsersBadges-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return;\n  }\n",
+      "replace": "\n  async getUsersBadges(\n    userId: string,\n    params: QueryParams\n  ): Promise<\n    | {\n        badgeList: PrimeUserBadge[];\n        links: { next: any };\n      }\n    | undefined\n  > {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getUsersBadges(userId, params);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getUsersBadges-guest-return"
+    },
+    {
+      "id": "co-getCatalogsByIds-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (true) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCatalogsByIds-login-guard"
+    },
+    {
+      "id": "co-getCatalogsByIds-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCatalogsByIds-delegate-result"
+    },
+    {
+      "id": "co-getCatalogsByIds-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds();\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCatalogsByIds-delegate-args"
+    },
+    {
+      "id": "co-getCatalogsByIds-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);\n    }\n    return undefined;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCatalogsByIds-guest-return"
+    },
+    {
+      "id": "co-fetchCourseInstanceMapping-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (true) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-fetchCourseInstanceMapping-login-guard"
+    },
+    {
+      "id": "co-fetchCourseInstanceMapping-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-fetchCourseInstanceMapping-delegate-result"
+    },
+    {
+      "id": "co-fetchCourseInstanceMapping-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training);\n    }\n    return;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-fetchCourseInstanceMapping-delegate-args"
+    },
+    {
+      "id": "co-fetchCourseInstanceMapping-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return;\n  }\n",
+      "replace": "\n  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-fetchCourseInstanceMapping-guest-return"
+    },
+    {
+      "id": "co-getCoursePathWidgetRecommendations-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (true) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCoursePathWidgetRecommendations-login-guard"
+    },
+    {
+      "id": "co-getCoursePathWidgetRecommendations-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCoursePathWidgetRecommendations-delegate-result"
+    },
+    {
+      "id": "co-getCoursePathWidgetRecommendations-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCoursePathWidgetRecommendations-delegate-args"
+    },
+    {
+      "id": "co-getCoursePathWidgetRecommendations-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return null;\n  }\n",
+      "replace": "\n  async getCoursePathWidgetRecommendations(\n    filters: WidgetRecommendationFilters,\n    pagination: PaginationParams\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);\n    }\n    return undefined;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getCoursePathWidgetRecommendations-guest-return"
+    },
+    {
+      "id": "co-getSearchFilterList-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return [];\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (true) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return [];\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getSearchFilterList-login-guard"
+    },
+    {
+      "id": "co-getSearchFilterList-delegate-result",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return [];\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return undefined;\n    }\n    return [];\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getSearchFilterList-delegate-result"
+    },
+    {
+      "id": "co-getSearchFilterList-delegate-args",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return [];\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type);\n    }\n    return [];\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getSearchFilterList-delegate-args"
+    },
+    {
+      "id": "co-getSearchFilterList-guest-return",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return [];\n  }\n",
+      "replace": "\n  async getSearchFilterList(\n    query: string,\n    type: string,\n    selectedItemsFromStore: { [key: string]: boolean }\n  ) {\n    if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);\n    }\n    return null;\n  }\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-getSearchFilterList-guest-return"
+    },
+    {
+      "id": "co-gf-login-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "async getFilters() {\n    if (isUserLoggedIn()) {",
+      "replace": "async getFilters() {\n    if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-login-guard"
+    },
+    {
+      "id": "co-gf-lo-jobaid-filter",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "item => item.value !== 'jobAid'",
+      "replace": "item => true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-lo-jobaid-filter"
+    },
+    {
+      "id": "co-gf-lo-case",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "case ALM_LO: {",
+      "replace": "case \"zzz\": {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-lo-case"
+    },
+    {
+      "id": "co-gf-skills-case",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "case ALM_SKILLS: {",
+      "replace": "case \"zzz\": {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-case"
+    },
+    {
+      "id": "co-gf-tags-case",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "case ALM_TAGS: {",
+      "replace": "case \"zzz\": {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-tags-case"
+    },
+    {
+      "id": "co-gf-catalog-case",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "case ALM_CATALOG: {",
+      "replace": "case \"zzz\": {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catalog-case"
+    },
+    {
+      "id": "co-gf-skills-list-wired",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "defaultFiltersState.skillName.list = skillsList;",
+      "replace": "defaultFiltersState.skillName.list = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-list-wired"
+    },
+    {
+      "id": "co-gf-tags-list-wired",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "defaultFiltersState.tagName.list = tagsList;",
+      "replace": "defaultFiltersState.tagName.list = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-tags-list-wired"
+    },
+    {
+      "id": "co-gf-catalog-list-wired",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "defaultFiltersState.catalogs.list = catalogList;",
+      "replace": "defaultFiltersState.catalogs.list = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catalog-list-wired"
+    },
+    {
+      "id": "co-gf-skills-update-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "skillsList = updateFilterList(skillsList, queryParams, 'skillName');",
+      "replace": "skillsList = skillsList;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-update-dropped"
+    },
+    {
+      "id": "co-gf-tags-update-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "tagsList = updateFilterList(tagsList, queryParams, 'tagName');",
+      "replace": "tagsList = tagsList;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-tags-update-dropped"
+    },
+    {
+      "id": "co-gf-catalog-update-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "catalogList = updateFilterList(catalogList, queryParams, 'catalogs');",
+      "replace": "catalogList = catalogList;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catalog-update-dropped"
+    },
+    {
+      "id": "co-gf-skills-update-wrongkey",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "skillsList = updateFilterList(skillsList, queryParams, 'skillName');",
+      "replace": "skillsList = updateFilterList(skillsList, queryParams, 'tagName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-update-wrongkey"
+    },
+    {
+      "id": "co-gf-tags-update-wrongkey",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "tagsList = updateFilterList(tagsList, queryParams, 'tagName');",
+      "replace": "tagsList = updateFilterList(tagsList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-tags-update-wrongkey"
+    },
+    {
+      "id": "co-gf-catalog-update-wrongkey",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "catalogList = updateFilterList(catalogList, queryParams, 'catalogs');",
+      "replace": "catalogList = updateFilterList(catalogList, queryParams, 'skillName');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catalog-update-wrongkey"
+    },
+    {
+      "id": "co-gf-skills-value-from-id",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "let skillsList = item.attribute_options?.map(item => ({\n                value: item.label,",
+      "replace": "let skillsList = item.attribute_options?.map(item => ({\n                value: item.value,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-value-from-id"
+    },
+    {
+      "id": "co-gf-tags-value-from-id",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "let tagsList = item.attribute_options?.map(item => ({\n                value: item.label,",
+      "replace": "let tagsList = item.attribute_options?.map(item => ({\n                value: item.value,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-tags-value-from-id"
+    },
+    {
+      "id": "co-gf-catalog-value-from-id",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "let catalogList = item.attribute_options?.map(item => ({\n                value: item.label,",
+      "replace": "let catalogList = item.attribute_options?.map(item => ({\n                value: item.value,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catalog-value-from-id"
+    },
+    {
+      "id": "co-gf-skills-label-from-id",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "let skillsList = item.attribute_options?.map(item => ({\n                value: item.label,\n                label: item.label,",
+      "replace": "let skillsList = item.attribute_options?.map(item => ({\n                value: item.label,\n                label: item.value,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-skills-label-from-id"
+    },
+    {
+      "id": "co-gf-maxprice-floor",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "Math.ceil(maxPrice)",
+      "replace": "Math.floor(maxPrice)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-maxprice-floor"
+    },
+    {
+      "id": "co-gf-maxprice-default",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "regular_price?.value || 0;",
+      "replace": "regular_price?.value || 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-maxprice-default"
+    },
+    {
+      "id": "co-gf-price-list-guard-true",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (defaultFiltersState.price.list) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-price-list-guard-true"
+    },
+    {
+      "id": "co-gf-price-list-guard-false",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (defaultFiltersState.price.list) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-price-list-guard-false"
+    },
+    {
+      "id": "co-gf-items-guard-true",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "      if (items) {\n        items.forEach",
+      "replace": "      if (true) {\n        items.forEach",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-items-guard-true"
+    },
+    {
+      "id": "co-gf-catch-returns-undefined",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "    } catch (e) {\n      return {};",
+      "replace": "    } catch (e) {\n      return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catch-returns-undefined"
+    },
+    {
+      "id": "co-gf-catch-returns-null",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "    } catch (e) {\n      return {};",
+      "replace": "    } catch (e) {\n      return null as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-catch-returns-null"
+    },
+    {
+      "id": "co-gf-maxprice-query-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "query: GET_MAX_PRICE,",
+      "replace": "query: GET_COMMERCE_FILTERS,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-gf-maxprice-query-dropped"
+    },
+    {
+      "id": "co-cache-guard-off",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterItems) {\n    return filterItems;",
+      "replace": "if (false) {\n    return filterItems;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-cache-guard-off"
+    },
+    {
+      "id": "co-cache-key",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const COMMERCE_FILTERS = 'COMMERCE_FILTERS';",
+      "replace": "const COMMERCE_FILTERS = 'COMMERCE_FILTERS_X';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-cache-key"
+    },
+    {
+      "id": "co-cache-set-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "setItemToStorage(COMMERCE_FILTERS, items);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-cache-set-dropped"
+    },
+    {
+      "id": "co-cache-set-wrong-value",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "setItemToStorage(COMMERCE_FILTERS, items);",
+      "replace": "setItemToStorage(COMMERCE_FILTERS, response.data.customAttributeMetadata.items);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-cache-set-wrong-value"
+    },
+    {
+      "id": "co-skills-sort-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "items[skillsIndex].attribute_options = sortList(items[skillsIndex].attribute_options, 'label');",
+      "replace": "items[skillsIndex].attribute_options = items[skillsIndex].attribute_options;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-skills-sort-dropped"
+    },
+    {
+      "id": "co-tags-sort-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "items[tagsIndex].attribute_options = sortList(items[tagsIndex].attribute_options, 'label');",
+      "replace": "items[tagsIndex].attribute_options = items[tagsIndex].attribute_options;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-tags-sort-dropped"
+    },
+    {
+      "id": "co-skills-sort-by-value",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "items[skillsIndex].attribute_options = sortList(items[skillsIndex].attribute_options, 'label');",
+      "replace": "items[skillsIndex].attribute_options = sortList(items[skillsIndex].attribute_options, 'value');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-skills-sort-by-value"
+    },
+    {
+      "id": "co-tags-sort-by-value",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "items[tagsIndex].attribute_options = sortList(items[tagsIndex].attribute_options, 'label');",
+      "replace": "items[tagsIndex].attribute_options = sortList(items[tagsIndex].attribute_options, 'value');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-tags-sort-by-value"
+    },
+    {
+      "id": "co-skills-index-code",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "item.attribute_code === 'almskill');",
+      "replace": "item.attribute_code === 'almskillX');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-skills-index-code"
+    },
+    {
+      "id": "co-tags-index-code",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "item.attribute_code === 'almtags');",
+      "replace": "item.attribute_code === 'almtagsX');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-tags-index-code"
+    },
+    {
+      "id": "co-skills-sort-wrong-slot",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "items[skillsIndex].attribute_options = sortList(items[skillsIndex].attribute_options, 'label');",
+      "replace": "items[tagsIndex].attribute_options = sortList(items[skillsIndex].attribute_options, 'label');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-skills-sort-wrong-slot"
+    },
+    {
+      "id": "co-const-lo",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const ALM_LO = 'almlotype';",
+      "replace": "const ALM_LO = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-const-lo"
+    },
+    {
+      "id": "co-const-skills",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const ALM_SKILLS = 'almskill';",
+      "replace": "const ALM_SKILLS = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-const-skills"
+    },
+    {
+      "id": "co-const-tags",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const ALM_TAGS = 'almtags';",
+      "replace": "const ALM_TAGS = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-const-tags"
+    },
+    {
+      "id": "co-const-catalog",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const ALM_CATALOG = 'almcatalog';",
+      "replace": "const ALM_CATALOG = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/CommerceCustomHooks",
+      "//comment": "co-const-catalog"
+    },
+    {
+      "id": "ua-default-message",
+      "file": "src/almLib/common/Alert/useAlert.tsx",
+      "find": "let alertMesssage: string = 'Unknown Error';",
+      "replace": "let alertMesssage: string = 'Other';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useAlert",
+      "//comment": "ua-default-message"
+    },
+    {
+      "id": "ua-default-type",
+      "file": "src/almLib/common/Alert/useAlert.tsx",
+      "find": "let alertType: 'success' | 'error';",
+      "replace": "let alertType: 'success' | 'error' = 'error';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useAlert",
+      "//comment": "ua-default-type"
+    },
+    {
+      "id": "ua-default-show",
+      "file": "src/almLib/common/Alert/useAlert.tsx",
+      "find": "useState<boolean>(false)",
+      "replace": "useState<boolean>(true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useAlert",
+      "//comment": "ua-default-show"
+    },
+    {
+      "id": "uc-secondary-label-fallback",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "secondaryActionLabel: secondaryActionLabel || '',",
+      "replace": "secondaryActionLabel: secondaryActionLabel,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-secondary-label-fallback"
+    },
+    {
+      "id": "uc-secondary-label-fallback-null",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "secondaryActionLabel: secondaryActionLabel || '',",
+      "replace": "secondaryActionLabel: secondaryActionLabel || null,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-secondary-label-fallback-null"
+    },
+    {
+      "id": "uc-secondary-handler-optional",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "pending.onSecondaryAction?.();\n  }, []);",
+      "replace": "pending.onSecondaryAction();\n  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-secondary-handler-optional"
+    },
+    {
+      "id": "uc-primary-handler-optional",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "pending.onPrimaryAction?.();\n  }, []);",
+      "replace": "pending.onPrimaryAction();\n  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-primary-handler-optional"
+    },
+    {
+      "id": "uc-rerender-hide-dropped",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "if (confirmation || alertDialogContainer.hasChildNodes()) {",
+      "replace": "if (confirmation) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-rerender-hide-dropped"
+    },
+    {
+      "id": "uc-rerender-always",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "if (confirmation || alertDialogContainer.hasChildNodes()) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-rerender-always"
+    },
+    {
+      "id": "uc-rerender-and",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "if (confirmation || alertDialogContainer.hasChildNodes()) {",
+      "replace": "if (confirmation && alertDialogContainer.hasChildNodes()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-rerender-and"
+    },
+    {
+      "id": "uc-show-always-true",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "show={Boolean(confirmation)}",
+      "replace": "show={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-show-always-true"
+    },
+    {
+      "id": "uc-show-always-false",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "show={Boolean(confirmation)}",
+      "replace": "show={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-show-always-false"
+    },
+    {
+      "id": "uc-secondary-wired-to-primary",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "onSecondaryAction={onSecondaryActionHandler}",
+      "replace": "onSecondaryAction={onPrimaryActionHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-secondary-wired-to-primary"
+    },
+    {
+      "id": "uc-primary-wired-to-secondary",
+      "file": "src/almLib/common/Alert/useConfirmationAlert.tsx",
+      "find": "onPrimaryAction={onPrimaryActionHandler}",
+      "replace": "onPrimaryAction={onSecondaryActionHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/Alert/useConfirmationAlert",
+      "//comment": "uc-primary-wired-to-secondary"
+    }
+  ]
+}

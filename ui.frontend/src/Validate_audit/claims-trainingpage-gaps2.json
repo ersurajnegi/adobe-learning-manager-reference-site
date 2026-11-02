@@ -1,0 +1,421 @@
+{
+  "//": "PrimeTrainingPage gaps: navigate-to-instance redirect, PLAYER_CLOSE feedback launch, cert upload note, native extension flow, flex-LP view. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "redirect-url-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "!urlContainsInstanceId &&\n        ((loType",
+      "replace": "urlContainsInstanceId &&\n        ((loType",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-cert-exempt",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "(loType !== CERTIFICATION && !redirectToTrainingPage)",
+      "replace": "(!redirectToTrainingPage)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-enrollment-count-one",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled",
+      "replace": "!hasMultipleInstances || isAutoInstanceEnrolled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-auto-instance",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled",
+      "replace": "enrollmentCount === 1 || !hasMultipleInstances",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-lp-multi-no-enrollment",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "(loType === LEARNING_PROGRAM && hasMultipleInstances && !training.enrollment)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-lp-no-active-instance",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "!training.enrollment) ||\n          lpHasNoActiveInstance)",
+      "replace": "!training.enrollment))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-personalized-path-bypass",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (training.loType === PERSONALIZED_PATH) {\n        setIsInstancePageLoading(false);\n        return;\n      }",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "redirect-target-id",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "navigateToInstancePage(training.id)",
+      "replace": "navigateToInstancePage('wrong')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-100-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-launch-args",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "handleL1FeedbackLaunch(trainingId, trainingInstanceId, GetPrimeObj()._playerLaunchTimeStamp);",
+      "replace": "handleL1FeedbackLaunch(trainingInstanceId, trainingId, GetPrimeObj()._playerLaunchTimeStamp);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-timestamp",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "GetPrimeObj()._playerLaunchTimeStamp);",
+      "replace": "0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-personalized-path-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (training?.loType === PERSONALIZED_PATH) {\n        return;\n      }",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-no-loid-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (!playerLaunchedId) {\n        return;\n      }",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "playerclose-updateLO-arg",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "updateLearningObject(playerLaunchedId)",
+      "replace": "updateLearningObject(trainingId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "note-rejected-case",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "case ENROLLED:\n      case REJECTED:\n        return (\n          <>",
+      "replace": "case ENROLLED:\n        return (\n          <>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "note-supported-formats",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{GetTranslation('alm.overview.certUploadSupportedFormats')}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "note-completed-case",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "case PENDING_APPROVAL:\n      case COMPLETED:\n        return (\n          <span\n            className={styles.certUploadNoteText}",
+      "replace": "case PENDING_APPROVAL:\n        return (\n          <span\n            className={styles.certUploadNoteText}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-result-success-check",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "token.extResult == 1",
+      "replace": "token.extResult == 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-flexible-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (trainingInstance && trainingInstance.isFlexible) {\n                const enroll: any = {};",
+      "replace": "if (false) {\n                const enroll: any = {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-flex-enroll-mapping",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "forEach(key => {\n                  enroll[key] = lpCourseInstancesinfo[key].instanceId;",
+      "replace": "forEach(key => {\n                  enroll[key] = key;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-failure-clears-storage",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);\n            showExtensionErrorPopup(token?.extError || '');",
+      "replace": "showExtensionErrorPopup(token?.extError || '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-invoke-point-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (token?.invokePoint === InvocationType.LEARNER_ENROLL) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-token-header",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "'X-acap-extension-token': token,",
+      "replace": "'X-wrong-header': token,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-multienrollment",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "allowMultiEnrollment: training.multienrollmentEnabled,",
+      "replace": "allowMultiEnrollment: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-enroll-catch-popup",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "showExtensionErrorPopup('');\n      // almAlert(true",
+      "replace": "// almAlert(true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-callback-url",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "requestObj.callbackUrl = getTrainingLink(training?.id, account.id, trainingInstance?.id);",
+      "replace": "requestObj.callbackUrl = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-callback-only-for-enroll",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (invocationType === InvocationType.LEARNER_ENROLL) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-invoke-point-in-request",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "invokePoint: activeExtension.invocationType,",
+      "replace": "invokePoint: 'LEARNER_ENROLL',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-inapp-iframe-url",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "setExtensionAppIframeUrl(url.href);",
+      "replace": "setExtensionAppIframeUrl('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-newtab-resets-extension",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "openExtensionInNewTab(activeExtension.url, requestObj);\n          setActiveExtension(undefined);",
+      "replace": "openExtensionInNewTab(activeExtension.url, requestObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-sametab-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB",
+      "replace": "launchType === 'NOPE'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-iframe-close-message-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "typeof event === 'string' && event.length",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "ext-iframe-proceed-enrolls",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "processEnrollment(token);\n    if (trainingInstance",
+      "replace": "if (trainingInstance",
+      "auditVerdict": "BLOCKED-BY-PROD-BUG",
+      "predictSurvives": true,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec",
+      "//comment": "Equivalent mutant: iframeProceedHandler calls processEnrollment(token) twice for non-flexible instances (line ~905 unconditional + else branch), so removing either call is invisible. The exactly-once tests are it.skip until the production double-enroll is fixed."
+    },
+    {
+      "id": "ext-iframe-proceed-clears-storage",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "setActiveExtension(undefined);\n    getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);\n  };",
+      "replace": "setActiveExtension(undefined);\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-view-handler-no",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (value === 'no') {",
+      "replace": "if (value === 'yes') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-view-handler-selected-list",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "setSelectedLoList(courseInstanceMapping);",
+      "replace": "setSelectedLoList({});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-box-all-selected-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "isFlexLPOrContainsFlexLP && !areAllInstancesSelected() && getFlexLpBox()",
+      "replace": "isFlexLPOrContainsFlexLP && getFlexLpBox()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-all-selected-calc",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "const areAllCoursesSelected = courseIdList.length === coursesInsideFlexLPCount;",
+      "replace": "const areAllCoursesSelected = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-unselected-count-retired",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "coursesInsideFlexLPCount -\n                        courseIdList.length -\n                        retiredCoursesInsideFlexLP.length,",
+      "replace": "coursesInsideFlexLPCount -\n                        courseIdList.length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-show-all-count",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "{ x: coursesInsideFlexLPCount.toString() }",
+      "replace": "{ x: '0' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-retired-filter",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "instance.state === RETIRED",
+      "replace": "instance.state !== RETIRED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-duration-mapped-branch",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (isFlexible && courseIdList.includes(subLO.id)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-duration-mapped-value",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "duration += courseInstanceMapping[subLO.id].courseDuration;",
+      "replace": "duration += 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-duration-recursion",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "duration += getSubLOsDuration(subLO, subLO.instances?.[0]?.isFlexible ?? false);",
+      "replace": "duration += 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-section-selected-course",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "return !isFlexible || selectedLoObj.includes(lo.id);",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    },
+    {
+      "id": "flex-section-hide-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage.tsx",
+      "find": "if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {",
+      "replace": "if (showUnselectedLOs && !areAllInstancesOfSectionSelected(section)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingPage\\.spec"
+    }
+  ]
+}

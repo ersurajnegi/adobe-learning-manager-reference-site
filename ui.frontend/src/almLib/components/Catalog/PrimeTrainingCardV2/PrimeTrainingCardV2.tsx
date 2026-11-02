@@ -22,11 +22,16 @@ import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeRecommendations,
   PrimeUser,
   PrimeTemplateConfig,
 } from '../../../models/PrimeModels';
-import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
+import {
+  convertSecondsToHourAndMinsText,
+  modifyTime,
+  modifyTimeDDMMYY,
+} from '../../../utils/dateTime';
 
 import { ADDED_TICK_SVG } from '../../../utils/icons/AddedTickSvg';
 import { ADD_BUTTON_SVG } from '../../../utils/icons/AddButtonSvg';
@@ -50,7 +55,14 @@ import {
   ReplaceAccountTerminology,
 } from '../../../utils/translationService';
 import styles from './PrimeTrainingCardV2.module.css';
-import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
+import {
+  JsonApiDataRef,
+  PrimeEvent,
+  Widget,
+  WidgetType,
+  WidgetTypeNew,
+} from '../../../utils/widgets/common';
+import { GetStore, JsonApiRelationshipUpdate, ObjectWrapper } from '../../../utils/jsonAPIAdapter';
 import {
   CONTINUE,
   CPENEW,
@@ -64,6 +76,11 @@ import {
   COMPLETED,
   AI_COACH,
   ENGLISH_LOCALE,
+  COURSE,
+  ENROLLED,
+  STARTED,
+  WAITING,
+  PENDING_APPROVAL,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -100,6 +117,8 @@ import { useJobAids } from '../../../hooks/useJobAids';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { clearBreadcrumbPathDetails } from '../../../utils/breadcrumbUtils';
+import APIServiceInstance from '../../../common/APIService';
+import { getEnrollmentWindowState } from '../../../utils/instance';
 
 const UNDO_ACTIONS = {
   unSaved: 'unSaved',
@@ -119,6 +138,41 @@ const LEVELS_NAME_MAP: Record<string, string> = {
 
 const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
   [AI_COACH]: <VIRTUAL_COACH_JOB_AID_ICON />,
+};
+
+const LEARNING_OBJECT_TYPE = 'learningObject';
+const ENROLLMENT_TYPE = 'learningObjectInstanceEnrollment';
+
+// Prime JSON:API trainings are ObjectWrapper proxies whose fields are not own enumerable properties,
+// so spreading them drops every field (including `id`). For those, point the store record's
+// `enrollment` relationship at the given enrollment and re-wrap the latest record (enrollment
+// handlers may have refreshed it, leaving `training` on a stale copy). Plain trainings
+// (ES/Commerce) spread safely.
+const withEnrollment = (
+  training: PrimeLearningObject,
+  enrollment: PrimeLearningObjectInstanceEnrollment
+): PrimeLearningObject => {
+  if (Object.getPrototypeOf(training) === Object.prototype) {
+    return { ...training, enrollment };
+  }
+  const store = GetStore();
+  if (
+    !enrollment.id ||
+    training.enrollment?.id === enrollment.id ||
+    !store.get(LEARNING_OBJECT_TYPE, training.id)?.relationships
+  ) {
+    return training;
+  }
+  JsonApiRelationshipUpdate(
+    new JsonApiDataRef(LEARNING_OBJECT_TYPE, training.id),
+    new JsonApiDataRef(ENROLLMENT_TYPE, enrollment.id),
+    'enrollment'
+  );
+  return ObjectWrapper.GetWrapper(
+    LEARNING_OBJECT_TYPE,
+    training.id,
+    store
+  ) as unknown as PrimeLearningObject;
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -213,6 +267,8 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState('');
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState('');
+  const enrollmentInProgress = useRef(false);
+  const latestEnrollment = useRef<PrimeLearningObjectInstanceEnrollment>();
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [showExtraActions, setExtraActions] = useState<boolean>(false);
@@ -592,6 +648,8 @@ const PrimeTrainingCardV2: React.FC<{
         id="loader"
         data-automationid={`${name}-loader`}
         className={`${styles.loader} ${className}`}
+        role="status"
+        aria-label={GetTranslation('alm.loading.label', true)}
       ></span>
     );
   };
@@ -621,21 +679,158 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
 
-  const checkConflictingSessions = async () => {
+  const finishEnrollment = () => {
+    enrollmentInProgress.current = false;
+    setLoadingType('');
+  };
+
+  const checkConflictingSessions = async (launchAfterEnrollment = false) => {
+    if (enrollmentInProgress.current) {
+      return;
+    }
+    if (!getALMObject().isPrimeUserLoggedIn()) {
+      handleRedirectionForNonLoggedIn(training, getActiveInstances(training));
+      return;
+    }
     const activeInstance = getActiveInstance(training);
-    const conflictingSessions = await getConflictingSessions(training.id, activeInstance?.id!);
-    if (!conflictingSessions || conflictingSessions.length === 0) {
-      handleEnroll(activeInstance);
+    if (
+      training.enrollment ||
+      latestEnrollment.current ||
+      training.instances?.some(instance => instance.enrollment)
+    ) {
+      handleRedirectionForLoggedIn(training, getActiveInstances(training));
+      return;
+    }
+    if (!activeInstance) {
+      handleRedirectionForLoggedIn(training, getActiveInstances(training));
+      return;
+    }
+    if (typeof handleLoEnrollment !== 'function') {
+      console.error('Quick enrollment requires handleLoEnrollment', training.id);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       return;
     }
 
-    SessionConflictDialog({
-      conflictingSessionsList: conflictingSessions,
-      locale: locale,
-      handleEnrollment: handleEnroll,
-      confirmationDialog: almConfirmationAlert,
-      delay: 0,
-    });
+    enrollmentInProgress.current = true;
+    setLoadingType(LOADING_TYPE.enroll);
+    const showPreflightError = () => {
+      finishEnrollment();
+      almAlert(true, GetTranslation('alm.card.enrollment.summaryError', true), AlertType.error);
+    };
+    let confirmed = false;
+    const proceed = async () => {
+      if (confirmed) return;
+      confirmed = true;
+      await handleEnroll(activeInstance, launchAfterEnrollment);
+    };
+    const showConflictDialog = (conflictingSessions: any[], enrollmentInfo?: React.ReactNode) =>
+      SessionConflictDialog({
+        conflictingSessionsList: conflictingSessions,
+        locale,
+        handleEnrollment: proceed,
+        handleCancel: finishEnrollment,
+        confirmationDialog: almConfirmationAlert,
+        delay: 0,
+        enrollmentInfo,
+      });
+
+    let enrollmentInfo: React.ReactNode;
+    if (training.loType === COURSE) {
+      let response;
+      try {
+        response = await APIServiceInstance.getTrainingInstanceSummary(
+          training.id,
+          activeInstance.id
+        );
+      } catch (error) {
+        console.error('Failed to fetch quick enrollment summary', error);
+        showPreflightError();
+        return;
+      }
+      const summary = response?.loInstanceSummary;
+      if (!summary) {
+        console.error('Missing quick enrollment summary', training.id, activeInstance.id);
+        showPreflightError();
+        return;
+      }
+      const windowState = getEnrollmentWindowState(activeInstance, summary);
+      if (!windowState.isOpen) {
+        finishEnrollment();
+        almConfirmationAlert(
+          GetTranslation('text.warning'),
+          formatMessage(
+            {
+              id: windowState.isGroupOpenDate
+                ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
+                : 'alm.training.overview.enrollmentOpensOn',
+            },
+            { x: modifyTime(windowState.opensOn!, locale) }
+          ),
+          GetTranslation('text.ok')
+        );
+        return;
+      }
+      const hasSeatLimit = activeInstance.seatLimit != null && activeInstance.seatLimit > 0;
+      if (
+        hasSeatLimit &&
+        (!Number.isFinite(summary.seatLimit) || !Number.isFinite(summary.enrollmentCount))
+      ) {
+        console.error('Incomplete quick enrollment summary', training.id, activeInstance.id);
+        showPreflightError();
+        return;
+      }
+      const seatsAvailable = hasSeatLimit
+        ? Math.max(0, summary.seatLimit - summary.enrollmentCount)
+        : undefined;
+      enrollmentInfo = (
+        <>
+          <p>{name}</p>
+          <p>
+            {seatsAvailable === undefined
+              ? GetTranslation('alm.overview.no.seat.limit', true)
+              : seatsAvailable === 0
+                ? GetTranslation('alm.overview.to.be.waitlisted', true)
+                : formatMessage(
+                    {
+                      id:
+                        summary.inReservedGroup !== undefined
+                          ? 'alm.overview.seatsAvailable.personal'
+                          : 'alm.overview.seatsAvailable',
+                    },
+                    { x: seatsAvailable }
+                  )}
+          </p>
+        </>
+      );
+    }
+    let conflictingSessions;
+    try {
+      conflictingSessions = await getConflictingSessions(training.id, activeInstance.id);
+    } catch (error) {
+      console.error('Failed to check quick enrollment session conflicts', error);
+      finishEnrollment();
+      almAlert(true, GetTranslation('alm.card.enrollment.conflictError', true), AlertType.error);
+      return;
+    }
+    if (conflictingSessions?.length) {
+      showConflictDialog(conflictingSessions, enrollmentInfo);
+      return;
+    }
+    if (training.loType !== COURSE) {
+      await proceed();
+    } else {
+      almConfirmationAlert(
+        GetTranslation('alm.community.board.confirmationRequired'),
+        <>
+          {enrollmentInfo}
+          <p>{GetTranslation('alm.card.enrollment.confirm', true)}</p>
+        </>,
+        GetTranslation('alm.overview.button.enroll'),
+        GetTranslation('alm.overview.cancel'),
+        proceed,
+        finishEnrollment
+      );
+    }
   };
 
   const handleClickWithDisableCheck = (handler: any) => {
@@ -688,7 +883,7 @@ const PrimeTrainingCardV2: React.FC<{
       return getEnrolledIconTemplate();
     }
     if (loadingType === LOADING_TYPE.enroll) {
-      return getLoadingIconTemplate();
+      return getLoadingIconTemplate(styles.actionLoader);
     }
     if (enrollErrorMssage) {
       return getErrorIconTemplate(enrollErrorMssage);
@@ -699,7 +894,7 @@ const PrimeTrainingCardV2: React.FC<{
         data-automationid={`${name}-enroll`}
         title={GetTranslation('locard.enroll', true)}
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-        onClick={handleClickWithDisableCheck(checkConflictingSessions)}
+        onClick={handleClickWithDisableCheck(() => checkConflictingSessions())}
         disabled={showExtraActions}
       >
         {<ADD_BUTTON_SVG />}
@@ -766,17 +961,62 @@ const PrimeTrainingCardV2: React.FC<{
     }
   };
 
-  const handleEnroll = async (instance?: PrimeLearningObjectInstance) => {
-    const instanceId = instance?.id || getActiveInstance(training)?.id;
-    if (handleLoEnrollment) {
-      try {
-        setLoadingType(LOADING_TYPE.enroll);
-        await handleLoEnrollment(training.id, instanceId);
-        setShowEnrolledButton(true);
-      } catch (reason: any) {
-        setEnrollErrorMssage(reason.message);
+  const handleEnroll = async (
+    instance: PrimeLearningObjectInstance,
+    launchAfterEnrollment: boolean
+  ) => {
+    try {
+      const result: PrimeLearningObject | PrimeLearningObjectInstanceEnrollment | undefined =
+        await handleLoEnrollment(training.id, instance.id);
+      // JsonApiParse returns ObjectWrapper proxies; the `in` operator does not see their fields.
+      const updatedTraining = (result as PrimeLearningObject | undefined)?.loType
+        ? (result as PrimeLearningObject)
+        : undefined;
+      const enrolled = (result as PrimeLearningObjectInstanceEnrollment | undefined)?.state
+        ? (result as PrimeLearningObjectInstanceEnrollment)
+        : (result as PrimeLearningObject | undefined)?.enrollment;
+      const instanceEnrollment = enrolled?.state ? enrolled : training.enrollment;
+      latestEnrollment.current = instanceEnrollment;
+      const enrollmentState = instanceEnrollment?.state;
+      setShowEnrolledButton(
+        Boolean(enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState))
+      );
+      if (enrollmentState && [ENROLLED, STARTED, COMPLETED].includes(enrollmentState)) {
+        almAlert(
+          true,
+          formatMessage({ id: 'alm.card.enrollment.success' }, { name }),
+          AlertType.success
+        );
+      } else if (enrollmentState === WAITING) {
+        almAlert(
+          true,
+          formatMessage({ id: 'alm.card.enrollment.waitlisted' }, { name }),
+          AlertType.success
+        );
+      } else if (enrollmentState === PENDING_APPROVAL) {
+        almAlert(
+          true,
+          formatMessage({ id: 'alm.card.enrollment.pendingApproval' }, { name }),
+          AlertType.success
+        );
       }
-      setLoadingType('');
+      if (
+        launchAfterEnrollment &&
+        instanceEnrollment &&
+        [ENROLLED, STARTED, COMPLETED].includes(instanceEnrollment.state)
+      ) {
+        handlePlayerLaunch &&
+          handlePlayerLaunch(updatedTraining || withEnrollment(training, instanceEnrollment));
+      } else if (launchAfterEnrollment) {
+        handleRedirectionForLoggedIn(training, getActiveInstances(training));
+      }
+    } catch (reason) {
+      const message =
+        reason instanceof Error ? reason.message : GetTranslation('alm.enrollment.error');
+      setEnrollErrorMssage(message);
+      almAlert(true, message, AlertType.error);
+    } finally {
+      finishEnrollment();
     }
   };
   const handleJobAidEnroll = async () => {
@@ -828,13 +1068,14 @@ const PrimeTrainingCardV2: React.FC<{
       return;
     }
     if (canStart(training, isEnrollExtensionPresent, account)) {
-      try {
-        //if Already enrolled, then Launch Player directly, else Enroll and launch player
-        if (!enrollment) {
-          await checkConflictingSessions();
-        }
-        handlePlayerLaunch && handlePlayerLaunch(training);
-      } catch (error) {}
+      const currentEnrollment = enrollment || latestEnrollment.current;
+      if (!currentEnrollment) {
+        await checkConflictingSessions(true);
+      } else if ([ENROLLED, STARTED, COMPLETED].includes(currentEnrollment.state)) {
+        handlePlayerLaunch && handlePlayerLaunch(withEnrollment(training, currentEnrollment));
+      } else {
+        handleRedirectionForLoggedIn(training, activeInstances);
+      }
     } else {
       clearBreadcrumbPathDetails(training.id);
       handleRedirectionForLoggedIn(training, activeInstances);

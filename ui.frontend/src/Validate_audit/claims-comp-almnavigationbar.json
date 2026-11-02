@@ -1,0 +1,240 @@
+{
+  "//": "ALMNavigationBar active-tab highlight (real DOM, borderBottom assignments recorded) + mobile duplicate ids + malformed accountData. Removed claim guard-both-buttons (&& -> ||): provably equivalent, #home and #catalog are always both rendered.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "home-branch-inverted",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "if (buttonLabel.indexOf(HOME) > -1) {",
+      "replace": "if (buttonLabel.indexOf(HOME) === -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "home-branch-always",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "if (buttonLabel.indexOf(HOME) > -1) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "home-border-value",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "homeButton.style.borderBottom = activeMenuCss;",
+      "replace": "homeButton.style.borderBottom = NONE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "catalog-cleared-on-home",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "catalogButton.style.borderBottom = NONE;\n      } else {",
+      "replace": "catalogButton.style.borderBottom = activeMenuCss;\n      } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "home-cleared-on-catalog",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "homeButton.style.borderBottom = NONE;\n        catalogButton.style.borderBottom = activeMenuCss;",
+      "replace": "homeButton.style.borderBottom = activeMenuCss;\n        catalogButton.style.borderBottom = activeMenuCss;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "catalog-border-value",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "catalogButton.style.borderBottom = activeMenuCss;\n      }\n    }\n  };",
+      "replace": "catalogButton.style.borderBottom = NONE;\n      }\n    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "active-css-value",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "'3px solid var(--prime-color-primary)'",
+      "replace": "'2px solid red'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "goHome-noop",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "const goToHomePage = () => {\n    setActiveButtonCss(HOME);",
+      "replace": "const goToHomePage = () => {\n    setActiveButtonCss(CATALOG);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "goCatalog-noop",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "const goToCatalogPage = () => {\n    setActiveButtonCss(CATALOG);",
+      "replace": "const goToCatalogPage = () => {\n    setActiveButtonCss(HOME);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "setActiveTab-home-test",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "if (window.location.pathname.indexOf(HOME) > -1) {",
+      "replace": "if (window.location.pathname.indexOf(HOME) === -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "setActiveTab-home-never",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "if (window.location.pathname.indexOf(HOME) > -1) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "setActiveTab-catalog-test",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "} else if (window.location.pathname.indexOf(CATALOG) > -1) {",
+      "replace": "} else if (window.location.pathname.indexOf(CATALOG) === -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "setActiveTab-catalog-label",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "setActiveButtonCss(CATALOG);\n    }\n  };",
+      "replace": "setActiveButtonCss(HOME);\n    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "setActiveTab-home-label",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "setActiveButtonCss(HOME);\n    } else if",
+      "replace": "setActiveButtonCss(CATALOG);\n    } else if",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "effect-deps",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "  }, [location]);",
+      "replace": "  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "effect-no-call",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "useEffect(() => {\n    setActiveTab();",
+      "replace": "useEffect(() => {\n    void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "home-link-click",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "className={styles.homeButton} onClick={goToHomePage}",
+      "replace": "className={styles.homeButton}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "catalog-link-click",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "onClick={goToCatalogPage}",
+      "replace": "onClick={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "home-link-id",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "<Link to={props.homeLink} id={HOME}",
+      "replace": "<Link to={props.homeLink} id=\"homeX\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "catalog-link-id",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "id={CATALOG}\n        className",
+      "replace": "id=\"catalogX\"\n        className",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "mobile-home-reuse",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "<div className={styles.mobileMenuOption} onClick={toggleMobileMenu}>\n                  {getHomeButton()}",
+      "replace": "<div className={styles.mobileMenuOption} onClick={toggleMobileMenu}>\n                  {null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "mobile-catalog-reuse",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "<div className={styles.mobileMenuOption} onClick={toggleMobileMenu}>\n                  {getCatalogButton()}",
+      "replace": "<div className={styles.mobileMenuOption} onClick={toggleMobileMenu}>\n                  {null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "json-parse-removed",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "const accountData = JSON.parse(accountJson.accountData);",
+      "replace": "const accountData = (() => { try { return JSON.parse(accountJson.accountData); } catch (e) { return null; } })();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "attrs-null-fallback-removed",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "accountData ? accountData.data.attributes : {}",
+      "replace": "accountData.data.attributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "logo-fallback",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "accountAttributes?.logoUrl || ''",
+      "replace": "accountAttributes?.logoUrl || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    },
+    {
+      "id": "name-fallback",
+      "file": "src/almLib/components/NavigationBar/ALMNavigationBar.tsx",
+      "find": "accountAttributes?.name || ''",
+      "replace": "accountAttributes?.name || 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMNavigationBar(ActiveTab)?\\.spec"
+    }
+  ]
+}

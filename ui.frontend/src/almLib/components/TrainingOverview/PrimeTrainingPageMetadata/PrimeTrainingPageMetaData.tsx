@@ -13,6 +13,12 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
+import Delete from '@spectrum-icons/workflow/Delete';
+import MobileTrainingActions from './MobileTrainingActions';
+import {
+  TRAINING_ACTIONS_POPUP_ID,
+  TRAINING_SHARE_POPUP_ID,
+} from '../../../utils/floatingControls';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { VariantType, useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
@@ -116,6 +122,12 @@ import {
   isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
+  CancelPendingModulePopup,
+  LaunchModuleInPopup,
+  OpenPendingModulePopup,
+} from '../../../utils/module-popup';
+import { isInstanceSwitchEnabledFor } from '../../../utils/module-enrollment';
+import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
   hasSingleActiveInstance,
@@ -155,6 +167,8 @@ import React from 'react';
 import {
   checkIfEnrollmentDeadlineNotPassed,
   checkIfUnenrollmentDeadlinePassed,
+  getEnrollmentWindowErrorMessage,
+  getEnrollmentWindowState,
 } from '../../../utils/instance';
 import {
   InvocationType,
@@ -415,6 +429,28 @@ const PrimeTrainingPageMetaData: React.FC<{
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
+  const popupAfterEnroll =
+    enrollViaModuleClick.launchMode === 'POPUP' &&
+    !!enrollViaModuleClick.internalResourceId &&
+    !enrollViaModuleClick.skipPlayerLaunch;
+
+  // A pending popup would cover the dialog, so close it and reopen it inside the confirm click.
+  const confirmReopeningModulePopup = (
+    title: any,
+    body: any,
+    primaryLabel: any,
+    secondaryLabel: any,
+    onPrimary: Function
+  ) => {
+    CancelPendingModulePopup();
+    almConfirmationAlert(title, body, primaryLabel, secondaryLabel, () => {
+      if (popupAfterEnroll) {
+        OpenPendingModulePopup();
+      }
+      onPrimary();
+    });
+  };
+
   useEffect(() => {
     if (
       enrollViaModuleClick.id &&
@@ -447,15 +483,23 @@ const PrimeTrainingPageMetaData: React.FC<{
           id: 'alm.overview.cancel',
         }),
         async () => {
+          // Opened inside the Continue click so the browser allows it; navigated once enrollment completes.
+          if (popupAfterEnroll) {
+            OpenPendingModulePopup();
+          }
           try {
             makeEnrollmentCall();
             updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
           } catch (e) {
             almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
           }
-        },
-        setEnrollViaModuleClick([]) // setting empty
+        }
       );
+      setEnrollViaModuleClick([]); // setting empty
+    } else if (enrollViaModuleClick.id && (isEnrollButtonDisabled || isPricingEnabled)) {
+      // isCourseNotEnrollable is left out: it is true until enrollmentMeta loads, then the enrollment proceeds.
+      CancelPendingModulePopup();
+      setEnrollViaModuleClick([]);
     }
   }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
@@ -513,9 +557,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     </>
   );
 
-  const isInstanceSwitchEnabled =
-    training.instanceSwitchEnabled &&
-    (primaryEnrollment?.state !== COMPLETED || primaryEnrollment?.progressPercent === 100);
+  const isInstanceSwitchEnabled = isInstanceSwitchEnabledFor(training);
   const isMultiEnrollmentEnabled = training.multienrollmentEnabled;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -646,7 +688,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     trainingInstance.completionDeadline ||
     trainingInstance.enrollment?.completionDeadline ||
     enrollment?.completionDeadline;
-  const { unenrollmentDeadline, enrollmentDeadline } = trainingInstance;
+  const {
+    unenrollmentDeadline,
+    enrollmentDeadline,
+    enrollmentOpenDateForAll,
+    enrollmentOpenDateForGroups,
+  } = trainingInstance;
 
   const enrollmentCount = instanceSummary?.enrollmentCount;
   const seatLimit = instanceSummary?.seatLimit;
@@ -662,21 +709,44 @@ const PrimeTrainingPageMetaData: React.FC<{
     ? new Date(enrollmentDeadline) < new Date()
     : false;
 
+  const {
+    isOpen: isEnrollmentWindowOpen,
+    opensOn: effectiveOpenDate,
+    isGroupOpenDate,
+  } = getEnrollmentWindowState(
+    { enrollmentOpenDateForAll, enrollmentOpenDateForGroups },
+    instanceSummary
+  );
+  const isEnrollmentWindowLoading = Boolean(
+    enrollmentOpenDateForGroups && instanceSummary?.enrollmentCount === undefined
+  );
+  const hasEnrollmentWindowNotOpen = !isEnrollmentWindowOpen;
+  // inReservedGroup is only returned when the course has group enrollment on - counts are then
+  // personalised to the learner's eligible pools
+  const isGroupEnrollmentActive = instanceSummary?.inReservedGroup !== undefined;
+
   const isEnrolledInPrimaryInstance = primaryEnrollment?.loInstance?.id === trainingInstance.id;
   const hasCompletedPrimaryEnrollment =
     primaryEnrollment?.state === COMPLETED || primaryEnrollment?.progressPercent === 100;
   const isSwitchToOtherInstanceDisabled =
     training.instanceSwitchEnabled && !isEnrolledInPrimaryInstance && hasCompletedPrimaryEnrollment;
 
+  // Enrolled in a different instance and neither multi-enrollment nor instance switch is allowed
+  const isEnrolledInOtherInstanceOnly = Boolean(
+    !isInstanceSwitchEnabled &&
+    !isMultiEnrollmentEnabled &&
+    primaryEnrollment &&
+    primaryEnrollment.loInstance &&
+    !isEnrolledInPrimaryInstance &&
+    !isPrimaryEnrollmentWaitlisted
+  );
+
   const isEnrollButtonDisabled =
     hasEnrollmentDeadlinePassed ||
+    isEnrollmentWindowLoading ||
+    hasEnrollmentWindowNotOpen ||
     (primaryEnrollment && !isPrimaryEnrollmentWaitlisted && isEnrollingToWaitlisted) ||
-    (!isInstanceSwitchEnabled &&
-      !isMultiEnrollmentEnabled &&
-      primaryEnrollment &&
-      primaryEnrollment.loInstance &&
-      !isEnrolledInPrimaryInstance &&
-      !isPrimaryEnrollmentWaitlisted) ||
+    isEnrolledInOtherInstanceOnly ||
     isPendingApproval ||
     isSwitchToOtherInstanceDisabled;
   const purchasedDate = enrollment?.dateEnrolled || '';
@@ -706,47 +776,58 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   }, []);
-  const seatsAvailableText = trainingInstance.seatLimit ? (
-    seatLimit && seatsAvailable > 0 ? (
-      <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
-        {formatMessage(
-          {
-            id: `alm.overview.seatsAvailable`,
-          },
-          { x: seatsAvailable }
-        )}
-      </p>
-    ) : (
-      seatLimit &&
-      seatsAvailable <= 0 && (
-        <>
-          <p
-            className={`${styles.errorText} ${styles.centerAlign}`}
-            data-automationid="seats-unavailable"
-          >
-            {formatMessage({
-              id: `alm.overview.no.seats.available`,
-            })}
-          </p>
-          {!isEnrollButtonDisabled && (
-            <p className={styles.centerAlign} data-automationid="waitlisted">
+  // UI-L04: personal seat count must stay hidden while the enrollment window is blocked
+  // (open-date message + disabled Enroll already cover that state) - not gating this created a
+  // contradictory "opens on {x}" + "Seats Available : N" pair shown together.
+  const seatsAvailableText =
+    trainingInstance.seatLimit && !hasEnrollmentWindowNotOpen ? (
+      seatLimit && seatsAvailable > 0 ? (
+        <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="seats-available">
+          {formatMessage(
+            {
+              id: isGroupEnrollmentActive
+                ? `alm.overview.seatsAvailable.personal`
+                : `alm.overview.seatsAvailable`,
+            },
+            { x: seatsAvailable }
+          )}
+        </p>
+      ) : (
+        // Personal (pool-reconciled) seatLimit can legitimately be 0, e.g. all seats are reserved
+        // for groups the learner is not part of - must not short-circuit-render the number 0
+        seatLimit !== undefined &&
+        seatLimit !== null &&
+        seatsAvailable <= 0 && (
+          <>
+            <p
+              className={`${styles.errorText} ${styles.centerAlign}`}
+              data-automationid="seats-unavailable"
+            >
               {formatMessage({
-                id: `alm.overview.to.be.waitlisted`,
+                id: `alm.overview.no.seats.available`,
               })}
             </p>
-          )}
-        </>
+            {!isEnrollButtonDisabled && (
+              <p className={styles.centerAlign} data-automationid="waitlisted">
+                {formatMessage({
+                  id: `alm.overview.to.be.waitlisted`,
+                })}
+              </p>
+            )}
+          </>
+        )
       )
-    )
-  ) : (
-    ''
-  );
+    ) : (
+      ''
+    );
 
   const waitListText =
     enrollment && enrollment.state === WAITING ? (
       <p className={`${styles.label} ${styles.centerAlign}`} data-automationid="waitlist-position">
         {formatMessage({
-          id: `alm.overview.waitlist.position`,
+          id: isGroupEnrollmentActive
+            ? `alm.overview.waitlist.position.enrollmentOrder`
+            : `alm.overview.waitlist.position`,
         })}
         {waitlistPosition}
       </p>
@@ -945,7 +1026,13 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       }
 
-      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+      almAlert(
+        true,
+        getEnrollmentWindowErrorMessage(error.message) || GetTranslation('alm.enrollment.error'),
+        AlertType.error
+      );
+    } finally {
+      CancelPendingModulePopup();
     }
   };
 
@@ -1119,7 +1206,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           });
         }
       } catch (error: any) {
-        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+        almAlert(
+          true,
+          getEnrollmentWindowErrorMessage(error?.message) || GetTranslation('alm.enrollment.error'),
+          AlertType.error
+        );
       }
       return;
     }
@@ -1236,6 +1327,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }
 
   const flexLpEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.training.flexLp.enrollment.new',
@@ -1253,6 +1345,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const instanceSwitchConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
@@ -1277,7 +1370,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const multiEnrollmentConfirmationClickHandler = () => {
-    almConfirmationAlert(
+    confirmReopeningModulePopup(
       formatMessage({
         id: 'alm.community.board.confirmationRequired',
         defaultMessage: 'Confirmation Required',
@@ -1294,6 +1387,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const updateEnrollmentConfirmationClickHandler = () => {
+    CancelPendingModulePopup();
     almConfirmationAlert(
       formatMessage({
         id: 'alm.update.enrollment.confirmationRequired',
@@ -1547,16 +1641,40 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isAutoPlay, skipPlayerLaunch } = enrollViaModuleClick;
+      const {
+        id,
+        moduleId,
+        instanceId,
+        isAutoPlay,
+        skipPlayerLaunch,
+        launchMode,
+        internalResourceId,
+        moduleType,
+      } = enrollViaModuleClick;
       if (!skipPlayerLaunch) {
         const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-        launchPlayerHandler({
-          id: id,
-          moduleId: moduleId,
-          trainingInstanceId: instanceId,
-          isMultienrolled: isMultienrolled,
-          isAutoPlay: isAutoPlay,
-        });
+        if (launchMode === 'POPUP') {
+          if (internalResourceId) {
+            LaunchModuleInPopup({
+              internalResourceId,
+              courseId: id,
+              instanceId,
+              moduleId,
+              moduleType,
+              userId: user?.id,
+              contentLocale,
+              usePending: true,
+            });
+          }
+        } else {
+          launchPlayerHandler({
+            id: id,
+            moduleId: moduleId,
+            trainingInstanceId: instanceId,
+            isMultienrolled: isMultienrolled,
+            isAutoPlay: isAutoPlay,
+          });
+        }
         if (isAutoPlay) {
           notifyParentToCleanModuleParams();
         }
@@ -1893,10 +2011,35 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const enrollmentDeadlinePassedText =
     !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
-      <p className={`${styles.errorText} ${styles.centerAlign}`}>
+      <p
+        id={`${actionButtonId}-enrollment-deadline`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
         {formatMessage({
           id: 'alm.training.overview.enrollmentDeadline.passed',
         })}
+      </p>
+    ) : (
+      ''
+    );
+
+  const enrollmentWindowNotOpenText =
+    !isInstanceRetired &&
+    !isEnrollmentWindowLoading &&
+    hasEnrollmentWindowNotOpen &&
+    !hasEnrollmentDeadlinePassed ? (
+      <p
+        id={`${actionButtonId}-enrollment-window`}
+        className={`${styles.errorText} ${styles.centerAlign}`}
+      >
+        {formatMessage(
+          {
+            id: isGroupOpenDate
+              ? 'alm.training.overview.enrollmentOpensOn.reservedGroup'
+              : 'alm.training.overview.enrollmentOpensOn',
+          },
+          { x: modifyTime(effectiveOpenDate!, locale) }
+        )}
       </p>
     ) : (
       ''
@@ -2043,7 +2186,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       conflictingSessionsList: conflictingSessions,
       locale: locale,
       handleEnrollment: handleEnrollment,
-      confirmationDialog: almConfirmationAlert,
+      confirmationDialog: confirmReopeningModulePopup,
       delay: 300,
     });
   };
@@ -2149,6 +2292,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           ) : (
             <>
               {enrollmentDeadlinePassedText}
+              {enrollmentWindowNotOpenText}
               {seatsAvailableText}
             </>
           )}
@@ -3094,6 +3238,14 @@ const PrimeTrainingPageMetaData: React.FC<{
             className={`almButton primary ${styles.commonButton}`}
             onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
+            aria-describedby={
+              enrollmentDeadlinePassedText
+                ? `${actionButtonId}-enrollment-deadline`
+                : enrollmentWindowNotOpenText
+                  ? `${actionButtonId}-enrollment-window`
+                  : undefined
+            }
+            aria-busy={isEnrollmentWindowLoading || undefined}
             data-automationid={actionText}
             id={actionButtonId}
           >
@@ -3227,6 +3379,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         onClick={onClick}
         data-automationid={automationId}
         title={title}
+        aria-label={title}
       >
         {children}
       </button>
@@ -3235,13 +3388,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showDeletePathButtonHTML = () =>
     showActionButtonHTML(
-      GetTranslation('alm.personalizedPath.delete.button', true),
+      <Delete size="S" aria-hidden="true" />,
       handleDeletePath,
-      'delete-path'
+      'delete-path',
+      GetTranslation('alm.personalizedPath.delete.button', true)
     );
 
   const showBookmarkButtonHTML = () =>
-    !guest && !isCourseNotEnrollable
+    !guest && !isCourseNotEnrollable && !isPersonalizedPath
       ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)
       : null;
 
@@ -3375,39 +3529,41 @@ const PrimeTrainingPageMetaData: React.FC<{
             <ShareAndroid />
           </span>
         </button>
-        {showShareMenu && (
-          <div>
-            <ALMPopup
-              id="share-popup"
-              direction="top"
-              position="right"
-              triggerRef={shareButtonRef}
-              isOpen={showShareMenu}
-              onClose={() => setShowShareMenu(false)}
-            >
-              <ALMPopupContent>
-                <Flex direction={'column'} justifyContent={'space-between'} alignItems={'start'}>
-                  <ActionButton onPress={sendEmail} isQuiet>
-                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
-                      <Email size={'S'} />
-                      <span>{GetTranslation('alm.text.shareViaEmail')}</span>
-                    </Flex>
-                  </ActionButton>
-                  <Divider size="S" />
-                  <ActionButton onPress={copyURL} isQuiet>
-                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
-                      <Link size={'S'} />
-                      <span>{GetTranslation('alm.text.shareLink')}</span>
-                    </Flex>
-                  </ActionButton>
-                </Flex>
-              </ALMPopupContent>
-            </ALMPopup>
-          </div>
-        )}
       </div>
     );
   };
+
+  const shareMenuHTML = () =>
+    showShareMenu && (
+      <>
+        <ALMPopup
+          id={TRAINING_SHARE_POPUP_ID}
+          direction="top"
+          position="right"
+          triggerRef={shareButtonRef}
+          isOpen={showShareMenu}
+          onClose={() => setShowShareMenu(false)}
+        >
+          <ALMPopupContent>
+            <Flex direction={'column'} justifyContent={'space-between'} alignItems={'start'}>
+              <ActionButton onPress={sendEmail} isQuiet>
+                <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                  <Email size={'S'} />
+                  <span>{GetTranslation('alm.text.shareViaEmail')}</span>
+                </Flex>
+              </ActionButton>
+              <Divider size="S" />
+              <ActionButton onPress={copyURL} isQuiet>
+                <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                  <Link size={'S'} />
+                  <span>{GetTranslation('alm.text.shareLink')}</span>
+                </Flex>
+              </ActionButton>
+            </Flex>
+          </ALMPopupContent>
+        </ALMPopup>
+      </>
+    );
 
   // Gates the download alert to user-initiated downloads (cleared after firing)
   // so it never fires when revisiting an already-downloaded training.
@@ -3453,31 +3609,32 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const allDownloadProgress = useSelector((state: any) => state.appState.downloadProgress);
 
+  const rawDownloadProgress = downloadProgress?.downloadProgressValue || 0;
+  const downloadCompleted =
+    downloadProgress?.downloadStatus === DownloadStatus.COMPLETED || rawDownloadProgress === 100;
+  const downloadDisabled =
+    downloadProgress?.downloadStatus === DownloadStatus.STARTED ||
+    (rawDownloadProgress > 0 && rawDownloadProgress < 100);
+  const downloadActionLabel = downloadDisabled
+    ? GetTranslation('app.download.progressText')
+    : downloadCompleted
+      ? GetTranslation('alm.app.offline.deleteDownload.title')
+      : GetTranslationsReplaced(
+          'alm.text.downloadTraining',
+          { training: GetTranslation(`alm.training.${training.loType}`) },
+          true
+        );
+  const onDownloadAction = () =>
+    handleOfflineDownloadControlClick(downloadCompleted, downloadDisabled);
+  const canDownload =
+    account.enableOffline &&
+    AppMode.INSIDEAPP === appMode &&
+    enrollment !== null &&
+    (!enrollment || ['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state)) &&
+    showDownloadButton(account, training, trainingInstance);
+
   const downloadButtonDisplay = () => {
-    const lo = training;
-    if (
-      !account.enableOffline ||
-      AppMode.INSIDEAPP !== appMode ||
-      enrollment === null ||
-      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
-    ) {
-      return null;
-    }
-    if (!showDownloadButton(account, lo, trainingInstance)) {
-      return null;
-    }
-    let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
-    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
-    const isButtonDisabled =
-      (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
-      (downloadProgressValue > 0 && downloadProgressValue < 100)
-        ? true
-        : false;
-    const downloadCompleted =
-      downloadStatus === DownloadStatus.COMPLETED || downloadProgressValue === 100 ? true : false;
-    if (downloadCompleted) {
-      downloadProgressValue = 100;
-    }
+    const downloadProgressValue = downloadCompleted ? 100 : rawDownloadProgress;
     const showLoader = downloadProgressValue > 0 && downloadProgressValue < 100;
     const buttonStyle = showLoader
       ? {
@@ -3489,16 +3646,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={() => handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)}
-          disabled={isButtonDisabled}
+          onClick={onDownloadAction}
+          disabled={downloadDisabled}
           data-automationid="download-lo"
-          aria-label={GetTranslationsReplaced(
-            'alm.text.downloadTraining',
-            {
-              training: GetTranslation(`alm.training.${training.loType}`),
-            },
-            true
-          )}
+          aria-label={downloadActionLabel}
           style={buttonStyle}
         >
           <span className={styles.downloadIconWrapper}>
@@ -3716,26 +3867,67 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* create a floating div at the bottom (bottom sticky) */}
       {isMobile && (
         <ALMPopup
-          id="alm-enroll-popup"
+          id={TRAINING_ACTIONS_POPUP_ID}
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
+          dialogClass={styles.mobileActionContainer}
           isOpen={true}
         >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-125">
-              <Flex
-                direction="row"
-                justifyContent={'space-between'}
-                alignItems={'center'}
-                gap="size-200"
+              <MobileTrainingActions
+                menuLabel={GetTranslation('alm.instance.actions')}
+                overflowTriggerRef={shareButtonRef}
+                actions={[
+                  {
+                    id: 'download',
+                    label: downloadActionLabel,
+                    visible: Boolean(canDownload),
+                    render: downloadButtonDisplay,
+                    onAction: onDownloadAction,
+                    disabled: downloadDisabled,
+                  },
+                  {
+                    id: 'bookmark',
+                    label: bookmarkTitle,
+                    visible:
+                      !guest && !showPreviewButton && !isCourseNotEnrollable && !isPersonalizedPath,
+                    render: showBookmarkButtonHTML,
+                    onAction: toggle,
+                  },
+                  {
+                    id: 'preview',
+                    label: formatMessage({ id: 'alm.overview.button.preview' }),
+                    visible: Boolean(showPreviewButton && !guest),
+                    render: showPreviewButtonHTML,
+                    onAction: previewHandler,
+                    disabled: !areAllInstancesSelected(),
+                  },
+                  {
+                    id: 'delete-path',
+                    label: GetTranslation('alm.personalizedPath.delete.button', true),
+                    visible:
+                      !guest &&
+                      !showPreviewButton &&
+                      isPersonalizedPath &&
+                      isCreatedByCurrentUser &&
+                      !isCourseNotEnrollable,
+                    render: showDeletePathButtonHTML,
+                    onAction: handleDeletePath,
+                  },
+                  {
+                    id: 'share',
+                    label: GetTranslation('alm.text.share'),
+                    visible: true,
+                    render: shareButtonHTML,
+                    onAction: shareHandler,
+                  },
+                ]}
               >
                 {showLoActionHTML()}
-                {downloadButtonDisplay()}
-                {!showPreviewButton && !isCourseNotEnrollable && showPathActionButtonHTML()}
-                {showPreviewButton && showPreviewButtonHTML()}
-                {shareButtonHTML()}
-              </Flex>
+              </MobileTrainingActions>
+              {shareMenuHTML()}
               <Flex
                 direction="column"
                 justifyContent={'space-between'}

@@ -1,0 +1,240 @@
+{
+  "//": "ALMHtmlWidget sanitization + hooks + inspect",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "sanitize-removed",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "html, [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-allow-script",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html, { ADD_TAGS: ['script'] }), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-allow-handlers",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html, { ADD_ATTR: ['onerror', 'onclick', 'onload'] }), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-allow-unknown-protocols",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html, { ALLOW_UNKNOWN_PROTOCOLS: true, ALLOWED_URI_REGEXP: /.*/ }), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-allow-iframe",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html, { ADD_TAGS: ['iframe'] }), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-whole-document-config",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html, { FORBID_TAGS: ['p'] }), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "sanitize-wrong-input",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(css), [html]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "memo-deps-empty",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "DOMPurify.sanitize(html), [html]",
+      "replace": "DOMPurify.sanitize(html), []",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "memo-removed",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "useMemo(() => DOMPurify.sanitize(html), [html])",
+      "replace": "DOMPurify.sanitize(html)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "html-default",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "html = '',",
+      "replace": "html = '<b>x</b>',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "css-default",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "css = '',",
+      "replace": "css = 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "js-default",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "javascript = '',",
+      "replace": "javascript = 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "attributes-fallback",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "(widget.attributes || {})",
+      "replace": "(widget.attributes || { html: '<i>d</i>' })",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "style-hook-args",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "useStyleInjection(css, widget.id)",
+      "replace": "useStyleInjection(javascript, widget.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "style-hook-id",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "useStyleInjection(css, widget.id)",
+      "replace": "useStyleInjection(css, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "script-hook-args",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "useScriptExecution(javascript, widget.id)",
+      "replace": "useScriptExecution(css, widget.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "script-hook-id",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "useScriptExecution(javascript, widget.id)",
+      "replace": "useScriptExecution(javascript, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "host-id",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "id={widget.id} dangerouslySetInnerHTML",
+      "replace": "dangerouslySetInnerHTML",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "inner-html-source",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "__html: sanitizedHtml",
+      "replace": "__html: html",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "overlay-ignores-inspect",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "{isInspectMode && isHovered && (",
+      "replace": "{isHovered && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "overlay-ignores-hover",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "{isInspectMode && isHovered && (",
+      "replace": "{isInspectMode && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "overlay-widget-prop",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "          widget={widget}\n",
+      "replace": "          widget={{ ...widget, id: 'x' }}\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "overlay-width",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "widgetWidth={widgetContainerWidth}",
+      "replace": "widgetWidth={widgetContainerHeight}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "overlay-height",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "widgetHeight={widgetContainerHeight}",
+      "replace": "widgetHeight={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "mouseenter-unwired",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "onMouseEnter={changeHoverState}",
+      "replace": "onMouseEnter={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    },
+    {
+      "id": "mouseleave-unwired",
+      "file": "src/almLib/components/CustomPages/ALMHtmlWidget/ALMHtmlWidget.tsx",
+      "find": "onMouseLeave={changeHoverState}",
+      "replace": "onMouseLeave={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMHtmlWidget\\.spec"
+    }
+  ]
+}

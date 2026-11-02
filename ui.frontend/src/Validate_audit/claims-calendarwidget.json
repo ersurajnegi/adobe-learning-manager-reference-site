@@ -1,0 +1,3509 @@
+{
+  "//": "CalendarWidget behaviour specs (grid/interaction/detail). Claims with predictSurvives:true document a production stale-closure bug (showDetailView lastTarget block is dead).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "flt-both-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "selectedCities.size === 0 && !viewEnrolledSessionsOnly",
+      "replace": "selectedCities.size === 0 || !viewEnrolledSessionsOnly",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-city-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return selectedCities.has(session?.room?.city);",
+      "replace": "return !selectedCities.has(session?.room?.city);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-city-ignored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (selectedCities.size !== 0) {\n          return selectedCities.has",
+      "replace": "if (false) {\n          return selectedCities.has",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-enrolled-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return session.enrolled && session.enrolledToCourseInstance;",
+      "replace": "return session.enrolled || session.enrolledToCourseInstance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-enrolled-only-flag",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return session.enrolled && session.enrolledToCourseInstance;",
+      "replace": "return session.enrolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-enrolled-instance-only",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return session.enrolled && session.enrolledToCourseInstance;",
+      "replace": "return session.enrolledToCourseInstance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-enrolled-branch-skipped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (viewEnrolledSessionsOnly) {\n          return session",
+      "replace": "if (false) {\n          return session",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-empty-days-kept",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (filtered.length > 0) {",
+      "replace": "if (filtered.length >= 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "flt-empty-days-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (filtered.length > 0) {",
+      "replace": "if (filtered.length > 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "heading-effect-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "widget.attributes!.heading = GetTranslation('text.skipToCalendar');",
+      "replace": "widget.attributes!.heading = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "heading-effect-deps",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "  }, [doRefresh]);",
+      "replace": "  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "focus-enrolled-checkbox-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      enrolledSessionsRef.current.focus();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-enrolled-guard-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (enrolledSessionsRef.current) {\n      enrolledSessionsRef.current.focus();",
+      "replace": "if (!enrolledSessionsRef.current) {\n      enrolledSessionsRef.current.focus();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "active-element-scope",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "calendarContainerRef.current.contains(activeElement as Node) ? activeElement : null",
+      "replace": "calendarContainerRef.current.contains(activeElement as Node) ? activeElement : activeElement",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "active-element-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "calendarContainerRef.current.contains(activeElement as Node) ? activeElement : null",
+      "replace": "calendarContainerRef.current.contains(activeElement as Node) ? null : activeElement",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "date-button-selector",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "`button[data-of-day=\"${dateStr}\"]`);\n  };\n\n  const getDayElement",
+      "replace": "`button[data-of-dayx=\"${dateStr}\"]`);\n  };\n\n  const getDayElement",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "day-element-selector",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "span.${styles.day}`);\n  };\n\n  const getDetailViewLinks",
+      "replace": "span.${styles.today}`);\n  };\n\n  const getDetailViewLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "detail-links-selector",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`)",
+      "replace": "getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLinkX}`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "set-attrs-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    if (element) {\n      Object.entries(attributes)",
+      "replace": "    if (!element) {\n      Object.entries(attributes)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "tz-parts-user-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "getDatePartsInTimezone(entry.dateStart, user, user?.account)",
+      "replace": "getDatePartsInTimezone(entry.dateStart, null, null)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-parts-account-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "getDatePartsInTimezone(entry.dateStart, user, user?.account)",
+      "replace": "getDatePartsInTimezone(entry.dateStart, user, undefined)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-parts-user-only",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "getDatePartsInTimezone(entry.dateStart, user, user?.account)",
+      "replace": "getDatePartsInTimezone(entry.dateStart, undefined as any, user?.account)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-fmt-user-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        entry.dateStart,\n        entry.dateEnd,\n        user,\n        locale,\n        user?.account",
+      "replace": "        entry.dateStart,\n        entry.dateEnd,\n        null,\n        locale,\n        user?.account",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-fmt-account-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        user,\n        locale,\n        user?.account\n",
+      "replace": "        user,\n        locale,\n        undefined\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-fmt-locale",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        user,\n        locale,\n        user?.account\n",
+      "replace": "        user,\n        'fr',\n        user?.account\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "tz-fmt-start-end-swapped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        entry.dateStart,\n        entry.dateEnd,\n        user,",
+      "replace": "        entry.dateEnd,\n        entry.dateStart,\n        user,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-monthstart-next",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const monthStart = new Date(y, m - 1, 1);",
+      "replace": "const monthStart = new Date(y, m, 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-monthstart-midmonth",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const monthStart = new Date(y, m - 1, 1);",
+      "replace": "const monthStart = new Date(y, m - 1, 2);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-monthend-prev",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const monthEnd = new Date(y, m, 0, 23, 59, 59, 999);",
+      "replace": "const monthEnd = new Date(y, m - 1, 0, 23, 59, 59, 999);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-monthend-midnight",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const monthEnd = new Date(y, m, 0, 23, 59, 59, 999);",
+      "replace": "const monthEnd = new Date(y, m, 0, 0, 0, 0, 0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-year-cap-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "diffBetweenDays = diffBetweenDays > DAYS_IN_A_YEAR ? DAYS_IN_A_YEAR : diffBetweenDays;",
+      "replace": "diffBetweenDays = diffBetweenDays;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-year-cap-366",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const DAYS_IN_A_YEAR = 365;",
+      "replace": "const DAYS_IN_A_YEAR = 366;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-year-cap-364",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const DAYS_IN_A_YEAR = 365;",
+      "replace": "const DAYS_IN_A_YEAR = 364;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-multiday-threshold",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (diffBetweenDays > 0) {",
+      "replace": "if (diffBetweenDays > 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-multiday-never",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (diffBetweenDays > 0) {",
+      "replace": "if (diffBetweenDays > 1000) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-endhours-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "endDate.setHours(endTime.getHours());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-endminutes-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "endDate.setMinutes(endTime.getMinutes());",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-duration-zero",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (durationPerSession <= 0) {",
+      "replace": "if (durationPerSession < 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-duration-wrap-sign",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "durationPerSession = ONE_DAY - Math.abs(durationPerSession);",
+      "replace": "durationPerSession = ONE_DAY + Math.abs(durationPerSession);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-duration-wrap-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "durationPerSession = ONE_DAY - Math.abs(durationPerSession);",
+      "replace": "durationPerSession = Math.abs(durationPerSession);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-loop-exclusive",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "index <= diffBetweenDays; index++",
+      "replace": "index < diffBetweenDays; index++",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-loop-start",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "let index = 0; index <= diffBetweenDays",
+      "replace": "let index = 1; index <= diffBetweenDays",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-step-unit",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "add(dateStart, index, 'd')",
+      "replace": "add(dateStart, index, 'h')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-outside-continue-to-break",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              continue;\n            }\n\n            const currentSlotEndDate",
+      "replace": "              break;\n            }\n\n            const currentSlotEndDate",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-end-unit",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "add(currentSlotStartDate, durationPerSession, 'ms')",
+      "replace": "add(currentSlotStartDate, durationPerSession, 'd')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-overshoot-break-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (isAfter(currentSlotEndDate, dateEnd)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-overshoot-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (isAfter(currentSlotEndDate, dateEnd)) {",
+      "replace": "if (!isAfter(currentSlotEndDate, dateEnd)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-slot-start-kept-original",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "dateStart: currentSlotStartDate.toISOString(),",
+      "replace": "dateStart: session.attributes.dateStart,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-single-start-gte",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (sessionStart >= monthStart && sessionStart <= monthEnd) {",
+      "replace": "if (sessionStart > monthStart && sessionStart <= monthEnd) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-single-start-lte",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (sessionStart >= monthStart && sessionStart <= monthEnd) {",
+      "replace": "if (sessionStart >= monthStart && sessionStart < monthEnd) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-single-never",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (sessionStart >= monthStart && sessionStart <= monthEnd) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "pcd-error-log-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "console.log('processCalendarData: error', error);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "selected-class-not-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "el.classList.remove(styles.selected)",
+      "replace": "el.classList.remove(styles.selectedX)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "selected-class-not-added",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "element.classList.add(styles.selected);",
+      "replace": "element.classList.add(styles.selectedX);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "selected-class-remove-selector",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const selector = `span.${styles.day}`;\n    forEachCalendarElement(selector, (el: Element) => el.classList.remove",
+      "replace": "const selector = `span.${styles.today}`;\n    forEachCalendarElement(selector, (el: Element) => el.classList.remove",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-last-item-index",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "allLinks?.[allLinks?.length - 1]",
+      "replace": "allLinks?.[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-last-item-noop",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      lastGoToElement.focus();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-active-guard-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      if (!activeElement) {\n        return;\n      }\n\n      const allCourseLinks",
+      "replace": "      const allCourseLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.key === 'Escape'",
+      "replace": "event.key === 'Esc'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-focus-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          lastFocusedDayElement.focus();\n          const dateButton",
+      "replace": "          const dateButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-pressed-true",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "dateButton.setAttribute('aria-pressed', 'false');",
+      "replace": "dateButton.setAttribute('aria-pressed', 'true');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        if (lastFocusedDayElement) {\n          lastFocusedDayElement.focus();",
+      "replace": "        if (!lastFocusedDayElement) {\n          lastFocusedDayElement.focus();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-single-back",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (noOfCards === 1) {\n          handleSessionsListBack();",
+      "replace": "if (noOfCards === 2) {\n          handleSessionsListBack();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-escape-double-nontabbable",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (noOfCards === 2) {\n          makeDetailViewNonTabable();",
+      "replace": "if (noOfCards === 1) {\n          makeDetailViewNonTabable();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-needs-shift",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        event.shiftKey &&\n        event.key === 'Tab' &&",
+      "replace": "        !event.shiftKey &&\n        event.key === 'Tab' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.shiftKey &&\n        event.key === 'Tab' &&\n        activeElement &&\n        activeElement === allCourseLinks?.[0]",
+      "replace": "event.shiftKey &&\n        event.key === 'Enter' &&\n        activeElement &&\n        activeElement === allCourseLinks?.[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-first-link",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "activeElement === allCourseLinks?.[0]",
+      "replace": "activeElement === allCourseLinks?.[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-prevent",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        event.preventDefault();\n        event.stopPropagation();\n        moveFocusToDetailViewLastItem();",
+      "replace": "        event.stopPropagation();\n        moveFocusToDetailViewLastItem();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-stop",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        event.preventDefault();\n        event.stopPropagation();\n        moveFocusToDetailViewLastItem();",
+      "replace": "        event.preventDefault();\n        moveFocusToDetailViewLastItem();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-shifttab-focus-last",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        moveFocusToDetailViewLastItem();\n      } else if",
+      "replace": "        moveFocusToDetailViewFirstItem();\n      } else if",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-excludes-shift",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        !event.shiftKey &&\n        event.key === 'Tab' &&",
+      "replace": "        event.shiftKey &&\n        event.key === 'Tab' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "!event.shiftKey &&\n        event.key === 'Tab' &&",
+      "replace": "!event.shiftKey &&\n        event.key === 'Enter' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-last-link",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "activeElement === allCourseLinks?.[allCourseLinks.length - 1]",
+      "replace": "activeElement === allCourseLinks?.[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-prevent",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        event.preventDefault();\n        event.stopPropagation();\n        moveFocusToDetailViewFirstItem();",
+      "replace": "        event.stopPropagation();\n        moveFocusToDetailViewFirstItem();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-stop",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        event.preventDefault();\n        event.stopPropagation();\n        moveFocusToDetailViewFirstItem();",
+      "replace": "        event.preventDefault();\n        moveFocusToDetailViewFirstItem();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-tab-focus-first",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        moveFocusToDetailViewFirstItem();\n      } else if (event.key === 'ArrowDown')",
+      "replace": "        moveFocusToDetailViewLastItem();\n      } else if (event.key === 'ArrowDown')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-down-step",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 7, false);\n      } else if (event.key === 'ArrowRight')",
+      "replace": "handleArrowKeys(event, 6, false);\n      } else if (event.key === 'ArrowRight')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-down-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 7, false);\n      } else if (event.key === 'ArrowRight')",
+      "replace": "handleArrowKeys(event, 7, true);\n      } else if (event.key === 'ArrowRight')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-right-step",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 1, false);",
+      "replace": "handleArrowKeys(event, 2, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-right-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 1, false);",
+      "replace": "handleArrowKeys(event, 1, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-up-step",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 7, true);",
+      "replace": "handleArrowKeys(event, 6, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-up-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 7, true);",
+      "replace": "handleArrowKeys(event, 7, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-left-step",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 1, true);",
+      "replace": "handleArrowKeys(event, 2, true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-left-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "handleArrowKeys(event, 1, true);",
+      "replace": "handleArrowKeys(event, 1, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-down-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.key === 'ArrowDown'",
+      "replace": "event.key === 'ArrowDownX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-right-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.key === 'ArrowRight'",
+      "replace": "event.key === 'ArrowRightX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-up-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.key === 'ArrowUp'",
+      "replace": "event.key === 'ArrowUpX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-left-key",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "event.key === 'ArrowLeft'",
+      "replace": "event.key === 'ArrowLeftX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-callback-deps",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "[lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]",
+      "replace": "[]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-listener-not-added",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      calendarContainer.addEventListener('keydown', keydown);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "kd-listener-not-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      calendarContainer.removeEventListener('keydown', keydown);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "nontabbable-value",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "button.setAttribute('tabindex', '-1');\n    });\n  };\n\n  const daysInMonth",
+      "replace": "button.setAttribute('tabindex', '0');\n    });\n  };\n\n  const daysInMonth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "days-in-month-offset",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const month = date.getMonth() + 1;\n    const year = date.getFullYear();\n    return new Date(year, month, 0).getDate();",
+      "replace": "const month = date.getMonth();\n    const year = date.getFullYear();\n    return new Date(year, month, 0).getDate();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-prevent-default",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    event.preventDefault();\n    event.stopPropagation();\n\n    const selectedDateStr",
+      "replace": "    event.stopPropagation();\n\n    const selectedDateStr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-stop-propagation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    event.preventDefault();\n    event.stopPropagation();\n\n    const selectedDateStr",
+      "replace": "    event.preventDefault();\n\n    const selectedDateStr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-source-reset-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (!sessionsForTheCurrentMonth[selectedDate.getDate()]) {\n        element.setAttribute('tabindex', '-1');",
+      "replace": "if (sessionsForTheCurrentMonth[selectedDate.getDate()]) {\n        element.setAttribute('tabindex', '-1');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-source-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "element.setAttribute('tabindex', '-1');\n        element.setAttribute('aria-pressed', 'false');",
+      "replace": "element.setAttribute('tabindex', '0');\n        element.setAttribute('aria-pressed', 'false');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-source-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "element.setAttribute('tabindex', '-1');\n        element.setAttribute('aria-pressed', 'false');",
+      "replace": "element.setAttribute('tabindex', '-1');\n        element.setAttribute('aria-pressed', 'true');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-past-sign",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        days = days * -1;",
+      "replace": "        days = days * 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-past-boundary",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (dayOfMonth + days < 1) {",
+      "replace": "if (dayOfMonth + days <= 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-past-boundary-zero",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (dayOfMonth + days < 1) {",
+      "replace": "if (dayOfMonth + days < 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-past-no-month-change",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          generatePreviousMonth();\n          focusDateElement(selectedDate, days);",
+      "replace": "          focusDateElement(selectedDate, days);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-future-boundary",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (dayOfMonth + days > daysInMonth(selectedDate)) {",
+      "replace": "if (dayOfMonth + days >= daysInMonth(selectedDate)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-future-boundary-plus",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (dayOfMonth + days > daysInMonth(selectedDate)) {",
+      "replace": "if (dayOfMonth + days > daysInMonth(selectedDate) + 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "arrow-future-no-month-change",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          generateNextMonth();\n          focusDateElement(selectedDate, days);",
+      "replace": "          focusDateElement(selectedDate, days);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-today-time-not-reset",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "todaysDate.setHours(0, 0, 0, 0);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-today-guard-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {",
+      "replace": "if (todayButton || !sessionsForTheCurrentMonth[todaysDate.getDate()]) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-today-session-check",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {",
+      "replace": "if (todayButton && sessionsForTheCurrentMonth[todaysDate.getDate()]) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-today-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        tabindex: '-1',\n        'aria-pressed': 'false',\n      });\n    }\n    const nextDateStr",
+      "replace": "        tabindex: '0',\n        'aria-pressed': 'false',\n      });\n    }\n    const nextDateStr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-today-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        tabindex: '-1',\n        'aria-pressed': 'false',\n      });\n    }\n    const nextDateStr",
+      "replace": "        tabindex: '-1',\n        'aria-pressed': 'true',\n      });\n    }\n    const nextDateStr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-next-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)",
+      "replace": "date.setTime(date.getTime() - days * 24 * 60 * 60 * 1000)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-next-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "setElementAttributes(nextElement, { tabindex: '0' });",
+      "replace": "setElementAttributes(nextElement, { tabindex: '-1' });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-next-focus-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      nextElement.focus();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-next-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    if (nextElement) {\n      setElementAttributes",
+      "replace": "    if (!nextElement) {\n      setElementAttributes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "focus-last-focused-not-recorded",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setLastFocusedDayElement(nextElement);\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-reset-last-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      lastFocusedElement.setAttribute('tabindex', '-1');",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-sessions-not-stored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setSessionsForTheCurrentMonth(currentMonthSessions);\n\n    const givenDate",
+      "replace": "\n    const givenDate",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-today-month-check",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "givenDate.getMonth() === todaysDate.getMonth() &&",
+      "replace": "givenDate.getMonth() !== todaysDate.getMonth() &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-today-year-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "givenDate.getMonth() === todaysDate.getMonth() &&\n      givenDate.getFullYear() === todaysDate.getFullYear()",
+      "replace": "givenDate.getMonth() === todaysDate.getMonth() ||\n      givenDate.getFullYear() === todaysDate.getFullYear()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-today-year-check-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "givenDate.getMonth() === todaysDate.getMonth() &&\n      givenDate.getFullYear() === todaysDate.getFullYear()",
+      "replace": "givenDate.getMonth() === todaysDate.getMonth()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-first-weekday",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "new Date(year, month - 1).getDay();",
+      "replace": "new Date(year, month - 1).getDay() + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-length",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "32 - new Date(year, month - 1, 32).getDate()",
+      "replace": "31 - new Date(year, month - 1, 32).getDate()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-max-rows",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const maxRowsInACalendar = 6;",
+      "replace": "const maxRowsInACalendar = 5;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-max-cols",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const maxColumnInACalendar = 7;",
+      "replace": "const maxColumnInACalendar = 6;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-leading-blank-boundary",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (row === 0 && col < firstDayOfTheMonth) {",
+      "replace": "if (row === 0 && col <= firstDayOfTheMonth) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-leading-blank-row",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (row === 0 && col < firstDayOfTheMonth) {",
+      "replace": "if (row === 1 && col < firstDayOfTheMonth) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-day-today-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isDayCurrentDate = day === todaysDate.getDate() && setTodayInCalendar;",
+      "replace": "const isDayCurrentDate = day === todaysDate.getDate() || setTodayInCalendar;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-day-today-number",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isDayCurrentDate = day === todaysDate.getDate() && setTodayInCalendar;",
+      "replace": "const isDayCurrentDate = day === todaysDate.getDate() + 1 && setTodayInCalendar;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-date-text-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "${months[givenDate.getMonth()]} ${day} ${year}`;",
+      "replace": "${months[givenDate.getMonth() + 1]} ${day} ${year}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-date-text-weekday",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const dayStr = dayOfWeekFullName[dayOfWeek];",
+      "replace": "const dayStr = dayOfWeekFullName[(dayOfWeek + 1) % 7];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-date-text-order",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "`${dayStr}, ${months[givenDate.getMonth()]} ${day} ${year}`",
+      "replace": "`${dayStr}, ${day} ${months[givenDate.getMonth()]} ${year}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-formatted-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "day: '2-digit',",
+      "replace": "day: 'numeric',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-formatted-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "month: 'short',",
+      "replace": "month: 'long',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-formatted-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "year: 'numeric',\n          });",
+      "replace": "year: '2-digit',\n          });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-aria-planned-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const ariaLabel = currentMonthSessions[day]\n            ? GetTranslationReplaced('text.calendar.session.planned', dateText)\n            : dateText;",
+      "replace": "const ariaLabel = currentMonthSessions[day]\n            ? dateText\n            : GetTranslationReplaced('text.calendar.session.planned', dateText);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-class-today",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "isDayCurrentDate ? styles.today : ''",
+      "replace": "isDayCurrentDate ? '' : styles.today",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-class-session",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "currentMonthSessions[day] ? styles.hasSession : ''",
+      "replace": "currentMonthSessions[day] ? '' : styles.hasSession",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-double-class",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "className={`${styles.calendarDayDouble} ${calendarDayClass}`}",
+      "replace": "className={`${calendarDayClass}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-layout-double-branch",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (noOfCards === 2) {\n            rowsTemplate.push(",
+      "replace": "if (noOfCards === 3) {\n            rowsTemplate.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-layout-single-branch",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "} else if (noOfCards === 1) {\n            rowsTemplate.push(",
+      "replace": "} else if (noOfCards === 3) {\n            rowsTemplate.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-day-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "id={`primelxp-calendar-date-${date}`}\n                  data-automationid={`primelxp-calendar-date-${formattedDate}`}\n                  className={styles.dayButton}\n                  tabIndex",
+      "replace": "id={`primelxp-calendar-date-${dayStr}`}\n                  data-automationid={`primelxp-calendar-date-${formattedDate}`}\n                  className={styles.dayButton}\n                  tabIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-day-automationid",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid={`primelxp-calendar-date-${formattedDate}`}\n                  className={styles.dayButton}\n                  tabIndex",
+      "replace": "data-automationid={`primelxp-calendar-date-${date}`}\n                  className={styles.dayButton}\n                  tabIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-double-click-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={e => showDetailView(e, currentMonthSessions, month, year)}",
+      "replace": "onClick={e => showDetailView(e, currentMonthSessions, month + 1, year)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-double-click-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={e => showDetailView(e, currentMonthSessions, month, year)}",
+      "replace": "onClick={e => showDetailView(e, currentMonthSessions, month, year + 1)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-double-click-sessions",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={e => showDetailView(e, currentMonthSessions, month, year)}",
+      "replace": "onClick={e => showDetailView(e, [], month, year)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "month-double-data-of-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-of-day={date}\n                  aria-label={ariaLabel}\n                  aria-pressed=\"false\"\n                >\n                  <span\n                    className={`${styles.calendarDayDouble}",
+      "replace": "data-of-day={dayStr}\n                  aria-label={ariaLabel}\n                  aria-pressed=\"false\"\n                >\n                  <span\n                    className={`${styles.calendarDayDouble}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-single-data-of-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={e => showSingleCalendarDetailView(e)}\n                  data-of-day={date}",
+      "replace": "onClick={e => showSingleCalendarDetailView(e)}\n                  data-of-day={dayStr}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-double-aria-current",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-current={isDayCurrentDate ? 'date' : 'false'}\n                  onClick={e => showDetailView",
+      "replace": "aria-current={isDayCurrentDate ? 'false' : 'date'}\n                  onClick={e => showDetailView",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-single-aria-current",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-current={isDayCurrentDate ? 'date' : 'false'}\n                  aria-describedby",
+      "replace": "aria-current={isDayCurrentDate ? 'false' : 'date'}\n                  aria-describedby",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-single-describedby",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-describedby=\"id-calendar-detail-tooltip\"",
+      "replace": "aria-describedby=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-double-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={ariaLabel}\n                  aria-pressed=\"false\"\n                >\n                  <span\n                    className={`${styles.calendarDayDouble}",
+      "replace": "aria-label={ariaLabel}\n                  aria-pressed=\"true\"\n                >\n                  <span\n                    className={`${styles.calendarDayDouble}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-single-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={ariaLabel}\n                  aria-pressed=\"false\"\n                  tabIndex",
+      "replace": "aria-label={ariaLabel}\n                  aria-pressed=\"true\"\n                  tabIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-trailing-pad",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "while (rowsTemplate.length < maxColumnInACalendar) {",
+      "replace": "while (rowsTemplate.length <= maxColumnInACalendar) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-trailing-pad-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "while (rowsTemplate.length < maxColumnInACalendar) {",
+      "replace": "while (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-empty-row",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (rowsTemplate.length > 0) {",
+      "replace": "if (rowsTemplate.length >= 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "month-days-limit",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "col < maxColumnInACalendar && day <= getTotalNumberOfDaysInThisMonth;",
+      "replace": "col < maxColumnInACalendar && day < getTotalNumberOfDaysInThisMonth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "city-toggle-delete",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      updatedCities.delete(name);",
+      "replace": "      updatedCities.add(name);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "city-toggle-add",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      updatedCities.add(name);\n    }\n\n    setSelectedCities",
+      "replace": "      updatedCities.delete(name);\n    }\n\n    setSelectedCities",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "city-toggle-not-stored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setSelectedCities(updatedCities);\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-remove-selected-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    removeSelectedClass();\n\n    const currentTarget",
+      "replace": "\n    const currentTarget",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-last-focused-not-set",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setLastFocusedDayElement(currentTarget);\n    setLastSelectedDate",
+      "replace": "    setLastSelectedDate",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "currentTarget?.setAttribute('tabindex', '0');",
+      "replace": "currentTarget?.setAttribute('tabindex', '-1');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "currentTarget?.setAttribute('aria-pressed', 'true');",
+      "replace": "currentTarget?.setAttribute('aria-pressed', 'false');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-add-selected-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    addSelectedClass(currentTarget?.getAttribute('data-of-day'));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-entries-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "sessionsForTheCurrentMonth[day]\n      ? sessionsForTheCurrentMonth[day]\n      : [];",
+      "replace": "sessionsForTheCurrentMonth[day]\n      ? []\n      : sessionsForTheCurrentMonth[day];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-day-offset",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const day: number = new Date(currentTarget?.getAttribute('data-of-day')).getDate();",
+      "replace": "const day: number = new Date(currentTarget?.getAttribute('data-of-day')).getDate() + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-detail-args-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "generateDetailView(entries, day, month, year);",
+      "replace": "generateDetailView(entries, day, month + 1, year);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-detail-args-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "generateDetailView(entries, day, month, year);",
+      "replace": "generateDetailView(entries, day, month, year + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "show-stale-last-target-pressed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        lastTarget.setAttribute('aria-pressed', 'false');",
+      "replace": "        lastTarget.setAttribute('aria-pressed', 'true');",
+      "auditVerdict": "EQUIVALENT-OR-BUG",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec",
+      "//": "EQUIVALENT UNDER PRODUCTION BUG: lastFocusedDayElement is captured stale (always undefined) by the day-button onClick closure, so this block never runs. See skipped test 'un-presses the previously selected day...'."
+    },
+    {
+      "id": "show-stale-last-target-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        lastTarget.setAttribute('tabindex', '-1');",
+      "replace": "        lastTarget.setAttribute('tabindex', '0');",
+      "auditVerdict": "EQUIVALENT-OR-BUG",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec",
+      "//": "EQUIVALENT UNDER PRODUCTION BUG: see show-stale-last-target-pressed."
+    },
+    {
+      "id": "effect-first-item-focus-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      firstGoToElement.focus();\n    }\n  }\n  function makeDetailViewTabable",
+      "replace": "    }\n  }\n  function makeDetailViewTabable",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-focus-effect-first-item-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    moveFocusToDetailViewFirstItem();\n    makeDetailViewTabable();",
+      "replace": "    makeDetailViewTabable();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-tabable-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    moveFocusToDetailViewFirstItem();\n    makeDetailViewTabable();",
+      "replace": "    moveFocusToDetailViewFirstItem();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-tabable-value",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "button.setAttribute('tabindex', '0');\n    });\n  }\n\n  function scrollToTopOfDetailView",
+      "replace": "button.setAttribute('tabindex', '-1');\n    });\n  }\n\n  function scrollToTopOfDetailView",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-scroll-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    scrollToTopOfDetailView(`.${styles.detailBody}`);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-scroll-selector",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "scrollToTopOfDetailView(`.${styles.detailBody}`);",
+      "replace": "scrollToTopOfDetailView(`.${styles.detailBodyX}`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-scroll-value",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "element.scrollTop = 0;",
+      "replace": "element.scrollTop = 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "effect-deps-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "  }, [lastFocusedDayElement]);",
+      "replace": "  }, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "link-course-instance-name",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "loInstance.localizedMetadata[0].name === entry.courseInstanceName",
+      "replace": "loInstance.localizedMetadata[0].name !== entry.courseInstanceName",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-instance-id-part",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "instanceClicked[0].id.split('_')[1]",
+      "replace": "instanceClicked[0].id.split('_')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-instance-match-empty",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "instanceClicked.length > 0 ? instanceClicked[0]",
+      "replace": "instanceClicked.length >= 0 ? instanceClicked[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-enrolled-show-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (entry.enrolled && !entry.enrolledToCourseInstance) {",
+      "replace": "if (entry.enrolled || !entry.enrolledToCourseInstance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-enrolled-show-and-instance",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (entry.enrolled && !entry.enrolledToCourseInstance) {",
+      "replace": "if (entry.enrolled && entry.enrolledToCourseInstance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-enrolled-show-needs-enrolled",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (entry.enrolled && !entry.enrolledToCourseInstance) {",
+      "replace": "if (!entry.enrolledToCourseInstance) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-show-url",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return `${GetShowCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`;",
+      "replace": "return `${GetCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-preview-url",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "? `${GetCourseInstancePreviewPageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`",
+      "replace": "? `${GetCoursePageLink()}?courseId=${loId}&instanceId=${instanceIdClicked}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-course-url",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          : `${GetCoursePageLink()}?courseId=${loId}`;",
+      "replace": "          : `${GetCoursePageLink()}?courseId=${learningObject.loType}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-course-case",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "case 'course':",
+      "replace": "case 'courses':",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-lp-url",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "`${GetLPPageLink()}?lpId=${loId}`",
+      "replace": "`${GetLPPageLink()}?lpId=${loType}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-lp-case",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "case 'learningProgram':",
+      "replace": "case 'learningPrograms':",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-cert-url",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "`${GetCertPageLink()}?certId=${loId}`",
+      "replace": "`${GetCertPageLink()}?certId=${loType}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-cert-case",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "case 'certification':",
+      "replace": "case 'certifications':",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-disabled-and",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return config?.disableLinks || disableLinks;",
+      "replace": "return config?.disableLinks && disableLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-disabled-config-ignored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return config?.disableLinks || disableLinks;",
+      "replace": "return disableLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-disabled-prop-ignored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return config?.disableLinks || disableLinks;",
+      "replace": "return config?.disableLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-disabled-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (!isCalendarLinkDisabled()) {\n      SendLinkEvent",
+      "replace": "if (isCalendarLinkDisabled()) {\n      SendLinkEvent",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "link-click-handler",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => handleClickOnSessions(entry)}",
+      "replace": "onClick={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-default-img-class",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "previewImageClass = styles.loDefaultImg;",
+      "replace": "previewImageClass = styles.loImage;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-default-img-container",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "previewImageContainerClass = styles.loDefaultImgContainer;",
+      "replace": "previewImageContainerClass = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-default-img-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (!imageUrl) {\n      imageUrl = GetTileImageFromId",
+      "replace": "if (imageUrl) {\n      imageUrl = GetTileImageFromId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-card-icon-bg-size",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "useCardIcon(entry.course, INSTANCE_CARD_BACKGROUND_SIZE)",
+      "replace": "useCardIcon(entry.course, '50%')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-card-icon-course",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "useCardIcon(entry.course, INSTANCE_CARD_BACKGROUND_SIZE)",
+      "replace": "useCardIcon(entry, INSTANCE_CARD_BACKGROUND_SIZE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-thumbnail-style",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "style={{ ...listThumbnailBgStyle }}",
+      "replace": "style={{}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-waitlisted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isWaitlisted = entry.course.enrollment?.state === WAITING;",
+      "replace": "const isWaitlisted = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-fulltext-location",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "entry.location ? ` | ${entry.location}` : ''",
+      "replace": "entry.location ? '' : ` | ${entry.location}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-fulltext-separator",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "` | ${entry.location}`",
+      "replace": "` - ${entry.location}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-fulltext-timezone",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "`${timeRange} ${timezoneDisplay}${entry.location",
+      "replace": "`${timeRange}${entry.location",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-time-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "<span className={styles.textOverflow} title={fullText}>",
+      "replace": "<span className={styles.textOverflow} title={timeRange}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-img-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{entry.imageUrl ? (\n            <img",
+      "replace": "{!entry.imageUrl ? (\n            <img",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-img-src",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "src={entry.imageUrl}",
+      "replace": "src={imageUrl}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-img-alt",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslationReplaced('cw.aria.label.image.of.course', entry.courseName)",
+      "replace": "GetTranslationReplaced('cw.aria.label.image.of.course', entry.sessionName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-session-name-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "className={styles.loSessionName}\n            id={`sessionname-${entry.sessionName}`}",
+      "replace": "className={styles.loSessionName}\n            id={`sessionname-${entry.courseName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-session-name-automation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid={`sessionname-${entry.sessionName}`}",
+      "replace": "data-automationid={`sessionname-${entry.courseName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-session-name-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "title={`sessionname-${entry.sessionName}`}",
+      "replace": "title={`sessionname-${entry.courseName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-session-name-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {entry.sessionName}\n          </div>",
+      "replace": "            {entry.courseName}\n          </div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-course-name-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => handleClickOnSessions(entry)}\n            id={`coursename-${entry.courseName}`}",
+      "replace": "onClick={() => handleClickOnSessions(entry)}\n            id={`coursename-${entry.sessionName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-course-name-automation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid={`coursename-${entry.courseName}`}",
+      "replace": "data-automationid={`coursename-${entry.sessionName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-course-name-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "title={`coursename-${entry.courseName}`}",
+      "replace": "title={`coursename-${entry.sessionName}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-course-name-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {entry.courseName}\n          </button>",
+      "replace": "            {entry.sessionName}\n          </button>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{entry.enrolled && entry.enrolledToCourseInstance ? (",
+      "replace": "{entry.enrolled || entry.enrolledToCourseInstance ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-only-enrolled",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{entry.enrolled && entry.enrolledToCourseInstance ? (",
+      "replace": "{entry.enrolled ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-only-instance",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{entry.enrolled && entry.enrolledToCourseInstance ? (",
+      "replace": "{entry.enrolledToCourseInstance ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-approval",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "entry.course.enrollment?.state === 'PENDING_APPROVAL' ||",
+      "replace": "entry.course.enrollment?.state === 'PENDING_APPROVALX' ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-acceptance",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "entry.course.enrollment?.state === 'PENDING_ACCEPTANCE' ||",
+      "replace": "entry.course.enrollment?.state === 'PENDING_ACCEPTANCEX' ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-waitlist",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              isWaitlisted ? (",
+      "replace": "              false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-class",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "className={`${styles.loState} ${styles.pending}`}",
+      "replace": "className={`${styles.loState}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslation(isWaitlisted ? 'cw.session.waitlisted' : 'cw.session.pending')",
+      "replace": "GetTranslation(isWaitlisted ? 'cw.session.pending' : 'cw.session.waitlisted')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-pending-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "id={`lo-state-${entry.courseName}`}\n                  data-automationid={`lo-state-${entry.courseName}`}\n                >\n                  <div className={styles.pendingIndicator}",
+      "replace": "id={`lo-state-${entry.sessionName}`}\n                  data-automationid={`lo-state-${entry.courseName}`}\n                >\n                  <div className={styles.pendingIndicator}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-class",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "className={`${styles.loState} ${styles.loCoursesType} ${styles.enrolled}`}",
+      "replace": "className={`${styles.loState} ${styles.loCoursesType}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{GetTranslation('cw.session.enrolled')}",
+      "replace": "{GetTranslation('cw.session.pending')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-enrolled-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "id={`lo-state-${entry.courseName}`}\n                  data-automationid={`lo-state-${entry.courseName}`}\n                >\n                  <div className={styles.enrolledIndicator}",
+      "replace": "id={`lo-state-${entry.sessionName}`}\n                  data-automationid={`lo-state-${entry.courseName}`}\n                >\n                  <div className={styles.enrolledIndicator}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-type-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "entry.courseType === 'VC'\n                    ? GetTranslation('cw.lo.session.type.vc', true)\n                    : GetTranslation('cw.lo.session.type.cr', true)",
+      "replace": "entry.courseType !== 'VC'\n                    ? GetTranslation('cw.lo.session.type.vc', true)\n                    : GetTranslation('cw.lo.session.type.cr', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-type-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{entry.courseType === 'VC'\n                    ? TransformToUpperCase",
+      "replace": "{entry.courseType !== 'VC'\n                    ? TransformToUpperCase",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-type-label-case",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "TransformToUpperCase(GetTranslation('cw.lo.session.type.vc', true), locale)",
+      "replace": "GetTranslation('cw.lo.session.type.vc', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-type-label-case-cr",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "TransformToUpperCase(GetTranslation('cw.lo.session.type.cr', true), locale)",
+      "replace": "GetTranslation('cw.lo.session.type.cr', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "dv-list-role",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "<div className={styles.loDetail} role=\"listitem\">",
+      "replace": "<div className={styles.loDetail}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "gdv-empty-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (!entriesForDate.length) {",
+      "replace": "if (entriesForDate.length) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "gdv-month-index",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "month: months[month - 1],\n      year: year,\n    });",
+      "replace": "month: months[month],\n      year: year,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "gdv-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      day: day,\n      month: months[month - 1],",
+      "replace": "      day: 1,\n      month: months[month - 1],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "gdv-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      month: months[month - 1],\n      year: year,\n    });",
+      "replace": "      month: months[month - 1],\n      year: 2000,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "gdv-key-entries-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "detailViewTemplate.push(\n        <DetailView",
+      "replace": "detailViewTemplate.length = 0;\n      detailViewTemplate.push(\n        <DetailView",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.(grid|interaction|detail)\\.spec"
+    },
+    {
+      "id": "single-open-sessions",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "setSingleCalendarView(CALENDAR_VIEWS.SESSIONS);\n    setCalendarViewEvent",
+      "replace": "setSingleCalendarView(CALENDAR_VIEWS.FILTER);\n    setCalendarViewEvent",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-event-not-stored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setCalendarViewEvent(eventCopy);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-event-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    if (calendarViewEvent) {\n      showDetailView",
+      "replace": "    if (!calendarViewEvent) {\n      showDetailView",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-event-sessions",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "showDetailView(calendarViewEvent, sessionsForTheCurrentMonth, month, year);",
+      "replace": "showDetailView(calendarViewEvent, [], month, year);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "next-december-check",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (month === 12) {\n      monthCopy = 1;",
+      "replace": "if (month === 11) {\n      monthCopy = 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-december-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      monthCopy = 1;\n      setMonth(1);",
+      "replace": "      monthCopy = 2;\n      setMonth(1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-december-set-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      setMonth(1);\n      setYear(year + 1);",
+      "replace": "      setMonth(2);\n      setYear(year + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-december-set-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      setYear(year + 1);\n      yearCopy++;",
+      "replace": "      setYear(year);\n      yearCopy++;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-december-year-copy",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      yearCopy++;\n    } else {",
+      "replace": "    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-month-set",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      setMonth(month + 1);\n      monthCopy++;",
+      "replace": "      setMonth(month);\n      monthCopy++;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-month-copy",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      setMonth(month + 1);\n      monthCopy++;",
+      "replace": "      setMonth(month + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-fetch-args",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "await fetchAndRenderCalendar(yearCopy, monthCopy, focusDates);",
+      "replace": "await fetchAndRenderCalendar(yearCopy, monthCopy - 1, focusDates);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "next-focus-dates-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "await fetchAndRenderCalendar(yearCopy, monthCopy, focusDates);",
+      "replace": "await fetchAndRenderCalendar(yearCopy, monthCopy, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-january-check",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (month === 1) {\n      prevMonth = 12;",
+      "replace": "if (month === 2) {\n      prevMonth = 12;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-january-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      prevMonth = 12;\n      yearLoc = year - 1;",
+      "replace": "      prevMonth = 11;\n      yearLoc = year - 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-january-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      yearLoc = year - 1;\n    } else {",
+      "replace": "      yearLoc = year;\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      prevMonth = month - 1;\n    }",
+      "replace": "      prevMonth = month - 2;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-set-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setMonth(prevMonth);\n    setYear(yearLoc);",
+      "replace": "    setMonth(month);\n    setYear(yearLoc);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-set-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setMonth(prevMonth);\n    setYear(yearLoc);",
+      "replace": "    setMonth(prevMonth);\n    setYear(year);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-fetch-args",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "await fetchAndRenderCalendar(yearLoc, prevMonth, focusDates);",
+      "replace": "await fetchAndRenderCalendar(yearLoc, month, focusDates);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "prev-focus-dates-dropped",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "await fetchAndRenderCalendar(yearLoc, prevMonth, focusDates);",
+      "replace": "await fetchAndRenderCalendar(yearLoc, prevMonth, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "locations-not-stored",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setLocations(locations);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fetch-month-flag-on",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setFetchingMonth(true);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "fetch-user-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const userId = userResponse?.user?.id;",
+      "replace": "const userId = userResponse?.user?.name;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "fetch-args-order",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "getCPrimeCalendarData(userId!, y, m)",
+      "replace": "getCPrimeCalendarData(userId!, m, y)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "fetch-flag-off-after",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      const calendardata = await getCPrimeCalendarData(userId!, y, m);\n      setFetchingMonth(false);",
+      "replace": "      const calendardata = await getCPrimeCalendarData(userId!, y, m);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "fetch-process-args",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "processCalendarData(calendardata, y, m);",
+      "replace": "processCalendarData(calendardata, y, m + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "sort-enrolled-first",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (isSession1Enrolled && !isSession2Enrolled) {\n            return -1;",
+      "replace": "if (isSession1Enrolled && !isSession2Enrolled) {\n            return 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "sort-enrolled-second",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (!isSession1Enrolled && isSession2Enrolled) {\n            return 1;",
+      "replace": "if (!isSession1Enrolled && isSession2Enrolled) {\n            return -1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "sort-enrolled-needs-instance",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isSession1Enrolled = session1.enrolled && session1.enrolledToCourseInstance;",
+      "replace": "const isSession1Enrolled = session1.enrolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "sort-enrolled-needs-instance-2",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isSession2Enrolled = session2.enrolled && session2.enrolledToCourseInstance;",
+      "replace": "const isSession2Enrolled = session2.enrolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "sort-by-date-reversed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return (new Date(session1.dateStart) as any) - (new Date(session2.dateStart) as any);",
+      "replace": "return (new Date(session2.dateStart) as any) - (new Date(session1.dateStart) as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "sort-month-lookup",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "calendarData && calendarData[y] && calendarData[y][m]",
+      "replace": "calendarData && calendarData[y] && calendarData[y][m + 1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-today-detail-sessions",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const todaysSessions = calendarDataToRender[todaysDate] ? calendarDataToRender[todaysDate] : [];",
+      "replace": "const todaysSessions = calendarDataToRender[todaysDate] ? [] : calendarDataToRender[todaysDate];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-today-detail-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      todaysSessions as unknown as Array<Record<string, unknown>>,\n      todaysDate,",
+      "replace": "      todaysSessions as unknown as Array<Record<string, unknown>>,\n      1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-today-detail-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      todaysDate,\n      m,\n      y",
+      "replace": "      todaysDate,\n      m + 1,\n      y",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-today-detail-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      todaysDate,\n      m,\n      y",
+      "replace": "      todaysDate,\n      m,\n      y + 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-generate-month-args",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "generateMonthFor(y, m, focusDates, calendarDataToRender);",
+      "replace": "generateMonthFor(y, m, focusDates, {});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-mount-fetch",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    getEventsData();\n    fetchAndRenderCalendar(year, month);",
+      "replace": "    getEventsData();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "render-mount-locations",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    getEventsData();\n    fetchAndRenderCalendar(year, month);",
+      "replace": "    fetchAndRenderCalendar(year, month);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "init-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "useState(newDate.getMonth() + 1);",
+      "replace": "useState(newDate.getMonth() + 2);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "init-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "useState(newDate.getFullYear());\n  const [fetchingMonth",
+      "replace": "useState(newDate.getFullYear() + 1);\n  const [fetchingMonth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "init-detail-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    day: newDate.getDate(),\n    month: months[newDate.getMonth()],",
+      "replace": "    day: newDate.getDate() + 1,\n    month: months[newDate.getMonth()],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "init-detail-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "month: months[newDate.getMonth()],\n    year: newDate.getFullYear(),",
+      "replace": "month: months[newDate.getMonth() + 1],\n    year: newDate.getFullYear(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "init-detail-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    month: months[newDate.getMonth()],\n    year: newDate.getFullYear(),",
+      "replace": "    month: months[newDate.getMonth()],\n    year: newDate.getFullYear() + 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "filter-single-layout",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    if (isSingleCalender) {\n      setSingleCalendarView(view);",
+      "replace": "    if (!isSingleCalender) {\n      setSingleCalendarView(view);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "filter-double-layout",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setDoubleCalendarView(view);\n  }",
+      "replace": "    setSingleCalendarView(view);\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "apply-cities-not-saved",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setAppliedCities(new Set(selectedCities));",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "apply-enrolled-not-saved",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    setAppliedViewEnrolledOnly(viewEnrolledSessionsOnly);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "apply-no-refetch",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    fetchAndRenderCalendar(year, month);\n\n    // Switch back",
+      "replace": "\n    // Switch back",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "apply-no-return",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    handleFilterClick(CALENDAR_VIEWS.CALENDAR);\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "apply-return-to-filter",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "    handleFilterClick(CALENDAR_VIEWS.CALENDAR);\n  };",
+      "replace": "    handleFilterClick(CALENDAR_VIEWS.FILTER);\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "filter-applied-and",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isFilterApplied = appliedCities.size > 0 || appliedViewEnrolledOnly;",
+      "replace": "const isFilterApplied = appliedCities.size > 0 && appliedViewEnrolledOnly;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "filter-applied-cities",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isFilterApplied = appliedCities.size > 0 || appliedViewEnrolledOnly;",
+      "replace": "const isFilterApplied = appliedViewEnrolledOnly;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "filter-applied-enrolled",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isFilterApplied = appliedCities.size > 0 || appliedViewEnrolledOnly;",
+      "replace": "const isFilterApplied = appliedCities.size > 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "enrolled-toggle",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "setViewEnrolledSessionsOnly(prevState => !prevState);",
+      "replace": "setViewEnrolledSessionsOnly(prevState => prevState);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "empty-message",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{GetTranslation('cw.empty.detail.message')}",
+      "replace": "{GetTranslation('cw.empty.detail.messageX')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "empty-automation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid=\"primelxp-calendar-nosessions\"",
+      "replace": "data-automationid=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-prev-focus-dates",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => generatePreviousMonth(true)}",
+      "replace": "onClick={() => generatePreviousMonth(false)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-next-focus-dates",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => generateNextMonth(true)}",
+      "replace": "onClick={() => generateNextMonth(false)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-prev-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => generatePreviousMonth(true)}",
+      "replace": "onClick={() => generateNextMonth(true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-next-direction",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => generateNextMonth(true)}",
+      "replace": "onClick={() => generatePreviousMonth(true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-prev-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('cw.aria.label.pre.month')}\n            onClick={() => generatePreviousMonth",
+      "replace": "aria-label={GetTranslation('cw.aria.label.next.month')}\n            onClick={() => generatePreviousMonth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-next-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('cw.aria.label.next.month')}",
+      "replace": "aria-label={GetTranslation('cw.aria.label.pre.month')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-title-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              month: months[month - 1],\n              year: year,\n            })}`}",
+      "replace": "              month: months[month],\n              year: year,\n            })}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-title-text-month",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              month: months[month - 1],\n              year: year,\n            })}\n          </div>",
+      "replace": "              month: months[month],\n              year: year,\n            })}\n          </div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-title-text-year",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              month: months[month - 1],\n              year: year,\n            })}\n          </div>",
+      "replace": "              month: months[month - 1],\n              year: year + 1,\n            })}\n          </div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-header-heading-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('cw.aria.label.calendar.body')}",
+      "replace": "aria-label={GetTranslation('cw.aria.label.calendar.bodyX')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-weekday-header",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{dayOfWeek.map((day, index) => (",
+      "replace": "{dayOfWeek.slice(1).map((day, index) => (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-days-template",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {daysTemplate}",
+      "replace": "            {[]}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-filter-click",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => handleFilterClick(CALENDAR_VIEWS.FILTER)}",
+      "replace": "onClick={() => handleFilterClick(CALENDAR_VIEWS.CALENDAR)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "view-filter-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('cw.filter.session')}\n            onClick",
+      "replace": "aria-label={GetTranslation('cw.filter.sessionX')}\n            onClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "view-filter-dot",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "isFilterApplied ? styles.dot : ''",
+      "replace": "isFilterApplied ? '' : styles.dot",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "view-filter-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            </span>\n            {GetTranslation('cw.filter.session')}\n          </button>",
+      "replace": "            </span>\n          </button>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "list-back-single-only",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{isSingleCalender ? (\n            <button",
+      "replace": "{!isSingleCalender ? (\n            <button",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "list-back-handler",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => handleSessionsListBack()}\n              data-automationid=\"calendar-previous-month\"",
+      "replace": "onClick={() => {}}\n              data-automationid=\"calendar-previous-month\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "list-back-sets-calendar",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "setSingleCalendarView(CALENDAR_VIEWS.CALENDAR);\n  }\n\n  // //review",
+      "replace": "setSingleCalendarView(CALENDAR_VIEWS.FILTER);\n  }\n\n  // //review",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "list-title-text-day",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "day: detailViewTitle.day,\n                year: detailViewTitle.year,\n              })}\n            </time>",
+      "replace": "day: detailViewTitle.year,\n                year: detailViewTitle.year,\n              })}\n            </time>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "list-title-attr",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            title={GetTranslationsReplaced('cw.detail.view.date.title', {\n              month: detailViewTitle.month,\n              day: detailViewTitle.day,",
+      "replace": "            title={GetTranslationsReplaced('cw.detail.view.date.title', {\n              month: detailViewTitle.month,\n              day: detailViewTitle.year,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "list-container-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "id={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}\n        data-automationid={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}\n      >\n        <div\n          role=\"none\"\n          className={styles.srOnly}\n          aria-label={GetTranslation('cw.aria.label.instruction.to.enter.tooltip.detail.body')}\n        ></div>\n        <div className={styles.calendarDetailHeader} data-automationid=\"calendar-detail-header\"",
+      "replace": "id={`${detailViewTitle.day}_${detailViewTitle.month}_${detailViewTitle.year}`}\n        data-automationid={`${detailViewTitle.month}_${detailViewTitle.day}_${detailViewTitle.year}`}\n      >\n        <div\n          role=\"none\"\n          className={styles.srOnly}\n          aria-label={GetTranslation('cw.aria.label.instruction.to.enter.tooltip.detail.body')}\n        ></div>\n        <div className={styles.calendarDetailHeader} data-automationid=\"calendar-detail-header\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "list-body-role",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          aria-label={GetTranslation('text.calendar.planned.sessions')}\n          role=\"list\"\n        >\n          {detailViewTemplate}",
+      "replace": "          aria-label={GetTranslation('text.calendar.planned.sessions')}\n          role=\"group\"\n        >\n          {detailViewTemplate}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "list-body-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('text.calendar.planned.sessions')}\n          role=\"list\"\n        >\n          {detailViewTemplate}",
+      "replace": "aria-label={GetTranslation('text.calendar.planned.sessionsX')}\n          role=\"list\"\n        >\n          {detailViewTemplate}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "list-body-template",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          {detailViewTemplate}\n",
+      "replace": "          {[]}\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.detail\\.spec"
+    },
+    {
+      "id": "fv-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{GetTranslation('cw.filter.session')}\n          </div>\n        </div>\n        <div\n          className={styles.detailBody}",
+      "replace": "{GetTranslation('cw.filter.sessionX')}\n          </div>\n        </div>\n        <div\n          className={styles.detailBody}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-enrolled-toggle-handler",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => viewEnrolledSessionChange()}",
+      "replace": "onClick={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-enrolled-checked",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "checked={viewEnrolledSessionsOnly}",
+      "replace": "checked={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-enrolled-label-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{GetTranslation('cw.filter.viewEnrolledSessionOnly')}",
+      "replace": "{GetTranslation('cw.filter.viewEnrolledSessionOnlyX')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-enrolled-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "id=\"view-enrolled-only\"",
+      "replace": "id=\"view-enrolled-onlyX\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-locations-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{locations.length > 0 ? (",
+      "replace": "{locations.length > 1 ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-locations-guard-inverted",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{locations.length > 0 ? (",
+      "replace": "{locations.length === 0 ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-locations-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{GetTranslation('cw.filter.trainingLocations')}",
+      "replace": "{GetTranslation('cw.filter.trainingLocationsX')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-city-checked",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "checked={selectedCities?.has(location)}",
+      "replace": "checked={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-city-toggle-handler",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => toggleCitySelection(location)}",
+      "replace": "onClick={() => toggleCitySelection('x')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-city-title",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "title={location}\n                      htmlFor={location}",
+      "replace": "title=\"x\"\n                      htmlFor={location}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-city-automation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid={`calendar-${location}`}",
+      "replace": "data-automationid={`calendar-x`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-city-label-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "                      {location}\n                    </label>",
+      "replace": "                      {location + '!'}\n                    </label>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-apply-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-label={GetTranslation('cw.filter.apply')}",
+      "replace": "aria-label={GetTranslation('cw.filter.applyX')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-apply-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {GetTranslation('cw.filter.apply')}\n",
+      "replace": "            {GetTranslation('cw.filter.applyX')}\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "fv-apply-handler",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onClick={() => handleApplyFilterClick()}",
+      "replace": "onClick={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-switch-calendar",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      case CALENDAR_VIEWS.CALENDAR:\n        viewToRender = renderCalendarView(`100%`, styles.calendarBodySingle);",
+      "replace": "      case CALENDAR_VIEWS.CALENDAR:\n        viewToRender = <div></div>;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "single-switch-filter",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      case CALENDAR_VIEWS.FILTER:\n        viewToRender = renderFilterView();\n        break;\n      case CALENDAR_VIEWS.SESSIONS:",
+      "replace": "      case CALENDAR_VIEWS.FILTER:\n        break;\n      case CALENDAR_VIEWS.SESSIONS:",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-switch-sessions",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        viewToRender = renderSessionsListView(`100%`);",
+      "replace": "        viewToRender = <div></div>;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "single-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "width: `${singleCardWidth}px`, height: `${CARD_HEIGHT}px`",
+      "replace": "width: `${containerWidth}px`, height: `${CARD_HEIGHT}px`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "single-height",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "width: `${singleCardWidth}px`, height: `${CARD_HEIGHT}px`",
+      "replace": "width: `${singleCardWidth}px`, height: '10px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "single-calendar-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "renderCalendarView(`100%`, styles.calendarBodySingle)",
+      "replace": "renderCalendarView(`50%`, styles.calendarBodySingle)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "single-list-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "renderSessionsListView(`100%`);",
+      "replace": "renderSessionsListView(`50%`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.(grid|interaction|detail)\\.spec"
+    },
+    {
+      "id": "double-switch-calendar",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {renderCalendarView('50%')}",
+      "replace": "            {null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-switch-list",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {renderSessionsListView('50%')}",
+      "replace": "            {null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-calendar-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "renderCalendarView('50%')",
+      "replace": "renderCalendarView('100%')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-list-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "renderSessionsListView('50%')",
+      "replace": "renderSessionsListView('100%')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-separator",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "<div role=\"separator\" className={styles.separator}></div>",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-switch-filter",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      case CALENDAR_VIEWS.FILTER:\n        viewToRender = renderFilterView();\n        break;\n    }\n    return (\n      <section\n        className={styles.widgetContainer}\n        role=\"complementary\"\n        aria-labelledby=\"id-calendar-header-title\"\n        style={{\n          width: `${containerWidth}px`",
+      "replace": "      case CALENDAR_VIEWS.FILTER:\n        break;\n    }\n    return (\n      <section\n        className={styles.widgetContainer}\n        role=\"complementary\"\n        aria-labelledby=\"id-calendar-header-title\"\n        style={{\n          width: `${containerWidth}px`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.interaction\\.spec"
+    },
+    {
+      "id": "double-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          width: `${containerWidth}px`,",
+      "replace": "          width: `${singleCardWidth}px`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "double-height",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "          height: `${CARD_HEIGHT}px`,\n        }}",
+      "replace": "          height: '10px',\n        }}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "heading-title-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslation(`${widgetId}.title`) || widget.attributes?.title",
+      "replace": "GetTranslation(`${widgetId}.title`) && widget.attributes?.title",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "heading-title-fallback-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslation(`${widgetId}.title`) || widget.attributes?.title",
+      "replace": "GetTranslation(`${widgetId}.title`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "heading-desc-fallback-removed",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslation(`${widgetId}.description`) || widget.attributes?.description",
+      "replace": "GetTranslation(`${widgetId}.description`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "heading-desc-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "GetTranslation(`${widgetId}.description`) || widget.attributes?.description",
+      "replace": "GetTranslation(`${widgetId}.description`) && widget.attributes?.description",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "inspect-section-ref",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "      sectionRef: calendarContainerRef,",
+      "replace": "      sectionRef: undefined as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "loader-guard",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "if (fetchingData) {",
+      "replace": "if (!fetchingData) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "layout-single-flag",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "const isSingleCalender = noOfCards === 1;",
+      "replace": "const isSingleCalender = noOfCards === 2;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "layout-render-branch",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "return isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar();",
+      "replace": "return isSingleCalender ? renderDoubleViewCalendar() : renderSingleViewCalendar();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "layout-hook-multi-card",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "isMultiCard: true,",
+      "replace": "isMultiCard: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "layout-hook-default-cards",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "defaultCardsToShow: 1,",
+      "replace": "defaultCardsToShow: 2,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "root-hover-enter",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onMouseEnter={changeHoverState}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "root-hover-leave",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "onMouseLeave={changeHoverState}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "root-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "        id={widgetId}\n        className={styles.container}",
+      "replace": "        className={styles.container}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-page-flag",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{isCustomPage ? (\n          <div>",
+      "replace": "{!isCustomPage ? (\n          <div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-inspect-or",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{isInspectMode && isHovered && (",
+      "replace": "{isInspectMode || isHovered && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-inspect-and-only-hover",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{isInspectMode && isHovered && (",
+      "replace": "{isHovered && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-inspect-and-only-mode",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "{isInspectMode && isHovered && (",
+      "replace": "{isInspectMode && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-inspect-width",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "widgetWidth={widgetContainerWidth}",
+      "replace": "widgetWidth={widgetContainerHeight}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-inspect-height",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "widgetHeight={widgetContainerHeight}",
+      "replace": "widgetHeight={widgetContainerWidth}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-strip-heading",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              heading={heading}",
+      "replace": "              heading={widgetDescription}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-strip-id",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "              widgetId={widgetId}\n              widgetDescription",
+      "replace": "              widgetId={heading}\n              widgetDescription",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-strip-description",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "widgetDescription={widgetDescription}",
+      "replace": "widgetDescription={heading}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "custom-strip-nav",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "showNavIcons={false}",
+      "replace": "showNavIcons={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "std-header-label",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "aria-labelledby={calendarStr}",
+      "replace": "aria-labelledby=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "std-header-text",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            {calendarStr}\n          </h2>",
+      "replace": "            {heading}\n          </h2>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "std-header-skip",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-skip-link-target={widgetId}",
+      "replace": "data-skip-link-target=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "std-header-tabindex",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            tabIndex={0}\n          >\n            {calendarStr}",
+      "replace": "            tabIndex={-1}\n          >\n            {calendarStr}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "std-header-automation",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "data-automationid=\"calendar-header\"",
+      "replace": "data-automationid=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "section-ref-custom",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "ref={isCustomPage ? sectionRef : undefined}",
+      "replace": "ref={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "section-ref-always",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "ref={isCustomPage ? sectionRef : undefined}",
+      "replace": "ref={sectionRef}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "content-opacity",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "opacity: fetchingMonth ? 0.5 : 1,",
+      "replace": "opacity: fetchingMonth ? 1 : 0.5,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "content-opacity-value",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "opacity: fetchingMonth ? 0.5 : 1,",
+      "replace": "opacity: fetchingMonth ? 0.8 : 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "content-pointer-events",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "pointerEvents: fetchingMonth ? 'none' : 'auto',",
+      "replace": "pointerEvents: fetchingMonth ? 'auto' : 'none',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    },
+    {
+      "id": "content-height",
+      "file": "src/almLib/components/CalendarWidget/CalendarWidget.tsx",
+      "find": "            height: `${CARD_HEIGHT}px`,\n            opacity",
+      "replace": "            height: '10px',\n            opacity",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CalendarWidget/CalendarWidget\\.grid\\.spec"
+    }
+  ]
+}

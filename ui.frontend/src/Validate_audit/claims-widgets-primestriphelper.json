@@ -1,0 +1,987 @@
+{
+  "//": "ALMPrimeStrip.helper.ts: every exported function covered via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "progress-bar-negated",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return !!lo.enrollment;",
+      "replace": "return !lo.enrollment;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-type-mylearning",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "replace": "    [\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-type-bookmarks",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "replace": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-type-admin_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "replace": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-type-virtual_coach",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.VIRTUAL_COACH,\n    ].includes(",
+      "replace": "    [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n    ].includes(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-prl-enabled-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "accountTypes.includes(recommendationAccountType) && !enabled",
+      "replace": "accountTypes.includes(recommendationAccountType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-account-type-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(accountTypes.includes(recommendationAccountType) && !enabled)",
+      "replace": "(!enabled)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-cpenew",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "const accountTypes = [CPENEW, CPE, LMS];",
+      "replace": "const accountTypes = [CPE, LMS];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-cpe",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "const accountTypes = [CPENEW, CPE, LMS];",
+      "replace": "const accountTypes = [CPENEW, LMS];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-lms",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "const accountTypes = [CPENEW, CPE, LMS];",
+      "replace": "const accountTypes = [CPENEW, CPE];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "dontreco-default-true",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    return false;\n  }\n  return true;\n}\n\nexport function showSkills",
+      "replace": "    return false;\n  }\n  return false;\n}\n\nexport function showSkills",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-ref-courses",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "WidgetType?.COURSES_AND_PATHS?.includes(widgetRef) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-ref-mylearning",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "WidgetType?.MYLEARNING?.includes(widgetRef) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-ref-bookmarks",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "WidgetType?.BOOKMARKS?.includes(widgetRef)\n",
+      "replace": "false\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-ref-or-type-and",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return isSkillEnabledByWidgetRef() || isSkillEnabledByWidgetType();",
+      "replace": "return isSkillEnabledByWidgetRef() && isSkillEnabledByWidgetType();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-mylearning",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-bookmarks",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-admin_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-discovery_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-aoi_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-trending_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skills-type-personalized_path_strip",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n      WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n    ];",
+      "replace": "    const skillEnabledWidgetTypes = [\n      WidgetTypeNew.MYLEARNING,\n      WidgetTypeNew.BOOKMARKS,\n      WidgetTypeNew.ADMIN_RECO,\n      WidgetTypeNew.DISCOVERY_RECO,\n      WidgetTypeNew.AOI_RECO,\n      WidgetTypeNew.TRENDING_RECO,\n    ];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "prl-type-recommendations",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  return [\n    WidgetTypeNew.RECOMMENDATIONS,\n    WidgetTypeNew.RECOMMENDATIONS_STRIP,\n    WidgetTypeNew.DISCOVERY_RECO,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "replace": "  return [\n    WidgetTypeNew.RECOMMENDATIONS_STRIP,\n    WidgetTypeNew.DISCOVERY_RECO,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "prl-type-recommendations_strip",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  return [\n    WidgetTypeNew.RECOMMENDATIONS,\n    WidgetTypeNew.RECOMMENDATIONS_STRIP,\n    WidgetTypeNew.DISCOVERY_RECO,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "replace": "  return [\n    WidgetTypeNew.RECOMMENDATIONS,\n    WidgetTypeNew.DISCOVERY_RECO,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "prl-type-discovery_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  return [\n    WidgetTypeNew.RECOMMENDATIONS,\n    WidgetTypeNew.RECOMMENDATIONS_STRIP,\n    WidgetTypeNew.DISCOVERY_RECO,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "replace": "  return [\n    WidgetTypeNew.RECOMMENDATIONS,\n    WidgetTypeNew.RECOMMENDATIONS_STRIP,\n  ].includes(widget.type!);\n}\n\nexport function showRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "rating-lp",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(loType === LEARNING_PROGRAM || loType === COURSE) && showRating",
+      "replace": "(loType === COURSE) && showRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "rating-course",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(loType === LEARNING_PROGRAM || loType === COURSE) && showRating",
+      "replace": "(loType === LEARNING_PROGRAM) && showRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "rating-account-flag",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(loType === LEARNING_PROGRAM || loType === COURSE) && showRating",
+      "replace": "(loType === LEARNING_PROGRAM || loType === COURSE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "effectiveness-account-flag",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return showEffectiveness && lo.effectivenessIndex != undefined;",
+      "replace": "return lo.effectivenessIndex != undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "effectiveness-null-strict",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "lo.effectivenessIndex != undefined",
+      "replace": "lo.effectivenessIndex !== undefined",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "effectiveness-truthy-index",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "lo.effectivenessIndex != undefined",
+      "replace": "!!lo.effectivenessIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "reason-type-admin_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "[WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(\n    widget.type!\n  );",
+      "replace": "[WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(\n    widget.type!\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "reason-type-aoi_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "[WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(\n    widget.type!\n  );",
+      "replace": "[WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.TRENDING_RECO].includes(\n    widget.type!\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "reason-type-trending_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "[WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(\n    widget.type!\n  );",
+      "replace": "[WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO].includes(\n    widget.type!\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "author-info-gt",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "lo.authorNames?.length > 0",
+      "replace": "lo.authorNames?.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "ugw-flag-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(widget.attributes?.enableAnnouncementRecoUGWLink && account.filterPanelSetting!.groups) ||",
+      "replace": "(account.filterPanelSetting!.groups) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "ugw-groups-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(widget.attributes?.enableAnnouncementRecoUGWLink && account.filterPanelSetting!.groups) ||",
+      "replace": "(widget.attributes?.enableAnnouncementRecoUGWLink) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-mylearning-items",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoMyLearningPage = items.length > 0;",
+      "replace": "gotoMyLearningPage = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-mylearning-gt",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoMyLearningPage = items.length > 0;",
+      "replace": "gotoMyLearningPage = items.length >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-trending-second-row",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoMyLearningPage = !!isSecondRowAction;",
+      "replace": "gotoMyLearningPage = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-trending-first-row",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoMyLearningPage = !!isSecondRowAction;",
+      "replace": "gotoMyLearningPage = !isSecondRowAction;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-trending-case-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    case WidgetTypeNew.TRENDING_RECO:\n    case WidgetTypeNew.DISCOVERY_RECO:\n      // Row 1",
+      "replace": "    case WidgetTypeNew.DISCOVERY_RECO:\n      // Row 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-discovery-case-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    case WidgetTypeNew.TRENDING_RECO:\n    case WidgetTypeNew.DISCOVERY_RECO:\n      // Row 1",
+      "replace": "    case WidgetTypeNew.TRENDING_RECO:\n      // Row 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-admin-ugw-flag",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoCatalogAllUserGroups = !!widget.attributes?.enableAnnouncementRecoUGWLink;",
+      "replace": "gotoCatalogAllUserGroups = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-admin-case-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    case WidgetTypeNew.ADMIN_RECO:\n      gotoCatalogAllUserGroups",
+      "replace": "    case WidgetTypeNew.AOI_RECO:\n      gotoCatalogAllUserGroups",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-link-ugw-selection",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoCatalogAllUserGroups ? GetAllCatalogGroupFilterLink() : GetCatalogPageLink()",
+      "replace": "GetCatalogPageLink()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-link-catalog-fallback",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "gotoCatalogAllUserGroups ? GetAllCatalogGroupFilterLink() : GetCatalogPageLink()",
+      "replace": "GetAllCatalogGroupFilterLink()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-catalog-text",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "let actionText = GetTranslation('go.to.catalog', true);",
+      "replace": "let actionText = GetTranslation('go.to.catalog');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-catalog-help",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "GetTranslation('go.to.catalog.help.text')",
+      "replace": "GetTranslation('go.to.catalog.helptext')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-catalog-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "GetTranslation('alm.keep.going')",
+      "replace": "GetTranslation('alm.keep.goin')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-ml-query",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "?myLearning=true&selectedSortOption=dueDate",
+      "replace": "?myLearning=true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-ml-text",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "GetTranslation('go.to.myLearningList', true)",
+      "replace": "GetTranslation('go.to.myLearningList')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-ml-help",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "GetTranslation('go.to.myLearningList.help.text')",
+      "replace": "GetTranslation('go.to.myLearningList.help')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-ml-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "GetTranslation('alm.start.learning')",
+      "replace": "GetTranslation('alm.start')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "empty-ml-branch-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  if (gotoMyLearningPage) {",
+      "replace": "  if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-disableLinks",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.attributes?.disableLinks ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-reco-strip-prl",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-reco-strip-type-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled)",
+      "replace": "(isPrlEnabled)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-prl-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP && isPrlEnabled)",
+      "replace": "(widget.type === WidgetTypeNew.RECOMMENDATIONS_STRIP)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-card-property",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return getALMConfig()?._cardProperties.showActionElement;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-admin_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-bookmarks",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-catalog_browser",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-aoi_reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-virtual_coach",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "action-type-personalized_path_strip",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n    WidgetTypeNew.PERSONALIZED_PATH_STRIP,\n  ];\n  if (",
+      "replace": "  const widgetTypes = [\n    WidgetTypeNew.ADMIN_RECO,\n    WidgetTypeNew.BOOKMARKS,\n    WidgetTypeNew.CATALOG_BROWSER,\n    WidgetTypeNew.AOI_RECO,\n    WidgetTypeNew.VIRTUAL_COACH,\n  ];\n  if (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "addtoml-negated",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return !widgetTypes.includes(widget.type!);",
+      "replace": "return widgetTypes.includes(widget.type!);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "navicons-type",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.type === WidgetTypeNew.VIRTUAL_COACH && isMobile",
+      "replace": "isMobile",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "navicons-mobile",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.type === WidgetTypeNew.VIRTUAL_COACH && isMobile",
+      "replace": "widget.type === WidgetTypeNew.VIRTUAL_COACH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "maxitems-value",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    ? 15\n",
+      "replace": "    ? 16\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "maxitems-other",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    : undefined;",
+      "replace": "    : 15;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "maxitems-strip",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 15",
+      "replace": "return [WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 15",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "maxitems-discovery",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 15",
+      "replace": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP].includes(widget.type!)\n    ? 15",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "pagelimit-strip",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 5",
+      "replace": "return [WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 5",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "pagelimit-discovery",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)\n    ? 5",
+      "replace": "return [WidgetTypeNew.RECOMMENDATIONS_STRIP].includes(widget.type!)\n    ? 5",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "pagelimit-reco-value",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    ? 5\n",
+      "replace": "    ? 6\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "pagelimit-default",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    : 10;",
+      "replace": "    : 11;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "bookmark-copy-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "const list = [...items];",
+      "replace": "const list = items;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "bookmark-lo-branch",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "  if (isPrimeLearningObjectList) {\n    (list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;",
+      "replace": "  if (!isPrimeLearningObjectList) {\n    (list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "bookmark-value-lo",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(list[index] as PrimeLearningObject).isBookmarked = bookmarkValue;",
+      "replace": "(list[index] as PrimeLearningObject).isBookmarked = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "bookmark-value-reco",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "(list[index] as PrimeRecommendation).learningObject.isBookmarked = bookmarkValue;",
+      "replace": "(list[index] as PrimeRecommendation).learningObject.isBookmarked = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "bookmark-index-flag",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "getItemIndexFromList(list, loId, isPrimeLearningObjectList)",
+      "replace": "getItemIndexFromList(list, loId, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "index-lo-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "? item.id === loId",
+      "replace": "? item.id !== loId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "index-reco-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": ": (item as PrimeRecommendation).learningObject.id === loId",
+      "replace": ": (item as PrimeRecommendation).learningObject.id !== loId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "shuffle-lms",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "recommendationAccountType === LMS && isAOIOrTrending_lxpv(widget)",
+      "replace": "recommendationAccountType !== LMS && isAOIOrTrending_lxpv(widget)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "shuffle-widget-gate",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "recommendationAccountType === LMS && isAOIOrTrending_lxpv(widget)",
+      "replace": "recommendationAccountType === LMS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "aoi-ref",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.widgetRef === WidgetType.AOI_RECO ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "trending-ref",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.widgetRef === WidgetType.TRENDING_RECO;",
+      "replace": "false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "shuffle-seed",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "const seed = getRoundedHourMillis();",
+      "replace": "const seed = 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "shuffle-chunk-size",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "SpliceArrayIntoChunks(entries, 5)",
+      "replace": "SpliceArrayIntoChunks(entries, 10)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "shuffle-no-shuffle",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "retval.push(...ShuffleArray(chunks[ii], seed));",
+      "replace": "retval.push(...chunks[ii]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-container-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (item.widgets && item.widgets.length > 0) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-reco-type",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "widget.type === WidgetTypeNew.RECOMMENDATIONS &&\n          recommendationStripList",
+      "replace": "false &&\n          recommendationStripList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-reco-list-present",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "          recommendationStripList &&\n          recommendationStripList?.length > 0",
+      "replace": "          recommendationStripList?.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-reco-list-nonempty",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "          recommendationStripList?.length > 0\n",
+      "replace": "          recommendationStripList?.length >= 0\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "replace": "if (attributes?.isStripHidden !== true && layoutAttributes?.id) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-hidden",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "replace": "if (attributes?.heading && layoutAttributes?.id) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "replace": "if (attributes?.heading && attributes?.isStripHidden !== true) {\n              skipLinks.push({\n                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-label",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "label: attributes.headerAriaLabel || attributes.heading,",
+      "replace": "label: attributes.heading,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-label-aria-only",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "label: attributes.headerAriaLabel || attributes.heading,",
+      "replace": "label: attributes.headerAriaLabel,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-widgetRef",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "                label: attributes.headerAriaLabel || attributes.heading,\n                widgetRef: widget.widgetRef,",
+      "replace": "                label: attributes.headerAriaLabel || attributes.heading,\n                widgetRef: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-strip-elementId",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "                elementId: layoutAttributes.id,\n                label: attributes.headerAriaLabel",
+      "replace": "                elementId: '',\n                label: attributes.headerAriaLabel",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-widget-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "replace": "if (attributes?.isStripHidden !== true && layoutAttributes?.id) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-widget-hidden",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "replace": "if (attributes?.heading && layoutAttributes?.id) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-widget-id",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "replace": "if (attributes?.heading && attributes?.isStripHidden !== true) {\n            skipLinks.push({\n              elementId: layoutAttributes.id,\n              label: attributes.heading,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-widget-label",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "              label: attributes.heading,\n              widgetRef: widget.widgetRef,",
+      "replace": "              label: '',\n              widgetRef: widget.widgetRef,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-widget-widgetRef",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "              label: attributes.heading,\n              widgetRef: widget.widgetRef,",
+      "replace": "              label: attributes.heading,\n              widgetRef: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-event-type",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "{ type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks }",
+      "replace": "{ type: PrimeEvent.ALM_SKIP_LINKS, widgets: [] }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    },
+    {
+      "id": "skip-target",
+      "file": "src/almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper.ts",
+      "find": "    GetPrimeEmitEventLinks()\n  );\n};",
+      "replace": "    ''\n  );\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeStrip\\.helper\\.functions\\.spec"
+    }
+  ]
+}

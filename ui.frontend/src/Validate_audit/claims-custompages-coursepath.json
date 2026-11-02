@@ -1,0 +1,294 @@
+{
+  "//": "ALMCoursePathWidget card callbacks / meta / hideList",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "jobaid-branch-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "if (training.loType === JOBAID) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "jobaid-branch-inverted",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "if (training.loType === JOBAID) {",
+      "replace": "if (training.loType !== JOBAID) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "jobaid-no-return",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "      openJobAid(training, resourceLocation);\n      return;",
+      "replace": "      openJobAid(training, resourceLocation);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "jobaid-location-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "openJobAid(training, resourceLocation);",
+      "replace": "openJobAid(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "name-click-widget-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "    handleLinkCLick(training, widget);\n  };\n  const handleActionClick",
+      "replace": "    handleLinkCLick(training, undefined as any);\n  };\n  const handleActionClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "name-click-no-navigate",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "    handleLinkCLick(training, widget);\n  };\n  const handleActionClick",
+      "replace": "  };\n  const handleActionClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "action-click-no-navigate",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "(training: PrimeLearningObject) => {\n    handleLinkCLick(training, widget);",
+      "replace": "(training: PrimeLearningObject) => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "action-click-uses-jobaid",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "(training: PrimeLearningObject) => {\n    handleLinkCLick(training, widget);",
+      "replace": "(training: PrimeLearningObject) => {\n    openJobAid(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "add-guard-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "return await addBookmarkHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "add-no-await-result",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "return addBookmarkHandler && (await addBookmarkHandler(''));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "add-result-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "add-calls-remove",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "replace": "return addBookmarkHandler && removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "remove-guard-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "replace": "return await removeBookmarkHandler(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "remove-result-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "replace": "removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "remove-calls-add",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return removeBookmarkHandler && (await removeBookmarkHandler(loId));",
+      "replace": "return removeBookmarkHandler && addBookmarkHandler && (await addBookmarkHandler(loId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "enroll-guard-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "return await enrollmentHandler(loId, loInstanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "enroll-args-swapped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "enrollmentHandler(loId, loInstanceId)",
+      "replace": "enrollmentHandler(loInstanceId, loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "enroll-instance-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "(await enrollmentHandler(loId, loInstanceId))",
+      "replace": "(await enrollmentHandler(loId))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "enroll-result-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "wrapped-item-branch-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "isPrimeLearningObject(element.learningObject)\n              ? (element.learningObject as PrimeLearningObject)\n              : element;",
+      "replace": "element;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "wrapped-item-branch-inverted",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "const item = isPrimeLearningObject(element.learningObject)",
+      "replace": "const item = !isPrimeLearningObject(element.learningObject)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "reason-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "recoReason={element?.reason}",
+      "replace": "recoReason={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "reason-from-item",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "recoReason={element?.reason}",
+      "replace": "recoReason={item?.reason}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "reason-model-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "recoReasonModel={element?.reasonModel}",
+      "replace": "recoReasonModel={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "reason-model-from-item",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "recoReasonModel={element?.reasonModel}",
+      "replace": "recoReasonModel={item?.reasonModel}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "meta-effect-removed",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "if (onMetaReceived && meta) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "meta-guard-callback",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "if (onMetaReceived && meta) {",
+      "replace": "if (meta) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "meta-guard-meta",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "if (onMetaReceived && meta) {",
+      "replace": "if (onMetaReceived) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "meta-arg-dropped",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "onMetaReceived(meta);",
+      "replace": "onMetaReceived(undefined);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "hidelist-ignored",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "display: hideList ? 'none' : '',",
+      "replace": "display: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "hidelist-inverted",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "display: hideList ? 'none' : '',",
+      "replace": "display: !hideList ? 'none' : '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    },
+    {
+      "id": "hidelist-always",
+      "file": "src/almLib/components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.tsx",
+      "find": "display: hideList ? 'none' : '',",
+      "replace": "display: 'none',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCoursePathWidgetCardCallbacks\\.spec"
+    }
+  ]
+}

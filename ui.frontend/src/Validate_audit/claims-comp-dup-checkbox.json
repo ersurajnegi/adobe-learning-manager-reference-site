@@ -1,0 +1,96 @@
+{
+  "//": "Duplicate-pair check. Run against BOTH copies first: for PrimeCheckBox both copies killed the same 20/22 (the 2 survivors were the same equivalent mutant `automation-always`, dropped); for PrimeSelectedFiltersList the Catalog/ copy killed a strict subset of the PrimeCatalogFilters/ copy's kills (it additionally missed catalog-data-id-guard-dropped; both missed the exactly-5 boundary, now covered by PrimeSelectedFiltersList.boundary.spec.tsx). Catalog/ copies deleted as provably redundant; claims below run against the surviving specs.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "dynamic-inverted",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "isListDynamic ? label : GetTranslation(label, true)",
+      "replace": "!isListDynamic ? label : GetTranslation(label, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "dynamic-always-raw",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "isListDynamic ? label : GetTranslation(label, true)",
+      "replace": "label",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "dynamic-always-translate",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "isListDynamic ? label : GetTranslation(label, true)",
+      "replace": "GetTranslation(label, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "translate-flag",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "GetTranslation(label, true)",
+      "replace": "GetTranslation(label, false)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "selected-always",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "isSelected={checked}",
+      "replace": "isSelected={true}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "handler-checked",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "      checked,\n      label,\n    });",
+      "replace": "      checked: true,\n      label,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "handler-negated",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "      checked,\n      label,\n    });",
+      "replace": "      checked: !checked,\n      label,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "handler-filtertype",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "      filterType,\n      checked,",
+      "replace": "      filterType: 'x',\n      checked,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "handler-label",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "      checked,\n      label,\n    });",
+      "replace": "      checked,\n      label: '',\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    },
+    {
+      "id": "automation-never",
+      "file": "src/almLib/components/Catalog/PrimeCatalogFilters/PrimeCheckBox.tsx",
+      "find": "{...(automationId ? { 'data-automationId': automationId } : {})}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeCatalogFilters/PrimeCheckBox\\.spec"
+    }
+  ]
+}

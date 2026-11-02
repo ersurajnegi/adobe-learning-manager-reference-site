@@ -19,6 +19,7 @@ import { PrimeEvent } from '../../../utils/widgets/common';
 
 const PrimeAlertDialog = (props: any) => {
   const showDialog = useRef(false);
+  const dialogGeneration = useRef(0);
   const themeName = getALMConfig().themeData?.name;
   let classes = '';
   if (props.classes) {
@@ -30,15 +31,25 @@ const PrimeAlertDialog = (props: any) => {
       const launchDialog = document.getElementById('showAlert') as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
+      dialogGeneration.current += 1;
       sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     }
   }, [showDialog, props]);
+
+  useEffect(
+    () => () => {
+      if (showDialog.current) sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+      showDialog.current = false;
+    },
+    []
+  );
 
   const hideDialog = () => {
     sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     showDialog.current = false;
   };
   const onPrimaryActionHandler = () => {
+    if (!showDialog.current) return;
     hideDialog();
     if (typeof props.onPrimaryAction === 'function') {
       props.onPrimaryAction();
@@ -46,6 +57,7 @@ const PrimeAlertDialog = (props: any) => {
   };
 
   const onSecondaryActionHandler = () => {
+    if (!showDialog.current) return;
     hideDialog();
     if (typeof props.onSecondaryAction === 'function') {
       props.onSecondaryAction();
@@ -55,7 +67,17 @@ const PrimeAlertDialog = (props: any) => {
   return (
     props.show && (
       <Provider theme={getModalTheme(themeName)} colorScheme={getModalColorScheme(themeName)}>
-        <DialogTrigger>
+        <DialogTrigger
+          onOpenChange={isOpen => {
+            // Spectrum closes before invoking a button action; let that action run first.
+            if (!isOpen) {
+              const generation = dialogGeneration.current;
+              Promise.resolve().then(() => {
+                if (generation === dialogGeneration.current) onSecondaryActionHandler();
+              });
+            }
+          }}
+        >
           <ActionButton
             id="showAlert"
             UNSAFE_className={styles.primeAlertDialogButton}
@@ -67,6 +89,7 @@ const PrimeAlertDialog = (props: any) => {
             onPrimaryAction={onPrimaryActionHandler}
             secondaryActionLabel={props.secondaryActionLabel}
             onSecondaryAction={onSecondaryActionHandler}
+            onCancel={onSecondaryActionHandler}
             autoFocusButton="primary"
             UNSAFE_className={classes}
           >

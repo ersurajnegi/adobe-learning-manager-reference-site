@@ -1,0 +1,393 @@
+{
+  "//": "PrimeExternalLearningDetailContainer residual rows: load error, reviewer line, modifiedAt, edit wiring. Not claimed (provably equivalent): removing `key={editKey}` / the setEditKey increment \u2014 the edit button is hidden while editing, so InlineEditForm always unmounts before re-entering edit.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "loaderr-ignores-loading",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "!isLoading && !submission && (errorCode || !id)",
+      "replace": "!submission && (errorCode || !id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-ignores-submission",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "!isLoading && !submission && (errorCode || !id)",
+      "replace": "!isLoading && (errorCode || !id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-ignores-errorCode",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "!isLoading && !submission && (errorCode || !id)",
+      "replace": "!isLoading && !submission && (!id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-ignores-id",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "!isLoading && !submission && (errorCode || !id)",
+      "replace": "!isLoading && !submission && (errorCode)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-always",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "!isLoading && !submission && (errorCode || !id)",
+      "replace": "!isLoading && !submission",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-requires-both",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "(errorCode || !id)",
+      "replace": "(errorCode && !id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-message-key",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "GetTranslation('alm.error.message')",
+      "replace": "GetTranslation('x')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-role",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "role=\"alert\"",
+      "replace": "role=\"status\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "loaderr-render-removed",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{hasLoadError && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-line-name-only-removed",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{(reviewerName || submission?.reviewedAt) && (",
+      "replace": "{(submission?.reviewedAt) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-line-date-only-removed",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{(reviewerName || submission?.reviewedAt) && (",
+      "replace": "{(reviewerName) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-line-always",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{(reviewerName || submission?.reviewedAt) && (",
+      "replace": "{(true) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-line-never",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{(reviewerName || submission?.reviewedAt) && (",
+      "replace": "{(false) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-line-both-needed",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{(reviewerName || submission?.reviewedAt) && (",
+      "replace": "{(reviewerName && submission?.reviewedAt) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-key",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "'alm.externalLearning.reviewedByOn'",
+      "replace": "'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-name-var",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "name: reviewerName,",
+      "replace": "name: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-date-var",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "modifyTimeDDMMYY(submission?.reviewedAt || '', locale)",
+      "replace": "modifyTimeDDMMYY('', locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-date-locale",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "modifyTimeDDMMYY(submission?.reviewedAt || '', locale)",
+      "replace": "modifyTimeDDMMYY(submission?.reviewedAt || '', 'fr')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "reviewer-date-no-default",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "modifyTimeDDMMYY(submission?.reviewedAt || '', locale)",
+      "replace": "modifyTimeDDMMYY(submission?.reviewedAt as any, locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "remarks-fallback",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{reviewerRemarks || '-'}",
+      "replace": "{reviewerRemarks}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "modified-line-always",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{modifiedAt && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "modified-line-never",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{modifiedAt && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "modified-date-locale",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "modifyTimeDDMMYY(modifiedAt, locale)",
+      "replace": "modifyTimeDDMMYY(modifiedAt, 'fr')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "modified-date-value",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "modifyTimeDDMMYY(modifiedAt, locale)",
+      "replace": "modifyTimeDDMMYY('', locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "modified-label-key",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "'text.externallearning.detail.requestSubmittedOn'",
+      "replace": "'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "desktop-submit-no-pending",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "<button className=\"almButton primary\" onClick={() => setPendingSubmit(true)}>",
+      "replace": "<button className=\"almButton primary\" onClick={() => setPendingSubmit(false)}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "desktop-submit-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "<button className=\"almButton primary\" onClick={() => setPendingSubmit(true)}>",
+      "replace": "<button className=\"almButton primary\" onClick={() => {}}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "mobile-submit-no-pending",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "              onClick={() => setPendingSubmit(true)}\n            >",
+      "replace": "              onClick={() => setPendingSubmit(false)}\n            >",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "mobile-submit-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "              onClick={() => setPendingSubmit(true)}\n            >",
+      "replace": "              onClick={() => {}}\n            >",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-pending-prop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "pendingSubmit={pendingSubmit}",
+      "replace": "pendingSubmit={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-clear-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "onClearPendingSubmit={() => setPendingSubmit(false)}",
+      "replace": "onClearPendingSubmit={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-clear-sets-true",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "onClearPendingSubmit={() => setPendingSubmit(false)}",
+      "replace": "onClearPendingSubmit={() => setPendingSubmit(true)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-onsuccess-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "onSuccess={() => getALMObject().navigateToExternalLearningPage()}",
+      "replace": "onSuccess={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-onsuccess-wrong-target",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "onSuccess={() => getALMObject().navigateToExternalLearningPage()}",
+      "replace": "onSuccess={() => getALMObject().navigateToMyLearningPage()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-id-prop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "submissionId={id}",
+      "replace": "submissionId=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "inline-settings-guard",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "{isEditing && settings && (",
+      "replace": "{isEditing && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-options-url",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "initialSubmissionUrl: submissionUrl,",
+      "replace": "initialSubmissionUrl: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-options-filenames",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "initialFileNames: attachmentFileName ? { attachments: [attachmentFileName] } : {},",
+      "replace": "initialFileNames: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-options-filenames-always",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "initialFileNames: attachmentFileName ? { attachments: [attachmentFileName] } : {},",
+      "replace": "initialFileNames: { attachments: [attachmentFileName] },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-options-values",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "initialValues: formValues,",
+      "replace": "initialValues: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-options-datetypes",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "initialDateTypes: dateTypes,",
+      "replace": "initialDateTypes: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "edit-not-entered",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "    setIsEditing(true);\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    },
+    {
+      "id": "desktop-cancel-noop",
+      "file": "src/almLib/components/ExternalLearning/PrimeExternalLearningDetailContainer.tsx",
+      "find": "onClick={() => setIsEditing(false)}\n                    >",
+      "replace": "onClick={() => {}}\n                    >",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeExternalLearningDetailContainerFlow\\.spec"
+    }
+  ]
+}

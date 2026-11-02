@@ -1,0 +1,438 @@
+{
+  "//": "uploadUtils.ts via uploadUtilsDetails.spec.ts",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "url-us-prefix-check",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsCredJsonObj.region!.indexOf('us-') === 0",
+      "replace": "awsCredJsonObj.region!.indexOf('us-') >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "url-us-inverted",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsCredJsonObj.region!.indexOf('us-') === 0",
+      "replace": "awsCredJsonObj.region!.indexOf('us-') !== 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "url-non-us-region-dropped",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "`.s3.${awsCredJsonObj.region}.amazonaws.com/`",
+      "replace": "`.s3.amazonaws.com/`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "url-us-suffix",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "? '.s3.amazonaws.com/'",
+      "replace": "? '.s3.us.amazonaws.com/'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "url-composition-bucket",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "`https://${awsCredJsonObj.bucket}${awsRegionUrl}${awsCredJsonObj.key}`",
+      "replace": "`https://${awsRegionUrl}${awsCredJsonObj.key}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "url-composition-key",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "`https://${awsCredJsonObj.bucket}${awsRegionUrl}${awsCredJsonObj.key}`",
+      "replace": "`https://${awsCredJsonObj.bucket}${awsRegionUrl}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "singleton-guard-off",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "if (!evaporateInstance) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-url-path",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "url: `${baseApiUrl}/uploadInfo`",
+      "replace": "url: `${baseApiUrl}/uploadInfos`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-method",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "method: 'GET',",
+      "replace": "method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-nonstring-parsed",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "JSON.parse(typeof response === 'string' ? response : '')",
+      "replace": "JSON.parse(typeof response === 'string' ? response : JSON.stringify(response))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-awsKey-dropped",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsKey: parsedResponse.awsKey,",
+      "replace": "awsKey: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-bucket-dropped",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "bucket: parsedResponse.bucket,",
+      "replace": "bucket: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-region-dropped",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "region: parsedResponse.region,",
+      "replace": "region: 'us-east-1',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "info-key-dropped",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "key: parsedResponse.key,",
+      "replace": "key: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-csrf-branch-off",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "if (almConfig.csrfToken) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-csrf-header-name",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "headers['X-CSRF-TOKEN']",
+      "replace": "headers['X-CSRF']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-auth-scheme",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "`oauth ${getAccessToken()}`",
+      "replace": "`bearer ${getAccessToken()}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-content-type",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "{ 'Content-Type': 'application/json' }",
+      "replace": "{ 'Content-Type': 'text/plain' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-aws-key",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "aws_key: awsCredJsonObj.awsKey,",
+      "replace": "aws_key: awsCredJsonObj.key,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-bucket",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "bucket: awsCredJsonObj.bucket, // REQUIRED",
+      "replace": "bucket: awsCredJsonObj.key, // REQUIRED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-region",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsRegion: awsCredJsonObj.region,",
+      "replace": "awsRegion: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-cloudfront",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "cloudfront: true,",
+      "replace": "cloudfront: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-credentials",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "xhrWithCredentials: true,",
+      "replace": "xhrWithCredentials: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-signer-url",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "signerUrl: `${baseApiUrl}uploadSigner`",
+      "replace": "signerUrl: `${baseApiUrl}/uploadSigner`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-signature-version",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsSignatureVersion: '4',",
+      "replace": "awsSignatureVersion: '2',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-md5",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "computeContentMd5: true,",
+      "replace": "computeContentMd5: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-sign-headers",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "signHeaders: headers,",
+      "replace": "signHeaders: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-aws-url",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "aws_url: awsCredJsonObj.awsUrl,",
+      "replace": "aws_url: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-md5-base64",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "btoa(sparkMD5.ArrayBuffer.hash(data, true))",
+      "replace": "sparkMD5.ArrayBuffer.hash(data, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-md5-raw-flag",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "sparkMD5.ArrayBuffer.hash(data, true)",
+      "replace": "sparkMD5.ArrayBuffer.hash(data, false)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-sha",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "cryptoHexEncodedHash256: SHA256,",
+      "replace": "cryptoHexEncodedHash256: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cfg-logging",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "logging: false,",
+      "replace": "logging: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "init-error-swallow-off",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "    console.log(error);",
+      "replace": "    throw error;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "init-instance-not-stored",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "evaporateInstance = instance;",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-sanitize-regex",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "/[^a-zA-Z0-9.]/g",
+      "replace": "/[^a-zA-Z0-9]/g",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-name-dispatch-type",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "type: SET_UPLOAD_NAME",
+      "replace": "type: SET_UPLOAD_PROGRESS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-name-dispatch-value",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "store.dispatch({ value: fileName, type: SET_UPLOAD_NAME });",
+      "replace": "store.dispatch({ value: name, type: SET_UPLOAD_NAME });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-progress-guard-off",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "if (state.fileUpload.uploadProgress !== progressValue) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-progress-guard-always",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "if (state.fileUpload.uploadProgress !== progressValue) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-progress-ceil",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "Math.ceil(progressValue * 100)",
+      "replace": "Math.floor(progressValue * 100)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-progress-scale",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "Math.ceil(progressValue * 100)",
+      "replace": "Math.ceil(progressValue)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-progress-type",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "type: SET_UPLOAD_PROGRESS,",
+      "replace": "type: SET_UPLOAD_NAME,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-result-separator",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "awsCredJsonObj.awsUrl + '/' + result",
+      "replace": "awsCredJsonObj.awsUrl + result",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-fail-no-reset",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "store.dispatch({ type: RESET_UPLOAD });\n    return '';",
+      "replace": "return '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-fail-return",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "store.dispatch({ type: RESET_UPLOAD });\n    return '';",
+      "replace": "store.dispatch({ type: RESET_UPLOAD });\n    return 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "upload-passes-file",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "      name: fileName,\n      file,",
+      "replace": "      name: fileName,\n      file: null,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cancel-path",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "evaporateInstance.cancel(awsCredJsonObj.bucket + '/' + name)",
+      "replace": "evaporateInstance.cancel(name)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    },
+    {
+      "id": "cancel-returns-reset",
+      "file": "src/almLib/utils/uploadUtils.ts",
+      "find": "    return {\n      type: RESET_UPLOAD,\n    };",
+      "replace": "    return {\n      type: SET_UPLOAD_NAME,\n    };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/uploadUtilsDetails\\.spec"
+    }
+  ]
+}

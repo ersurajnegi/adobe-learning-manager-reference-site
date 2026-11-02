@@ -1,0 +1,123 @@
+{
+  "//": "PrimeFeedbackDialog mobile layout, width, showAutomatically, V2 unknown error. Spec: PrimeFeedbackDialog.gaps.spec.tsx (NOTE: `enrolledInstance &&` guard is unreachable: connectedCallback dereferences enrolledInstance.enrollment first -> equivalent mutant, not claimed)",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "footer-spacer-always",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "{isMobile ? '' : <div className={styles.feedback_tenCols}> </div>}",
+      "replace": "{<div className={styles.feedback_tenCols}> </div>}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "footer-spacer-never",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "{isMobile ? '' : <div className={styles.feedback_tenCols}> </div>}",
+      "replace": "{''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "footer-spacer-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "{isMobile ? '' : <div className={styles.feedback_tenCols}> </div>}",
+      "replace": "{!isMobile ? '' : <div className={styles.feedback_tenCols}> </div>}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "footer-twocols-always",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "<div className={isMobile ? '' : styles.feedback_twoCols}>",
+      "replace": "<div className={styles.feedback_twoCols}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "footer-twocols-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "<div className={isMobile ? '' : styles.feedback_twoCols}>",
+      "replace": "<div className={!isMobile ? '' : styles.feedback_twoCols}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "width-ignores-mobile-breakpoint",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "account.newFeedbackFormEnabled && !isMobileBreakpoint ? { width: '780px' } : {}",
+      "replace": "account.newFeedbackFormEnabled ? { width: '780px' } : {}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "width-ignores-new-form",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "account.newFeedbackFormEnabled && !isMobileBreakpoint ? { width: '780px' } : {}",
+      "replace": "!isMobileBreakpoint ? { width: '780px' } : {}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "width-value",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "{ width: '780px' }",
+      "replace": "{ width: '700px' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "showauto-hardcoded-false",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "enrollment?.loInstance.l1FeedbackInfo.showAutomatically || false;",
+      "replace": "false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "showauto-hardcoded-true",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "enrollment?.loInstance.l1FeedbackInfo.showAutomatically || false;",
+      "replace": "true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "v2-unknown-error-treated-as-already-given",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (errorInfo === 'Feedback for the LO is already given.') {",
+      "replace": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "v2-already-given-ignored",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (errorInfo === 'Feedback for the LO is already given.') {",
+      "replace": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    },
+    {
+      "id": "v2-already-given-no-notification-update",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackDialog.tsx",
+      "find": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (errorInfo === 'Feedback for the LO is already given.') {\n        updateNotificationFunction();",
+      "replace": "    const feedbackBody = getFeedbackFormSubmissionAnswers(form);\n    if (!feedbackBody) {\n      return;\n    }\n    try {\n      await submitL1Feedback(enrollment, feedbackBody);\n      setFeedbackSubmittedSuccessfully(true);\n      updateNotificationFunction();\n      setTimeout(() => {\n        closeFeedbackPopUp(parentLo.id, userNotification.id);\n        emitL1FeedbackClosed([userNotification.id]);\n      }, feedbackSubmitTimer);\n    } catch (error: any) {\n      const errorInfo = JSON.parse(error.responseText).source.info;\n      if (errorInfo === 'Feedback for the LO is already given.') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeFeedbackDialog\\.gaps\\.spec"
+    }
+  ]
+}

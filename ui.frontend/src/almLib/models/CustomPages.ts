@@ -54,6 +54,10 @@ export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
   loIds?: string[]; //If sourceType is Manual, then this is mandatory
   //need to handle PAPI id format here.
   loTypes?: string[]; //Optional filter by learning object type; empty/undefined means no filter
+  sort?: string; //Optional sort order; defaults to most recommended
+  learnerState?: string[]; //Optional filter by learner state; empty/undefined means no filter
+  tagName?: string[]; //Optional filter by tag names; empty/undefined means no filter
+  preferredSortPartitionOrder?: string[]; //Ordered learner states; only used when sort is 'progress'
 }
 
 export enum ElementAlignmentValues {
@@ -140,6 +144,10 @@ export interface CustomWidget {
   attributes: WidgetLayoutAttributes;
 }
 
+/**
+ * A Courses and Paths source selection. `sourceDetails` can be one of these or a list of them
+ * when several sources are selected.
+ */
 export interface CoursesAndPathSourceDetails {
   name?: string;
   id?: string | string[];
@@ -154,6 +162,8 @@ export interface WidgetTrainingFilters {
   sourceDetails?: string | CoursesAndPathSourceDetails | (string | CoursesAndPathSourceDetails)[];
   learnerState?: string[];
   sort: string;
+  tagName?: string[];
+  preferredSortPartitionOrder?: string[];
   bookmarks?: boolean;
   subLOsLang?: boolean;
   externalCertifications?: boolean;
@@ -163,6 +173,7 @@ export interface WidgetTrainingFilters {
   excludeIgnoredRecommendations?: boolean;
   enforcedFieldsLO?: string;
   recommendationConfig?: WidgetRecommendationConfigFilters;
+  includeEnrolledChildLOs?: boolean;
 }
 
 export interface WidgetRecommendationFilters {

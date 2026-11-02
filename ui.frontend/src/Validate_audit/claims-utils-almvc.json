@@ -1,0 +1,42 @@
+{
+  "//": "almvc-recording-utils.ts catch-branch false path via almvcRecordingUtilsEdge.spec.ts",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "catch-no-match-undefined",
+      "file": "src/almLib/utils/almvc-recording-utils.ts",
+      "find": "return match ? decodeURIComponent(match[1]) : undefined;",
+      "replace": "return match ? decodeURIComponent(match[1]) : '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/almvcRecordingUtilsEdge\\.spec"
+    },
+    {
+      "id": "catch-no-match-guard-off",
+      "file": "src/almLib/utils/almvc-recording-utils.ts",
+      "find": "return match ? decodeURIComponent(match[1]) : undefined;",
+      "replace": "return decodeURIComponent(match![1]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/almvcRecordingUtilsEdge\\.spec"
+    },
+    {
+      "id": "catch-decode-dropped",
+      "file": "src/almLib/utils/almvc-recording-utils.ts",
+      "find": "return match ? decodeURIComponent(match[1]) : undefined;",
+      "replace": "return match ? match[1] : undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/almvcRecordingUtilsEdge\\.spec"
+    },
+    {
+      "id": "catch-regex-stops-at-amp",
+      "file": "src/almLib/utils/almvc-recording-utils.ts",
+      "find": "/[?&]vcProvider=([^&]+)/",
+      "replace": "/[?&]vcProvider=(.+)/",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/almvcRecordingUtilsEdge\\.spec"
+    }
+  ]
+}

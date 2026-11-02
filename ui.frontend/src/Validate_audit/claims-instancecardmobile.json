@@ -1,0 +1,69 @@
+{
+  "//": "PrimeInstanceCardMobile residual rows.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "instructors-flag-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "{showStartDateAndInstructor && instructorsName.length > 0 && (",
+      "replace": "{instructorsName.length > 0 && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "startdate-row-flag-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "{showStartDateAndInstructor && startDateValue && (",
+      "replace": "{startDateValue && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "timezone-always-rendered",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "{timezoneDisplay ? (",
+      "replace": "{true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "timezone-never-rendered",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "{timezoneDisplay ? (",
+      "replace": "{false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "languageText-wrong-arg",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "return languageText(instanceLanguage, styles);",
+      "replace": "return languageText(name, styles);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "languageText-styles-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "return languageText(instanceLanguage, styles);",
+      "replace": "return languageText(instanceLanguage, undefined);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    },
+    {
+      "id": "language-gate-dropped",
+      "file": "src/almLib/components/Instance/PrimeInstanceCardMobile/PrimeInstanceCardMobile.tsx",
+      "find": "{instanceLanguage && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCardMobile\\.behavior\\.spec"
+    }
+  ]
+}

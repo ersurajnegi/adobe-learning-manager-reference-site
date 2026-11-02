@@ -1,0 +1,348 @@
+{
+  "//": "playback-utils.ts handlers/URL via playbackUtilsHandlers.spec.ts",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "auth-status-literal",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data === 'status:requiredAuth'",
+      "replace": "event.data === 'status:requiredAuthx'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-login-guard-off",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "if (!almObject.isPrimeUserLoggedIn()) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-login-guard-inverted",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "if (!almObject.isPrimeUserLoggedIn()) {",
+      "replace": "if (almObject.isPrimeUserLoggedIn()) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-value-ignores-csrf",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "almConfig.csrfToken || almObject.getAccessToken()",
+      "replace": "almObject.getAccessToken()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-value-ignores-access",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "almConfig.csrfToken || almObject.getAccessToken()",
+      "replace": "almConfig.csrfToken",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-type-csrf",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "almConfig.csrfToken ? 'authType:csrfToken' : 'authType:accessToken'",
+      "replace": "almConfig.csrfToken ? 'authType:accessToken' : 'authType:csrfToken'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-type-csrf-literal",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "'authType:csrfToken'",
+      "replace": "'authType:csrf'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-type-access-literal",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "'authType:accessToken'",
+      "replace": "'authType:token'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-target-origin",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "playerIframe?.contentWindow?.postMessage(playerAuth, '*');",
+      "replace": "playerIframe?.contentWindow?.postMessage(playerAuth, 'https://x.invalid');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auth-not-posted",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "playerIframe?.contentWindow?.postMessage(playerAuth, '*');",
+      "replace": "void playerAuth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-type-literal",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data?.type === 'MODULE_LOADED' &&",
+      "replace": "event.data?.type === 'MODULE_LOADEDx' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-content-type",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data?.contentType === 'VIDEO' &&",
+      "replace": "event.data?.contentType === 'PDF' &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-content-type-dropped",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data?.contentType === 'VIDEO' &&\n      props.isAutoPlay",
+      "replace": "props.isAutoPlay",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-flag-dropped",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data?.contentType === 'VIDEO' &&\n      props.isAutoPlay",
+      "replace": "event.data?.contentType === 'VIDEO'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-message",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "playerIframe?.contentWindow?.postMessage({ type: 'play' }, '*');",
+      "replace": "playerIframe?.contentWindow?.postMessage({ type: 'pause' }, '*');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "auto-target-origin",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "postMessage({ type: 'play' }, '*')",
+      "replace": "postMessage({ type: 'play' }, 'https://x.invalid')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "modchg-type",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data?.type === ALM_PLAYER_MODULE_CHANGED",
+      "replace": "event.data?.type === ALM_PLAYER_CLOSE_FROM_PARENT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "modchg-callback-guard",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "props.onModuleChanged &&\n        typeof props.onModuleChanged === 'function' &&\n        props.onModuleChanged(event.data.moduleId);",
+      "replace": "props.onModuleChanged(event.data.moduleId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "modchg-arg",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "props.onModuleChanged(event.data.moduleId);",
+      "replace": "props.onModuleChanged(event.data.type);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "close-from-parent",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT",
+      "replace": "event.data.type === ALM_PLAYER_MODULE_CHANGED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "close-status-literal",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "event.data === 'status:close' ||",
+      "replace": "event.data === 'status:closex' ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "close-removes-listener",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "getWindowObject().removeEventListener('message', currentPlayerEventsHandler);",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "close-sends-event",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "sendEvent(ALM_PLAYER_CLOSE);",
+      "replace": "/* dropped */",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "close-callback-typeguard",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();",
+      "replace": "props.callBackFn();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-nonhttp-hostname",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "parsedHostName = parsedHostName || hostName;",
+      "replace": "parsedHostName = parsedHostName || 'unknown';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-http-check",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "typeof hostName === 'string' && hostName.startsWith('http')",
+      "replace": "typeof hostName === 'string'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-http-check-off",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "typeof hostName === 'string' && hostName.startsWith('http')",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-hostname-vs-host",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "parsedHostName = hostUrl.hostname;",
+      "replace": "parsedHostName = hostUrl.host;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-catch-fallback",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "parsedHostName = parsedHostName || hostName;",
+      "replace": "parsedHostName = parsedHostName || '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-inside-app-flag",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "${insideApp ? '&isInsideApp=true' : ''}",
+      "replace": "${insideApp ? '' : '&isInsideApp=true'}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-reset-attempt",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "&reset_attempt=${isResetRequired}",
+      "replace": "&reset_attempt=false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-note-and-to-or",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "if (note_id && note_position) {",
+      "replace": "if (note_id || note_position) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-note-order",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "`${url}&note_position=${note_position}&note_id=${note_id}`",
+      "replace": "`${url}&note_id=${note_id}&note_position=${note_position}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-send-auth-flag",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "url = `${url}&send_auth_in_headers=true`;",
+      "replace": "url = `${url}&send_auth_in_headers=false`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-send-auth-inverted",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "if (getWindowObject().sendAuthInHeaders) {",
+      "replace": "if (!getWindowObject().sendAuthInHeaders) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-authkey-dropped",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "url = `${url}&${authKey}`;",
+      "replace": "url = `${url}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-trapfocus",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "trapfocus=true&is_native=true${insideApp",
+      "replace": "trapfocus=false&is_native=true${insideApp",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    },
+    {
+      "id": "url-multienrolled-needs-instance",
+      "file": "src/almLib/utils/playback-utils.ts",
+      "find": "  if (instanceId) {\n    url = `${url}&instance_id=${instanceId}`;\n    if (isMultienrolled) {",
+      "replace": "  if (instanceId) {\n    url = `${url}&instance_id=${instanceId}`;\n  }\n  if (true) {\n    if (isMultienrolled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/playbackUtilsHandlers\\.spec"
+    }
+  ]
+}

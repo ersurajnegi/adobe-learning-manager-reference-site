@@ -1,0 +1,357 @@
+{
+  "//": "breadcrumbUtils stored-state spec. `if (previousBreadcrumbPathObj)` -> `if (true)` is a provably equivalent mutant (getBreadcrumbPath never returns falsy) and is not claimed. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "get-default-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathQuery = CURRENT_BREADCRUMB_PATH",
+      "replace": "breadcrumbPathQuery = PREVIOUS_BREADCRUMB_PATH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "get-ignores-query",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "getItem(breadcrumbPathQuery)",
+      "replace": "getItem(CURRENT_BREADCRUMB_PATH)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "get-truthy-inverted",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathString ? breadcrumbPathString : {",
+      "replace": "!breadcrumbPathString ? breadcrumbPathString : {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "get-default-parentpath",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "{ parentPath: [], currentTrainingId: '' };\n};",
+      "replace": "{ parentPath: ['x'], currentTrainingId: '' };\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "get-default-id",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "{ parentPath: [], currentTrainingId: '' };\n};",
+      "replace": "{ parentPath: [], currentTrainingId: 'x' };\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "set-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "setItem(breadcrumbPathQuery, breadcrumbPathObj)",
+      "replace": "setItem(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "set-noop",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "getALMObject().storage.setItem(breadcrumbPathQuery, breadcrumbPathObj);",
+      "replace": "void breadcrumbPathObj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "push-no-push",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.parentPath.push(path);",
+      "replace": "void path;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "push-unshift",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.parentPath.push(path);",
+      "replace": "breadcrumbPathObj.parentPath.unshift(path);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "push-no-id",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.currentTrainingId = currentTrainingId;\n  setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n};\n\nexport const pop",
+      "replace": "void currentTrainingId;\n  setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n};\n\nexport const pop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "push-not-saved",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.currentTrainingId = currentTrainingId;\n  setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n};\n\nexport const pop",
+      "replace": "breadcrumbPathObj.currentTrainingId = currentTrainingId;\n};\n\nexport const pop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "push-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.currentTrainingId = currentTrainingId;\n  setBreadcrumbPath(CURRENT_BREADCRUMB_PATH,",
+      "replace": "breadcrumbPathObj.currentTrainingId = currentTrainingId;\n  setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-loop-bound",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "while (breadcrumbPathObj.parentPath.length > 0) {",
+      "replace": "while (breadcrumbPathObj.parentPath.length > 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-shift",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "const item = breadcrumbPathObj.parentPath.pop();",
+      "replace": "const item = breadcrumbPathObj.parentPath.shift();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-id-index",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "splitStringIntoArray(item, '::')[0]",
+      "replace": "splitStringIntoArray(item, '::')[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-id-delim",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "splitStringIntoArray(item, '::')[0]",
+      "replace": "splitStringIntoArray(item, ':')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-no-id",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.currentTrainingId = splitStringIntoArray(item, '::')[0];",
+      "replace": "void item;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-match-inverted",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "if (item.startsWith(loId)) {",
+      "replace": "if (!item.startsWith(loId)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-match-includes",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "if (item.startsWith(loId)) {",
+      "replace": "if (item.includes(loId)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-match-endswith",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "if (item.startsWith(loId)) {",
+      "replace": "if (item.endsWith(loId)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-no-save",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "      setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n      return;",
+      "replace": "      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-no-return",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "      setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n      return;",
+      "replace": "      setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "pop-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "      setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);\n      return;",
+      "replace": "      setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH, breadcrumbPathObj);\n      return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-gate-and-to-or",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "currentTrainingId && currentTrainingId !== newTrainingId",
+      "replace": "currentTrainingId || currentTrainingId !== newTrainingId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-gate-no-id-check",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "currentTrainingId && currentTrainingId !== newTrainingId",
+      "replace": "currentTrainingId !== newTrainingId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-gate-no-diff-check",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "currentTrainingId && currentTrainingId !== newTrainingId",
+      "replace": "currentTrainingId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-gate-equal",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "currentTrainingId && currentTrainingId !== newTrainingId",
+      "replace": "currentTrainingId && currentTrainingId === newTrainingId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-no-archive",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH, breadcrumbPathObj);",
+      "replace": "void breadcrumbPathObj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-archive-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH, breadcrumbPathObj);",
+      "replace": "setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-no-parent-reset",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.parentPath = [];",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-no-id-update",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "breadcrumbPathObj.currentTrainingId = newTrainingId;",
+      "replace": "void newTrainingId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-no-save",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "    breadcrumbPathObj.currentTrainingId = newTrainingId;\n    setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);",
+      "replace": "    breadcrumbPathObj.currentTrainingId = newTrainingId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "clear-save-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "    breadcrumbPathObj.currentTrainingId = newTrainingId;\n    setBreadcrumbPath(CURRENT_BREADCRUMB_PATH,",
+      "replace": "    breadcrumbPathObj.currentTrainingId = newTrainingId;\n    setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-reads-current",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);",
+      "replace": "getBreadcrumbPath(CURRENT_BREADCRUMB_PATH);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-no-set",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, previousBreadcrumbPathObj);",
+      "replace": "void previousBreadcrumbPathObj;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-set-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, previousBreadcrumbPathObj);",
+      "replace": "setBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH, previousBreadcrumbPathObj);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-no-remove",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "getALMObject().storage.removeItem(PREVIOUS_BREADCRUMB_PATH);",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-remove-wrong-key",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "removeItem(PREVIOUS_BREADCRUMB_PATH)",
+      "replace": "removeItem(CURRENT_BREADCRUMB_PATH)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    },
+    {
+      "id": "restore-guard-false",
+      "file": "src/almLib/utils/breadcrumbUtils.ts",
+      "find": "if (previousBreadcrumbPathObj) {",
+      "replace": "if (!previousBreadcrumbPathObj) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/breadcrumbUtilsState\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "//": "useCategoryCard navigation fallbacks",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "custompage-fallback-removed",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "    } else {\n      navigateToCatalog();\n    }",
+      "replace": "    } else {\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "custompage-fallback-wrong-source",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "    } else {\n      navigateToCatalog();",
+      "replace": "    } else {\n      alm.navigateToCatalogPage({ catalogs: '', roles: '', products: '', convertParams: true });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "custompage-function-guard-dropped",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "item.pageId && typeof alm.navigateToCustomPage === 'function'",
+      "replace": "item.pageId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "custompage-pageid-guard-dropped",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "item.pageId && typeof alm.navigateToCustomPage === 'function'",
+      "replace": "typeof alm.navigateToCustomPage === 'function'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "custompage-return-removed (equivalent mutant)",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "alm.navigateToCustomPage(item.pageId);\n      return;",
+      "replace": "alm.navigateToCustomPage(item.pageId);",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard",
+      "//": "`return` is followed only by the else branch, so removing it is behavior-preserving"
+    },
+    {
+      "id": "catalog-param-source-flip",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "catalogs: source === CategorySource.CATALOGS ? id : ''",
+      "replace": "catalogs: source !== CategorySource.CATALOGS ? id : ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "roles-param-name",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "roles: source === CategorySource.ROLES ? name : ''",
+      "replace": "roles: source === CategorySource.ROLES ? id : ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "products-param-source",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "products: source === CategorySource.PRODUCTS ? name : ''",
+      "replace": "products: source === CategorySource.ROLES ? name : ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    },
+    {
+      "id": "convert-params",
+      "file": "src/almLib/hooks/customPages/useCategoryCard.tsx",
+      "find": "convertParams: true,",
+      "replace": "convertParams: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useCategoryCard"
+    }
+  ]
+}

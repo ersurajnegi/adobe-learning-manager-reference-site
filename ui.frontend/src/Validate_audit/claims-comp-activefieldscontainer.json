@@ -1,0 +1,150 @@
+{
+  "//": "ActiveFieldsContainter switch-on, multi-field init, button fallback, {} fallback. Spec: ActiveFieldsContainter.gaps.spec.tsx. NOTE: sharing `multiValues` across forEach iterations is behaviourally equivalent (inherited values were already set true), so no reset-per-iteration claim. Dropped equivalent mutant init-guard-allowed-length: with empty allowedValues the filter yields [] anyway.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "switch-on-push-removed",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "      fields[fieldName].push(attrName);",
+      "replace": "      void attrName;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "switch-on-init-array-removed",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "      if (!fields[fieldName]) {\n        fields[fieldName] = [];\n      }\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "switch-on-init-always-resets",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "      if (!fields[fieldName]) {\n        fields[fieldName] = [];",
+      "replace": "      if (true) {\n        fields[fieldName] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "switch-on-branch-inverted",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "    if (attrValue) {\n      if (!fields[fieldName])",
+      "replace": "    if (!attrValue) {\n      if (!fields[fieldName])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "switch-on-calls-setuserfielddata",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "      fields[fieldName].push(attrName);\n    }",
+      "replace": "      fields[fieldName].push(attrName);\n      setUserFieldData({ fields });\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "switch-fields-copy",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "    let fields: any = userFieldData.fields || {};\n    if (attrValue) {",
+      "replace": "    let fields: any = { ...(userFieldData.fields || {}) };\n    if (attrValue) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "init-guard-userfields-entry",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "          if (userFields[activeField.name]) {",
+      "replace": "          if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "init-guard-ismulti",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "if (activeField.allowedValues.length > 0 && activeField.isMultiValue) {",
+      "replace": "if (activeField.allowedValues.length > 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "init-filter-allowed",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "activeField.allowedValues.includes(value)",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "init-value-true",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "selectedMultiValues.set(multiValue, true);",
+      "replace": "selectedMultiValues.set(multiValue, false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "init-only-first-field",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "      accountActiveFields?.fields?.forEach(activeField => {",
+      "replace": "      accountActiveFields?.fields?.slice(0, 1).forEach(activeField => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "button-or-swapped",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "accountActiveFields?.fields || user?.fields",
+      "replace": "user?.fields || accountActiveFields?.fields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "button-or-and",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "accountActiveFields?.fields || user?.fields",
+      "replace": "accountActiveFields?.fields && user?.fields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "button-no-fallback",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "accountActiveFields?.fields || user?.fields",
+      "replace": "accountActiveFields?.fields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "button-only-user-fields",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "accountActiveFields?.fields || user?.fields",
+      "replace": "user?.fields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    },
+    {
+      "id": "attrs-no-default",
+      "file": "src/almLib/components/ActiveFields/ActiveFieldsContainter.tsx",
+      "find": "getConfigurableAttributes(cssSelector) || {}",
+      "replace": "getConfigurableAttributes(cssSelector)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ActiveFieldsContainter\\.gaps\\.spec"
+    }
+  ]
+}

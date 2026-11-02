@@ -1,0 +1,339 @@
+{
+  "//": "prlWizardUtils.ts via prlWizardUtilsBranches.spec.ts (real constants)",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "next-products-uses-roles",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "return selectedProducts?.length > 0;",
+      "replace": "return selectedRoles?.length > 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-products-gt",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "return selectedProducts?.length > 0;",
+      "replace": "return selectedProducts?.length >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-roles-uses-products",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "return selectedRoles?.length > 0;",
+      "replace": "return selectedProducts?.length > 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-roles-gt",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "return selectedRoles?.length > 0;",
+      "replace": "return selectedRoles?.length >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-default-false",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "    return selectedRoles?.length > 0;\n  }\n  return true;",
+      "replace": "    return selectedRoles?.length > 0;\n  }\n  return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-products-step-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "currentStep === WIZARD_STEP.PRODUCTS",
+      "replace": "currentStep === WIZARD_STEP.LEVELS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "next-roles-step-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "currentStep === WIZARD_STEP.ROLES",
+      "replace": "currentStep === WIZARD_STEP.LEVELS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-enabled-reads-products",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "account.prlCriteria?.roles?.enabled",
+      "replace": "account.prlCriteria?.products?.enabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-enabled-reads-roles",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "account.prlCriteria?.products?.enabled;\n};\n\nexport const getElement",
+      "replace": "account.prlCriteria?.roles?.enabled;\n};\n\nexport const getElement",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "focus-no-element-guard",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "if (elementToFocus) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "focus-skipped",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(elementToFocus as HTMLElement).focus();",
+      "replace": "(elementToFocus as HTMLElement).blur();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "focus-sync",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "  setTimeout(() => {\n    const elementToFocus = getElement(query);",
+      "replace": "  (fn => fn())(() => {\n    const elementToFocus = getElement(query);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "getElement-by-name",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "document.getElementById(ele)",
+      "replace": "document.getElementById('x')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-roles-and-products",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(getIsRolesEnabled(account) && roles.length === 0) ||",
+      "replace": "(getIsRolesEnabled(account) || roles.length === 0) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-roles-term-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(getIsRolesEnabled(account) && roles.length === 0) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-products-term-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(getIsProductsEnabled(account) && products.length === 0)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-products-term-swapped",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(getIsProductsEnabled(account) && products.length === 0)",
+      "replace": "(getIsProductsEnabled(account) && roles.length === 0)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-roles-term-swapped",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(getIsRolesEnabled(account) && roles.length === 0) ||",
+      "replace": "(getIsRolesEnabled(account) && products.length === 0) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-return-inverted",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "    return false;\n  }\n  return true;\n};\n\nexport const getProductsData",
+      "replace": "    return true;\n  }\n  return true;\n};\n\nexport const getProductsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "show-or-to-and",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "roles.length === 0) ||\n    (getIsProductsEnabled",
+      "replace": "roles.length === 0) &&\n    (getIsProductsEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-fetch-type",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "getRecommendationsForType(RECOMMENDATION_PRODUCTS)",
+      "replace": "getRecommendationsForType(RECOMMENDATION_ROLES)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-levels-gate",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "account.prlCriteria?.products?.levelsEnabled\n      ? [WIZARD_STEP.PRODUCTS, WIZARD_STEP.LEVELS]",
+      "replace": "account.prlCriteria?.roles?.levelsEnabled\n      ? [WIZARD_STEP.PRODUCTS, WIZARD_STEP.LEVELS]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-steps-with-levels",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "[WIZARD_STEP.PRODUCTS, WIZARD_STEP.LEVELS]",
+      "replace": "[WIZARD_STEP.PRODUCTS]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-steps-without-levels",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": ": [WIZARD_STEP.PRODUCTS];",
+      "replace": ": [WIZARD_STEP.PRODUCTS, WIZARD_STEP.LEVELS];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-disabled-steps",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "    returnObject.networkCall = Promise.resolve(undefined);\n    returnObject.steps = [];\n  }\n  return returnObject;\n};\n\nexport const getRolesData",
+      "replace": "    returnObject.networkCall = Promise.resolve(undefined);\n    returnObject.steps = [WIZARD_STEP.PRODUCTS];\n  }\n  return returnObject;\n};\n\nexport const getRolesData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "products-gate-roles",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "if (getIsProductsEnabled(account)) {\n    returnObject.networkCall",
+      "replace": "if (getIsRolesEnabled(account)) {\n    returnObject.networkCall",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-fetch-type",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "getRecommendationsForType(RECOMMENDATION_ROLES)",
+      "replace": "getRecommendationsForType(RECOMMENDATION_PRODUCTS)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-levels-gate",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "account.prlCriteria?.roles?.levelsEnabled\n      ? [WIZARD_STEP.ROLES, WIZARD_STEP.LEVELS]",
+      "replace": "account.prlCriteria?.products?.levelsEnabled\n      ? [WIZARD_STEP.ROLES, WIZARD_STEP.LEVELS]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-steps-with-levels",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "[WIZARD_STEP.ROLES, WIZARD_STEP.LEVELS]",
+      "replace": "[WIZARD_STEP.ROLES]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-steps-without-levels",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": ": [WIZARD_STEP.ROLES];",
+      "replace": ": [WIZARD_STEP.ROLES, WIZARD_STEP.LEVELS];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-disabled-steps",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "    returnObject.networkCall = Promise.resolve(undefined);\n    returnObject.steps = [];\n  }\n  return returnObject;\n};\n\nexport const getLevelsData",
+      "replace": "    returnObject.networkCall = Promise.resolve(undefined);\n    returnObject.steps = [WIZARD_STEP.ROLES];\n  }\n  return returnObject;\n};\n\nexport const getLevelsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "roles-gate-products",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "if (getIsRolesEnabled(account)) {\n    returnObject.networkCall = getRecommendationsForType(RECOMMENDATION_ROLES)",
+      "replace": "if (getIsProductsEnabled(account)) {\n    returnObject.networkCall = getRecommendationsForType(RECOMMENDATION_ROLES)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "levels-roles-term-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled",
+      "replace": "prlCriteria.products?.levelsEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "levels-products-term-off",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled",
+      "replace": "prlCriteria.roles?.levelsEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "levels-or-to-and",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled",
+      "replace": "prlCriteria.roles?.levelsEnabled && prlCriteria.products?.levelsEnabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "levels-always-fetch",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "if (prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    },
+    {
+      "id": "levels-never-fetch",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "if (prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtilsBranches\\.spec"
+    }
+  ]
+}

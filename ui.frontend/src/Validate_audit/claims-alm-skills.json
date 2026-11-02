@@ -1,0 +1,3223 @@
+{
+ "//": "ALMSkills: ALMSkillComponent + ExternalSkillGraphComponent. Closed via fixing-react-test-gaps.",
+ "testCommand": "npx jest --silent",
+ "claims": [
+  {
+   "id": "tip-level1-name",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "id: 'alm.profile.skillLevel.beginner',\n          defaultMessage: 'Beginner',",
+   "replace": "id: 'alm.profile.skillLevel.beginner',\n          defaultMessage: 'Novice',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level2-name",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "defaultMessage: 'Intermediate',",
+   "replace": "defaultMessage: 'Mid',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level3-name",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "defaultMessage: 'Advanced',",
+   "replace": "defaultMessage: 'Expert',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level-case1-wrong",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "case '1':",
+   "replace": "case '9':",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level-case2-wrong",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "case '2':",
+   "replace": "case '9':",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level-case3-wrong",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "case '3':",
+   "replace": "case '9':",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-level-default-nonempty",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "      default:\n        return '';\n    }\n  };\n\n  const getFormattedSourceString",
+   "replace": "      default:\n        return 'X';\n    }\n  };\n\n  const getFormattedSourceString",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "src-admin-text",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "defaultMessage: 'Added by Admin',",
+   "replace": "defaultMessage: 'Admin',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "src-lo-text",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "defaultMessage: 'Added based on your learnings',",
+   "replace": "defaultMessage: 'Learnings',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "src-admin-case",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "case ADMIN_ASSIGN:",
+   "replace": "case 'NOPE':",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "src-lo-case",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "case LO_ENROLL:",
+   "replace": "case 'NOPE':",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "src-default-nonempty",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "      default:\n        return '';\n    }\n  };\n  const getCreditsPercent",
+   "replace": "      default:\n        return 'Z';\n    }\n  };\n  const getCreditsPercent",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-user-selected-guard-inverted",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillInterest.source !== 'USER_SELECTED' &&",
+   "replace": "skillInterest.source === 'USER_SELECTED' &&",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tip-guard-always",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillInterest.source !== 'USER_SELECTED' &&",
+   "replace": "true &&",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "credits-no-cap",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "(a * 100) / b > 100 ? 100 : (a * 100) / b",
+   "replace": "(a * 100) / b",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "credits-cap-value",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "> 100 ? 100 :",
+   "replace": "> 100 ? 99 :",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "credits-cap-threshold",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "(a * 100) / b > 100 ?",
+   "replace": "(a * 100) / b > 50 ?",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "credits-no-rounding",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "Math.round((percent + Number.EPSILON) * 100) / 100",
+   "replace": "percent",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "credits-mult-op",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "const percent = (a * 100) / b >",
+   "replace": "const percent = (a * 10) / b >",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "level-skip-no-segment",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "if (levelId) {",
+   "replace": "if (true) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "level-index-wrong",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillEnrollmentDetails[2]",
+   "replace": "skillEnrollmentDetails[1]",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "level-points-achieved",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "pointsAchieved: userSkillInterest.userSkills[i].pointsEarned",
+   "replace": "pointsAchieved: 0",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "level-total-points",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "totalPoints: userSkillInterest.userSkills[i].skillLevel.maxCredits",
+   "replace": "totalPoints: 1",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "level-userSkills-guard",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "if (userSkillInterest.userSkills) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "deselect-branch-removed",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "if (skillIndex > -1) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "deselect-no-splice",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "selectedSkills.splice(skillIndex, 1);",
+   "replace": "selectedSkills.slice(skillIndex, 1);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "deselect-no-removeHighlight",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "      removeHighlight(skillBox);\n    } else {",
+   "replace": "    } else {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "select-no-highlight",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "      selectedSkills.push(skillId);\n      highlightSelectedSkill(skillBox);",
+   "replace": "      selectedSkills.push(skillId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "highlight-no-class",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillBox.className += ` ${styles.selectedSkillBox}`;",
+   "replace": "skillBox.className += '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "highlight-tick-display",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillBox.children[1].style.display = 'flex';",
+   "replace": "skillBox.children[1].style.display = 'none';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "removeHighlight-class",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillBox.className = styles.skillBoxSelectable;",
+   "replace": "skillBox.className += ' x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "removeHighlight-tick-hidden",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillBox.children[1].style.display = 'none';",
+   "replace": "skillBox.children[1].style.display = 'flex';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "save-addmode-home-swapped",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "return isAddMode() ? goToHomeHandler() : loadDefaultState();",
+   "replace": "return isAddMode() ? loadDefaultState() : goToHomeHandler();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "save-always-loadDefault",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "return isAddMode() ? goToHomeHandler() : loadDefaultState();",
+   "replace": "return loadDefaultState();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "save-always-home",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "return isAddMode() ? goToHomeHandler() : loadDefaultState();",
+   "replace": "return goToHomeHandler();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "save-empty-guard",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "if (isSelectedInterestEmpty) {\n      return;",
+   "replace": "if (false) {\n      return;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "prl-showSkillsSection",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "return !isPrlEnabled || isPrlAndHasSkillInterest();",
+   "replace": "return true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "prl-hasItems",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "return isPrlEnabled && items.length > 0;",
+   "replace": "return isPrlEnabled;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "prl-interest-header-removed",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "{isPrlAndHasSkillInterest() && showInterestHeader()}",
+   "replace": "{false}",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tabs-cpenew-term",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "account.recommendationAccountType === CPENEW ||",
+   "replace": "false ||",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tabs-cpe-term",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "account.recommendationAccountType === CPE\n",
+   "replace": "false\n",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tabs-prl-term",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "account.prlCriteria?.enabled ||\n          account.recommendationAccountType === CPENEW",
+   "replace": "false ||\n          account.recommendationAccountType === CPENEW",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "tabs-inverted",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "? false\n            : account.enableExternalSkills",
+   "replace": "? account.enableExternalSkills\n            : false",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "view-general-filter",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skillInterest.skill.name.toLowerCase() !== GENERAL)\n              .map",
+   "replace": "true)\n              .map",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "noInterest-single-general",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "(items?.length === 1 && items[0].skill.name.toLowerCase() === GENERAL)",
+   "replace": "false",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "filter-general-skills",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skill.name.toLowerCase() !== GENERAL && skill.state",
+   "replace": "true && skill.state",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "filter-active-state",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "skill.state.toLowerCase() === ACTIVE.toLowerCase()",
+   "replace": "true",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "noSkill-empty-check",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "getFilteredSkills()?.length === 0",
+   "replace": "false",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "explore-more-condition",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "{hasMoreSkills &&",
+   "replace": "{false &&",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "explore-more-handler",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "'Explore more',\n            loadMoreSkillsHandler",
+   "replace": "'Explore more',\n            () => {}",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "landing-custom-nav",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "if (landingPage && !landingPage.isDefault && landingPage.id) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "landing-custom-id",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "alm.navigateToCustomPage(landingPage.id);",
+   "replace": "alm.navigateToCustomPage('x');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "exclude-existing-interests",
+   "file": "src/almLib/components/ALMSkills/ALMSkillComponent.tsx",
+   "find": "internalSkillInterestIds.indexOf(skill.id) === -1",
+   "replace": "true",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ALMSkillComponent\\.behavior\\.spec"
+  },
+  {
+   "id": "g-scale-swap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let scaleFactor = ALL_ACCOUNTS ? SCALE_FACTOR : SCALE_FACTOR_SECONDARY;",
+   "replace": "let scaleFactor = ALL_ACCOUNTS ? SCALE_FACTOR_SECONDARY : SCALE_FACTOR;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scale-fx",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "formattedNode.fx = formattedNode.fx * scaleFactor;",
+   "replace": "formattedNode.fx = formattedNode.fx;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scale-fy",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "formattedNode.fy = formattedNode.fy * scaleFactor;",
+   "replace": "formattedNode.fy = formattedNode.fy;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scale-fz",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "formattedNode.fz = formattedNode.fz * scaleFactor;",
+   "replace": "formattedNode.fz = formattedNode.fz;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-camera-axis-swap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let cameraAxis = ALL_ACCOUNTS ? CAMERA_Y_AXIS : CAMERA_Y_AXIS_SECONDARY;",
+   "replace": "let cameraAxis = ALL_ACCOUNTS ? CAMERA_Y_AXIS_SECONDARY : CAMERA_Y_AXIS;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-radius-swap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let radius = ALL_ACCOUNTS ? RADIUS : RADIUS_SECONDARY;",
+   "replace": "let radius = ALL_ACCOUNTS ? RADIUS_SECONDARY : RADIUS;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const height = 450;",
+   "replace": "const height = 400;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-angle-step",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "angle += 0.001;",
+   "replace": "angle += 0.002;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-is-main-ignored",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (node.is_main === 1) {\n        mainNodes.set(node.id, node);\n      }\n      nodes.set(node.id, node);",
+   "replace": "if (false) {\n        mainNodes.set(node.id, node);\n      }\n      nodes.set(node.id, node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-initial-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer.domElement.id = '3dgraph';\n      (GRAPH_AREA.current as any).appendChild(renderer.domElement);\n      fetchGraphData",
+   "replace": "renderer.domElement.id = 'x';\n      (GRAPH_AREA.current as any).appendChild(renderer.domElement);\n      fetchGraphData",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-initial-size",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer.setSize(width, height);\n      renderer.domElement.id",
+   "replace": "renderer.setSize(height, width);\n      renderer.domElement.id",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-initial-empty-message",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.length === 0) {\n        showNoInterestSelectedMessage();\n      }\n\n      (accountSpecific",
+   "replace": "if (false) {\n        showNoInterestSelectedMessage();\n      }\n\n      (accountSpecific",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-resize-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer.setSize(parentWidth, height);",
+   "replace": "renderer.setSize(parentWidth, 400);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-resize-observe",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "observer.observe(currentDocument.documentElement);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-stop-clearinterval",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "cancelAnimationFrame(frameId);\n      stopIntervalTimer();\n      removeObserver();\n    },",
+   "replace": "cancelAnimationFrame(frameId);\n      removeObserver();\n    },",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-observer-dispose",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "observer.disconnect();\n    renderer.dispose();",
+   "replace": "observer.disconnect();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-animate-catch-cancel",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "} catch (e) {\n        cancelAnimationFrame(frameId);\n        stopIntervalTimer();\n        removeObserver();",
+   "replace": "} catch (e) {\n        stopIntervalTimer();\n        removeObserver();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-animate-catch-observer",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "        stopIntervalTimer();\n        removeObserver();\n      }\n    };\n    animate();",
+   "replace": "        stopIntervalTimer();\n      }\n    };\n    animate();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-animate-render",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer.render(scene, camera);\n        controls.update();\n        TWEEN.update();",
+   "replace": "controls.update();\n        TWEEN.update();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-animate-lookat",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "camera.lookAt(scene.position);\n        renderer.render",
+   "replace": "renderer.render",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-rotate-flag",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (rotationEnabled) {\n          rotate();\n        } else {",
+   "replace": "if (!rotationEnabled) {\n          rotate();\n        } else {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-x-offset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 + 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-x-width",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.height) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-x-sub",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX + renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-y-sign",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      ((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-y-offset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 - 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-y-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleClickOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.width) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-x-offset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 + 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-x-width",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.height) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-y-sign",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      ((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-y-offset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 - 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-y-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.height) * 2 + 1;",
+   "replace": "function handleMouseOverOnCanvas(event: any) {\n    let mouse = new Vector2();\n    mouse.x =\n      ((event.clientX - renderer.domElement.offsetLeft) / renderer.domElement.width) * 2 - 1;\n    mouse.y =\n      -((event.clientY - renderer.domElement.offsetTop) / renderer.domElement.width) * 2 + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-select-branch",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.indexOf(nodeId) > -1) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-select-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setNodeColor(INTERSECTED, selectedNodeColor);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-deselect-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setNodeColor(INTERSECTED, oldColor);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-deselect-oldcolor",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let oldColor = '0x' + node.color.split('#')[1];\n          setNodeColor(INTERSECTED",
+   "replace": "let oldColor = '0x' + node.color.split('#')[0];\n          setNodeColor(INTERSECTED",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-deselect-hidelinks",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "//element already selected, unselect it\n          hideLinksForAllNodes();",
+   "replace": "//element already selected, unselect it",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-deselect-remove",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideLinksForAllNodes();\n          removeNodeFromSelectionList(node);",
+   "replace": "hideLinksForAllNodes();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-move-camera",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "moveCameraToNode(node);\n          hideLinksForAllNodes();\n          drawLinksForNode(node);\n          addNodeToSelectedList(node);",
+   "replace": "hideLinksForAllNodes();\n          drawLinksForNode(node);\n          addNodeToSelectedList(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-draw-links",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "drawLinksForNode(node);\n          addNodeToSelectedList(node);\n          hideNonRelatedNodes(node);",
+   "replace": "addNodeToSelectedList(node);\n          hideNonRelatedNodes(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-add-selected",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "drawLinksForNode(node);\n          addNodeToSelectedList(node);",
+   "replace": "drawLinksForNode(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-hide-nonrelated",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeToSelectedList(node);\n          hideNonRelatedNodes(node);",
+   "replace": "addNodeToSelectedList(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-stops-rotation",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "INTERSECTED = intersects[0].object;\n        rotationEnabled = false;\n        let nodeId = INTERSECTED.name;\n        let node = getNode(nodeId);",
+   "replace": "INTERSECTED = intersects[0].object;\n        let nodeId = INTERSECTED.name;\n        let node = getNode(nodeId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-click-no-intersects-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "INTERSECTED = undefined;\n    if (intersects.length > 0) {\n      if (intersects[0].object != INTERSECTED) {\n        if (INTERSECTED) {\n          INTERSECTED.material.color.setHex(INTERSECTED.currentHex);\n        }\n        INTERSECTED = intersects[0].object;\n        rotationEnabled = false;\n        let nodeId = INTERSECTED.name;\n        let node",
+   "replace": "INTERSECTED = undefined;\n    if (true) {\n      if (intersects[0].object != INTERSECTED) {\n        if (INTERSECTED) {\n          INTERSECTED.material.color.setHex(INTERSECTED.currentHex);\n        }\n        INTERSECTED = intersects[0].object;\n        rotationEnabled = false;\n        let nodeId = INTERSECTED.name;\n        let node",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-adds-label",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentHoveredNode = getNode(nodeId);\n        addNodeLabel(currentHoveredNode);",
+   "replace": "currentHoveredNode = getNode(nodeId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-stops-rotation",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "rotationEnabled = false;\n        let nodeId = INTERSECTED.name;\n        currentHoveredNode",
+   "replace": "let nodeId = INTERSECTED.name;\n        currentHoveredNode",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-away-removes",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(currentHoveredNode)) removeNodeLabel(currentHoveredNode);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hover-away-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(currentHoveredNode)) removeNodeLabel(currentHoveredNode);",
+   "replace": "removeNodeLabel(currentHoveredNode);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-offset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sprite.position.y = node.fy - SPRITE_TEXT_POSITION;",
+   "replace": "sprite.position.y = node.fy + SPRITE_TEXT_POSITION;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-x",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sprite.position.x = node.fx;",
+   "replace": "sprite.position.x = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-z",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sprite.position.z = node.fz;",
+   "replace": "sprite.position.z = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-color",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sprite.color = 'lightgray';",
+   "replace": "sprite.color = 'red';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-floor",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "calculateDistanceFromCamera(node) / 25 < 60 ? 60 : calculateDistanceFromCamera(node) / 25;",
+   "replace": "calculateDistanceFromCamera(node) / 25 < 600 ? 600 : calculateDistanceFromCamera(node) / 25;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-divisor",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "calculateDistanceFromCamera(node) / 25 < 60 ? 60 : calculateDistanceFromCamera(node) / 25;",
+   "replace": "calculateDistanceFromCamera(node) / 25 < 60 ? 60 : calculateDistanceFromCamera(node) / 50;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-explicit-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "isNotNullAndUndefined(height)\n        ? height",
+   "replace": "isNotNullAndUndefined(height)\n        ? 5",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-focus-height",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": ": isCurrentFocussedNode(node)\n          ? 60",
+   "replace": ": isCurrentFocussedNode(node)\n          ? 61",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-focus-check",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(currentFocussedNode)) return false;\n    return node.id === currentFocussedNode.id;",
+   "replace": "return false;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-dedupe",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(labels.get(node.id))) {\n      let sprite",
+   "replace": "if (true) {\n      let sprite",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-set-focus-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setLabelColor(currentFocussedNode, 'blue');",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-clear-previous",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setLabelColor(currentFocussedNode, ''); //clear previously higlighted label",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-label-colour-null-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(label)) {\n        label.backgroundColor = color;",
+   "replace": "if (false) {\n        label.backgroundColor = color;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-move-focus",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setCurrentFocussedNode(node);\n\n    new TWEEN",
+   "replace": "new TWEEN",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hovered-reset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "labels.delete(node.id);\n    nodesInVicinity.delete(node.id);\n    currentHoveredNode = undefined;",
+   "replace": "labels.delete(node.id);\n    nodesInVicinity.delete(node.id);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-label-scene",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "scene.remove(labels.get(node.id));\n    labels.delete(node.id);\n    nodesInVicinity.delete(node.id);\n    currentHoveredNode",
+   "replace": "labels.delete(node.id);\n    nodesInVicinity.delete(node.id);\n    currentHoveredNode",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-refresh-labels",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeNodeLabel(node);\n        addNodeLabel(node);",
+   "replace": "addNodeLabel(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-vicinity-boundary",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "calculateDistanceFromCamera(node) < vicinityAreaRange &&\n        isNullOrUndefined(nodesInVicinity.get(node.id))",
+   "replace": "calculateDistanceFromCamera(node) <= vicinityAreaRange &&\n        isNullOrUndefined(nodesInVicinity.get(node.id))",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-vicinity-remove-far",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (calculateDistanceFromCamera(node) > vicinityAreaRange) {\n        removeNodeLabel(node);",
+   "replace": "if (false) {\n        removeNodeLabel(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-vicinity-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "nodesInVicinity.set(node.id, node);\n      }\n    }\n  }\n\n  function reverseRotation",
+   "replace": "void 0;\n      }\n    }\n  }\n\n  function reverseRotation",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-mod",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (graph_thunder_effect_count % 4) {",
+   "replace": "if (true) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-mod-wrap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "graph_thunder_effect_count = (graph_thunder_effect_count + 1) % 32;",
+   "replace": "graph_thunder_effect_count = (graph_thunder_effect_count + 1) % 2;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-cap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "Math.min(10, NumOfNodes)",
+   "replace": "Math.min(5, NumOfNodes)",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-textheight",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let textHeight = ALL_ACCOUNTS ? TEXT_HEIGHT : TEXT_HEIGHT_SECONDARY;",
+   "replace": "let textHeight = ALL_ACCOUNTS ? TEXT_HEIGHT_SECONDARY : TEXT_HEIGHT;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-remove-old-label",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(randomlySelectedNode)) removeNodeLabel(randomlySelectedNode);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-hide-links",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideLinksForAllNodes();\n          if (isNotNullAndUndefined(randomlySelectedNode))",
+   "replace": "if (isNotNullAndUndefined(randomlySelectedNode))",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-draw",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "for (let element of activatedNodes) {\n            drawLinksForNode(element);\n          }",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-label",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeLabel(randomlySelectedNode, textHeight);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-thunder-rotation-gate",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (rotationEnabled) {\n        if (graph_thunder",
+   "replace": "if (true) {\n        if (graph_thunder",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-labels-gate-nav",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!rotationEnabled && !isNavigatingCamera) {",
+   "replace": "if (!rotationEnabled) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-labels-gate-rot",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!rotationEnabled && !isNavigatingCamera) {",
+   "replace": "if (!isNavigatingCamera) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-interval",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "}, 750);",
+   "replace": "}, 1000);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-paginated-gate",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isPaginated) {\n          let vicinityAreaRange",
+   "replace": "if (true) {\n          let vicinityAreaRange",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-move-threshold",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (calculateDistanceBetweenCameraMovement() > vicinityAreaRange) {",
+   "replace": "if (calculateDistanceBetweenCameraMovement() > 0) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-timer-prev-camera",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setPreviousCameraPosition(camera.position.x, camera.position.y, camera.position.z);\n          }",
+   "replace": "void 0;\n          }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reverse-toggle",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "rotationEnabled = !rotationEnabled;",
+   "replace": "rotationEnabled = true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reverse-hidelinks",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!rotationEnabled) {\n      hideLinksForAllNodes();",
+   "replace": "if (false) {\n      hideLinksForAllNodes();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-contextmenu",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element?.addEventListener('contextmenu', reverseRotation);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-touch-rotate",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element?.addEventListener('touchstart', reverseRotation);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-mouseover",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element?.addEventListener('mouseover', stopGraphRotation);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-click",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "canvasElement?.addEventListener('click', handleClickOnCanvas);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-touch-click",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "canvasElement?.addEventListener('touchstart', handleClickOnCanvas);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-listener-mousemove",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "canvasElement?.addEventListener('mousemove', handleMouseOverOnCanvas);",
+   "replace": "",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-duration",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "var duration = 2000;",
+   "replace": "var duration = 1000;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-ratio",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const distRatio = 1 + 500 / Math.hypot",
+   "replace": "const distRatio = 1 + 400 / Math.hypot",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-target-y",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "node.fy * distRatio, node.fz * distRatio);",
+   "replace": "node.fy, node.fz * distRatio);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-easing",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": ".easing(TWEEN.Easing.Quartic.InOut)",
+   "replace": ".easing(TWEEN.Easing.Quartic.In)",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-disable-controls",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "isNavigatingCamera = true;\n    controls.enabled = false;",
+   "replace": "isNavigatingCamera = true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-complete-controls",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "controls.enabled = true;\n        isNavigatingCamera = false;",
+   "replace": "isNavigatingCamera = false;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-complete-nav",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "controls.enabled = true;\n        isNavigatingCamera = false;",
+   "replace": "controls.enabled = true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-complete-position",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "camera.position.copy(targetPosition);\n        camera.lookAt(node);\n        controls",
+   "replace": "camera.lookAt(node);\n        controls",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-update-position",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "camera.position.copy(position);\n        camera.lookAt(node);\n      })",
+   "replace": "camera.lookAt(node);\n      })",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-update-lookat",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "camera.position.copy(position);\n        camera.lookAt(node);\n      })",
+   "replace": "camera.position.copy(position);\n      })",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-tween-start",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": ".start();\n  }\n\n  function calculateDistanceFromCamera",
+   "replace": ";\n  }\n\n  function calculateDistanceFromCamera",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-cluster-cmp",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "node.cluster != currentNode.cluster &&",
+   "replace": "true &&",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-connected-term",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "!isNodeConnected(currentNode, node) &&",
+   "replace": "true &&",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-connected-sidefx",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentNodeList.set(nodeB.id, nodeB);\n        return true;",
+   "replace": "return true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-connected-cond",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (link === nodeB.id) {",
+   "replace": "if (true) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-remove-node",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeNodeFromGraph(node);\n        addNodeToHiddenNodeList(node);",
+   "replace": "addNodeToHiddenNodeList(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-add-hidden",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeNodeFromGraph(node);\n        addNodeToHiddenNodeList(node);",
+   "replace": "removeNodeFromGraph(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-from-graph-scene",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "scene.remove(object);\n    scene.remove(labels.get(node.id));\n    nodes.delete(node.id);",
+   "replace": "scene.remove(labels.get(node.id));\n    nodes.delete(node.id);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-from-graph-nodes",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "nodes.delete(node.id);\n    nodesInVicinity.delete(node.id);\n    labels.delete(node.id);\n    removeNodesFromClusterNodeList",
+   "replace": "nodesInVicinity.delete(node.id);\n    labels.delete(node.id);\n    removeNodesFromClusterNodeList",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-from-graph-objects",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "objects.splice(objects.indexOf(object), 1);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-show-hidden-readd",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeToGraph(node);\n    }\n    hiddenNodeList.clear();\n    userExploreWorkflow = false;",
+   "replace": "void 0;\n    }\n    hiddenNodeList.clear();\n    userExploreWorkflow = false;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-show-hidden-flag",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hiddenNodeList.clear();\n    userExploreWorkflow = false;",
+   "replace": "hiddenNodeList.clear();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-click-hides",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showAllHiddenNodes();\n    hideResetGraphIcon();",
+   "replace": "showAllHiddenNodes();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-click-shows",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showAllHiddenNodes();\n    hideResetGraphIcon();",
+   "replace": "hideResetGraphIcon();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (userExploreWorkflow === false) {\n      userExploreWorkflow = true;",
+   "replace": "if (true) {\n      userExploreWorkflow = true;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-flag-set",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (userExploreWorkflow === false) {\n      userExploreWorkflow = true;",
+   "replace": "if (userExploreWorkflow === false) {\n      void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-title",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "resetButton.setAttribute('title', GetTranslation('alm.showAllSkillsMessage', true));",
+   "replace": "resetButton.setAttribute('title', 'x');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-icon",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "resetButton.innerHTML = RESET_ICON_SVG();",
+   "replace": "resetButton.innerHTML = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-in-area",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(GRAPH_AREA.current as any).appendChild(resetButton);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "resetButton.addEventListener('click', handleResetButtonClick);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-reset-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "resetButton.className = styles.resetGraph;",
+   "replace": "resetButton.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-title",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillBox.setAttribute('title', node.name);",
+   "replace": "skillBox.setAttribute('title', truncatedName);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillBox.id = node.id;",
+   "replace": "skillBox.id = 'x' + node.id;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-automationid",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillBox.setAttribute('automationid', node.name);",
+   "replace": "skillBox.setAttribute('automationid', 'x');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-tabindex",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillBox.setAttribute('tabindex', '0');",
+   "replace": "skillBox.setAttribute('tabindex', '-1');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillBox.className = styles.selectedSkill;",
+   "replace": "skillBox.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-close-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "closeButton.id = 'remove-' + node.id;",
+   "replace": "closeButton.id = 'rm-' + node.id;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-close-automationid",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "closeButton.setAttribute('automationid', `remove-${node.name}`);",
+   "replace": "closeButton.setAttribute('automationid', 'x');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-close-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "closeButton.className = styles.closeButton;",
+   "replace": "closeButton.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-close-icon",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "closeButton.innerHTML = ReactDOMServer.renderToStaticMarkup(<Close />);",
+   "replace": "closeButton.innerHTML = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-text-limit",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const textLimit = 20;",
+   "replace": "const textLimit = 21;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-text-boundary",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (node.name.length > textLimit) {",
+   "replace": "if (node.name.length >= textLimit) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-text-ellipsis",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "node.name.substr(0, textLimit) + '...'",
+   "replace": "node.name.substr(0, textLimit) + '..'",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-append",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element?.appendChild(skillBox);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-chip-remove",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(skillBox)) {\n      skillBox?.remove();",
+   "replace": "if (false) {\n      skillBox?.remove();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-count-text",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectedCountElement.innerHTML = ' - ' + selectedNodes.length;",
+   "replace": "selectedCountElement.innerHTML = ' ' + selectedNodes.length;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-count-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.length > 0) {\n      let selectedSkillsHeadingElement",
+   "replace": "if (true) {\n      let selectedSkillsHeadingElement",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-count-remove-old",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(selectedCountElement)) selectedCountElement?.remove();",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-count-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectedCountElement.className = styles.selectedCount;",
+   "replace": "selectedCountElement.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scroll-add-boundary",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.length > SCROLL_ELEMENTS_LIMIT) {",
+   "replace": "if (selectedNodes.length >= SCROLL_ELEMENTS_LIMIT) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scroll-limit",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const SCROLL_ELEMENTS_LIMIT = 6;",
+   "replace": "const SCROLL_ELEMENTS_LIMIT = 7;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scroll-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillsArea.className = `${styles.selectedSkillsArea} ${styles.showScrollbar}`;",
+   "replace": "skillsArea.className = `${styles.selectedSkillsArea}`;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scroll-remove-boundary",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.length < SCROLL_ELEMENTS_LIMIT) {",
+   "replace": "if (selectedNodes.length <= SCROLL_ELEMENTS_LIMIT) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-scroll-remove-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillsArea.className = styles.selectedSkillsArea;\n      }\n    }\n    removeSkillBox",
+   "replace": "void 0;\n      }\n    }\n    removeSkillBox",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-add-box-hide-empty",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideNoInterestSelectedMessage();\n    createSkillBox(node);",
+   "replace": "createSkillBox(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-add-box-parent",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeBoxInUi(node);\n    showResetGraphIcon();\n    setSelectedSkillsToParentFrame();",
+   "replace": "addNodeBoxInUi(node);\n    showResetGraphIcon();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-add-box-push",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectedNodes.push(node.id);\n    if",
+   "replace": "if",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-selection-splice",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectedNodes.splice(selectedNodes.indexOf(node.id), 1);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-selection-parent",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "updateSelectedSkillCount();\n    setSelectedSkillsToParentFrame();\n  }\n\n  function clearSelectedNodes",
+   "replace": "updateSelectedSkillCount();\n  }\n\n  function clearSelectedNodes",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-selection-box",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeSkillBox(node.id);\n    updateSelectedSkillCount();\n    setSelectedSkillsToParentFrame();",
+   "replace": "updateSelectedSkillCount();\n    setSelectedSkillsToParentFrame();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-selected-boxes",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "for (let nodeId of selectedNodes) {\n      removeSkillBox(nodeId);\n    }",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-selected-reset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectedNodes = [];\n    updateSelectedSkillCount();\n    showNoInterestSelectedMessage();",
+   "replace": "updateSelectedSkillCount();\n    showNoInterestSelectedMessage();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-selected-message",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "updateSelectedSkillCount();\n    showNoInterestSelectedMessage();\n    setSelectedSkillsToParentFrame();\n  }",
+   "replace": "updateSelectedSkillCount();\n    setSelectedSkillsToParentFrame();\n  }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-selected-parent",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showNoInterestSelectedMessage();\n    setSelectedSkillsToParentFrame();\n  }\n\n  function setNodeColor",
+   "replace": "showNoInterestSelectedMessage();\n  }\n\n  function setNodeColor",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-empty-msg-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(emptyMessageElement)) {\n      let selectedSkillsArea",
+   "replace": "if (true) {\n      let selectedSkillsArea",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-empty-msg-text",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "emptyMessageElement.innerHTML = GetTranslation('alm.noExternalInterestSelectedMessage', true);",
+   "replace": "emptyMessageElement.innerHTML = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-empty-msg-automationid",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "emptyMessageElement.setAttribute('automationid', 'primelxpSkillsEmptyMessage');",
+   "replace": "emptyMessageElement.setAttribute('automationid', 'x');",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-empty-msg-hide",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(emptyMessageElement)) {\n      emptyMessageElement?.remove();",
+   "replace": "if (false) {\n      emptyMessageElement?.remove();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!event.target.closest('button') && !event.target.id) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-guard-or",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!event.target.closest('button') && !event.target.id) {",
+   "replace": "if (!event.target.closest('button') || !event.target.id) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-node-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "event.target.tagName === 'SPAN' ? event.target.id : event.target.closest('button').id;",
+   "replace": "event.target.tagName === 'SPAN' ? event.target.closest('button').id : event.target.id;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-remove-branch",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (nodeId.includes('remove-')) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-remove-select",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeNodeFromSelectionList(node);\n      let oldColor = '0x' + node.color.split('#')[1];\n      let element",
+   "replace": "let oldColor = '0x' + node.color.split('#')[1];\n      let element",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-remove-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let oldColor = '0x' + node.color.split('#')[1];\n      let element = getObject(node.id);",
+   "replace": "let oldColor = '0x' + node.color.split('#')[0];\n      let element = getObject(node.id);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-remove-setcolor",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setNodeColor(element, oldColor);\n      if (selectedNodes.length === 0) {",
+   "replace": "if (selectedNodes.length === 0) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-remove-empty",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.length === 0) {\n        showNoInterestSelectedMessage();\n      }\n    } else",
+   "replace": "if (false) {\n        showNoInterestSelectedMessage();\n      }\n    } else",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-focus-branch",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "} else if (!isEmptyString(nodeId)) {\n      let node = getNode(nodeId);\n      moveCameraToNode(node);",
+   "replace": "} else if (false) {\n      let node = getNode(nodeId);\n      moveCameraToNode(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-focus-camera",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let node = getNode(nodeId);\n      moveCameraToNode(node);\n      hideLinksForAllNodes();\n      drawLinksForNode(node);",
+   "replace": "let node = getNode(nodeId);\n      hideLinksForAllNodes();\n      drawLinksForNode(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-focus-links",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "moveCameraToNode(node);\n      hideLinksForAllNodes();\n      drawLinksForNode(node);\n    }",
+   "replace": "moveCameraToNode(node);\n      hideLinksForAllNodes();\n    }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-mousedown",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillsArea?.addEventListener('mousedown', (event: any) => event.preventDefault());",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-area-click-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "skillsArea?.addEventListener('click', handleClickOnSkillsArea);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-min-chars-1",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 2;",
+   "replace": "const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-min-chars-3",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 2;",
+   "replace": "const MIN_CHARACTERS_TO_TRIGGER_SEARCH = 3;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-min-chars-cmp",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "value.length < MIN_CHARACTERS_TO_TRIGGER_SEARCH",
+   "replace": "value.length <= MIN_CHARACTERS_TO_TRIGGER_SEARCH",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-input-hide",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "      hideTypeahead();\n      return;\n    }\n    await search();",
+   "replace": "      return;\n    }\n    await search();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-input-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(skillInputElement.current as any).addEventListener('input', handleSkillInput);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-max-options",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const MAX_SEARCH_OPTIONS_TO_SHOW = 5;",
+   "replace": "const MAX_SEARCH_OPTIONS_TO_SHOW = 4;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-max-options-6",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "const MAX_SEARCH_OPTIONS_TO_SHOW = 5;",
+   "replace": "const MAX_SEARCH_OPTIONS_TO_SHOW = 6;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-max-options-cmp",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "parsedResponse.data.length <= MAX_SEARCH_OPTIONS_TO_SHOW",
+   "replace": "parsedResponse.data.length < MAX_SEARCH_OPTIONS_TO_SHOW",
+   "auditVerdict": "EQUIVALENT",
+   "predictSurvives": true,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec",
+   "//": "equivalent: when data.length==MAX both branches yield MAX"
+  },
+  {
+   "id": "g-search-all-accounts",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "searchUrl += '&filter.skill.external.all=true';",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-all-cond",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (ALL_ACCOUNTS) {\n      searchUrl +=",
+   "replace": "if (!ALL_ACCOUNTS) {\n      searchUrl +=",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-query",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "&filter.skill.type=external&query=' +",
+   "replace": "&filter.skill.type=external&q=' +",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-loader",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showSearchLoader();\n\n    let result",
+   "replace": "let result",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-no-result",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (itemCount === 0) {\n      addNoResultMessage();\n      return;",
+   "replace": "if (false) {\n      addNoResultMessage();\n      return;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-no-result-return",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNoResultMessage();\n      return;",
+   "replace": "addNoResultMessage();",
+   "auditVerdict": "EQUIVALENT",
+   "predictSurvives": true,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec",
+   "//": "equivalent: after the no-result message the loop is empty and no .suggestion exists, so the return is redundant"
+  },
+  {
+   "id": "g-search-prefix",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "parsedResponse.data[i].id.includes('external:')\n        ? parsedResponse.data[i].id.split('external:')[1]\n        : parsedResponse.data[i].id;",
+   "replace": "parsedResponse.data[i].id;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-prefix-index",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "split('external:')[1]",
+   "replace": "split('external:')[0]",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-name",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addSuggestion(nodeId, parsedResponse.data[i].attributes.name);",
+   "replace": "addSuggestion(nodeId, nodeId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-click-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "typeaheadElement?.addEventListener('click', handleSearchSuggestionClick);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-mouseover-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "typeaheadElement?.addEventListener('mouseover', clearCurrentFocus);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-hide-first",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideTypeahead();\n    showTypeahead();\n    showSearchLoader();",
+   "replace": "showTypeahead();\n    showSearchLoader();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-search-hide-second",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideSearchLoader();\n    hideTypeahead();\n    showTypeahead();\n    removeNoResultMessage();",
+   "replace": "hideSearchLoader();\n    showTypeahead();\n    removeNoResultMessage();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-typeahead-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "typeaheadElement.className = styles.typeahead;",
+   "replace": "typeaheadElement.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-typeahead-in-box",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(searchBoxElement.current as any).appendChild(typeaheadElement);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-typeahead-focus-reset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(searchBoxElement.current as any).appendChild(typeaheadElement);\n    currentFocus = -1;",
+   "replace": "(searchBoxElement.current as any).appendChild(typeaheadElement);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-noresult-text",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "noResultElement.innerHTML = GetTranslation('alm.noSearchResultsMessage');",
+   "replace": "noResultElement.innerHTML = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-noresult-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "noResultElement.className = styles.noSuggestion;",
+   "replace": "noResultElement.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-suggestion-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "suggestionElement.className = styles.suggestion;",
+   "replace": "suggestionElement.className = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-suggestion-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "suggestionElement.id = id;",
+   "replace": "suggestionElement.id = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-suggestion-text",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "suggestionElement.innerHTML = name;",
+   "replace": "suggestionElement.innerHTML = '';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-hide-typeahead-remove",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNotNullAndUndefined(typeaheadElement)) {\n      typeaheadElement?.remove();",
+   "replace": "if (false) {\n      typeaheadElement?.remove();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-outside-contains",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "!typeaheadElement?.contains(event.target))",
+   "replace": "typeaheadElement?.contains(event.target))",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-outside-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "isNotNullAndUndefined(typeaheadElement) && !typeaheadElement?.contains",
+   "replace": "true && !typeaheadElement?.contains",
+   "auditVerdict": "EQUIVALENT",
+   "predictSurvives": true,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec",
+   "//": "equivalent: typeaheadElement?.remove() on a null element is a no-op"
+  },
+  {
+   "id": "g-outside-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentDocument.addEventListener('mouseup', handleClickOutsideTypeahead);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-blur-hide",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideTypeahead();\n        }\n      });",
+   "replace": "void 0;\n        }\n      });",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-blur-cond",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (currentDocument.activeElement != currentDocument.getElementById('iframe')) {",
+   "replace": "if (false) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (key === 38) {",
+   "replace": "if (key === 39) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-down",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "} else if (key === 40) {",
+   "replace": "} else if (key === 41) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-enter",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "} else if (key === 13 && currentFocus != -1) {",
+   "replace": "} else if (key === 14 && currentFocus != -1) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-enter-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "} else if (key === 13 && currentFocus != -1) {",
+   "replace": "} else if (key === 13) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up-clear",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (currentFocus != -1) {\n        removeActiveClass",
+   "replace": "if (true) {\n        removeActiveClass",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up-wrap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentFocus = currentFocus === 0 ? suggestionElements.length - 1 : currentFocus - 1;",
+   "replace": "currentFocus = currentFocus - 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up-init",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "      } else {\n        currentFocus = 0;\n      }",
+   "replace": "      } else {\n        currentFocus = 1;\n      }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up-activate",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentFocus - 1;\n      addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n      setSearchInputValue",
+   "replace": "currentFocus - 1;\n      setSearchInputValue",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-up-input",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n      setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 40) {",
+   "replace": "addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 40) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-down-clear",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (currentFocus > -1) removeActiveClass(suggestionElements[currentFocus] as HTMLElement);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-down-wrap",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentFocus = currentFocus === suggestionElements.length - 1 ? 0 : currentFocus + 1;",
+   "replace": "currentFocus = currentFocus + 1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-down-activate",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentFocus + 1;\n      addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n      setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 13",
+   "replace": "currentFocus + 1;\n      setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 13",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-down-input",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n      setSearchInputValue(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 13",
+   "replace": "addActiveClass(suggestionElements[currentFocus] as HTMLElement);\n    } else if (key === 13",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-key-enter-select",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "selectNode(suggestionElements[currentFocus].id);\n    }\n  }",
+   "replace": "void 0;\n    }\n  }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-remove-active-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element.className = styles.suggestion;\n    }\n  }\n\n  function addActiveClass",
+   "replace": "void 0;\n    }\n  }\n\n  function addActiveClass",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-add-active-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "element.className = `${styles.suggestion} ${styles.active}`;",
+   "replace": "element.className = `${styles.suggestion}`;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-set-input-value",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(skillInputElement.current as any).value = element.innerHTML;",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-focus-reset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeActiveClass(suggestionElements[currentFocus] as any);\n    currentFocus = -1;",
+   "replace": "removeActiveClass(suggestionElements[currentFocus] as any);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-focus-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "removeActiveClass(suggestionElements[currentFocus] as any);\n    currentFocus = -1;",
+   "replace": "currentFocus = -1;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-present-branch",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(selectedNode)) {\n        fetchAndLoadNodeData(nodeId);",
+   "replace": "if (false) {\n        fetchAndLoadNodeData(nodeId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-color",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let object = getObject(nodeId);\n        setNodeColor(object, selectedNodeColor);\n        moveCameraToNode(selectedNode);",
+   "replace": "let object = getObject(nodeId);\n        moveCameraToNode(selectedNode);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-camera",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setNodeColor(object, selectedNodeColor);\n        moveCameraToNode(selectedNode);\n        if",
+   "replace": "setNodeColor(object, selectedNodeColor);\n        if",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-dup",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.indexOf(parseInt(nodeId)) <= -1) {",
+   "replace": "if (true) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeToSelectedList(selectedNode);\n          makeNodeAsMain(selectedNode);",
+   "replace": "makeNodeAsMain(selectedNode);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-main",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeToSelectedList(selectedNode);\n          makeNodeAsMain(selectedNode);",
+   "replace": "addNodeToSelectedList(selectedNode);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-links",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideLinksForAllNodes();\n        drawLinksForNode(selectedNode);\n        hideTypeahead();",
+   "replace": "hideLinksForAllNodes();\n        hideTypeahead();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-typeahead",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "drawLinksForNode(selectedNode);\n        hideTypeahead();\n        hideNonRelatedNodes(selectedNode);",
+   "replace": "drawLinksForNode(selectedNode);\n        hideNonRelatedNodes(selectedNode);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-hide-unrelated",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideTypeahead();\n        hideNonRelatedNodes(selectedNode);",
+   "replace": "hideTypeahead();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-clear-input",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "      clearSearchInput();\n    }\n  }",
+   "replace": "      void 0;\n    }\n  }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-select-stop-rotation",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let selectedNode = getNode(nodeId);\n      stopGraphRotation();",
+   "replace": "let selectedNode = getNode(nodeId);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-make-main-flag",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "node.is_main = 1;",
+   "replace": "node.is_main = 0;",
+   "auditVerdict": "EQUIVALENT",
+   "predictSurvives": true,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec",
+   "//": "equivalent: node.is_main written by makeNodeAsMain is never read afterwards (mainNodes membership is what matters)"
+  },
+  {
+   "id": "g-make-main-set",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(mainNodes.get(node.id))) mainNodes.set(node.id, node);",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-url",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "/cc/get_node_meta?node_id=${nodeId}`,\n      method: 'GET',\n    })) as any;\n    let node = getFormattedNode",
+   "replace": "/cc/get_node?node_id=${nodeId}`,\n      method: 'GET',\n    })) as any;\n    let node = getFormattedNode",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeToGraph(node);\n    makeNodeAsMain(node);\n\n    //Focus",
+   "replace": "makeNodeAsMain(node);\n\n    //Focus",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "setNodeColor(object, selectedNodeColor);\n    moveCameraToNode(node);\n\n    //if not",
+   "replace": "moveCameraToNode(node);\n\n    //if not",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-camera",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "moveCameraToNode(node);\n\n    //if not already selected",
+   "replace": "//if not already selected",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-select",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (selectedNodes.indexOf(node.id) <= -1) {\n      addNodeToSelectedList(node);\n    }",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-links",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideLinksForAllNodes();\n    drawLinksForNode(node);\n    hideNonRelatedNodes(node);\n    hideTypeahead();\n    return node;",
+   "replace": "hideLinksForAllNodes();\n    hideNonRelatedNodes(node);\n    hideTypeahead();\n    return node;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-hide-unrelated",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideNonRelatedNodes(node);\n    hideTypeahead();\n    return node;",
+   "replace": "hideTypeahead();\n    return node;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-node-typeahead",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideNonRelatedNodes(node);\n    hideTypeahead();\n    return node;",
+   "replace": "hideNonRelatedNodes(node);\n    return node;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-listener",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(accountSpecificCheckboxElement.current as any)?.addEventListener(\n        'click',\n        handleAccountSpecificCheckboxClick\n      );",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-allaccounts",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "ALL_ACCOUNTS = !(accountSpecificCheckboxElement.current as any).checked;",
+   "replace": "ALL_ACCOUNTS = (accountSpecificCheckboxElement.current as any).checked;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-firstload",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "fetchGraphData(ALL_ACCOUNTS, !FIRST_LOAD);",
+   "replace": "fetchGraphData(ALL_ACCOUNTS, FIRST_LOAD);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-stop-timer",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "stopIntervalTimer();\n    cancelAnimationFrame(frameId);\n    clearGraph();",
+   "replace": "cancelAnimationFrame(frameId);\n    clearGraph();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-cancel-frame",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "cancelAnimationFrame(frameId);\n    clearGraph();",
+   "replace": "clearGraph();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-clear-graph",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "clearGraph();\n    clearSelectedNodes();",
+   "replace": "clearSelectedNodes();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-clear-selected",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "clearSelectedNodes();\n    ALL_ACCOUNTS",
+   "replace": "ALL_ACCOUNTS",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-check-init",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "fetchGraphData(ALL_ACCOUNTS, !FIRST_LOAD);\n    initGraphComponents();",
+   "replace": "fetchGraphData(ALL_ACCOUNTS, !FIRST_LOAD);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-remove-canvas",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentDocument.getElementById('3dgraph')?.remove();",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-hide-reset",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "currentDocument.getElementById('3dgraph')?.remove();\n    hideResetGraphIcon();\n    resetUserExploreWorkflow();",
+   "replace": "currentDocument.getElementById('3dgraph')?.remove();\n    resetUserExploreWorkflow();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-reset-flag",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "hideResetGraphIcon();\n    resetUserExploreWorkflow();\n    clearHiddenNodeList();",
+   "replace": "hideResetGraphIcon();\n    clearHiddenNodeList();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-hidden",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "resetUserExploreWorkflow();\n    clearHiddenNodeList();\n    clearCurrentNodeList();",
+   "replace": "resetUserExploreWorkflow();\n    clearCurrentNodeList();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-nodes",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "nodes = new Map();\n    mainNodes = new Map();\n    animate = null;",
+   "replace": "mainNodes = new Map();\n    animate = null;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-main-nodes",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "nodes = new Map();\n    mainNodes = new Map();\n    animate = null;",
+   "replace": "nodes = new Map();\n    animate = null;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-clear-objects",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "clearAllObjectsFromScene();\n    let canvasElement",
+   "replace": "let canvasElement",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-init-renderer-size",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer = new WebGLRenderer();\n    renderer.setSize(width, height);",
+   "replace": "renderer = new WebGLRenderer();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-init-renderer-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "renderer.domElement.id = '3dgraph';\n    (GRAPH_AREA.current as any).appendChild(renderer.domElement);\n    controls = new",
+   "replace": "renderer.domElement.id = 'x';\n    (GRAPH_AREA.current as any).appendChild(renderer.domElement);\n    controls = new",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-init-renderer-append",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "(GRAPH_AREA.current as any).appendChild(renderer.domElement);\n    controls = new",
+   "replace": "controls = new",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-init-camera-aspect",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "camera = new PerspectiveCamera(75, width / height, 0.1, 10000000000000);\n    renderer = new WebGLRenderer();",
+   "replace": "camera = new PerspectiveCamera(75, height / width, 0.1, 10000000000000);\n    renderer = new WebGLRenderer();",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-init-start-rotation",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "// INTERSECTED;\n    startGraphRotation();",
+   "replace": "// INTERSECTED;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-account-branch",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!allAccounts) {\n      let account",
+   "replace": "if (allAccounts) {\n      let account",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-account-id",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "params['account_id'] = account.id;",
+   "replace": "params['account_id'] = 'x';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-url",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "/cc/init_external_skill_graph`,\n      method: 'GET',\n      params: params,",
+   "replace": "/cc/init_graph`,\n      method: 'GET',\n      params: params,",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-loader-show",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showLoader();\n    let result",
+   "replace": "let result",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-loader-hide",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "showLoader(false);\n    // let result",
+   "replace": "// let result",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-loader-class",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "`${styles.loader}${show ? ` ${styles.visible}` : ''}`",
+   "replace": "`${styles.loader}`",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-loader-mobile",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (loaderElement.current && !hideSkillsGraph) {",
+   "replace": "if (loaderElement.current) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-fetch-timer",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "onGraphData(JSON.parse(result));\n    // onGraphData(result);\n    startIntervalTimer();",
+   "replace": "onGraphData(JSON.parse(result));\n    // onGraphData(result);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-firstload",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (firstLoad && isNotNullAndUndefined(props.selectedExternalInterest)) {",
+   "replace": "if (isNotNullAndUndefined(props.selectedExternalInterest)) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-missing",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNullOrUndefined(node)) {\n          let result",
+   "replace": "if (false) {\n          let result",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-meta-url",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "/cc/get_node_meta?node_id=${nodeId}`,\n            method: 'GET',\n          })) as any;\n          node = getFormattedNode",
+   "replace": "/cc/get_node?node_id=${nodeId}`,\n            method: 'GET',\n          })) as any;\n          node = getFormattedNode",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "node = getFormattedNode(JSON.parse(result).nodes_data);\n          addNodeToGraph(node);\n          makeNodeAsMain(node);",
+   "replace": "node = getFormattedNode(JSON.parse(result).nodes_data);\n          makeNodeAsMain(node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-box",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "addNodeBoxInUi(node);\n        let object = getObject(node.id);",
+   "replace": "let object = getObject(node.id);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-preselect-colour",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let object = getObject(node.id);\n        setNodeColor(object, selectedNodeColor);\n      }\n    }\n  }",
+   "replace": "let object = getObject(node.id);\n      }\n    }\n  }",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-name",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sphere.name = node.id;",
+   "replace": "sphere.name = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-x",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sphere.position.x = parseFloat(node.fx);",
+   "replace": "sphere.position.x = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-y",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sphere.position.y = parseFloat(node.fy);",
+   "replace": "sphere.position.y = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-z",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sphere.position.z = parseFloat(node.fz);",
+   "replace": "sphere.position.z = 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-color",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "color: node.color,",
+   "replace": "color: 'red',",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-scene",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "sphere.position.z = parseFloat(node.fz);\n    sphere.name = node.id;\n    scene.add(sphere);",
+   "replace": "sphere.position.z = parseFloat(node.fz);\n    sphere.name = node.id;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-draw-node-objects",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "scene.add(sphere);\n    objects.push(sphere);",
+   "replace": "scene.add(sphere);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-opacity",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "opacity: 0.5,",
+   "replace": "opacity: 1,",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-transparent",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "transparent: true,\n    });\n    let points",
+   "replace": "transparent: false,\n    });\n    let points",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-color",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let edgesColor = 'white';",
+   "replace": "let edgesColor = 'red';",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "edges.push(line);\n    scene.add(line);",
+   "replace": "edges.push(line);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-dest-present",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (isNodePresent(link)) {",
+   "replace": "if (true) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-line-hide-remove",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "for (let element of edges) {\n      scene.remove(element);\n    }",
+   "replace": "void 0;",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pos-vector",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "return new Vector3(parseFloat(node.fx), parseFloat(node.fy), parseFloat(node.fz));",
+   "replace": "return new Vector3(parseFloat(node.fx), parseFloat(node.fz), parseFloat(node.fy));",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-clusters",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (calculateDistanceFromCamera(node) < vicinityAreaRange) {\n        nearByClusterIds.push(node.cluster);",
+   "replace": "if (calculateDistanceFromCamera(node) > vicinityAreaRange) {\n        nearByClusterIds.push(node.cluster);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-url",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "/cc/get_nodes_by_cluster`,",
+   "replace": "/cc/get_nodes`,",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-method",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "method: 'POST',\n        body",
+   "replace": "method: 'GET',\n        body",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-body",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let body = { cluster_ids: nearByClusterIds };",
+   "replace": "let body = { cluster_ids: [] };",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-header",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "let headers = { 'content-type': 'application/json' };",
+   "replace": "let headers = {};",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-guard",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (nearByClusterIds.length > 0) {\n      let result",
+   "replace": "if (true) {\n      let result",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-new-only",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (!isNodePresent(node.id)) {\n          if (node.is_main === 1) {",
+   "replace": "if (true) {\n          if (node.is_main === 1) {",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-add",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "nodes.set(node.id, node);\n          addNodesToClusterNodeList(node);\n          drawNode(node);\n          currentNodeList.set(node.id, node);",
+   "replace": "nodes.set(node.id, node);\n          addNodesToClusterNodeList(node);\n          currentNodeList.set(node.id, node);",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  },
+  {
+   "id": "g-pagination-main",
+   "file": "src/almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent.tsx",
+   "find": "if (node.is_main === 1) {\n            mainNodes.set(node.id, node);\n          }\n          nodes.set(node.id, node);\n          addNodesToClusterNodeList(node);\n          drawNode",
+   "replace": "if (false) {\n            mainNodes.set(node.id, node);\n          }\n          nodes.set(node.id, node);\n          addNodesToClusterNodeList(node);\n          drawNode",
+   "auditVerdict": "FIXED",
+   "predictSurvives": false,
+   "testPathPattern": "tests/.*ExternalSkillGraphComponent\\.(canvas|search)\\.spec"
+  }
+ ]
+}

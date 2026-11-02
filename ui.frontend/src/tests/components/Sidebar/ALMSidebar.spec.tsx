@@ -27,7 +27,7 @@ governing permissions and limitations under the License.
  */
 
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import ALMSidebar, { ALMSidebarMenuItem } from '../../../almLib/components/Sidebar/ALMSidebar';
 
@@ -125,11 +125,25 @@ describe('ALMSidebar', () => {
     });
   });
 
+  it('exposes one translated navigation landmark and menuitem roles within its menubar', () => {
+    render(<ALMSidebar menuItems={mockMenuItems} />);
+
+    const navigation = screen.getByRole('navigation', { name: 'Sidebar Navigation' });
+    expect(navigation.tagName).toBe('NAV');
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(mockGetTranslation).toHaveBeenCalledWith('alm.sidebar.navigation', true);
+
+    const menubar = within(navigation).getByRole('menubar');
+    mockMenuItems.forEach(item => {
+      expect(within(menubar).getByRole('menuitem', { name: item.label })).toBeInTheDocument();
+    });
+  });
+
   describe('Navigation API Calls', () => {
     it('should call navigateToCustomPage with correct pageId when custom page item is clicked', () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const customButton = screen.getByRole('button', { name: 'Custom Page' });
+      const customButton = screen.getByRole('menuitem', { name: 'Custom Page' });
       fireEvent.click(customButton);
 
       expect(mockNavigateToCustomPage).toHaveBeenCalledTimes(1);
@@ -139,7 +153,7 @@ describe('ALMSidebar', () => {
     it('should call navigateToCatalogPage when catalog item is clicked', () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const catalogButton = screen.getByRole('button', { name: 'Catalog' });
+      const catalogButton = screen.getByRole('menuitem', { name: 'Catalog' });
       fireEvent.click(catalogButton);
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledTimes(1);
@@ -151,7 +165,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const customButton = screen.getByRole('button', { name: 'Custom Page' });
+      const customButton = screen.getByRole('menuitem', { name: 'Custom Page' });
       fireEvent.click(customButton);
 
       expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
@@ -165,7 +179,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const customButton = screen.getByRole('button', { name: 'Custom Page' });
+      const customButton = screen.getByRole('menuitem', { name: 'Custom Page' });
       fireEvent.click(customButton);
 
       expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
@@ -175,7 +189,7 @@ describe('ALMSidebar', () => {
     it('should not call navigation methods when submenu parent item is clicked', () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       fireEvent.click(learningButton);
 
       expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
@@ -200,7 +214,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={itemsWithCustomSubmenu} />);
 
-      const parentItem = screen.getByRole('button', { name: 'Parent' }).closest('li');
+      const parentItem = screen.getByRole('menuitem', { name: 'Parent' }).closest('li');
       fireEvent.mouseEnter(parentItem!);
 
       const customSubButton = screen.getByRole('menuitem', { name: 'Custom Sub' });
@@ -228,7 +242,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={itemsWithCatalogSubmenu} />);
 
-      const parentItem = screen.getByRole('button', { name: 'Parent' }).closest('li');
+      const parentItem = screen.getByRole('menuitem', { name: 'Parent' }).closest('li');
       fireEvent.mouseEnter(parentItem!);
 
       const catalogSubButton = screen.getByRole('menuitem', { name: 'Catalog Sub' });
@@ -241,7 +255,7 @@ describe('ALMSidebar', () => {
     it('should not call navigation methods when submenu item has no pageId or catalog route', () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningItem = screen.getByRole('menuitem', { name: 'Learning' }).closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       const coursesButton = screen.getByRole('menuitem', { name: 'Courses' });
@@ -258,7 +272,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const homeButton = screen.getByRole('button', { name: 'Home' });
+      const homeButton = screen.getByRole('menuitem', { name: 'Home' });
       expect(homeButton).toHaveAttribute('aria-current', 'page');
     });
 
@@ -267,7 +281,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const homeButton = screen.getByRole('button', { name: 'Home' });
+      const homeButton = screen.getByRole('menuitem', { name: 'Home' });
       expect(homeButton).not.toHaveAttribute('aria-current');
     });
 
@@ -276,7 +290,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       // Submenu parents use aria-expanded/aria-haspopup/aria-controls instead of aria-current
       expect(learningButton).not.toHaveAttribute('aria-current');
       expect(learningButton).toHaveAttribute('aria-expanded');
@@ -287,7 +301,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningItem = screen.getByRole('menuitem', { name: 'Learning' }).closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       const coursesButton = screen.getByRole('menuitem', { name: 'Courses' });
@@ -299,7 +313,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const homeButton = screen.getByRole('button', { name: 'Home' });
+      const homeButton = screen.getByRole('menuitem', { name: 'Home' });
       expect(homeButton).not.toHaveAttribute('aria-current');
     });
   });
@@ -308,7 +322,7 @@ describe('ALMSidebar', () => {
     it('should show submenu when hovering over submenu parent item', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningItem = screen.getByRole('menuitem', { name: 'Learning' }).closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
@@ -320,7 +334,7 @@ describe('ALMSidebar', () => {
     it('should hide submenu when mouse leaves submenu parent item', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
@@ -339,7 +353,7 @@ describe('ALMSidebar', () => {
     it('should keep submenu visible when hovering over submenu itself', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningItem = screen.getByRole('menuitem', { name: 'Learning' }).closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
@@ -357,7 +371,7 @@ describe('ALMSidebar', () => {
     it('should hide submenu when mouse leaves submenu', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
@@ -377,7 +391,7 @@ describe('ALMSidebar', () => {
     it('should hide submenu after clicking submenu item', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
@@ -397,7 +411,7 @@ describe('ALMSidebar', () => {
     it('should update aria-expanded when submenu is shown', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningButton = screen.getByRole('menuitem', { name: 'Learning' });
       expect(learningButton).toHaveAttribute('aria-expanded', 'false');
 
       const learningItem = learningButton.closest('li');
@@ -420,7 +434,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={itemsWithoutSubmenu} />);
 
-      const item = screen.getByRole('button', { name: 'No Submenu' }).closest('li');
+      const item = screen.getByRole('menuitem', { name: 'No Submenu' }).closest('li');
       fireEvent.mouseEnter(item!);
 
       expect(screen.queryByRole('menu')).toBeNull();
@@ -435,7 +449,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={itemWithoutRoute} />);
 
-      const button = screen.getByRole('button', { name: 'No Route' });
+      const button = screen.getByRole('menuitem', { name: 'No Route' });
       fireEvent.click(button);
 
       expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
@@ -447,7 +461,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const homeButton = screen.getByRole('button', { name: 'Home' });
+      const homeButton = screen.getByRole('menuitem', { name: 'Home' });
       expect(homeButton).not.toHaveAttribute('aria-current');
     });
 
@@ -456,7 +470,7 @@ describe('ALMSidebar', () => {
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const homeButton = screen.getByRole('button', { name: 'Home' });
+      const homeButton = screen.getByRole('menuitem', { name: 'Home' });
       expect(homeButton).not.toHaveAttribute('aria-current');
     });
   });

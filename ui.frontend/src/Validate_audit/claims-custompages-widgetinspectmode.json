@@ -1,0 +1,77 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "category-key-swapped",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "GetTranslation('alm.widget.inspect.mode.categoriesWidget')",
+      "replace": "GetTranslation('alm.widget.inspect.mode.htmlWidget')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "calendar-entry-removed",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "    [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.calendarWidget')],\n",
+      "replace": "\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "mylearning-key-swapped",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "GetTranslation('alm.widget.inspect.mode.myLearningWidget', true)",
+      "replace": "GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "compliance-mapped-to-social",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "[WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.complianceWidget')]",
+      "replace": "[WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.complianceWidget')]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "not-applicable-branch-inverted",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "dimension ? dimension + PIXEL_SYMBOL : NOT_APPLICABLE",
+      "replace": "dimension ? NOT_APPLICABLE : dimension + PIXEL_SYMBOL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "pixel-symbol-dropped",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "dimension + PIXEL_SYMBOL",
+      "replace": "dimension",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "height-width-swapped",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "widgetHeight,\n          GetTranslation('alm.widget.inspect.mode.widgetHeight')",
+      "replace": "widgetWidth,\n          GetTranslation('alm.widget.inspect.mode.widgetHeight')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    },
+    {
+      "id": "overlay-removed",
+      "file": "src/almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.tsx",
+      "find": "<div className={styles.widgetOverlay}></div>",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetInspectMode"
+    }
+  ]
+}

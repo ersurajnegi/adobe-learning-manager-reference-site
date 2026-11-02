@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "reviewer-catch-removed",
+      "file": "src/almLib/hooks/externalLearning/useExternalLearningDetail.tsx",
+      "find": "              .then(res => res?.user?.name || '')\n              .catch(() => '')",
+      "replace": "              .then(res => res?.user?.name || '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/externalLearning/useExternalLearningDetail"
+    },
+    {
+      "id": "reviewer-catch-returns-placeholder",
+      "file": "src/almLib/hooks/externalLearning/useExternalLearningDetail.tsx",
+      "find": ".catch(() => '')",
+      "replace": ".catch(() => 'unknown')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/externalLearning/useExternalLearningDetail"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "isUploading-not-reset",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    clearInterval(progressCheck);\n    setIsUploading(false);\n    setChangeImage(false);\n  };\n\n  const startFileUpload",
+      "replace": "    clearInterval(progressCheck);\n    setChangeImage(false);\n  };\n\n  const startFileUpload",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "changeImage-not-reset-after-upload",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    setIsUploading(false);\n    setChangeImage(false);\n  };\n\n  const startFileUpload",
+      "replace": "    setIsUploading(false);\n  };\n\n  const startFileUpload",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "progress-reset-removed",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    setFileUploadProgress(0);\n    setIsUploading(true);",
+      "replace": "    setIsUploading(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "poll-interval-too-slow",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    }, 500);",
+      "replace": "    }, 50000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "poll-never-updates",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    setFileUploadProgress(store.getState().fileUpload.uploadProgress);\n  };\n\n  const imageUploaded",
+      "replace": "    void store;\n  };\n\n  const imageUploaded",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "interval-not-cleared",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "    clearInterval(progressCheck);\n    setIsUploading(false);",
+      "replace": "    setIsUploading(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "mobile-progress-area-removed",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "{isUploading && (\n                    <div className={styles.progressAreaMobile}>",
+      "replace": "{false && (\n                    <div className={styles.progressAreaMobile}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    },
+    {
+      "id": "padding-class-swapped",
+      "file": "src/almLib/components/UserProfile/ALMUserProfile.tsx",
+      "find": "isEditImageState()\n                    ? styles.detailsContainerWithBottomPadding\n                    : styles.detailsContainer",
+      "replace": "isEditImageState()\n                    ? styles.detailsContainer\n                    : styles.detailsContainerWithBottomPadding",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/UserProfile/ALMUserProfile"
+    }
+  ]
+}

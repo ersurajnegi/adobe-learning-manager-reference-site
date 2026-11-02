@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "onClose-guard-removed",
+      "file": "src/almLib/components/Common/ALMEffectivenessDialog/ALMEffectivenessDialog.tsx",
+      "find": "typeof onClose === 'function' && onClose();",
+      "replace": "onClose();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMEffectivenessDialog"
+    },
+    {
+      "id": "onClose-called-synchronously",
+      "file": "src/almLib/components/Common/ALMEffectivenessDialog/ALMEffectivenessDialog.tsx",
+      "find": "    setTimeout(() => {\n      typeof onClose === 'function' && onClose();\n    }, 0);",
+      "replace": "    typeof onClose === 'function' && onClose();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMEffectivenessDialog"
+    },
+    {
+      "id": "nav-enable-dropped",
+      "file": "src/almLib/components/Common/ALMEffectivenessDialog/ALMEffectivenessDialog.tsx",
+      "find": "    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);\n    setTimeout",
+      "replace": "    setTimeout",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMEffectivenessDialog"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "top-sign-flipped",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "triggerRect.top - popupHeight - POPUP_OFFSET",
+      "replace": "triggerRect.top + popupHeight - POPUP_OFFSET",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "bottom-sign-flipped",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "triggerRect.bottom + popupHeight + POPUP_OFFSET",
+      "replace": "triggerRect.bottom - popupHeight + POPUP_OFFSET",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "offset-zero",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "const POPUP_OFFSET = 24;",
+      "replace": "const POPUP_OFFSET = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "center-position-changed",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "const CENTER_POSITION = '25%';",
+      "replace": "const CENTER_POSITION = '50%';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "right-aligned-wrong-side",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "right: position === 'right' ? '0px' : 'auto',",
+      "replace": "right: position === 'left' ? '0px' : 'auto',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "left-aligned-dropped",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "left: position === 'left' ? '0px' : position === 'center' ? CENTER_POSITION : 'auto',",
+      "replace": "left: position === 'center' ? CENTER_POSITION : 'auto',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "top-branch-inverted",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "if (direction === 'top') {\n      return {",
+      "replace": "if (direction !== 'top') {\n      return {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "wrapper-rect-preferred-dropped",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "trigger.closest('.alm-popup-almPopupContent')?.getBoundingClientRect() ||\n        trigger.getBoundingClientRect()",
+      "replace": "trigger.getBoundingClientRect()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "no-trigger-guard-removed",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "if (isOpen && triggerRef?.current) {\n      const popup",
+      "replace": "if (isOpen) {\n      const popup",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    },
+    {
+      "id": "click-outside-trigger-guard-dropped",
+      "file": "src/almLib/components/ALMPopup/ALMPopup.tsx",
+      "find": "triggerRef?.current !== event.target &&\n        !triggerRef?.current?.contains(event.target as Node)",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMPopup"
+    }
+  ]
+}

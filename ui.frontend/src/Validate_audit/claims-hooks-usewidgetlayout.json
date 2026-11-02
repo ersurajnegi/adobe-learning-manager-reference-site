@@ -1,0 +1,87 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "min-width-boundary-exclusive",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "newWidth >= MIN_COLUMN_WIDTH_FOR_2_CARDS ? 2 : 1",
+      "replace": "newWidth > MIN_COLUMN_WIDTH_FOR_2_CARDS ? 2 : 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "cards-swapped",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "newWidth >= MIN_COLUMN_WIDTH_FOR_2_CARDS ? 2 : 1",
+      "replace": "newWidth >= MIN_COLUMN_WIDTH_FOR_2_CARDS ? 1 : 2",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "single-card-width-not-halved",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "? containerWidth / 2\n      : containerWidth",
+      "replace": "? containerWidth\n      : containerWidth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "non-multi-card-cards-updated-EQUIVALENT",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "          if (isMultiCard) {\n            setNoOfCards(",
+      "replace": "          if (true) {\n            setNoOfCards(",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout",
+      "//": "Unobservable: the hook returns noOfCards=1 and gates the halving on isMultiCard, so the internal noOfCards state of a non-multi-card widget never reaches any output."
+    },
+    {
+      "id": "container-width-not-set",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "          setContainerWidth(newWidth);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "resize-listener-not-added",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "      window.addEventListener('resize', updateWidth);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "resize-listener-not-removed",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "return () => window.removeEventListener('resize', updateWidth);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "initial-measure-removed",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "      updateWidth();\n      window.addEventListener",
+      "replace": "      window.addEventListener",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    },
+    {
+      "id": "ref-null-guard-removed",
+      "file": "src/almLib/hooks/widgets/useWidgetLayout.ts",
+      "find": "        if (sectionRef.current) {\n          const newWidth = sectionRef.current.offsetWidth;",
+      "replace": "        {\n          const newWidth = sectionRef.current!.offsetWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/widgets/useWidgetLayout"
+    }
+  ]
+}

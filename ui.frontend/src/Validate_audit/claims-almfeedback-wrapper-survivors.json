@@ -1,0 +1,64 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "modal-close-keeps-generating",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "  const closeAlmModalDialog = () => {\n    setGeneratingFeedback(false);",
+      "replace": "  const closeAlmModalDialog = () => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "progress-default-changed-EQUIVALENT",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "enrollment.progressPercent ?? 0",
+      "replace": "enrollment.progressPercent ?? 1",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "progressPercent state is set but never read anywhere in the component.",
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "email-close-branch-dropped-EQUIVALENT",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (launchFromEmail) {\n      setLaunchFromEmail(false);\n      closeFeedbackWrapper();\n      return;\n    }",
+      "replace": "    if (false) {\n      closeFeedbackWrapper();\n      return;\n    }",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "Without the branch, the dialog close falls through to onL1FeedbackClose/closeFeedbackWrapper; the email flow has a single-LO list so both end in closeFeedbackWrapper().",
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "email-launch-flag-dropped-EQUIVALENT",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "        setLaunchFromEmail(true);\n        setLaunchFeedbackDialog(true);",
+      "replace": "        setLaunchFeedbackDialog(true);",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "launchFromEmail only feeds the email-close branch above, itself equivalent.",
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "dialog-instance-fallback-dropped-EQUIVALENT",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "trainingInstance={enrolledInstance || learningObjectForFeedback.enrollment.loInstance}",
+      "replace": "trainingInstance={enrolledInstance as any}",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "A dialog is only reachable when enrolledInstance is defined (LP each-course and parent-LO prepend both require it), so the fallback never runs.",
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "empty-ordered-list-guard-dropped-EQUIVALENT",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (orderedFeedbackLO.length === 0) {\n      return null;\n    }",
+      "replace": "if (false) {\n      return null;\n    }",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "Shadowed by the next guard: orderedFeedbackLO[0] is undefined for an empty list, which also returns null.",
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    }
+  ]
+}

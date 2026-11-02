@@ -1,0 +1,68 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "resize-handler-never-updates",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "const handleResize = () => setIsMobile(window.innerWidth < 768);",
+      "replace": "const handleResize = () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "resize-threshold-off-by-one",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "const handleResize = () => setIsMobile(window.innerWidth < 768);",
+      "replace": "const handleResize = () => setIsMobile(window.innerWidth <= 768);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "resize-inverted",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "const handleResize = () => setIsMobile(window.innerWidth < 768);",
+      "replace": "const handleResize = () => setIsMobile(window.innerWidth >= 768);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "resize-listener-not-removed",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "return () => window.removeEventListener('resize', handleResize);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "resize-cleanup-wrong-event",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "window.removeEventListener('resize', handleResize)",
+      "replace": "window.removeEventListener('scroll', handleResize)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "save-fallback-true",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "    if (rolesEnabled) return selectedRoles.length > 0;\n    return false;",
+      "replace": "    if (rolesEnabled) return selectedRoles.length > 0;\n    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    },
+    {
+      "id": "heading-fallback-nonempty",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlPreferenceSection.tsx",
+      "find": "      return GetTranslation('alm.prl.roles.text', true);\n    }\n    return '';",
+      "replace": "      return GetTranslation('alm.prl.roles.text', true);\n    }\n    return 'fallback';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlPreferenceSection"
+    }
+  ]
+}

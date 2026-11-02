@@ -302,6 +302,18 @@ describe('PrimeFeedbackWrapper', () => {
       expect(getFiltered).toHaveBeenCalledTimes(3);
     });
 
+    it('generatingModal_closeDialogInvoked_removesModalAndEmitsClosed', async () => {
+      await mount(mkCourse('C1'));
+      expect(screen.getByTestId('modal')).toHaveAttribute('data-cross', 'false');
+      emitL1FeedbackClosedReset();
+
+      act(() => screen.getByTestId('modal-close').click());
+
+      expect(screen.queryByTestId('modal')).toBeNull();
+      expect(emitL1FeedbackClosed).toHaveBeenCalledTimes(1);
+      expect(emitL1FeedbackClosed).toHaveBeenCalledWith([]);
+    });
+
     it('takingLongerModal_closed_removesModalAndEmitsClosed', async () => {
       await mount(mkCourse('C1'));
       await tick(9000);

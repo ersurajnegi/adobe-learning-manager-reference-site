@@ -1,0 +1,123 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "themeData-optional-chain-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getModalTheme(themeData?.name)",
+      "replace": "getModalTheme(themeData.name)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "config-optional-chain-dropped-EQUIVALENT",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "const themeData = getALMConfig()?.themeData;",
+      "replace": "const themeData = getALMConfig().themeData;",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/GamificationModal",
+      "//": "If getALMConfig() returned undefined the unguarded getALMConfig().widgetConfig?.\u2026 further down would throw in both variants, so the first `?.` is unobservable."
+    },
+    {
+      "id": "widgetConfig-optional-chain-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink",
+      "replace": "getALMConfig().widgetConfig.disableLeaderBoardWidgetLink",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "leaderboard-gate-inverted",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "{!getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink && (",
+      "replace": "{getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "leaderboard-gate-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "{!getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "dismiss-handler-removed",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "<DialogContainer onDismiss={closeGamificationModal} isDismissable={true}>",
+      "replace": "<DialogContainer onDismiss={() => {}} isDismissable={true}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "not-dismissable",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "<DialogContainer onDismiss={closeGamificationModal} isDismissable={true}>",
+      "replace": "<DialogContainer onDismiss={closeGamificationModal} isDismissable={false}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "awesome-close-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "                    data-automationid=\"close\"\n                    onClick={closeGamificationModal}",
+      "replace": "                    data-automationid=\"close\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "leaderboard-nav-dropped",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "onClick={goToLeaderBoard}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "leaderboard-nav-wrong-target",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "getALMObject().navigateToLeaderboardPage();",
+      "replace": "getALMObject().navigateToLeaderboardPage;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "points-not-shown",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "<span className={styles.points}>{awardedPoints}</span>",
+      "replace": "<span className={styles.points}></span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "congrats-points-arg",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "GetTranslationReplaced('gamification.congrats.msg', awardedPoints.toString())",
+      "replace": "GetTranslationReplaced('gamification.congrats.msg', '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    },
+    {
+      "id": "img-alt-key",
+      "file": "src/almLib/components/GamificationModal/GamificationModal.tsx",
+      "find": "GetTranslation('gamification.points.achieved.img')",
+      "replace": "GetTranslation('learning.improvement.msg')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/GamificationModal"
+    }
+  ]
+}

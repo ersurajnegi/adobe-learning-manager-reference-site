@@ -1,0 +1,392 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "sublo-100pct-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "subLo.enrollment.progressPercent === 100 &&",
+      "replace": "subLo.enrollment.progressPercent !== 100 &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "sublo-completed-after-launch-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "new Date(subLo.enrollment.dateCompleted).getTime() > playerLaunchTimeStampValue",
+      "replace": "new Date(subLo.enrollment.dateCompleted).getTime() < playerLaunchTimeStampValue",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "sublo-no-completed-date-guard-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "(!subLo.enrollment.dateCompleted ||\n          new Date",
+      "replace": "(new Date",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "launch-timestamp-global-fallback-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "playerLaunchTimeStamp || getALMObject().playerLaunchTimeStamp || 0",
+      "replace": "playerLaunchTimeStamp || 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "showAutomatically-ignored",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "subLo.enrollment.loInstance.l1FeedbackInfo &&\n        subLo.enrollment.loInstance.l1FeedbackInfo.showAutomatically",
+      "replace": "subLo.enrollment.loInstance.l1FeedbackInfo",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "nested-lp-expansion-skipped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (subLo.loType === LEARNING_PROGRAM) {\n        const lo = await fetchCurrentLo",
+      "replace": "if (false) {\n        const lo = await fetchCurrentLo",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "unmount-emit-closed-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "return () => emitL1FeedbackClosed([]);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "modal-close-emit-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    setIsFeedbackTakingLonger(false);\n    emitL1FeedbackClosed([]);\n  };",
+      "replace": "    setIsFeedbackTakingLonger(false);\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "modal-close-keeps-generating",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "  const closeAlmModalDialog = () => {\n    setGeneratingFeedback(false);",
+      "replace": "  const closeAlmModalDialog = () => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "close-from-email-branch-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (launchFromEmail) {\n      setLaunchFromEmail(false);\n      closeFeedbackWrapper();\n      return;\n    }",
+      "replace": "    if (false) {\n      closeFeedbackWrapper();\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "close-with-ids-uses-wrapper",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (parentLoId && userNotificationId) {\n      onL1FeedbackClose(parentLoId, userNotificationId);",
+      "replace": "    if (false) {\n      onL1FeedbackClose(parentLoId, userNotificationId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "no-lo-guard-removed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (!learningObject) {\n      return;\n    }\n    setLearningObject(learningObject);",
+      "replace": "    setLearningObject(learningObject);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "instance-lookup-ignores-trainingInstanceId",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "const enrolledInstance = trainingInstanceId\n      ? (learningObject.instances || []).find(instance => instance.id === trainingInstanceId)\n      : learningObject.enrollment?.loInstance;",
+      "replace": "const enrolledInstance = learningObject.enrollment?.loInstance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "instance-enrollment-preferred-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "const enrollment = enrolledInstance?.enrollment\n      ? enrolledInstance.enrollment\n      : learningObject.enrollment;",
+      "replace": "const enrollment = learningObject.enrollment;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "no-enrollment-close-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (!enrollment) {\n      closeFeedbackPopUp();\n      return;\n    }",
+      "replace": "    if (!enrollment) {\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "progress-default-changed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "enrollment.progressPercent ?? 0",
+      "replace": "enrollment.progressPercent ?? 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "email-path-skipped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (emailNotificationId) {\n      await processL1FeedbackEmailNotification(learningObject);\n      return;\n    }",
+      "replace": "    if (false) {\n      await processL1FeedbackEmailNotification(learningObject);\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-each-course-term-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "enrollment.progressPercent != 100 &&\n      enrolledInstance?.enabledL1FeedbackForEachCourse",
+      "replace": "enrollment.progressPercent != 100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-progress-term-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "enrollment.progressPercent != 100 &&\n      enrolledInstance?.enabledL1FeedbackForEachCourse",
+      "replace": "enrollment.progressPercent == 100 &&\n      enrolledInstance?.enabledL1FeedbackForEachCourse",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-channel-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "notificationParams['userSelectedChannels'] = LP_L1_FEEDBACK_CHANNEL;",
+      "replace": "notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "each-course-channels-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (enrolledInstance && enrolledInstance.enabledL1FeedbackForEachCourse) {\n      notificationParams['userSelectedChannels'] =\n        `${LP_L1_FEEDBACK_CHANNEL},${COURSE_L1_FEEDBACK_CHANNEL}`;",
+      "replace": "    if (enrolledInstance && enrolledInstance.enabledL1FeedbackForEachCourse) {\n      notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "parent-lo-feedback-needs-100pct-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "l1FeedbackInfo.showAutomatically && enrollment.progressPercent === 100",
+      "replace": "l1FeedbackInfo.showAutomatically",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "parent-lo-not-prepended",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "feedbackEnabledSubLos = [learningObject, ...feedbackEnabledSubLos];",
+      "replace": "feedbackEnabledSubLos = [...feedbackEnabledSubLos];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "emit-launch-event-branch-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (getWidgetConfig().emitL1FeedbackLaunchEvent) {",
+      "replace": "if (!getWidgetConfig().emitL1FeedbackLaunchEvent) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "empty-lo-list-close-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    if (learningObjects.length === 0) {\n      closeFeedbackPopUp();\n      return;\n    }",
+      "replace": "    if (learningObjects.length === 0) {\n      return;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "launch-setup-emit-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    emitL1FeedbackLaunchSetup();\n    setGeneratingFeedback(true);",
+      "replace": "    setGeneratingFeedback(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "all-actionTaken-close-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    } else if (allNotificationsReceived) {\n      // API returned all notifications but all have actionTaken=true - close gracefully\n      setGeneratingFeedback(false);\n      emitL1FeedbackClosed([]);\n      closeFeedbackPopUp();\n      return;\n    }",
+      "replace": "    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "max-notifications-cap-changed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (notificationsReceived.current || loNotificationMap.current.size >= 10) {\n      setGeneratingFeedback(false);",
+      "replace": "if (notificationsReceived.current || loNotificationMap.current.size >= 11) {\n      setGeneratingFeedback(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "retry-count-changed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (numRetries.current === 2) {",
+      "replace": "if (numRetries.current === 3) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "retry-interval-changed",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "    }, 3000);",
+      "replace": "    }, 30000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "taking-longer-not-shown",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "        setGeneratingFeedback(false);\n        setIsFeedbackTakingLonger(true);",
+      "replace": "        setGeneratingFeedback(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "notification-actionTaken-ignored",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (!filterNotif.actionTaken) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "notification-match-inverted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "return notification.modelIds.indexOf(lo.id) !== -1;",
+      "replace": "return notification.modelIds.indexOf(lo.id) === -1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "missing-lo-notification-not-flagged",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "      } else {\n        allNotificationsReceived = false;\n      }\n    });",
+      "replace": "      }\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "empty-notifications-returns-true",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (!notifications?.length) {\n      return false;\n    }",
+      "replace": "if (!notifications?.length) {\n      return true;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "email-action-taken-close-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "      } else if (emailNotification && emailNotification.actionTaken) {\n        // Notification already has actionTaken = true, re-enable navigation controls\n        emitL1FeedbackClosed([]);\n        closeFeedbackPopUp();\n        return;\n      }",
+      "replace": "      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "email-launch-flag-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "        setLaunchFromEmail(true);\n        setLaunchFeedbackDialog(true);",
+      "replace": "        setLaunchFeedbackDialog(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-close-wrong-parent-check",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (parentLoId === learningObject?.id && learningObject?.loType === LEARNING_PROGRAM) {",
+      "replace": "if (parentLoId === learningObject?.id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-remaining-not-shifted",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "const remaining = orderedFeedbackLO.slice(1);",
+      "replace": "const remaining = orderedFeedbackLO.slice(0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "lp-last-closes-wrapper-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "      if (remaining.length === 0) {\n        setLaunchFeedbackDialog(false);\n        closeFeedbackWrapper();\n      } else {",
+      "replace": "      if (remaining.length === 0) {\n        setLaunchFeedbackDialog(false);\n      } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "dialog-instance-fallback-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "trainingInstance={enrolledInstance || learningObjectForFeedback.enrollment.loInstance}",
+      "replace": "trainingInstance={enrolledInstance as any}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "dialog-notification-lookup-dropped",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification)",
+      "replace": "({} as PrimeUserNotification)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    },
+    {
+      "id": "empty-ordered-list-not-null",
+      "file": "src/almLib/components/ALMFeedback/PrimeFeedbackWrapper.tsx",
+      "find": "if (orderedFeedbackLO.length === 0) {\n      return null;\n    }",
+      "replace": "if (false) {\n      return null;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedback/PrimeFeedbackWrapper"
+    }
+  ]
+}

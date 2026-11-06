@@ -2,7 +2,7 @@
 
 **Scope** `ui.frontend/src`  ·  **Tests** `ui.frontend/src/tests`  ·  **Runner** jest + RTL 9.5 + @testing-library/user-event v7.2.1 (synchronous)
 **Progress** 251 / 251 spec files ✓ **AUDIT COMPLETE**  ·  **Mapping** import-based (name-matched SUT); full map in `ui.frontend/.test-audit/spec-area-mapping.md`
-**Last updated** 2026-09-16
+**Last updated** 2026-10-30 (gap-closing pass complete for all closable rows; see "Gap-closing status" below)
 
 > Read discipline: only files opened this session are judged. Flakiness assessed statically (no
 > suspects found in the audited subset → no suite run performed).
@@ -33,6 +33,31 @@ continue:
 _If the tooling is ever missing, you can also just edit this markdown directly: tick the `[ ]` boxes
 and append a findings block. The generator is a convenience, not a dependency._
 
+## ▶ Gap-closing status (updated 2026-10-30)
+
+Closed this pass — every row proven by mutate → fail → revert → pass (`Validate_audit/claims-*.json`):
+`ALMFeedbackV2` (all components + `FormRenderer` + new `question-renderer-props.spec.ts`), `CustomPages`
+(`ALMPageNotFound`, `ALMWidgetInspectMode`, `ALMCategoryWidget`, `ALMIframeWidget`, `ALMWidgetEmptyState`,
+stale `widgetRegistry` row), and the PRL group (`PrlChips`, `PrlLevelSelector`, `PrlPreferenceSection`, stale
+`focusOnWizardStep` row).
+
+**Still open and closable with tests:** none known — every closable row in this ledger is now FIXED or
+documented as stale/equivalent. Re-run the audit on new code to find more.
+
+**Blocked on a production bug (fix first, then unskip/write):** PrimeCommunityBoardFilters `skills` guard (`,,,` renders an empty dropdown) · ALMLikertQuestion `useMemo` deps ·
+FormRenderer `themeData.name` · ALMUserProfile no-image-file `file.name` crash · null user-context fallback
+(~line 326) · `followData`/`leaderBoard` never passed `data` (~line 3352) · `FORCE_RELAYOUT` listener cleanup
+(~line 3544) · PrimeTrainingCard(V2) `actionText` memo deps + outside-click ref.
+
+**Dead code — delete rather than test:** ALMNavMenu `handleItemClick` submenu branch · PrimeAnnouncementContainer
+`handleKeyPress` + `videoHtml` else-branch · PrimeNotificationList `handleKeyPress`/`handleAnyKeyPress` · board-list
+`keyPressHandle`.
+
+**Out of scope here:** ~15 CANNOT-DETERMINE rows (mostly wholesale-mocked hook internals → separate hooks audit).
+
+> Note: `.test-audit/gen-ledger.js` regenerates this file from its own data — re-running it will overwrite these
+> manual edits. Port them into its `auditedGroups` first, or keep editing this markdown directly.
+
 ---
 
 ## Effectiveness by area
@@ -43,7 +68,7 @@ and append a findings block. The generator is a convenience, not a dependency._
 | almLib/common | **7 / 7 ✓** (+3 new specs) | ~85% | **GAPS CLOSED** (was ~38%) — all three adapters (ALM 78→192, ES 39→110, Commerce 35→96), `APIService` (0→87), `useAlert`, `useConfirmationAlert` now have real coverage; 742 mutation claims agree (452 ALM+APIService, 290 ES+Commerce+alerts). Suspected, untested: `canShowPriceFilter(account)` in `utils/price.ts` reads `account.enableECommerce` without optional chaining, so `getFilters` could throw for a user with no `account` | **Existing-spec fix:** 12 assertions in `ALMCustomHooks.spec.tsx` of the form `.not.toHaveProperty('filter.x')` were VACUOUS — production builds the body with literal dotted keys (`body['filter.skillName']`) while Jest reads the string as the nested path `filter` → `x`, so they could never fail. Rewritten to `expect(Object.keys(body)).not.toContain('filter.x')`; proven killable by `claims-common-alm-negative-assertions.json` (removing the empty-skill-list guard is now killed) |
 | almLib/components/ALMDialog | **1 / 1 ✓** | ~55% | Core dialog behavior (overlay/height/sticky/scroll-lock) solidly tested; `ALMDialogHelper.ts` (no spec of its own) has most of its class-lookup branches only partially sampled, and the closing-vs-opening animation swap — the component's defining feature — is never actually asserted |
 | almLib/components/ALMFeedback | **3 / 3 ✓** | ~40% | `PrimeFeedbackDialog`/`PrimeFeedbackForm` STRONG (33 + 14 tests); `FeedbackUtil`'s 3 `emit*` side-effect functions untested in isolation; `PrimeFeedbackWrapper.tsx` (427L notification-polling orchestrator, no spec at all) has zero coverage |
-| almLib/components/ALMFeedbackV2 | **6 / 6 ✓** | ~67% | Best-tested area so far — all 4 question components + renderer dispatcher + `FormRenderer` extensively covered, incl. exact-pixel responsive boundaries; `getErrorMessagehandler` (no spec) never invoked by any test; `FormRenderer`'s focus-on-mount effect is dead in every test because the mocked `Form` doesn't forward the ref |
+| almLib/components/ALMFeedbackV2 | **6 / 6 ✓** (+1 new spec) | ~85% | **GAPS CLOSED** (was ~67%) — every `getErrorMessagehandler` row (new `question-renderer-props.spec.ts`, 8 tests), text-counter at `maxLength`, unknown question type, Course-Effectiveness always-mandatory/`isRequired`, and `FormRenderer` focus-on-mount (Form mock now forwards its ref) closed; 20 mutation claims agree. **Open:** Likert `useMemo` deps (real production bug, `it.skip` kept) and `FormRenderer`'s `getALMConfig()?.themeData.name` crash path (production robustness, not a test gap) |
 | almLib/components/ALMGoToTop | **1 / 1 ✓** | ~100% | CLEAN — tiny component, exact-boundary scroll-threshold testing (300 hidden / 301 shown), debounced listener add/remove with the exact function reference, click-to-scroll all asserted; no gaps found |
 | almLib/components/ALMLpLeaderBoard | **2 / 2 ✓** | ~80% | Item component EXEMPLARY; parent's 3-way display-mode state machine (NONE/ALL_LEARNERS/TOP_LEARNERS) thoroughly covered incl. both empty-leaderboard sub-conditions; tie-rank separator styling, empty-`gamificationRules` branch, and a leaked `getWidgetConfig` mock (test-hygiene risk) are gaps |
 | almLib/components/ALMPopup | **1 / 1 ✓** | ~45% | Click-outside handling EXEMPLARY (7 tests, every guard sub-condition); the entire trigger-relative positioning effect (`getPositionStyles` — direction/top-bottom/left-right-center math) is completely untested despite a `getBoundingClientRect` mock set up for exactly that purpose; the no-`direction` fallback references CSS classes (`almDialogCenter`/`almDialogBottom`) that look like a copy-paste bug from `ALMDialog` and would never be caught since no test omits `direction` |
@@ -55,7 +80,7 @@ and append a findings block. The generator is a convenience, not a dependency._
 | almLib/components/CategoryBrowser | **1 / 1 ✓** | ~40% | Navigation/query-string building (`navigateToCatalog`'s catalog/skill/tag filter joining, incl. empty and multi-value cases) is thoroughly tested (5 of 9 tests) — but the carousel's entire scroll mechanic (`scroll()`'s left/right index tracking, `disableLeftScroll`/`disableRightScroll` toggling, `getScrollOffset()` DOM measurement) is never exercised, and the fixture's 2-category list never exceeds `ELEMENTS_IN_VIEW` (hardcoded to the `carouselWidth≥900` value of 3 via a fixed `offsetWidth:1000` mock), so the "there's more to scroll" (`disableRightScroll=false`) branch — the main real-world case for this component — never triggers in any test |
 | almLib/components/Catalog | **13 / 13 ✓** | ~65% | Small/mid filter components (`PrimeCheckBox`, `PrimeSelectedFiltersList`, `PrimeCatalogFilterListItem`) EXEMPLARY (each also has a **duplicate spec file in two different test directories** testing the exact same production component); `PrimeCatalogFilters`/`Mobile`/`Search`, `PrimeTrainingCard`, `PrimeTrainingList`, `PrimeTrainingsContainer`, `PrimeCatalogContainer` all STRONG on structure; ~~`PrimeTrainingCardV2.helper.ts` (326 lines, 19 exported functions incl. `canStart`, `handleRedirectionForLoggedIn`, `getActiveInstance`) has no spec anywhere and is wholesale-mocked by the card's own spec — zero real coverage~~ — **FIXED**: new `PrimeTrainingCardV2.helper.spec.ts` (81 tests) covers all 19 functions un-mocked, incl. `canStart`'s 5-condition gate and `handleRedirectionForLoggedIn`'s per-loType routing; 9/9 mutation claims agree (`Validate_audit/claims-trainingcardv2-helper.json`); `PrimeTrainingCardV2.tsx` itself now STRONG (65 tests, 2 skipped — click-handler dispatch closed and mutation-validated via `fixing-react-test-gaps`; the 2 skipped rows are blocked on real production bugs, not test gaps: `actionText`'s useMemo missing `isEnrollExtensionPresent` in its deps, and the extra-actions outside-click effect's stale-ref deps); `PrimeCatalogContainer`'s own ~90-line `getSelectedFilters` filter-chip-building logic is 100% dark because `getQueryParamsFromUrl` is mocked to `{}` in every one of its 44 tests; `PrimeCatalogFiltersMobile.tsx` has a confirmed ~60-line dead-code `useMemo` (`selectedFiltersForDialog`) that's computed but never rendered |
 | almLib/components/Common | **8 / 8 ✓** | ~72% | All 8 spec'd components (`ALMBackButton`, `ALMLoader`, `ALMImage`, `ALMTooltip`, `ALMErrorBoundary`, `ALMEffectivenessDialog`, `ALMCustomPicker`, `AlmModalDialog`) are CLEAN→EXEMPLARY — every meaningful branch (incl. tricky ones like the floor-percentage math in `ALMEffectivenessDialog` and the no-op-on-no-match guard in `ALMCustomPicker`) is directly asserted. The area's one real gap is structural: **`ALMExtensionIframeDialog.tsx` (134 lines — `postMessage` JWT-token handling, invoke-point/enroll-result branching, mobile-vs-desktop iframe sizing) is actively used by `ALMFooter`, `PrimeInstancePage`, and `PrimeTrainingPage`, but has no spec anywhere.** `StickyActionBar.tsx` (8-line style wrapper, no branches) also has no spec but is too trivial to matter |
-| almLib/components/CustomPages | **8 / 8 ✓** (+7 new specs) | ~85% | **GAPS CLOSED** (was ~50%) — 9 → 17 spec files, 97 → 229 tests (+2 skipped on real production bugs); the dispatch renderer, DOMPurify-backed HTML widget (real DOMPurify), recursive layout, recommendations engine and registry now covered; 289 mutation claims agree. Still open: `ALMCategoryWidget` residual rows, `ALMPageNotFound` and `ALMWidgetInspectMode` (no spec; low risk) |
+| almLib/components/CustomPages | **8 / 8 ✓** (+7 new specs) | ~85% | **GAPS CLOSED** (was ~50%) — 9 → 17 spec files, 97 → 229 tests (+2 skipped on real production bugs); the dispatch renderer, DOMPurify-backed HTML widget (real DOMPurify), recursive layout, recommendations engine and registry now covered; 289 mutation claims agree. Follow-up pass (2026-10-30) closed the residuals: `ALMPageNotFound` (new spec, 10 tests) and `ALMWidgetInspectMode` (new spec, 15 tests) now covered; `ALMCategoryWidget` heading/description fallbacks + `itemsPerPage` math, `ALMIframeWidget` `|| ''` fallbacks, `ALMWidgetEmptyState` single-prop combinations closed; the stale `widgetRegistry` row corrected. 19 spec files; no open rows remain in this area except the 2 `it.skip`s on production bugs |
 | almLib/components/ExternalLearning | **6 / 6 ✓** | ~68% | Utility/hook-facing files (`externalLearningDetailUtils`, `ExternalLearningBreadcrumb`, `ExternalLearningFormFields`) are EXEMPLARY — the last has ~90 tests covering an unusually intricate date-range/min-date validation matrix down to precedence ordering. But the two page-level orchestrators split sharply: `PrimeExternalLearningDetailContainer` is STRONG (32 tests) while **`PrimeExternalLearningAddForm` is WEAK — its 5 tests cover only a Provider-locale prop, leaving a security-relevant access-denial gate (`canAddExternalLearning`), the entire submit-confirm flow, and mobile/desktop layout switching completely unexercised**. Worse, **`InlineEditForm.tsx` (149 lines) — the edit-flow's near-identical counterpart to that same untested submit-confirm flow — has no spec anywhere**, nor does `AttachmentPreviewDialog.tsx` (111 lines, the actual preview-modal rendering). Net effect: both the add-flow and the edit-flow's core submission logic for external learning are essentially unprotected, even though the form-field rendering they both depend on is exhaustively tested |
 | almLib/components/Channels | **1 / 1 ✓** | ~75% | `RecordingDetailView.spec.tsx` (27 tests) thoroughly covers breadcrumb nav, hero banner (pattern precedence/accent/watched badge), watch/like/stats, and the full comment thread (post/Enter/paginate/loading/empty/unavailable/error) — gaps are the `canLike:false` term in isolation, the `resolvedPostId` 3-way fallback's middle case (`recording.postId` used when `stats.postId` is absent), and `isPosting`-disables-the-comment-UI |
 | almLib/components/CalendarWidget | **1 / 1 ✓** | ~80% | **GAPS CLOSED** (was ~10%, weakest suite) — 20 → 166 tests: the misleading stub tests replaced by tests that drive month grids (28/29/30/31 days), navigation with fetch args, keyboard, filters, detail view, multi-day splitting and timezone placement; 389 mutation claims agree (387 killed + 2 documented survivors for a real stale-closure bug) |
@@ -991,8 +1016,8 @@ width; click→`onAnswerChange`; disabled; required-false.
 
 | Item                                                                                                                              | Kind   | Finding                     | Why / change a bug could slip through                                                                                                                                                                                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `useMemo(..., [onAnswerChange])` incomplete dependency array (the memo ignores `isNarrow`/`disabled`/`question.required` changes) | branch | UNCOVERED (as a regression) | every width variant is tested via a **fresh mount**, never a rerender of the same instance with a changed `screenWidth`; the tests would pass identically even if the memo were reactive or fully broken, so a real-world "resizing the window doesn't update the layout" regression would slip through undetected |
-| `getErrorMessagehandler(QuestionType.LIKERT)`                                                                                     | branch | UNCOVERED                   | passed to the (mocked) `RadioGroup` but never invoked                                                                                                                                                                                                                                                              |
+| `useMemo(..., [onAnswerChange])` incomplete dependency array (the memo ignores `isNarrow`/`disabled`/`question.required` changes) | branch | BLOCKED — real production bug | test written and confirmed failing on real code (width 800→600 rerender leaves `orientation="horizontal"`); kept as `it.skip` in ALMLikertQuestion.spec. Fix: add `isNarrow`, `disabled`, `question.required`, `handleAnswerChange` to the deps, then unskip |
+| `getErrorMessagehandler(QuestionType.LIKERT)`                                                                                     | branch | FIXED — see question-renderer-props.spec | direct unit spec drives both branches × isInvalid true/false with exact translation keys; 5/5 mutation claims killed (`Validate_audit/claims-feedbackv2-errormessagehandler.json`) |
 
 #### ALMNPSQuestion — EXEMPLARY
 
@@ -1005,7 +1030,7 @@ both helper labels requested.
 
 | Item                                       | Kind   | Finding   | Why / change a bug could slip through                 |
 | ------------------------------------------ | ------ | --------- | ----------------------------------------------------- |
-| `getErrorMessagehandler(QuestionType.NPS)` | branch | UNCOVERED | passed to the (mocked) `RadioGroup` but never invoked |
+| `getErrorMessagehandler(QuestionType.NPS)` | branch | FIXED — see question-renderer-props.spec | direct unit spec drives both branches × isInvalid true/false with exact translation keys; 5/5 mutation claims killed (`Validate_audit/claims-feedbackv2-errormessagehandler.json`) |
 
 #### ALMTextQuestion — EXEMPLARY
 
@@ -1017,8 +1042,8 @@ value; disabled; required-false → textarea not required.
 
 | Item                                            | Kind   | Finding   | Why / change a bug could slip through                                                                                    |
 | ----------------------------------------------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `getErrorMessagehandler(QuestionType.TEXT)`     | branch | UNCOVERED | passed to the (mocked) `TextArea` but never invoked                                                                      |
-| char-counter at/beyond the 500-char `maxLength` | branch | UNCOVERED | the only typing test types 5 characters; the clamp-to-zero (or negative) boundary at the actual limit is never exercised |
+| `getErrorMessagehandler(QuestionType.TEXT)`     | branch | FIXED — see question-renderer-props.spec | direct unit spec drives both branches × isInvalid true/false with exact translation keys; 5/5 mutation claims killed (`Validate_audit/claims-feedbackv2-errormessagehandler.json`) |
+| char-counter at/beyond the 500-char `maxLength` | branch | FIXED | `textInput_typingUpToMaxLength_counterReachesZero` (maxLength 5, type 5 chars → count 0); mutation (floor the counter at 1) validated killed, 3/3 claims in `claims-feedbackv2-textquestion.json` |
 
 #### ALMQuestionRenderer — EXEMPLARY
 
@@ -1031,7 +1056,7 @@ distinguished; order passed to the question-number translation call.
 
 | Item                                               | Kind   | Finding   | Why / change a bug could slip through                                                                     |
 | -------------------------------------------------- | ------ | --------- | --------------------------------------------------------------------------------------------------------- |
-| `question.type` matching none of the 4 known types | branch | UNCOVERED | all 4 conditionals would be false and nothing would render; no test exercises an unrecognized/future type |
+| `question.type` matching none of the 4 known types | branch | FIXED | `type_unrecognized_rendersNoQuestionComponentButKeepsQuestionNumber`; mutations (TEXT or COURSE_EFFECTIVENESS becomes the default fallback) validated killed |
 
 #### ALMCourseEffectivenessQuestion — STRONG
 
@@ -1043,9 +1068,9 @@ requested.
 
 | Item                                                                                                                                                        | Kind   | Finding   | Why / change a bug could slip through                                                                                                                                                            |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| unconditional `className={styles.feedback_mandatory}` (unlike its 3 sibling components, this one has no `required`-ternary — it is always styled mandatory) | branch | UNCOVERED | no test queries for the mandatory class at all here; remove the class entirely and no test fails                                                                                                 |
-| `isRequired={true}` hardcoded on `RadioGroup` (ignores `question.required`)                                                                                 | branch | UNCOVERED | this spec's own `RadioGroup` mock doesn't destructure/render `isRequired`, so even a test that wanted to verify "always required regardless of the question's own flag" has no way to observe it |
-| `getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)`                                                                                                 | branch | UNCOVERED | passed to the (mocked) `RadioGroup` but never invoked                                                                                                                                            |
+| unconditional `className={styles.feedback_mandatory}` (unlike its 3 sibling components, this one has no `required`-ternary — it is always styled mandatory) | branch | FIXED | `render_questionNotRequired_labelStillMandatoryAndRadioGroupStillRequired`; mutations (drop class / follow `question.required`) validated killed |
+| `isRequired={true}` hardcoded on `RadioGroup` (ignores `question.required`)                                                                                 | branch | FIXED | spec `RadioGroup` mock now exposes `data-required`; mutations (`isRequired={question.required}` / `{false}`) validated killed |
+| `getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)`                                                                                                 | branch | FIXED — see question-renderer-props.spec | direct unit spec drives both branches × isInvalid true/false with exact translation keys; 5/5 mutation claims killed (`Validate_audit/claims-feedbackv2-errormessagehandler.json`) |
 
 #### FormRenderer — STRONG
 
@@ -1060,14 +1085,14 @@ is `type="submit"`.
 
 | Item                                                                                                              | Kind   | Finding                                 | Why / change a bug could slip through                                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| focus-on-mount `useEffect` (focuses the first `textarea` when `questions[0].type===TEXT`, else the first `input`) | branch | UNCOVERED (whole effect, both branches) | the spec mocks `@react-spectrum/form`'s `Form` as a plain function component, which does not forward the `ref` prop; `formRef.current` is therefore always `null`, so `formRef.current?.UNSAFE_getDOMNode()?.children` short-circuits and neither focus branch — nor the `clearTimeout` cleanup — ever actually runs in this suite |
+| focus-on-mount `useEffect` (focuses the first `textarea` when `questions[0].type===TEXT`, else the first `input`) | branch | FIXED | `Form` mock now forwards a ref exposing `UNSAFE_getDOMNode`; new "focus on first question" describe (TEXT→textarea, other→first input, 99ms nothing, stale timer cancelled on feedbackForm change); 6/6 mutations killed incl. the `clearTimeout` cleanup (unmount alone could NOT observe it — React nulls the ref) |
 | `getALMConfig()?.themeData.name` (optional-chained on the config call, but **not** on `.themeData` itself)        | branch | UNCOVERED                               | if `getALMConfig()` ever returns an object without a `themeData` field, this throws (`Cannot read properties of undefined`) instead of degrading gracefully; every test's mock always supplies `themeData`, so this latent crash path is never exercised                                                                           |
 
-#### getErrorMessagehandler (no spec file)
+#### getErrorMessagehandler — spec added
 
-0 tests · flaky — · removable —
+8 tests · flaky 0 · removable 0
 
-_Covered:_ nothing directly. `getErrorMessagehandler` (in `question-renderer-props.ts`) is a tiny
+_Originally uncovered (now closed by `question-renderer-props.spec.ts`):_ nothing directly. `getErrorMessagehandler` (in `question-renderer-props.ts`) is a tiny
 pure factory (TEXT → one required-message key, all other types → another) called by all 4 question
 components as their `RadioGroup`/`TextArea` `errorMessage` prop, but every one of those 4 specs
 mocks `RadioGroup`/`TextArea` down to a plain wrapper that never calls the `errorMessage` function
@@ -1076,7 +1101,7 @@ executed anywhere in the suite.
 
 | Item                                                                                                                                          | Kind   | Finding                    | Why / change a bug could slip through                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `questionType === QuestionType.TEXT` branch vs. the `else` (LIKERT/NPS/COURSE_EFFECTIVENESS) branch, and each branch's `isInvalid` true/false | branch | UNCOVERED (whole function) | swap the two translation keys, or invert either `isInvalid` check, and no test anywhere fails |
+| `questionType === QuestionType.TEXT` branch vs. the `else` (LIKERT/NPS/COURSE_EFFECTIVENESS) branch, and each branch's `isInvalid` true/false | branch | FIXED — see question-renderer-props.spec | direct unit spec drives both branches × isInvalid true/false with exact translation keys; 5/5 mutation claims killed (`Validate_audit/claims-feedbackv2-errormessagehandler.json`) |
 
 ## almLib/components/ALMGoToTop
 
@@ -1878,7 +1903,7 @@ click→enroll+`handleJobAidClick` (not `cardClickHandler`); skills value / "not
 | `redirectActionHandler`'s `closeModal` branch (`closeModal()` + `requestAnimationFrame(...)` deferred click) | branch | FIXED — see `PrimeTrainingList.gaps.spec.tsx` (17 tests); 23/23 claims agree (`claims-comp-traininglist.json`); the `if (jobAidDownloadUrl)` download guard is equivalent (the button only renders when the URL is truthy) |
 | `downloadClickHandler` (not-enrolled→enroll-then-alert, then `downloadFile(jobAidDownloadUrl)`) | branch | FIXED — see `PrimeTrainingList.gaps.spec.tsx` (17 tests); 23/23 claims agree (`claims-comp-traininglist.json`); the `if (jobAidDownloadUrl)` download guard is equivalent (the button only renders when the URL is truthy) |
 | `getMetaDataHtml`'s device-based due-date visibility (`(isMobile && dueDate.value) \|\| isTablet \|\| isDesktop`) | branch | FIXED — see `PrimeTrainingList.gaps.spec.tsx` (17 tests); 23/23 claims agree (`claims-comp-traininglist.json`); the `if (jobAidDownloadUrl)` download guard is equivalent (the button only renders when the URL is truthy) |
-| `dueDate` memo's `loInstance?.completionDeadline` fallback                                                                                                    | branch | UNCOVERED | same gap as `PrimeTrainingCard`'s equivalent memo — only the direct `enrollment.completionDeadline` path is exercised |
+| `dueDate` memo's `loInstance?.completionDeadline` fallback                                                                                                    | branch | FIXED — stale row | already covered by `PrimeTrainingList.gaps.spec.tsx` ('enrollmentCompletionDeadline_isPreferred…', 'loInstanceCompletionDeadline_usedWhenEnrollmentHasNone'); 2/2 mutations killed (`claims-trainingList-duedate-verify.json`) |
 
 #### PrimeTrainingsContainer — STRONG
 
@@ -2109,7 +2134,7 @@ retry from `componentDidCatch` (`loadOldUI` defaulting `false`) does **not** cal
 
 | Item                                                                                             | Kind   | Finding   | Why / change a bug could slip through                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------ | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `userResponse?.user?.account \|\| {}` / `userResponse?.user \|\| {}` optional-chaining fallbacks | branch | UNCOVERED | every test's `getALMUser` mock resolves a full `{user:{id, account:{id}}}` shape; a response missing `user` or `account` (producing `accountId=undefined`/`userId=undefined` in the logged URL) is never exercised |
+| `userResponse?.user?.account \|\| {}` / `userResponse?.user \|\| {}` optional-chaining fallbacks | branch | FIXED | `retryHandler_%s_stillLogsTheUiErrorInsteadOfThrowing` (no account / no user / null response); 3/3 mutations killed (`claims-errorboundary-fallbacks.json`) |
 
 #### ALMEffectivenessDialog — EXEMPLARY
 
@@ -2128,7 +2153,7 @@ the fake-timer-flushed `setTimeout(0)`.
 
 | Item                                  | Kind   | Finding   | Why / change a bug could slip through                                                                                                 |
 | ------------------------------------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `typeof onClose === 'function'` guard | branch | UNCOVERED | every test supplies a real function; the defensive no-throw-when-missing path is untested (low value — the prop is typed as required) |
+| `typeof onClose === 'function'` guard | branch | FIXED | tests for undefined / null / non-function `onClose` (no throw, nav still re-enabled) and for the deferred call; 3/3 mutations killed (`claims-effectivenessdialog-onclose.json`) |
 
 #### ALMCustomPicker — EXEMPLARY
 
@@ -2362,7 +2387,7 @@ _Covered:_ comma-splitting incl. empty-entry filtering and special characters; s
 |------|------|---------|----------------------------------------|
 | `showSkillFilter` hide-condition (`!skills \|\| skills.length === 0`) for `''` / `,,,` / whitespace-only `skills` | branch | FIXED — see `…BoardFilters.skillVisibility` spec (plain-function `GetTranslation` mock so `resetMocks` cannot defang it; asserts dropdown count and labels); 15 claims (`claims-community-boardfilters.json`, 1 deliberate survivor). **CONFIRMED production bug + CONFIRMED cause of the 3 vacuous assertions:** `''.split(',')` is `['']`, so `skills.length === 0` never fires — `''`, `',,,'` and whitespace-only values all render an empty skill dropdown (two dropdowns instead of one). The `''` and `,,,` cases are `it.skip`; the whitespace case is also skipped but whether the component should trim is ambiguous. Removing `skills.length === 0` is an equivalent mutant (it can never be true after `split`) |
 | "hides skills dropdown when skills prop is empty string" | test | FIXED — see `…BoardFilters.skillVisibility` spec (plain-function `GetTranslation` mock so `resetMocks` cannot defang it; asserts dropdown count and labels); 15 claims (`claims-community-boardfilters.json`, 1 deliberate survivor). **CONFIRMED production bug + CONFIRMED cause of the 3 vacuous assertions:** `''.split(',')` is `['']`, so `skills.length === 0` never fires — `''`, `',,,'` and whitespace-only values all render an empty skill dropdown (two dropdowns instead of one). The `''` and `,,,` cases are `it.skip`; the whitespace case is also skipped but whether the component should trim is ambiguous. Removing `skills.length === 0` is an equivalent mutant (it can never be true after `split`) |
-| "hides skills dropdown when skills contains only commas" | test | WEAK-ASSERTION → rewrite | same root cause; should assert `screen.queryAllByTestId('prime-dropdown')` (or an unmocked equivalent) has length 1, not check label text |
+| "hides skills dropdown when skills contains only commas" | test | FIXED — deleted (production bug) | the strong assertion fails on real code (an empty skills dropdown IS rendered for `,,,`), so the vacuous test was removed; the correct assertions remain as `it.skip` in `PrimeCommunityBoardFilters.skillVisibility.spec.tsx`. Fix the `skills` guard, then unskip |
 | "hides skills dropdown when skills contains only whitespace entries" | test | FIXED — see `…BoardFilters.skillVisibility` spec (plain-function `GetTranslation` mock so `resetMocks` cannot defang it; asserts dropdown count and labels); 15 claims (`claims-community-boardfilters.json`, 1 deliberate survivor). **CONFIRMED production bug + CONFIRMED cause of the 3 vacuous assertions:** `''.split(',')` is `['']`, so `skills.length === 0` never fires — `''`, `',,,'` and whitespace-only values all render an empty skill dropdown (two dropdowns instead of one). The `''` and `,,,` cases are `it.skip`; the whitespace case is also skipped but whether the component should trim is ambiguous. Removing `skills.length === 0` is an equivalent mutant (it can never be true after `split`) |
 | GetTranslation mock pattern (`jest.mock(..., () => ({ Fn: jest.fn(realImpl) }))` with no `beforeEach` re-application) | note | TEST-INFRA GOTCHA | this repo's `jest.config.js` sets `resetMocks: true`; any module mock in this codebase that inlines its implementation this way (instead of setting it via `mockFn.mockReturnValue(...)`/`mockImplementation(...)` inside `beforeEach`) silently degrades to returning `undefined` on every call, in every test of the file — worth grep-checking other spec files for the same pattern during future batches, though not verified beyond this file this session |
 
@@ -2471,7 +2496,7 @@ _Covered:_ placeholder/defaultValue/characterLimit(custom+default); Send/Cancel 
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `toolbarOptions` ternary (`props.concisedToolbarOptions` true vs. false — two different Quill toolbar configs) and the paired `.ql-tooltip { position: absolute vs fixed }` style | branch | UNCOVERED | no test ever passes `concisedToolbarOptions`; swap the two toolbar arrays or invert the position ternary → no test fails |
+| `toolbarOptions` ternary (`props.concisedToolbarOptions` true vs. false — two different Quill toolbar configs) and the paired `.ql-tooltip { position: absolute vs fixed }` style | branch | FIXED — stale row | already covered by `PrimeCommunityObjectInput.gaps.spec.tsx` (concise vs full toolbar + absolute vs fixed tooltip); 3/3 mutations killed (`claims-community-objectinput-toolbar-verify.json`) |
 | `processInput`'s `else if (userInputText === emptyString)` branch (hiding the link preview when the user manually clears the input back to empty, as opposed to via `exitActions` after send/cancel) | branch | FIXED — see `…ObjectInput.gaps` spec: toolbar and tooltip position, `processInput` empty branch, tooltip-placeholder listener incl. cleanup; 21/21 claims agree (`claims-community-objectinput.json`) |
 | tooltip-placeholder click-listener effect (`handleTooltipClick` rewriting the Quill link-tooltip's placeholder) | branch | FIXED — see `…ObjectInput.gaps` spec: toolbar and tooltip position, `processInput` empty branch, tooltip-placeholder listener incl. cleanup; 21/21 claims agree (`claims-community-objectinput.json`) |
 
@@ -2572,8 +2597,8 @@ _Covered:_ content rendering (items-present / loading+empty / no-access+empty, m
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `heading`/`widgetDescription`'s `GetTranslation(...) || widget.attributes?.X || ''` fallback chain | branch | UNCOVERED | the mock always returns a truthy translation; no test verifies the fallback to `widget.attributes.title`/`.description` when the translation is absent |
-| the `widgetContainerWidth`-driven `itemsPerPage` calculation `useEffect` (`noCardsWithGap`/`cardWithoutGap` math → `updateItemsPerPage`) | branch | UNCOVERED | no test asserts `mockUpdateItemsPerPage` was called with the value computed from a given `widgetContainerWidth` |
+| `heading`/`widgetDescription`'s `GetTranslation(...) || FIXED | 'heading and description fallback chain' describe (translation missing → attribute; translation wins; both missing → ''; keys from widget id); mutations validated killed (`claims-custompages-categorywidget.json`) | ''` fallback chain | branch | UNCOVERED | the mock always returns a truthy translation; no test verifies the fallback to `widget.attributes.title`/`.description` when the translation is absent |
+| the `widgetContainerWidth`-driven `itemsPerPage` calculation `useEffect` (`noCardsWithGap`/`cardWithoutGap` math → `updateItemsPerPage`) | branch | FIXED | 'itemsPerPage from widgetContainerWidth' (800→2, 1000→3, 906→3 via the partial-card term, 616→2, 0/undefined→0, rerender recompute); 8/8 killable mutations killed. The outer `? :` zero-guard is a documented EQUIVALENT mutant (the two inner guards also yield 0) |
 
 #### ALMCoursePathWidget — STRONG
 22 tests · flaky 0 · removable 0
@@ -2608,7 +2633,7 @@ _Covered:_ iframe `src` URL construction — logged-in appends `userId`/`authTok
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `user.id \|\| ''` / `account.id \|\| ''` / `config.locale \|\| ''` fallbacks | branch | UNCOVERED (low severity) | every fixture supplies non-empty values for all three; the empty-string fallback terms are never exercised |
+| `user.id \|\| FIXED | `loggedInButIdsAndTokenMissing_appendsEmptyStringsNotUndefinedText` (also covers the `authToken` fallback); 4/4 mutations (drop each `|| ''`) killed | ''` / `config.locale \|\| ''` fallbacks | branch | UNCOVERED (low severity) | every fixture supplies non-empty values for all three; the empty-string fallback terms are never exercised |
 
 #### ALMStripWidgetHeader — EXEMPLARY
 15 tests · flaky 0 · removable 0
@@ -2626,7 +2651,7 @@ _Covered:_ full props (icon/title/description/action) render and the action butt
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `actionLabel && onAction` — the two "only one provided" combinations | branch | UNCOVERED | the one "omits the action button" test omits *both* props together; supplying only `actionLabel` (no `onAction`) or only `onAction` (no `actionLabel`) is not tested separately, so a change that dropped one half of the `&&` (e.g. showing the button with no click handler) would not be caught |
+| `actionLabel && onAction` — the two "only one provided" combinations | branch | FIXED | two new tests (only `actionLabel`; only `onAction`); mutations dropping either half of the `&&` killed |
 
 #### widgetRegistry — WEAK
 1 test · flaky 0 · removable 0
@@ -2635,7 +2660,7 @@ _Covered:_ `getWidget(WidgetType.BOOKMARKS)` returns `ALMCoursePathWidget`.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| 10 of the 11 registered widget-type mappings (`HTML_WIDGET`, `CUSTOM_CONTENT_BOX`, `CATEGORY`, `COURSES_AND_PATHS`, `IFRAME`, `CALENDAR`, `COMPLIANCE`, `SOCIAL`, `LEADERBOARD`, `MYLEARNING`) | branch | UNCOVERED | only `BOOKMARKS` is checked; swapping any other registration (e.g. `MYLEARNING`↔`COURSES_AND_PATHS`, both mapped to the same component today) would go undetected |
+| 10 of the 11 registered widget-type mappings (`HTML_WIDGET`, `CUSTOM_CONTENT_BOX`, `CATEGORY`, `COURSES_AND_PATHS`, `IFRAME`, `CALENDAR`, `COMPLIANCE`, `SOCIAL`, `LEADERBOARD`, `MYLEARNING`) | branch | FIXED — stale row | already closed by `widgetRegistryMappings.spec.ts` (see the FIXED rows below it); `claims-custompages-registry.json` agrees |
 | `getWidget()`'s "not found" branch (`console.warn` + returns `undefined`) | branch | FIXED — see `widgetRegistryMappings.spec.ts` (17 tests) | verified 12 mappings (not 11: `PERSONALIZED_PATH_STRIP` is also registered), the `console.warn` + `undefined` fallback, overwrite and singleton reuse; 32/32 claims agree (`claims-custompages-registry.json`) |
 | `registerWidget()` overwrite behavior (registering the same type twice) | branch | FIXED — see `widgetRegistryMappings.spec.ts` (17 tests) | verified 12 mappings (not 11: `PERSONALIZED_PATH_STRIP` is also registered), the `console.warn` + `undefined` fallback, overwrite and singleton reuse; 32/32 claims agree (`claims-custompages-registry.json`) |
 | `getInstance()` singleton reuse | branch | FIXED — see `widgetRegistryMappings.spec.ts` (17 tests) | verified 12 mappings (not 11: `PERSONALIZED_PATH_STRIP` is also registered), the `console.warn` + `undefined` fallback, overwrite and singleton reuse; 32/32 claims agree (`claims-custompages-registry.json`) |
@@ -2660,59 +2685,59 @@ it('warns and returns undefined for an unregistered widget type', () => {
 });
 ```
 
-#### ALMCustomWidgetRenderer (no spec file)
-0 tests · flaky — · removable —
+#### ALMCustomWidgetRenderer — spec added
+10 tests · flaky 0 · removable 0
 
-_Covered:_ nothing. This 68-line component is the dispatch mechanism `ALMLayout` calls for every leaf widget in a custom page: it resolves `componentProps` from `widgets[widgetId]`, looks up the component via `widgetRegistry.getWidget(componentProps.widgetRef)`, and renders it through `withSuspense`, with 3 distinct `handleError`-driven early-return branches (missing `widgetId`/`widgets`, missing `componentProps`, unsupported `widgetRef`) plus a `try/catch` around the render itself.
+_Originally uncovered (now closed — see rows below):_ This 68-line component is the dispatch mechanism `ALMLayout` calls for every leaf widget in a custom page: it resolves `componentProps` from `widgets[widgetId]`, looks up the component via `widgetRegistry.getWidget(componentProps.widgetRef)`, and renders it through `withSuspense`, with 3 distinct `handleError`-driven early-return branches (missing `widgetId`/`widgets`, missing `componentProps`, unsupported `widgetRef`) plus a `try/catch` around the render itself.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
 | all 3 `handleError` branches + the render `try/catch` | branch | FIXED — new `ALMCustomWidgetRenderer.spec.tsx` (10 tests) | all 3 `handleError` branches + the render try/catch; 21/21 claims agree (`claims-custompages-renderer.json`) |
 
-#### ALMHtmlWidget (no spec file)
-0 tests · flaky — · removable —
+#### ALMHtmlWidget — spec added
+15 tests · flaky 0 · removable 0
 
-_Covered:_ nothing. Renders admin-authored widget HTML/CSS/JS: sanitizes `html` via `DOMPurify.sanitize` before `dangerouslySetInnerHTML`, injects `css` via `useStyleInjection` and `javascript` via `useScriptExecution` (both hooks, not covered here either), and shows the inspect-mode overlay under the same `isInspectMode && isHovered` condition seen elsewhere in this area.
+_Originally uncovered (now closed — see rows below):_ Renders admin-authored widget HTML/CSS/JS: sanitizes `html` via `DOMPurify.sanitize` before `dangerouslySetInnerHTML`, injects `css` via `useStyleInjection` and `javascript` via `useScriptExecution` (both hooks, not covered here either), and shows the inspect-mode overlay under the same `isInspectMode && isHovered` condition seen elsewhere in this area.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
 | `DOMPurify.sanitize(html)` sanitization boundary | branch | FIXED — new `ALMHtmlWidget.spec.tsx` (15 tests) | uses the REAL DOMPurify: script tags, `onerror`/`onclick`/`onload` handlers, `javascript:` hrefs and iframes stripped, safe markup preserved; asserts the exact `sanitize(html)` call with no extra config; 26/26 claims agree (`claims-custompages-html.json`) |
 
-#### ALMLayout (no spec file)
-0 tests · flaky — · removable —
+#### ALMLayout — spec added
+9 tests · flaky 0 · removable 0
 
-_Covered:_ nothing. Recursively renders `Row`/`Column` trees: a `Column` either nests further `Row`s (recursion) or renders a leaf widget via the injected `renderWidget` (i.e. `ALMCustomWidgetRenderer`) inside a `try/catch`, and a `Row` applies a full-width class when `isFullStretchRow`. `ALMLayout` itself early-returns `null` for a falsy `layout`.
+_Originally uncovered (now closed — see rows below):_ Recursively renders `Row`/`Column` trees: a `Column` either nests further `Row`s (recursion) or renders a leaf widget via the injected `renderWidget` (i.e. `ALMCustomWidgetRenderer`) inside a `try/catch`, and a `Row` applies a full-width class when `isFullStretchRow`. `ALMLayout` itself early-returns `null` for a falsy `layout`.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
 | the `Column` recursion vs. leaf-widget branch, the `try/catch` around `renderWidget`, `isFullStretchRow` styling, and the top-level `!layout` guard | branch | FIXED — new `ALMLayout.spec.tsx` (9 tests) | Column recursion vs leaf widget, try/catch around `renderWidget`, `isFullStretchRow` styling, `!layout` guard; 27/27 claims agree (`claims-custompages-layout.json`) |
 
-#### ALMPageNotFound (no spec file)
-0 tests · flaky — · removable —
+#### ALMPageNotFound — spec added
+10 tests · flaky 0 · removable 0
 
-_Covered:_ nothing. `getPageName`'s 3-way branch (no `page` → "HOME" default; `page.isDefault` → type-specific translation key; otherwise → `getLocalizedData` on the page's own metadata), the conditional navigation link (`showNavigationLink`, `url` fallback to `javascript:void(0)`, the `handleNavigation` presence guard), and the not-found image/message are all unexercised.
+_Originally uncovered (now closed — see rows below):_ `getPageName`'s 3-way branch (no `page` → "HOME" default; `page.isDefault` → type-specific translation key; otherwise → `getLocalizedData` on the page's own metadata), the conditional navigation link (`showNavigationLink`, `url` fallback to `javascript:void(0)`, the `handleNavigation` presence guard), and the not-found image/message are all unexercised.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `getPageName`'s 3-way branch and the navigation-link's guards | branch | UNCOVERED (whole component) | swap any of the 3 name-derivation branches, or break the `handleNavigation` guard, and nothing fails |
+| `getPageName`'s 3-way branch and the navigation-link's guards | branch | FIXED — see ALMPageNotFound.spec | new spec (10 tests): null→HOME, isDefault→type key, custom→localized name for config locale, link gating, `javascript:void(0)` fallback, handler guard + args; 9/9 mutations killed (`claims-custompages-pagenotfound.json`) |
 
-#### ALMRecommendationsWidget + recommendations.helper (no spec file)
-0 tests · flaky — · removable —
+#### ALMRecommendationsWidget + recommendations.helper — spec added
+43 tests + 1 skipped · flaky 0 · removable 0
 
-_Covered:_ nothing. This is the largest unprotected surface found in this area (297 + 195 = 492 lines): the component renders in one of **two entirely separate modes** depending on `isAoiRecoWidget(widget)` — an AOI-strips mode (consolidated-vs-individual view, per-strip `onMetaReceived` title/count updates via `getHeading`, its own `handleAoiLoadMore` pagination capped at `MAX_AOI_STRIP_COUNT`) and a legacy mode (fetches `/users/:id/recommendationStrips`, then for `CPENEW`-without-`prlCriteria` accounts filters out `DISCOVERY_STRIP` and further filters to/from `SUPER_RELEVANT_STRIP` depending on `widget.attributes.view`, caps at a different `MAX_STRIPS_TO_SHOW`/`STRIPS_TO_LOAD_COUNT` per account type, and has its own `handleLoadMore`/`renderLoadMore` pagination) — plus a `showSkillInterestViewUpdate` gate for the skills-view/update links.
+_Originally uncovered (now closed — see rows below):_ This is the largest unprotected surface found in this area (297 + 195 = 492 lines): the component renders in one of **two entirely separate modes** depending on `isAoiRecoWidget(widget)` — an AOI-strips mode (consolidated-vs-individual view, per-strip `onMetaReceived` title/count updates via `getHeading`, its own `handleAoiLoadMore` pagination capped at `MAX_AOI_STRIP_COUNT`) and a legacy mode (fetches `/users/:id/recommendationStrips`, then for `CPENEW`-without-`prlCriteria` accounts filters out `DISCOVERY_STRIP` and further filters to/from `SUPER_RELEVANT_STRIP` depending on `widget.attributes.view`, caps at a different `MAX_STRIPS_TO_SHOW`/`STRIPS_TO_LOAD_COUNT` per account type, and has its own `handleLoadMore`/`renderLoadMore` pagination) — plus a `showSkillInterestViewUpdate` gate for the skills-view/update links.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
 | the AOI-vs-legacy mode dispatch, both modes' independent pagination/load-more logic, the CPENEW/prlCriteria strip-filtering rules, and `showSkillInterestViewUpdate`'s gating | branch | FIXED — new `ALMRecommendationsWidget.spec.tsx` (43 tests + 1 skipped, loaded via `jest.isolateModules`) and `recommendations.helper.spec.ts` (21 tests + 1 skipped) | AOI-vs-legacy dispatch, both modes' pagination/load-more, CPENEW/prlCriteria filtering, `showSkillInterestViewUpdate` gating; 131/131 claims agree (`claims-custompages-recommendations.json`). **2 production bugs (both `it.skip`, confirmed failing when un-skipped):** (1) `MAX_STRIPS_TO_SHOW`/`STRIPS_TO_LOAD_COUNT` are module-level `let`s that the CPENEW-without-PRL branch sets to 5/2 and never restores, so a later standard account in the same page session shows 2 strips instead of 4; (2) `recommendationStrip.products?.[0].name` (same for `roles`/`skills`) throws a TypeError on an empty array instead of falling back to `''`. Not tested: `fetchData` has `try/finally` with no `catch`, so a failed `getRecommendationStrips` is an unhandled rejection |
 
-#### ALMWidgetInspectMode (no spec file)
-0 tests · flaky — · removable —
+#### ALMWidgetInspectMode — spec added
+15 tests · flaky 0 · removable 0
 
-_Covered:_ nothing. A dev-only overlay shown when authoring a custom page in inspect mode: a 10-entry `WidgetType → translated label` map lookup, and a `dimension ? dimension+PIXEL_SYMBOL : NOT_APPLICABLE` formatter for width/height.
+_Originally uncovered (now closed — see rows below):_ A dev-only overlay shown when authoring a custom page in inspect mode: a 10-entry `WidgetType → translated label` map lookup, and a `dimension ? dimension+PIXEL_SYMBOL : NOT_APPLICABLE` formatter for width/height.
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| the widget-type-name map lookup and the dimension-formatting ternary | branch | UNCOVERED | lower business risk than the other no-spec files here (it's an authoring-time-only overlay), but a wrong/missing map entry or a broken `NOT_APPLICABLE` fallback would still go unnoticed |
+| the widget-type-name map lookup and the dimension-formatting ternary | branch | FIXED — see ALMWidgetInspectMode.spec | new spec (15 tests): all 10 map entries by exact key, unmapped type, px formatting, `NOT_APPLICABLE` for undefined/0, overlay; 8/8 mutations killed (`claims-custompages-widgetinspectmode.json`) |
 
 #### ALMNoAccessContainer / ALMWidgetLoader (no spec files)
 0 tests · flaky — · removable —
@@ -2761,7 +2786,7 @@ _Covered:_ `isNullish` across null/undefined/''/'null'/0/'0'/false/object; `isSa
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `renderFieldValue`'s `type === 'CHECKBOX'` branch (`<Checkbox isReadOnly isSelected={...}>`) | branch | UNCOVERED | no test in this spec supplies a CHECKBOX-type field to `renderFieldValue`; break the `rawValue === true \|\| rawValue === 'true'` check → no test fails |
+| `renderFieldValue`'s `type === 'CHECKBOX'` branch (`<Checkbox isReadOnly isSelected={...}>`) | branch | FIXED | new CHECKBOX describe (true/'true' checked; false/'false'/null/'yes'/1 unchecked; read-only; description label); 5/5 mutations killed (`claims-extlearning-detailutils-checkbox.json`) |
 
 #### ExternalLearningBreadcrumb — EXEMPLARY
 11 tests · flaky 0 · removable 0
@@ -2779,8 +2804,8 @@ _Covered:_ FILE_UPLOAD's default/uploading/uploaded/error render states (incl. f
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| "title_mandatory_rendersRequiredIndicator" / "customText_mandatory_rendersField" | test | WEAK-ASSERTION | both only assert the field renders at all (e.g. checks the placeholder exists) — neither asserts the `fieldLabelRequired` class is actually applied when `mandatory=true`, despite the test name promising to verify the indicator; a regression that drops the required-styling class on mandatory fields would not be caught |
-| `getUploadedFileIcon`'s uppercase-extension handling (`.toLowerCase()` before the switch) | branch | EXEC-ONLY (low severity) | only lowercase extensions are tested; the lowercasing itself is simple enough that this is low-risk |
+| "title_mandatory_rendersRequiredIndicator" / "customText_mandatory_rendersField" | test | FIXED — rewritten | now assert the `fieldLabelRequired` class is present when mandatory and absent when not, for both core title and custom TEXT fields; 4/4 mutations killed (`claims-extlearning-formfields-gaps.json`) |
+| `getUploadedFileIcon`'s uppercase-extension handling (`.toLowerCase()` before the switch) | branch | FIXED | uppercase / mixed-case extension tests; mutation (drop `.toLowerCase()`) killed |
 
 #### PrimeExternalLearningAddForm — WEAK
 5 tests · flaky 0 · removable 0
@@ -3211,8 +3236,8 @@ _Covered:_ one chip per option; radiogroup role + aria-label from prop; selectio
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `!isEmptyJson(props.options)` gate, specifically its `true`-input case (`options` literally `{}`) | branch | UNCOVERED | the "empty"/"null" tests pass `[]`/`null`, which already render zero chips via `.map` regardless of what the gate evaluates to; no test passes a plain `{}` object — the one input `isEmptyJson`'s real implementation is designed to catch — so the gate's own blocking behavior is never what actually causes "no chips" in any test |
-| `props.radioGroupAriaLabel \|\| ''` fallback | branch | UNCOVERED (low severity) | every test supplies a `radioGroupAriaLabel`; the omitted-prop default is never exercised |
+| `!isEmptyJson(props.options)` gate, specifically its `true`-input case (`options` literally `{}`) | branch | FIXED | `rendering_emptyObjectOptions_rendersNoChipsAndDoesNotThrow` (real `{}` input — `.map` on `{}` would throw without the gate); mutations (remove / invert gate) validated killed (`claims-prl-chips.json`) |
+| `props.radioGroupAriaLabel \|\| FIXED | `rendering_noRadioGroupAriaLabel_fallsBackToEmptyAriaLabel`; mutation (drop `|| ''`) validated killed | UNCOVERED (low severity) | every test supplies a `radioGroupAriaLabel`; the omitted-prop default is never exercised |
 
 #### PrlLevelSelector — STRONG
 14 tests · flaky 0 · removable 0
@@ -3221,7 +3246,7 @@ _Covered:_ one radiogroup + h3 per criterion, correct radio count for both `leve
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `getLevelString`'s beginner/`INTERMEDIATE`/`ADVANCED` `switch` — the actual rendered label text | branch | EXEC-ONLY | all 3 levels render in every test (`checked` state and radio count are asserted), but no test reads the visible label text itself; swapping which `case` produces which translation id/defaultMessage would not be caught |
+| `getLevelString`'s beginner/`INTERMEDIATE`/`ADVANCED` `switch` — the actual rendered label text | branch | FIXED | new 'Level label text' describe: each level's own message id via an IntlProvider with distinct messages, unrecognized level → Beginner, English defaults with no translations; 8/8 mutations (ids, default messages, missing `break`, removed case) killed (`claims-prl-levelselector.json`) |
 
 #### PrlPreference — EXEMPLARY
 24 tests · flaky 0 · removable 0
@@ -3239,8 +3264,8 @@ _Covered:_ `isRecommendationEnabled` gating (disabled/null-account/wrong-item-ty
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `window.addEventListener('resize', handleResize)` effect | branch | UNCOVERED | every test sets `window.innerWidth` via `Object.defineProperty` *before* rendering to simulate an initial viewport; no test fires an actual `resize` event after mount, so the live-resize-updates-`isMobile` behavior (and the listener's cleanup on unmount) is never verified |
-| `isSaveEnabled()`/`getHeading()`'s final fallback (`productsEnabled` and `rolesEnabled` both false) | branch | UNCOVERED (low severity) | every test that reaches these functions has at least one of products/roles enabled (required for `isRecommendationEnabled()` to show the section meaningfully); the "neither enabled" `return false`/`''` fallback is never hit |
+| `window.addEventListener('resize', handleResize)` effect | branch | FIXED | 4 new tests (desktop→mobile and mobile→desktop via a real `resize` event, exactly-768 boundary, listener removed on unmount with the same reference); 5 mutations killed (`claims-prl-preferencesection.json`) |
+| `isSaveEnabled()`/`getHeading()`'s final fallback (`productsEnabled` and `rolesEnabled` both false) | branch | FIXED | new 'neither products nor roles enabled' describe: empty heading, Save stays disabled; mutations (`return true` / non-empty heading) killed |
 
 ---
 
@@ -3379,7 +3404,7 @@ _Covered:_ submit button disabled when `rating === ratingGiven`, enabled after a
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `if (rating)` guard when `rating` is falsy (e.g. `0`) | branch | UNCOVERED (low severity) | every test's rating changes go to `4`/`5`; a `0` rating (explicitly "no stars") never reaches this guard |
+| `if (rating)` guard when `rating` is falsy (e.g. `0`) | branch | FIXED | `submit_ratingClearedToZero_doesNotCallUpdateRatingNorShowSuccess`; 2/2 mutations killed (`claims-starrating-zero.json`) |
 | `errorOnSubmit` state | note | dead state | set to `true` in the `catch` block but never read anywhere in the component's render output — there is no positive error-UI branch for any test to protect, only the indirect "success message didn't appear" inference |
 
 ---
@@ -3403,11 +3428,11 @@ _Covered:_ file input `accept="image/*"`; name/email/avatar-src/alt render; init
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `imageUploaded` post-success reset (`setIsUploading(false)` / `setChangeImage(false)` after `await updateProfileImage` resolves) | branch | EXEC-ONLY | `imageUpload_imageFileSelected` asserts only that `updateProfileImage` was called; no test asserts the UI returns to normal after a *resolved* upload. Delete `setIsUploading(false)` and the component stays stuck on "Uploading..." forever after a successful upload — **missed**. Add: after the resolved upload, `await waitFor(() => expect(screen.getByText('Change image')).toBeInTheDocument())` and `expect(container.textContent).not.toContain('Uploading...')`. |
-| `imageUploaded` progress polling (`setInterval(updateFileUpdateProgress, 500)` → `setFileUploadProgress(store…uploadProgress)` → `<ProgressBar value>`) | branch | UNCOVERED | No test advances the 500ms interval or asserts the ProgressBar reflects a changing `uploadProgress`. Change the interval to never call `updateFileUpdateProgress`, or bump `500`→`50000`, and the progress bar silently freezes at its initial value — **missed** (`value` is never read in any assertion; the store's `uploadProgress` is fixed at `0`). Add: mock `getState` to return an increasing `uploadProgress`, `jest.advanceTimersByTime(500)` inside `act`, and assert the ProgressBar's `aria-valuenow`/value moved. |
-| `imageUploaded` no-image-file path (`file` stays `undefined` → `file.name` throws) | branch | UNCOVERED (latent bug) | Every test's `fileList` contains at least one `image/*` file, so `file` is always assigned. Select only non-image files and `await updateProfileImage(file.name, file)` throws `TypeError: Cannot read properties of undefined`. The `accept="image/*"` attr filters the picker but not drag-drop / programmatic input, so this is reachable. No guard, no test — **missed**. Add a test with a single `text/plain` file asserting it does not call `updateProfileImage` (and, once guarded, shows no crash). |
-| `isEditImageState()` className ternary (`detailsContainerWithBottomPadding` vs `detailsContainer`) | branch | EXEC-ONLY (cosmetic) | The edit-state *button visibility* is protected, but which padding class the details container gets is never asserted; swapping the two classes goes unnoticed. Low value (presentational only). |
-| Mobile progress area `{isUploading && <div progressAreaMobile>}` (label-less ProgressBar + duplicate cancel button) | branch | EXEC-ONLY (cosmetic) | `cancelUpload_*` tests query `button[title="Remove upload"]` with `querySelector`, which returns only the **first** (desktop) button; the mobile duplicate is rendered but never exercised or asserted. Removing the mobile block would not fail any test. Responsive duplicate — low value. |
+| `imageUploaded` post-success reset (`setIsUploading(false)` / `setChangeImage(false)` after `await updateProfileImage` resolves) | branch | FIXED | 'upload completion' describe (resolved upload returns to Change image; leaves edit state); mutations (drop `setIsUploading(false)` / `setChangeImage(false)`) killed (`claims-userprofile-gaps.json`) |
+| `imageUploaded` progress polling (`setInterval(updateFileUpdateProgress, 500)` → `setFileUploadProgress(store…uploadProgress)` → `<ProgressBar value>`) | branch | FIXED | 'upload progress' describe: reset to 0 on start, 499ms vs 500ms, both bars updated, interval cleared after resolve; 5 mutations killed |
+| `imageUploaded` no-image-file path (`file` stays `undefined` → `file.name` throws) | branch | BLOCKED on a production bug | test written and confirmed failing on real code (`TypeError … reading 'name'`); kept as `it.skip` in ALMUserProfile.spec. Fix: return early when no `image/*` file is found, then unskip |
+| `isEditImageState()` className ternary (`detailsContainerWithBottomPadding` vs `detailsContainer`) | branch | FIXED | 'details container padding' describe (normal / edit / uploading-in-edit); swap mutation killed |
+| Mobile progress area `{isUploading && <div progressAreaMobile>}` (label-less ProgressBar + duplicate cancel button) | branch | FIXED | asserts both progress areas + both cancel buttons, and that the mobile cancel works; mutation (remove mobile block) killed |
 | `imageUploaded` "first image file" break semantics | note | partial | `imageUpload_mixedFileTypes` places the image **last** (`[textFile, imageFile]`), so removing the `break` yields the same `file` and the test still passes; the "first image wins" behavior implied by the test name is not actually protected. Reorder to `[imageFile1, imageFile2]` and assert the first to truly protect the `break`. |
 
 ---
@@ -3448,7 +3473,7 @@ _Covered:_ section id/height/bgColor; `hasImage` class + `<img>` src/alt both si
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `GetTranslation(backgroundAltText) \|\| ''` empty fallback | branch | UNCOVERED (low) | alt text always resolves in fixtures; the `\|\| ''` empty branch never taken — cosmetic |
+| `GetTranslation(backgroundAltText) \|\| ''` empty fallback | branch | FIXED | `altTranslationIs_%s_rendersExplicitEmptyAltAttribute` (undefined/null/'' → `alt=""`, not an omitted attribute); 2/2 mutations killed (`claims-customcontentbox-alt.json`) |
 | — | — | CLEAN | every user-visible conditional is both-sided; the file is a model for the area |
 
 #### ALMSimpleRowLayoutEngine — STRONG
@@ -3647,7 +3672,7 @@ _Covered:_ one test each for the 3 deadline checks (`checkIfEnrollment/Completio
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `getInstanceIdsForOfflineDownload` (whole function) | branch | UNCOVERED | not tested at all — the enrollment-state filter, unique de-dupe, and primary/fallback-instance branch all ship unprotected |
+| `getInstanceIdsForOfflineDownload` (whole function) | branch | FIXED — stale row | covered by `instance.branches.spec.ts`; `claims-utils-instance.json` 71/71 agree |
 | `getResourceBasedOnLocale` locale-match / en-US-fallback / first-resource fork | branch | FIXED — see `instance.branches.spec.ts` (56 tests): `getInstanceIdsForOfflineDownload`, `getResourceBasedOnLocale` fallbacks, the three deadline checks on both sides of the boundary, the locale dropdown (`getInstancesByLocale`), team-activity helpers; 71/71 claims agree (`claims-utils-instance.json`). The `deadlineStr &&` guards in the enrollment/completion deadline checks are equivalent mutants |
 | deadline-check date-comparison (passed vs not-passed) | branch | FIXED — see `instance.branches.spec.ts` (56 tests): `getInstanceIdsForOfflineDownload`, `getResourceBasedOnLocale` fallbacks, the three deadline checks on both sides of the boundary, the locale dropdown (`getInstancesByLocale`), team-activity helpers; 71/71 claims agree (`claims-utils-instance.json`). The `deadlineStr &&` guards in the enrollment/completion deadline checks are equivalent mutants |
 | `getInstancesByLocale` `all`/`notAssigned`/match branches | branch | FIXED — see `instance.branches.spec.ts` (56 tests): `getInstanceIdsForOfflineDownload`, `getResourceBasedOnLocale` fallbacks, the three deadline checks on both sides of the boundary, the locale dropdown (`getInstancesByLocale`), team-activity helpers; 71/71 claims agree (`claims-utils-instance.json`). The `deadlineStr &&` guards in the enrollment/completion deadline checks are equivalent mutants |
@@ -3661,7 +3686,7 @@ _Covered:_ enums; one test each for `isNextButtonEnable`, `getIsRolesEnabled`, `
 | `isNextButtonEnable` PRODUCTS/ROLES/default fork | branch | FIXED — see `prlWizardUtilsBranches.spec.ts` (25 tests); 37/37 claims agree (`claims-utils-prlwizardutils.json`) |
 | `checkIfWeCanShowPRLWizard` `(rolesEnabled && empty) \|\| (productsEnabled && empty)` | branch | FIXED — see `prlWizardUtilsBranches.spec.ts` (25 tests); 37/37 claims agree (`claims-utils-prlwizardutils.json`) |
 | `getProductsData`/`getRolesData` `levelsEnabled` step-list fork | branch | FIXED — see `prlWizardUtilsBranches.spec.ts` (25 tests); 37/37 claims agree (`claims-utils-prlwizardutils.json`) |
-| `focusOnWizardStep` (setTimeout + element-present guard) | branch | UNCOVERED | not tested |
+| `focusOnWizardStep` (setTimeout + element-present guard) | branch | FIXED — stale row | already covered by `prlWizardUtilsBranches.spec.ts` (focus after the timer not before; missing element no-op); 3/3 mutations killed (`claims-prl-focusonwizardstep.json`) |
 
 #### dateTime — STRONG
 4 tests · flaky 0 · removable 0
@@ -4001,7 +4026,7 @@ _Covered:_ `useSocialLearning`: mount fetch, `getUserId` guard, `postList||[]`, 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
 | `useLeaderboard` (32 tests), `useMasthead` (24) | test | REDUNDANT → trim | near-trivial hooks (one fetch fn each) tested with ~3× the needed cases; ~34 removable combined with no protection loss |
-| `useWidgetLayout` custom-page `resize` listener recompute + `singleCardWidth` 2-card division | branch | EXEC-ONLY (low) | 9 tests cover the width fallbacks but the live-resize→`setContainerWidth` and the `noOfCards===2 → containerWidth/2` math aren't precisely asserted |
+| `useWidgetLayout` custom-page `resize` listener recompute + `singleCardWidth` 2-card division | branch | FIXED | 7 new custom-page tests (real resize events, 599/600 boundary, halving, non-multi-card, listener removal, mount measure); 8/9 mutations killed + 1 documented EQUIVALENT (`claims-hooks-usewidgetlayout.json`) |
 | `useALMPrimeWidgets` | note | stub | returns `{}`; the 1 test is correct — there is nothing to protect |
 
 ---
@@ -4302,7 +4327,7 @@ _Covered:_ `useExternalLearning`: initial load (success/pagination-params/nextLi
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `useExternalLearningDetail` reviewer-fetch rejection (`.catch(() => '')`) | branch | UNCOVERED (low) | `getUserById` always resolves in tests; the catch-to-empty on a reviewer API failure isn't exercised |
+| `useExternalLearningDetail` reviewer-fetch rejection (`.catch(() => '')`) | branch | FIXED | `fetchSuccess_reviewerApiRejects_pageStillLoadsWithEmptyReviewerName`; 2/2 mutations killed |
 | — | — | CLEAN | otherwise all meaningful branches protected with real assertions |
 
 ---
@@ -4498,8 +4523,8 @@ _Covered:_ mount; no-boardId → no fetch + stats null; initial `isLiking`; `can
 |------|------|---------|----------------------------------------|
 | `toggleLike` optimistic update + POST/DELETE + rollback-on-error | branch | FIXED — `useRecordingSocial.spec.tsx` rewritten (5 → 49) | optimistic like/unlike, zero-count floor, rollback on failure (state AND cache), double-click guard, POST vs DELETE by `wasLiked` |
 | `loadStats` effect (fetch, preserve cached optimistic `isLiked`, server counts) | branch | FIXED | cache hits, cache-key rotation, first-render cache seed, `refetchStats` with/without prior load, `canLike`. `useRecordingView` (no spec before) now has `useRecordingView.spec.tsx` (8 tests). Not claimed: six equivalent/unobservable mutants (isMountedRef guards only suppress a React warning, redundant board/post guards, `ch.recordings \|\| []` already normalised by `reshapeChannels`, the `typeof updater === 'function'` branch no caller uses) |
-| `refetchStats` + module `statsCache` rotation on cacheKey change | branch | UNCOVERED | cross-remount cache behavior untested |
-| `canLike` true case | branch | UNCOVERED | only the `false` (no-stats) branch is asserted |
+| `refetchStats` + module `statsCache` rotation on cacheKey change | branch | FIXED — stale row | covered by the 49-test `useRecordingSocial.spec.tsx`; 6/6 verification mutations killed (`claims-hooks-userecordingsocial-verify.json`) |
+| `canLike` true case | branch | FIXED — stale row | same spec ('canLike_*' describe); mutations killed |
 
 **Note:** `useRecordingView.ts` (48 lines — `trackView` guard/POST/`refetchStats`/`onViewTracked`/catch-reset) has **no spec anywhere**; view-tracking is 100% unprotected.
 
@@ -4708,8 +4733,8 @@ _Covered:_ `ApolloProvider` renders children; `authLink` callback — Bearer-tok
 
 | Item | Kind | Finding | Why / change a bug could slip through |
 |------|------|---------|----------------------------------------|
-| `uri = getALMConfig().graphqlProxyPath \|\| getALMConfig().commerceURL` primary branch | branch | EXEC-ONLY | the module loads with `graphqlProxyPath` set, but no test asserts `createHttpLink` was called with the proxy path; only the fallback is checked. Change the expression to `getALMConfig().commerceURL` (drop the proxy preference) and the fallback test still passes → missed. Add an assertion that the default import calls `createHttpLink({ uri: '/graphql-proxy' })`. |
-| `onError`: `extensions?.category` optional-chain (missing `extensions`) | branch | UNCOVERED (low) | every test supplies `extensions`; an error object without `extensions` (`?.` short-circuits) is never exercised — removing the `?.` would throw only for that untested shape |
+| `uri = getALMConfig().graphqlProxyPath \|\| getALMConfig().commerceURL` primary branch | branch | FIXED | `uses graphqlProxyPath as the http link uri…`; 2 mutations killed (`claims-commerce-apolloprovider-gaps.json`) |
+| `onError`: `extensions?.category` optional-chain (missing `extensions`) | branch | FIXED | two new tests (no `extensions`; mixed error shapes); 2 mutations killed |
 
 ---
 

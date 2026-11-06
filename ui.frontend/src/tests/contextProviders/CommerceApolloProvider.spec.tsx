@@ -56,12 +56,14 @@ jest.mock('@apollo/client/link/error', () => ({
 import { render, screen } from '@testing-library/react';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { createHttpLink } from '@apollo/client';
 import CommerceApolloProvider from '@contextProviders/CommerceApolloProvider';
 
 // Captured once, right after module load (before resetMocks clears mock.calls
 // ahead of each test) — the underlying function references stay valid.
 const contextFn = (setContext as jest.Mock).mock.calls[0][0];
 const errorFn = (onError as jest.Mock).mock.calls[0][0];
+const httpLinkOptions = (createHttpLink as jest.Mock).mock.calls[0][0];
 const getContextFn = () => contextFn;
 const getErrorFn = () => errorFn;
 
@@ -106,6 +108,27 @@ describe('CommerceApolloProvider', () => {
     });
     expect(mockHandleLogOut).toHaveBeenCalled();
     expect(mockRedirectToLoginAndAbort).toHaveBeenCalledWith(true);
+  });
+
+  it('uses graphqlProxyPath as the http link uri when configured, ahead of commerceURL', () => {
+    expect(httpLinkOptions).toEqual({ uri: '/graphql-proxy' });
+  });
+
+  it('tolerates a graphQL error that has no extensions', () => {
+    expect(() =>
+      getErrorFn()({ graphQLErrors: [{ message: 'boom' }], networkError: undefined })
+    ).not.toThrow();
+    expect(mockHandleLogOut).not.toHaveBeenCalled();
+    expect(mockRedirectToLoginAndAbort).not.toHaveBeenCalled();
+  });
+
+  it('handles a mix of error shapes, acting only on the authorization one', () => {
+    getErrorFn()({
+      graphQLErrors: [{ message: 'no ext' }, { extensions: { category: 'graphql-authorization' } }],
+      networkError: undefined,
+    });
+    expect(mockHandleLogOut).toHaveBeenCalledTimes(1);
+    expect(mockRedirectToLoginAndAbort).toHaveBeenCalledTimes(1);
   });
 
   it('ignores graphQL errors that are not authorization failures', () => {

@@ -48,4 +48,21 @@ describe('ALMWidgetEmptyState', () => {
 
     expect(container.querySelector('button')).not.toBeInTheDocument();
   });
+
+  it('omits the action button when only actionLabel is provided', () => {
+    const { container } = render(
+      <ALMWidgetEmptyState icon={<span />} title="Nothing saved yet" actionLabel="Browse catalog" />
+    );
+
+    expect(container.querySelector('button')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Browse catalog/)).not.toBeInTheDocument();
+  });
+
+  it('omits the action button when only onAction is provided', () => {
+    const { container } = render(
+      <ALMWidgetEmptyState icon={<span />} title="Nothing saved yet" onAction={jest.fn()} />
+    );
+
+    expect(container.querySelector('button')).not.toBeInTheDocument();
+  });
 });

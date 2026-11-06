@@ -1,0 +1,50 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "text-branch-swapped-to-else",
+      "file": "src/almLib/components/ALMFeedbackV2/components/question-renderer-props.ts",
+      "find": "questionType === QuestionType.TEXT",
+      "replace": "questionType !== QuestionType.TEXT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/question-renderer-props"
+    },
+    {
+      "id": "text-required-key-swapped",
+      "file": "src/almLib/components/ALMFeedbackV2/components/question-renderer-props.ts",
+      "find": "GetTranslation('alm.feedback.text.required')",
+      "replace": "GetTranslation('alm.feedback.text.likert.required')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/question-renderer-props"
+    },
+    {
+      "id": "likert-required-key-swapped",
+      "file": "src/almLib/components/ALMFeedbackV2/components/question-renderer-props.ts",
+      "find": "GetTranslation('alm.feedback.text.likert.required')",
+      "replace": "GetTranslation('alm.feedback.text.required')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/question-renderer-props"
+    },
+    {
+      "id": "text-isInvalid-inverted",
+      "file": "src/almLib/components/ALMFeedbackV2/components/question-renderer-props.ts",
+      "find": "if (error.isInvalid) {\n        return GetTranslation('alm.feedback.text.required');",
+      "replace": "if (!error.isInvalid) {\n        return GetTranslation('alm.feedback.text.required');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/question-renderer-props"
+    },
+    {
+      "id": "likert-isInvalid-inverted",
+      "file": "src/almLib/components/ALMFeedbackV2/components/question-renderer-props.ts",
+      "find": "if (error.isInvalid) {\n        return GetTranslation('alm.feedback.text.likert.required');",
+      "replace": "if (!error.isInvalid) {\n        return GetTranslation('alm.feedback.text.likert.required');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/question-renderer-props"
+    }
+  ]
+}

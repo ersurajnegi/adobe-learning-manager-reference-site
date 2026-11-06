@@ -1,0 +1,59 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "canLike-always-false",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "const canLike = Boolean(stats && boardId && (stats.postId || postId));",
+      "replace": "const canLike = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    },
+    {
+      "id": "canLike-ignores-postId",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "const canLike = Boolean(stats && boardId && (stats.postId || postId));",
+      "replace": "const canLike = Boolean(stats && boardId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    },
+    {
+      "id": "canLike-ignores-boardId",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "const canLike = Boolean(stats && boardId && (stats.postId || postId));",
+      "replace": "const canLike = Boolean(stats && (stats.postId || postId));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    },
+    {
+      "id": "cache-rotation-effect-removed",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "    setStatsRaw(statsCache.get(cacheKey) ?? null);\n  }, [cacheKey]);",
+      "replace": "  }, [cacheKey]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    },
+    {
+      "id": "refetch-loses-isLiked-preservation",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "      if (cached != null) {\n        fresh.isLiked = cached.isLiked; // preserve optimistic like state\n      }",
+      "replace": "      void cached;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    },
+    {
+      "id": "refetch-inflight-guard-removed",
+      "file": "src/almLib/hooks/channels/useRecordingSocial.ts",
+      "find": "if (!channelId || !boardId || isRefetchingRef.current) {",
+      "replace": "if (!channelId || !boardId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/channels/useRecordingSocial"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "intermediate-id-swapped",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "id = 'alm.catalog.filter.intermediate';",
+      "replace": "id = 'alm.catalog.filter.advanced';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "intermediate-default-message",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "defaultMessage = 'Intermediate';",
+      "replace": "defaultMessage = 'Beginner';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "intermediate-break-removed",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "defaultMessage = 'Intermediate';\n        break;",
+      "replace": "defaultMessage = 'Intermediate';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "advanced-id-swapped",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "id = 'alm.catalog.filter.advanced';",
+      "replace": "id = 'alm.catalog.filter.beginner';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "advanced-default-message",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "defaultMessage = 'Advanced';",
+      "replace": "defaultMessage = 'Beginner';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "beginner-default-id-swapped",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "let id = 'alm.catalog.filter.beginner';",
+      "replace": "let id = 'alm.catalog.filter.intermediate';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "beginner-default-message",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "let defaultMessage = 'Beginner';",
+      "replace": "let defaultMessage = 'Intermediate';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    },
+    {
+      "id": "intermediate-case-removed",
+      "file": "src/almLib/components/PrlPreferenceSection/PrlLevelSelector/PrlLevelSelector.tsx",
+      "find": "      case INTERMEDIATE:\n        id = 'alm.catalog.filter.intermediate';\n        defaultMessage = 'Intermediate';\n        break;\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrlPreferenceSection/PrlLevelSelector"
+    }
+  ]
+}

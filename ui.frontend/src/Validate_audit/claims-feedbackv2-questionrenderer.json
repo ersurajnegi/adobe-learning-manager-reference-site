@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "text-becomes-default-fallback",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMQuestionRenderer.tsx",
+      "find": "{question.type == QuestionType.TEXT && (",
+      "replace": "{question.type != QuestionType.NPS && question.type != QuestionType.LIKERT && question.type != QuestionType.COURSE_EFFECTIVENESS && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMQuestionRenderer"
+    },
+    {
+      "id": "ce-becomes-default-fallback",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMQuestionRenderer.tsx",
+      "find": "{question.type == QuestionType.COURSE_EFFECTIVENESS && (",
+      "replace": "{question.type != QuestionType.TEXT && question.type != QuestionType.NPS && question.type != QuestionType.LIKERT && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMQuestionRenderer"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "cleanup-timer-not-cleared",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      clearTimeout(timer);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "raf-not-cancelled-on-rerun",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      if (rafId) {\n        cancelAnimationFrame(rafId);\n      }\n      rafId = requestAnimationFrame(calculateVisibleItems);",
+      "replace": "      rafId = requestAnimationFrame(calculateVisibleItems);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "click-outside-listener-not-removed",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "return () => document.removeEventListener('mousedown', handleClickOutside);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "submenu-overflow-boundary",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const wouldOverflow = rect.left + dropdownWidth > window.innerWidth;",
+      "replace": "const wouldOverflow = rect.left + dropdownWidth < window.innerWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "submenu-overflow-boundary-inclusive",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const wouldOverflow = rect.left + dropdownWidth > window.innerWidth;",
+      "replace": "const wouldOverflow = rect.left + dropdownWidth >= window.innerWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "submenu-left-class-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "${submenuOpenLeft ? styles.submenuDropdownLeft : ''}",
+      "replace": "${''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "empty-menu-count-EQUIVALENT",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "        setVisibleCount(menuItems.length);\n        return;\n      }\n\n      const navElement",
+      "replace": "        setVisibleCount(1);\n        return;\n      }\n\n      const navElement",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/components/NavMenu",
+      "//": "Unobservable: slicing an empty menuItems list yields [] for visible and overflow whether the count is 0 or 1."
+    }
+  ]
+}

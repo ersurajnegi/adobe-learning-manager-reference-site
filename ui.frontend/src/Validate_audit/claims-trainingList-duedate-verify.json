@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "loInstance-fallback-dropped",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "completionDeadline || primeLoInstance?.completionDeadline",
+      "replace": "completionDeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeTrainingList/"
+    },
+    {
+      "id": "loInstance-wins",
+      "file": "src/almLib/components/Catalog/PrimeTrainingList/PrimeTrainingList.tsx",
+      "find": "completionDeadline || primeLoInstance?.completionDeadline",
+      "replace": "primeLoInstance?.completionDeadline || completionDeadline",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/PrimeTrainingList/"
+    }
+  ]
+}

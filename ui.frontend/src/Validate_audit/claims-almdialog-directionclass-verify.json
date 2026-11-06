@@ -1,0 +1,41 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "desktop-branch-dropped",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "if (deviceContext?.isDesktop || deviceContext?.isTablet) {\n      return styles.almDialogCenter;",
+      "replace": "if (deviceContext?.isTablet) {\n      return styles.almDialogCenter;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "tablet-branch-dropped",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "if (deviceContext?.isDesktop || deviceContext?.isTablet) {\n      return styles.almDialogCenter;",
+      "replace": "if (deviceContext?.isDesktop) {\n      return styles.almDialogCenter;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "fallback-swapped",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "      return styles.almDialogCenter;\n    } else {\n      return styles.almDialogBottom;",
+      "replace": "      return styles.almDialogBottom;\n    } else {\n      return styles.almDialogCenter;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    },
+    {
+      "id": "unknown-direction-nonempty",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return directionClasses[direction] || '';",
+      "replace": "return directionClasses[direction] || 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog/ALMDialogHelper"
+    }
+  ]
+}

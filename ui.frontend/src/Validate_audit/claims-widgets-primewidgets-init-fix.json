@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "fix-call-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        fixWidgetAttributes(rowWidgets[jj].attributes);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets.events"
+    },
+    {
+      "id": "fix-gets-whole-widget-not-attributes",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "fixWidgetAttributes(rowWidgets[jj].attributes);",
+      "replace": "fixWidgetAttributes(rowWidgets[jj]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets.events"
+    },
+    {
+      "id": "fix-runs-before-override",
+      "file": "src/almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets.tsx",
+      "find": "        rowWidgets[jj] = updateWidgetConfiguration_lxpv(\n          elementIdPrefix,\n          currentWidgetCount++,\n          rowWidgets[jj],\n          widgetOverrides\n        );\n        fixWidgetAttributes(rowWidgets[jj].attributes);",
+      "replace": "        fixWidgetAttributes(rowWidgets[jj].attributes);\n        rowWidgets[jj] = updateWidgetConfiguration_lxpv(\n          elementIdPrefix,\n          currentWidgetCount++,\n          rowWidgets[jj],\n          widgetOverrides\n        );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMPrimeWidgets.events"
+    }
+  ]
+}

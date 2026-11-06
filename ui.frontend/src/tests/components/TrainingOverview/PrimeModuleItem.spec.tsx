@@ -4430,13 +4430,13 @@ describe('PrimeModuleItem', () => {
       });
     });
 
-    it('loResourceGradeHighestScoreZero_showsScoringSectionAsZeroOverMaxScore', async () => {
-      // highestScore is deliberately 0 here: only maxScore drives scoringEnabled, so the
+    it('loResourceGradeScoreZero_showsScoringSectionAsZeroOverMaxScore', async () => {
+      // score is deliberately 0 here: only maxScore drives scoringEnabled, so the
       // score line still shows — as "0/100", not hidden just because the achieved score
       // is falsy.
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 0, maxScore: 100 }],
+        loResourceGrades: [{ id: 'resource-1_grade', score: 0, maxScore: 100 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -4462,12 +4462,12 @@ describe('PrimeModuleItem', () => {
       );
     });
 
-    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroHighestScore', async () => {
-      // highestScore is deliberately non-zero here: maxScore === 0 must still hide the
+    it('loResourceGradeMaxScoreZero_hidesScoringSectionDespiteNonZeroScore', async () => {
+      // score is deliberately non-zero here: maxScore === 0 must still hide the
       // section (scoring was never actually enabled for this module).
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 67, maxScore: 0 }],
+        loResourceGrades: [{ id: 'resource-1_grade', score: 67, maxScore: 0 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -4615,9 +4615,9 @@ describe('PrimeModuleItem', () => {
       ).toBeInTheDocument();
     });
 
-    it('scoringEnabledButHighestScoreUndefined_hidesScoreLine', async () => {
+    it('scoringEnabledButScoreUndefined_hidesScoreLine', async () => {
       // maxScore > 0 drives scoringEnabled, but the grade itself may still lack a
-      // resolved highestScore (e.g. not yet computed) — must not render "...score: undefined".
+      // resolved score (e.g. not yet computed) — must not render "...score: undefined".
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
         loResourceGrades: [{ id: 'resource-1_grade', maxScore: 100 }],
@@ -5028,7 +5028,7 @@ describe('PrimeModuleItem', () => {
       // not the score itself.
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 40, maxScore: 100 }],
+        loResourceGrades: [{ id: 'resource-1_grade', score: 40, maxScore: 100 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -5063,7 +5063,7 @@ describe('PrimeModuleItem', () => {
       // the shared view-model must not gate scoring on REJECTED for individual either.
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1_grade', highestScore: 40, maxScore: 100 }],
+        loResourceGrades: [{ id: 'resource-1_grade', score: 40, maxScore: 100 }],
       });
       const mockGetEvaluationResult = jest.fn().mockResolvedValue({
         submittedBy: 'Jane Doe',
@@ -5096,6 +5096,36 @@ describe('PrimeModuleItem', () => {
       });
       expect(document.querySelector('.score')?.textContent).toBe(
         'alm.overview.team.submissionScoreValue: {"score":40,"maxScore":100}'
+      );
+    });
+
+    it('scoreLowerThanHighestScore_displaysLatestScoreNotHistoricalBest', async () => {
+      // Dialog must show the latest score (81), not the higher-but-stale highestScore (90).
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'resource-1_grade', score: 81, highestScore: 90, maxScore: 100 }],
+      });
+      const mockGetEvaluationResult = jest.fn().mockResolvedValue({
+        submittedBy: 'Jane Doe',
+        submissionState: 'APPROVED',
+        rubricGrades: [],
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem {...teamAssignedProps} getEvaluationResult={mockGetEvaluationResult} />
+      );
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-result"]'
+        ) as HTMLButtonElement
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+      });
+      expect(document.querySelector('.score')?.textContent).toBe(
+        'alm.overview.team.submissionScoreValue: {"score":81,"maxScore":100}'
       );
     });
 

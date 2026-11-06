@@ -1,0 +1,77 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "top-closing-swapped",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "top: isClosing ? styles.slideOutToTop : styles.slideInFromTop,",
+      "replace": "top: isClosing ? styles.slideInFromTop : styles.slideOutToTop,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "bottom-closing-swapped",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "bottom: isClosing ? styles.slideOutToBottom : styles.slideInFromBottom,",
+      "replace": "bottom: isClosing ? styles.slideInFromBottom : styles.slideOutToBottom,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "left-closing-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "left: isClosing ? styles.slideOutToLeft : styles.slideInFromLeft,",
+      "replace": "left: styles.slideInFromLeft,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "right-closing-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "right: isClosing ? styles.slideOutToRight : styles.slideInFromRight,",
+      "replace": "right: styles.slideInFromRight,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "center-closing-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "center: isClosing ? styles.fadeOut : styles.fadeIn,",
+      "replace": "center: styles.fadeIn,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "device-closing-desktop-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "      return isClosing ? styles.fadeOut : styles.fadeIn;\n    } else {",
+      "replace": "      return styles.fadeIn;\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "device-closing-mobile-ignored",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "      return isClosing ? styles.slideOutToBottom : styles.slideInFromBottom;\n    }\n  }\n};",
+      "replace": "      return styles.slideInFromBottom;\n    }\n  }\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    },
+    {
+      "id": "unknown-direction-nonempty",
+      "file": "src/almLib/components/ALMDialog/ALMDialogHelper.ts",
+      "find": "return animationClasses[direction] || '';",
+      "replace": "return animationClasses[direction] || 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMDialog"
+    }
+  ]
+}

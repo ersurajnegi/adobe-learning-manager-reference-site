@@ -1,0 +1,41 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "proxy-preference-dropped",
+      "file": "src/almLib/contextProviders/CommerceApolloProvider.tsx",
+      "find": "getALMConfig().graphqlProxyPath || getALMConfig().commerceURL",
+      "replace": "getALMConfig().commerceURL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/contextProviders/CommerceApolloProvider"
+    },
+    {
+      "id": "proxy-and-commerce-swapped",
+      "file": "src/almLib/contextProviders/CommerceApolloProvider.tsx",
+      "find": "getALMConfig().graphqlProxyPath || getALMConfig().commerceURL",
+      "replace": "getALMConfig().commerceURL || getALMConfig().graphqlProxyPath",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/contextProviders/CommerceApolloProvider"
+    },
+    {
+      "id": "extensions-optional-chain-removed",
+      "file": "src/almLib/contextProviders/CommerceApolloProvider.tsx",
+      "find": "extensions?.category === 'graphql-authorization'",
+      "replace": "extensions.category === 'graphql-authorization'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/contextProviders/CommerceApolloProvider"
+    },
+    {
+      "id": "auth-category-wrong",
+      "file": "src/almLib/contextProviders/CommerceApolloProvider.tsx",
+      "find": "extensions?.category === 'graphql-authorization'",
+      "replace": "extensions?.category !== 'graphql-authorization'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/contextProviders/CommerceApolloProvider"
+    }
+  ]
+}

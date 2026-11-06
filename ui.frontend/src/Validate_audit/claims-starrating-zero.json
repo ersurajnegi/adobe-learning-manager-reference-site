@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "rating-truthy-guard-removed",
+      "file": "src/almLib/components/StarRatingSubmitDialog/StarRatingSubmitDialog.tsx",
+      "find": "    if (rating) {\n      await updateRating(rating, trainingInstance.id);",
+      "replace": "    if (true) {\n      await updateRating(rating, trainingInstance.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/StarRatingSubmitDialog"
+    },
+    {
+      "id": "rating-guard-inverted",
+      "file": "src/almLib/components/StarRatingSubmitDialog/StarRatingSubmitDialog.tsx",
+      "find": "    if (rating) {\n      await updateRating",
+      "replace": "    if (!rating) {\n      await updateRating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/StarRatingSubmitDialog"
+    }
+  ]
+}

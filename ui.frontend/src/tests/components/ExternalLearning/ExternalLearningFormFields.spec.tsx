@@ -503,6 +503,9 @@ describe('ExternalLearningFormFields – getUploadedFileIcon extension dispatch'
   it('jpg_showsImageIcon', () => { renderUploaded('photo.jpg'); expect(screen.getByTestId('icon-image')).toBeInTheDocument(); });
   it('jpeg_showsImageIcon', () => { renderUploaded('photo.jpeg'); expect(screen.getByTestId('icon-image')).toBeInTheDocument(); });
   it('png_showsImageIcon', () => { renderUploaded('screenshot.png'); expect(screen.getByTestId('icon-image')).toBeInTheDocument(); });
+  it('uppercasePdf_showsPdfIcon', () => { renderUploaded('REPORT.PDF'); expect(screen.getByTestId('icon-pdf')).toBeInTheDocument(); });
+  it('uppercaseDocx_showsDocIcon', () => { renderUploaded('REPORT.DOCX'); expect(screen.getByTestId('icon-doc')).toBeInTheDocument(); });
+  it('mixedCaseJpg_showsImageIcon', () => { renderUploaded('Photo.JpG'); expect(screen.getByTestId('icon-image')).toBeInTheDocument(); });
   it('unknownExtension_showsGenericIcon', () => { renderUploaded('archive.zip'); expect(screen.getByTestId('icon-generic')).toBeInTheDocument(); });
   it('noExtension_showsGenericIcon', () => { renderUploaded('filewithoutextension'); expect(screen.getByTestId('icon-generic')).toBeInTheDocument(); });
 });
@@ -558,15 +561,24 @@ describe('ExternalLearningFormFields – title/description_notes field', () => {
     expect(screen.getByText('Title Record Label')).toBeInTheDocument();
   });
 
-  it('title_mandatory_rendersRequiredIndicator', () => {
+  it('title_mandatory_labelCarriesRequiredClass', () => {
     render(
       <ExternalLearningFormFields
         form={makeForm([makeTitleField({ mandatory: true })])}
         state={makeState()}
       />
     );
-    // mandatory field renders its label span; just verify the field renders
-    expect(screen.getByPlaceholderText('text.externallearning.title.desc')).toBeInTheDocument();
+    expect(screen.getByText('alm.externallearning.title').className).toContain('fieldLabelRequired');
+  });
+
+  it('title_notMandatory_labelHasNoRequiredClass', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeTitleField({ mandatory: false })])}
+        state={makeState()}
+      />
+    );
+    expect(screen.getByText('alm.externallearning.title').className).not.toContain('fieldLabelRequired');
   });
 });
 
@@ -1023,10 +1035,16 @@ describe('ExternalLearningFormFields – renderCustomField', () => {
     expect(screen.getByPlaceholderText('Record desc')).toBeInTheDocument();
   });
 
-  it('customText_mandatory_rendersField', () => {
+  it('customText_mandatory_labelCarriesRequiredClass', () => {
     const field = { id: 'cf:note', type: 'TEXT', enabled: true, mandatory: true, label: 'Note', description: '' };
     render(<ExternalLearningFormFields form={makeCustomFieldForm(field)} state={makeState()} />);
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.getByText('Note').className).toContain('fieldLabelRequired');
+  });
+
+  it('customText_notMandatory_labelHasNoRequiredClass', () => {
+    const field = { id: 'cf:note', type: 'TEXT', enabled: true, mandatory: false, label: 'Note', description: '' };
+    render(<ExternalLearningFormFields form={makeCustomFieldForm(field)} state={makeState()} />);
+    expect(screen.getByText('Note').className).not.toContain('fieldLabelRequired');
   });
 
   // NUMBER

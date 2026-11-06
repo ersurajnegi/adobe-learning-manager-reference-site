@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "alt-fallback-removed",
+      "file": "src/almLib/components/Widgets/ALMCustomContentBox/ALMCustomContentBox.tsx",
+      "find": "GetTranslation(`${widget.id}.backgroundAltText`) || ''",
+      "replace": "GetTranslation(`${widget.id}.backgroundAltText`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCustomContentBox"
+    },
+    {
+      "id": "alt-wrong-key",
+      "file": "src/almLib/components/Widgets/ALMCustomContentBox/ALMCustomContentBox.tsx",
+      "find": "GetTranslation(`${widget.id}.backgroundAltText`) || ''",
+      "replace": "GetTranslation(`${widget.id}.title`) || ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/ALMCustomContentBox"
+    }
+  ]
+}

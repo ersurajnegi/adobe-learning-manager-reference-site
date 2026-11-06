@@ -15,6 +15,7 @@ governing permissions and limitations under the License.
 // proxy mock from setupTests via jest.requireActual) to make the specs order-independent.
 jest.mock('@utils/global', () => ({
   getALMConfig: jest.fn(),
+  isUserLoggedIn: jest.fn(),
   getQueryParamsFromUrl: jest.fn(),
   isAccAltCompletionEnabled: jest.fn(),
   updateURLParams: jest.fn(),
@@ -47,6 +48,7 @@ beforeEach(() => {
   m = loadFresh();
   m.global.getQueryParamsFromUrl.mockReturnValue({});
   m.global.getALMConfig.mockReturnValue({ guest: false, esBaseUrl: 'https://es.test' });
+  m.global.isUserLoggedIn.mockReturnValue(true);
   m.global.isAccAltCompletionEnabled.mockReturnValue(false);
 });
 
@@ -297,6 +299,7 @@ describe('getDefaultFiltersState — singleton isolation (virtualCoach)', () => 
 
   it('getDefaultFiltersState_guestWithAiCoachAccount_doesNotAddVirtualCoach', () => {
     m.global.getALMConfig.mockReturnValue({ guest: true });
+    m.global.isUserLoggedIn.mockReturnValue(false);
 
     const state = m.filters.getDefaultFiltersState({ enableAiCoach: true } as any);
 

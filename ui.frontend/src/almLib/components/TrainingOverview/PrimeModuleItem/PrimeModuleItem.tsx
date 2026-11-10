@@ -661,17 +661,12 @@ const PrimeModuleItem: React.FC<{
 
   // course_module field on loResource (real, exposed by backend).
   const isTeamActivity = loResource.teamBasedActivity ?? false;
-  // Pre-submission "(Evaluation plan)" link — gated on hasRubric (always present,
-  // independent of whether the rubric's own content is embedded here; it no longer is,
-  // fetched on demand via getRubricAssessment instead — see handleEvaluationPlan below).
+  // Evaluation Plan link visibility — hasRubric is always present, fetched on demand via getRubricAssessment.
   const enableEvaluationPlan = loResource.hasRubric ?? false;
   const canLearnerSeeEvaluationPlan = loResource.canLearnerSeeEvaluationPlan ?? false;
   const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;
-  // Evaluation Result label (separate feature, untouched by the Plan-fetch change above):
-  // prefers hasRubric, falling back to rubric-relationship presence if hasRubric isn't
-  // rolled out yet. Kept decoupled from enableEvaluationPlan above so that variable is
-  // free to be hasRubric-only without changing this fallback's historical behavior.
-  const canSeeEvaluatedRubrics = loResource.hasRubric ?? !!loResource.rubric;
+  // Evaluation Result label visibility — same hasRubric flag as above.
+  const canSeeEvaluatedRubrics = loResource.hasRubric ?? false;
   const reviewOutcomeLabel = canSeeEvaluatedRubrics
     ? GetTranslation('alm.overview.team.evaluationResult', true)
     : GetTranslation('alm.overview.team.comments', true);
@@ -682,9 +677,7 @@ const PrimeModuleItem: React.FC<{
     event?.stopPropagation();
     setShowEvaluationPlanDialog(true);
     setRubricAssessmentError(null);
-    // Always fetch via the dedicated rubric API — no embedded loResource.rubric to seed
-    // from anymore. Skip only if already fetched once (cached in state) or mid-flight;
-    // a prior failure leaves rubricAssessment null, so reopening after an error retries.
+    // Always fetches via the dedicated rubric API; skips only if already fetched/mid-flight.
     if (rubricAssessment || isLoadingRubricAssessment || !getRubricAssessment) {
       return;
     }
@@ -799,13 +792,10 @@ const PrimeModuleItem: React.FC<{
   const [showSubmissionDialog, setShowSubmissionDialog] = useState(false);
   const [showEvaluationResult, setShowEvaluationResult] = useState(false);
   const [showEvaluationPlanDialog, setShowEvaluationPlanDialog] = useState(false);
-  // Populated only by getRubricAssessment (handleEvaluationPlan below) — no embedded
-  // loResource.rubric to seed from.
+  // Populated only by getRubricAssessment, fetched on dialog open.
   const [rubricAssessment, setRubricAssessment] = useState<PrimeRubricAssessment | null>(null);
   const [isLoadingRubricAssessment, setIsLoadingRubricAssessment] = useState(false);
-  // Set when getRubricAssessment fails, so the dialog shows a real message instead of an
-  // empty criteria list. 'notAvailable' = 404 (no rubric to show), 'error' = any other
-  // failure — mirrors evaluationResult's null/undefined distinction below.
+  // 'notAvailable' = 404 (no rubric), 'error' = any other fetch failure.
   const [rubricAssessmentError, setRubricAssessmentError] = useState<
     'notAvailable' | 'error' | null
   >(null);

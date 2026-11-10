@@ -170,9 +170,7 @@ export const OTHER = 'OTHER';
 export const CONSOLIDATED = 'consolidated';
 export const INDIVIDUAL = 'individual';
 export const USER_RECOMMENDATION_PREFERENCE = 'userRecommendationPreferences';
-// Rubric details are intentionally not requested here — the Evaluation Plan dialog fetches
-// them on demand via the dedicated getRubricAssessment API instead, so this combined
-// overview call doesn't load unnecessary rubric data for every module up front.
+// Rubric content is fetched on demand via getRubricAssessment instead, not included here.
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
   'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,alternateCompletions,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,instances.loResources.checklistReviewedBy,subLOs.instances.loResources.checklistReviewedBy,subLOs.subLOs.instances.loResources.checklistReviewedBy,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades,instances.team,subLOs.instances.team,subLOs.subLOs.instances.team';
 export const INCLUDE_SUBLO_INSTANCES = 'subLoInstances.subLoInstances';

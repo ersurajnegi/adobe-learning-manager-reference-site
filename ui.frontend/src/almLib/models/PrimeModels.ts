@@ -686,9 +686,10 @@ export interface PrimeLearningObjectResource {
   teamBasedActivity?: boolean;
   /** Pre-submission rubric-plan visibility; gates the "(Evaluation plan)" link/dialog. */
   canLearnerSeeEvaluationPlan?: boolean;
-  /** The rubric assessment block for this module (requires `include=...loResources.rubric`).
-   *  Backend omits this entirely when canLearnerSeeEvaluationPlan is false, even if a
-   *  rubric was used to grade the submission — prefer hasRubric below instead. */
+  /** The rubric assessment block for this module. No longer requested in the combined
+   *  overview fetch (`include=...loResources.rubric` removed) — the Evaluation Plan dialog
+   *  fetches full rubric content on demand via getRubricAssessment instead. Use hasRubric
+   *  below for the reliable "does this module have a rubric" signal. */
   rubric?: PrimeRubricAssessment | null;
   /** Whether a rubric is attached, independent of canLearnerSeeEvaluationPlan — always
    *  present unlike `rubric` above, so it's the reliable signal post-evaluation. */

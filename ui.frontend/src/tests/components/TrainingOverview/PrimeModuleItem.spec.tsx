@@ -3673,7 +3673,7 @@ describe('PrimeModuleItem', () => {
 
   describe('Evaluation plan (rubric) dialog — handleEvaluationPlan / getRubricAssessment', () => {
     it('noRubricAttached_hidesEvaluationPlanLink', () => {
-      // enableEvaluationPlan = !!loResource.rubric — absent entirely here.
+      // enableEvaluationPlan = loResource.hasRubric ?? false — absent entirely here.
       renderWithIntl(<PrimeModuleItem {...defaultProps} />);
 
       expect(
@@ -3688,7 +3688,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: false,
           }}
         />
@@ -3706,7 +3706,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: undefined,
           }}
         />
@@ -3731,7 +3731,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3749,43 +3749,76 @@ describe('PrimeModuleItem', () => {
       expect(mockGetRubricAssessment).toHaveBeenCalledWith('training-1', 'resource-1', 'en_US');
     });
 
-    it('rubricIncludedWithFullQuestions_clickingLinkRendersWithoutRefetching', () => {
-      // Already-included rubric data must render without a redundant re-fetch.
+    it('loResourceRubricFieldEntirelyAbsent_linkStillRendersAndFetchesViaHasRubric', async () => {
+      // Regression guard for the include-removal change: the link/fetch must work purely
+      // off hasRubric, with no loResource.rubric key present at all (not even undefined) —
+      // matching the real shape once the backend stops embedding rubric content here.
+      expect('rubric' in mockLoResource).toBe(false);
       const mockGetRubricAssessment = jest.fn().mockResolvedValue({
         rubricAssessmentId: 1,
         rubricDetails: {
           title: { en_US: 'Assessment' },
-          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Refetched question' } }],
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
         },
       });
 
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          loResource={{
-            ...mockLoResource,
-            rubric: {
-              rubricAssessmentId: 1,
-              rubricDetails: {
-                title: { en_US: 'Assessment' },
-                rubricQuestions: [
-                  { questionId: 1, questionText: { en_US: 'Already-included question' } },
-                ],
-              },
-            },
-            canLearnerSeeEvaluationPlan: true,
-          }}
+          loResource={{ ...mockLoResource, hasRubric: true, canLearnerSeeEvaluationPlan: true }}
           getRubricAssessment={mockGetRubricAssessment}
         />
       );
 
+      expect(
+        document.querySelector('[data-automationid="Test Module-evaluation-plan"]')
+      ).toBeInTheDocument();
       userEvent.click(
         document.querySelector('[data-automationid="Test Module-evaluation-plan"]') as HTMLElement
       );
 
-      expect(screen.getByText('Already-included question')).toBeInTheDocument();
-      expect(screen.queryByText('Refetched question')).not.toBeInTheDocument();
-      expect(mockGetRubricAssessment).not.toHaveBeenCalled();
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+    });
+
+    it('reopeningDialogAfterSuccessfulFetch_rendersFromCacheWithoutRefetching', async () => {
+      // Once a fetch has succeeded this session, reopening the dialog must reuse the
+      // cached result rather than firing a redundant second call.
+      const mockGetRubricAssessment = jest.fn().mockResolvedValue({
+        rubricAssessmentId: 1,
+        rubricDetails: {
+          title: { en_US: 'Assessment' },
+          rubricQuestions: [{ questionId: 1, questionText: { en_US: 'Assessment question text' } }],
+        },
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...mockLoResource, hasRubric: true, canLearnerSeeEvaluationPlan: true }}
+          getRubricAssessment={mockGetRubricAssessment}
+        />
+      );
+
+      const evalPlanLink = document.querySelector(
+        '[data-automationid="Test Module-evaluation-plan"]'
+      ) as HTMLButtonElement;
+      userEvent.click(evalPlanLink);
+      await waitFor(() => {
+        expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      });
+      expect(mockGetRubricAssessment).toHaveBeenCalledTimes(1);
+
+      userEvent.click(
+        document.querySelector(
+          '[data-automationid="Test Module-evaluation-plan-close"]'
+        ) as HTMLElement
+      );
+      userEvent.click(evalPlanLink);
+
+      expect(screen.getByText('Assessment question text')).toBeInTheDocument();
+      expect(mockGetRubricAssessment).toHaveBeenCalledTimes(1);
     });
 
     it('getRubricAssessmentResolvesUndefined_showsNoCriteriaAvailableMessage', async () => {
@@ -3797,7 +3830,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3823,7 +3856,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3855,7 +3888,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3885,7 +3918,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3918,7 +3951,7 @@ describe('PrimeModuleItem', () => {
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -3958,7 +3991,7 @@ describe('PrimeModuleItem', () => {
           launchPlayerHandler={launchPlayerHandler}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}
@@ -4002,7 +4035,7 @@ describe('PrimeModuleItem', () => {
           launchPlayerHandler={launchPlayerHandler}
           loResource={{
             ...mockLoResource,
-            rubric: { rubricAssessmentId: 1, rubricDetails: { title: {}, rubricQuestions: [] } },
+            hasRubric: true,
             canLearnerSeeEvaluationPlan: true,
           }}
           getRubricAssessment={mockGetRubricAssessment}

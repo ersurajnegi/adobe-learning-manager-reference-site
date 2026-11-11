@@ -109,13 +109,13 @@ class ESCustomHooks implements ICustomHooks {
     const catalogs = await this.getPublicCatalogs();
     const selections =
       typeof values === 'string'
-        ? catalogs.some(catalog => catalog.name === values)
-          ? [values]
-          : values.split(',')
-        : values;
+        ? catalogs.some(catalog => catalog.name === values.trim())
+          ? [values.trim()]
+          : ids
+        : ids;
     return catalogs.filter(catalog =>
       selections.some(
-        value => catalog.id === value.replace(/^catalog:/, '').trim() || catalog.name === value
+        value => catalog.id === value.replace(/^catalog:/, '') || catalog.name === value
       )
     );
   }
@@ -337,9 +337,9 @@ class ESCustomHooks implements ICustomHooks {
         }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
       if (queryParams.catalogs) {
-        const selected = catalogList.some(item => item.name === queryParams.catalogs)
-          ? [queryParams.catalogs]
-          : queryParams.catalogs.split(',');
+        const selected = catalogList.some(item => item.name === queryParams.catalogs.trim())
+          ? [queryParams.catalogs.trim()]
+          : queryParams.catalogs.split(',').map(value => value.trim());
         catalogList = catalogList.map(item => ({
           ...item,
           checked: selected.some(
@@ -505,7 +505,7 @@ class ESCustomHooks implements ICustomHooks {
     const catalogs = await this.getSelectedPublicCatalogs(catalogIds);
     return catalogIds.flatMap(id => {
       const catalog = catalogs.find(
-        c => c.id === id.replace(/^catalog:/, '').trim() || c.name === id
+        c => c.id === id.trim().replace(/^catalog:/, '') || c.name === id.trim()
       );
       return catalog ? [{ ...catalog, id }] : [];
     });

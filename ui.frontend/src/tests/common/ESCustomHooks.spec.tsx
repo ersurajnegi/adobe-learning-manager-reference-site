@@ -644,7 +644,7 @@ describe('ESCustomHooks', () => {
             { id: '53230', name: 'Unselected' },
           ],
         })).mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
-        const filters = { catalogs: 'Sales,catalog:53229,private' } as any;
+        const filters = { catalogs: ' Sales, catalog:53229, private ' } as any;
 
         if (mode === 'initial') {
           await ESCustomHooksInstance.getTrainings(filters, 'name', '', false);
@@ -656,7 +656,7 @@ describe('ESCustomHooks', () => {
 
         expect(JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames)
           .toEqual(['Sales', 'Engineering']);
-        expect(filters.catalogs).toBe('Sales,catalog:53229,private');
+        expect(filters.catalogs).toBe(' Sales, catalog:53229, private ');
       }
     );
 
@@ -672,7 +672,7 @@ describe('ESCustomHooks', () => {
       })).mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
 
       await ESCustomHooksInstance.getTrainings(
-        { catalogs: 'Sales, EMEA' } as any, 'name', '', false
+        { catalogs: ' Sales, EMEA ' } as any, 'name', '', false
       );
 
       expect(JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames)
@@ -683,7 +683,7 @@ describe('ESCustomHooks', () => {
       'hydrates anonymous catalog selections and keeps host-compatible facet values: %s',
       async useSyncedAccountData => {
         mockGetALMConfig.mockReturnValue({ ...mockConfig, useSyncedAccountData });
-        mockGetQueryParamsFromUrl.mockReturnValue({ catalogs: 'Sales' });
+        mockGetQueryParamsFromUrl.mockReturnValue({ catalogs: ' Sales ' });
         mockRestAdapterGet.mockResolvedValue(JSON.stringify({ terms: { catalogNames: ['Sales'] } }));
         mockRestAdapterPost.mockResolvedValue(JSON.stringify({
           catalogInfo: [
@@ -700,10 +700,10 @@ describe('ESCustomHooks', () => {
         ]);
         expect(await ESCustomHooksInstance.getSearchFilterList('sales', 'catalogs', { Sales: true }))
           .toEqual([{ value: useSyncedAccountData ? '53227' : 'Sales', label: 'Sales', checked: true }]);
-        expect(await ESCustomHooksInstance.getCatalogsByIds(['Sales', 'catalog:53227']))
+        expect(await ESCustomHooksInstance.getCatalogsByIds([' Sales ', ' catalog:53227 ']))
           .toEqual([
-            { id: 'Sales', name: 'Sales' },
-            { id: 'catalog:53227', name: 'Sales' },
+            { id: ' Sales ', name: 'Sales' },
+            { id: ' catalog:53227 ', name: 'Sales' },
           ]);
       }
     );

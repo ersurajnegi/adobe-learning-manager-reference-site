@@ -15,7 +15,12 @@ legacy `previewEnabled` is not an anonymous permission. Logged-in preview and
 ordering rules remain separate.
 
 AEM reads anonymous consumption permissions, PRL settings, and custom domain from
-the account API response saved by Sync and published in `accountData`. The host
+the snapshot saved by Sync and published in `accountData`. Sync retains the account
+API response and, for ES/commerce when that response lacks consumption permissions,
+fetches public `account.json` only in Author during the Sync action. It merges the
+validated permission into `data.attributes.nlPublicContentConfig`, leaving account
+PRL settings intact. A failed/missing public file still allows nomenclature sync
+with a warning and anonymous playback disabled. The host
 bridge exposes the saved consumption permissions as `nlPublicContentConfig`.
 The AEM frontend makes no runtime `account.json` request; the anonymous player it
 launches still loads that file independently. The host sets `useSyncedAccountData`

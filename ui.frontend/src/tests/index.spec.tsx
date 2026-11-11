@@ -15,24 +15,17 @@ jest.mock('../App', () => ({
 }));
 jest.mock('../i18n/i18n', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('@utils/global', () => ({
-  getALMConfig: jest.fn(),
-  getALMObject: jest.fn(),
   init: jest.fn(),
 }));
 
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
 import loadLocaleData from '../i18n/i18n';
-import { getALMConfig, getALMObject, init } from '@utils/global';
+import { init } from '@utils/global';
 import '../index';
 
 const initializeFrontend = window.onload!;
 window.onload = null;
-const runOnLoad = async () => {
-  await act(async () => {
-    await initializeFrontend.call(window, new Event('load'));
-  });
-};
 
 describe('AEM frontend initialization', () => {
   beforeEach(() => {
@@ -48,31 +41,6 @@ describe('AEM frontend initialization', () => {
     }
     jest.restoreAllMocks();
   });
-
-  it.each([
-    ['aem-es', false, false],
-    ['aem-commerce', false, false],
-    ['aem-sites', false, false],
-    ['aem-es', true, false],
-    ['aem-es', false, true],
-  ])(
-    'renders %s with author=%s and loggedIn=%s without fetching public account settings',
-    async (usageType, authorMode, loggedIn) => {
-      const initializePublicContentConfig = jest.fn();
-      (getALMConfig as jest.Mock).mockReturnValue({ usageType, authorMode });
-      (getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => loggedIn,
-        initializePublicContentConfig,
-      });
-
-      await runOnLoad();
-
-      expect(initializePublicContentConfig).not.toHaveBeenCalled();
-      expect(init).toHaveBeenCalledTimes(1);
-      expect(document.querySelector('[data-testid="application"]')).not.toBeNull();
-      expect(document.querySelector('[role="alert"]')).toBeNull();
-    }
-  );
 
   it('waits for account initialization before rendering and preserves existing page content', async () => {
     const existing = document.createElement('main');

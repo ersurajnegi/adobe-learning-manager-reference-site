@@ -515,7 +515,8 @@ a.details {
   width: 480px;
   min-width: 288px;
   max-width: min(480px, calc(100vw - 32px));
-  height: 242px;
+  height: auto;
+  max-height: calc(100vh - 32px);
   box-shadow: 0 10px 20px var(--prime-color-modal-shadow);
 }
 .submissionDialogHeader {
@@ -570,7 +571,8 @@ a.details {
 .submissionDialogFooter {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: 24px;
 }
 /* Plain blue text link (button reset) for "Change submission" */
 .submissionDialogChangeLink {
@@ -610,7 +612,8 @@ a.details {
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    height: 387px;
+    height: auto;
+    max-height: calc(100vh - 24px);
     border-radius: 16px 16px 0 0;
     padding: 12px 20px 24px;
     /* Base layout uses flex `gap` for spacing; zero it here so the divider's own margin

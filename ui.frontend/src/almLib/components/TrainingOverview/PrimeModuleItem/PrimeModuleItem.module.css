@@ -515,7 +515,9 @@ a.details {
   width: 480px;
   min-width: 288px;
   max-width: min(480px, calc(100vw - 32px));
-  height: 242px;
+  height: auto;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   box-shadow: 0 10px 20px var(--prime-color-modal-shadow);
 }
 .submissionDialogHeader {
@@ -555,11 +557,16 @@ a.details {
   width: 24px;
   height: 24px;
 }
-/* Title + description grouped with a 16px gap (Figma header+body frame). */
+/* Title + description grouped with a 16px gap (Figma header+body frame). Scrolls on its
+   own (close button and footer stay outside this region, always visible) if a long
+   translation plus a capped dialog height leave no room to grow further. */
 .submissionDialogHeaderBody {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .submissionDialogBody {
   font-size: var(--prime-font-size-16);
@@ -570,7 +577,8 @@ a.details {
 .submissionDialogFooter {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: 24px;
 }
 /* Plain blue text link (button reset) for "Change submission" */
 .submissionDialogChangeLink {
@@ -610,7 +618,9 @@ a.details {
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    height: 387px;
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
     border-radius: 16px 16px 0 0;
     padding: 12px 20px 24px;
     /* Base layout uses flex `gap` for spacing; zero it here so the divider's own margin

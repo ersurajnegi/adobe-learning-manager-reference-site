@@ -19,6 +19,11 @@ AEM package for the component
 
 ## How to build
 
+Install `ui.config` on initial setup: it supplies the ALM service-user mapping.
+When updating UI apps without the full package, preserve `/apps/learning/osgiconfig`;
+`ui.apps` owns only its scoped subtrees. Missing mappings leave page `cp-config`
+empty. The full `ui.content` package replaces `/content/learning`.
+
 To build all the modules run in the project root directory the following command with Maven 3:
 
     mvn clean install

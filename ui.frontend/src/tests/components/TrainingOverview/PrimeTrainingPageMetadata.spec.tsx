@@ -89,13 +89,14 @@ const mockNavigateToAuthorPage = jest.fn();
 
 // Referenced by the real utils/global.ts#navigateToLoggedInLO (guest-mode enroll click).
 const mockHandleLogIn = jest.fn();
+const mockIsPrimeUserLoggedIn = jest.fn();
 
 Object.defineProperty(window, 'ALM', {
   value: {
     getALMConfig: () => mockALMConfig,
     getAccessToken: () => 'test-token',
     getCsrfToken: () => 'test-csrf',
-    isPrimeUserLoggedIn: () => true,
+    isPrimeUserLoggedIn: () => mockIsPrimeUserLoggedIn(),
     handleLogOut: () => {},
     handleLogIn: mockHandleLogIn,
     storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
@@ -438,6 +439,7 @@ const renderComponent = (props: any = {}, store: any = mockStore) =>
 describe('PrimeTrainingPageMetaData', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsPrimeUserLoggedIn.mockReturnValue(true);
     require('@hooks').useProfile.mockReturnValue({ updateProfileSettings: jest.fn() });
     // Restore jest.fn() implementations cleared by resetMocks:true
     const hooks = require('@utils/hooks');
@@ -2146,13 +2148,16 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Guest mode', () => {
+    beforeEach(() => {
+      mockIsPrimeUserLoggedIn.mockReturnValue(false);
+    });
     const originalGuest = mockALMConfig.guest;
     afterEach(() => {
       mockALMConfig.guest = originalGuest;
     });
 
-    it('guest=true → bookmark and preview buttons are hidden', () => {
-      mockALMConfig.guest = true;
+    it('anonymous visitor with guest=false → bookmark and overview preview buttons are hidden', () => {
+      mockALMConfig.guest = false;
       renderComponent({ isPreviewEnabled: true, training: makeTraining({ hasPreview: true }) });
 
       expect(document.querySelector('[data-automationid="bookmark"]')).toBeNull();
@@ -4339,6 +4344,7 @@ describe('PrimeTrainingPageMetaData', () => {
     });
 
     it('guest_hidesTeamPanel', () => {
+      mockIsPrimeUserLoggedIn.mockReturnValue(false);
       mockALMConfig.guest = true;
       renderComponent({ training: makeTraining(), trainingInstance: teamInstance });
 

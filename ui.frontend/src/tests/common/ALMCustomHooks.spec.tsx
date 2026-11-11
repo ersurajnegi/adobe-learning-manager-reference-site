@@ -616,6 +616,85 @@ describe('ALMCustomHooks', () => {
       return JSON.parse(call.body);
     };
 
+    it.each(['53227', { id: '53227' }, { id: ['53227', '53228'] }])(
+      'preserves authenticated catalog selection %j without nesting arrays',
+      async sourceDetails => {
+        await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+          { source: 'CATALOGS', sourceDetails, sort: '-date' },
+          basePagination as any
+        );
+        expect(getPostedBody()['filter.catalogIds']).toEqual(
+          typeof sourceDetails === 'object' && Array.isArray(sourceDetails.id)
+            ? sourceDetails.id : ['53227']
+        );
+      }
+    );
+
+    it.each(['PRODUCTS', 'ROLES'])('supports string/object names for authenticated %s', async source => {
+      for (const sourceDetails of ['Sales', { name: 'Sales' }]) {
+        mockRestAdapterPost.mockClear();
+        await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+          { source, sourceDetails, sort: '-date' },
+          basePagination as any
+        );
+        const key = source === 'PRODUCTS' ? 'filter.recommendationProducts' : 'filter.recommendationRoles';
+        expect(getPostedBody()[key]).toEqual([{ name: 'Sales', levels: [] }]);
+      }
+    });
+
+    it('does not send an object without a catalog ID as filter.catalogIds', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: 'CATALOGS', sourceDetails: { name: 'Catalog' }, sort: '-date' },
+        basePagination as any
+      );
+      expect(getPostedBody()['filter.catalogIds']).toEqual([]);
+    });
+
+    it.each(['PRODUCTS', 'ROLES', 'SKILLS'])('preserves multiple authenticated %s selections', async source => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source, sourceDetails: ['Sales, EMEA', { name: 'Ops' }], sort: '-date' },
+        basePagination as any
+      );
+      const body = getPostedBody();
+      if (source === 'SKILLS') {
+        expect(body['filter.skillName']).toEqual(['Sales, EMEA', 'Ops']);
+      } else {
+        const key = source === 'PRODUCTS' ? 'filter.recommendationProducts' : 'filter.recommendationRoles';
+        expect(body[key]).toEqual([
+          { name: 'Sales, EMEA', levels: [] },
+          { name: 'Ops', levels: [] },
+        ]);
+      }
+    });
+
+    it('flattens catalog multi-select strings and objects without sending names as IDs', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        {
+          source: 'CATALOGS',
+          sourceDetails: ['catalog:1', { id: ['catalog:2', 'catalog:3'] }, { name: 'Not an ID' }],
+          sort: '-date',
+        },
+        basePagination as any
+      );
+      expect(getPostedBody()['filter.catalogIds']).toEqual(['catalog:1', 'catalog:2', 'catalog:3']);
+    });
+
+    it.each(['PRODUCTS', 'ROLES', 'CATALOGS', 'SKILLS'])('preserves empty-selection behavior for authenticated %s', async source => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source, sourceDetails: [], sort: '-date' },
+        basePagination as any
+      );
+      const body = getPostedBody();
+      if (source === 'SKILLS') {
+        expect(body).not.toHaveProperty('filter.skillName');
+      } else if (source === 'CATALOGS') {
+        expect(body['filter.catalogIds']).toEqual([]);
+      } else {
+        const key = source === 'PRODUCTS' ? 'filter.recommendationProducts' : 'filter.recommendationRoles';
+        expect(body[key]).toEqual([{ levels: [] }]);
+      }
+    });
+
     it('SKILLS_source_withStringSourceDetails_setsFilterSkillName', async () => {
       await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
         { source: 'SKILLS', sourceDetails: 'Sales', sort: '-date' } as any,

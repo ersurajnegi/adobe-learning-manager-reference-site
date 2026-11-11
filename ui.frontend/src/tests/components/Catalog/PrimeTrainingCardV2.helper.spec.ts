@@ -19,6 +19,7 @@ jest.mock('@utils/global', () => ({
   getWidgetConfig: jest.fn(() => ({})),
   getWindowObject: jest.fn(),
   navigateToLo: jest.fn(),
+  isUserLoggedIn: jest.fn(() => true),
 }));
 
 jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
@@ -151,6 +152,7 @@ const buildAccount = (overrides: Partial<PrimeAccount> = {}): PrimeAccount =>
   }) as unknown as PrimeAccount;
 
 beforeEach(() => {
+  jest.requireMock('@utils/global').isUserLoggedIn.mockReturnValue(true);
   jest.clearAllMocks();
   mockGetALMConfig.mockReturnValue({});
   mockGetWidgetConfig.mockReturnValue({});
@@ -256,7 +258,8 @@ describe('PrimeTrainingCardV2.helper', () => {
   });
 
   describe('canStart — the 5-condition disable gate plus the flexible-instance check', () => {
-    it('returns false for a guest account', () => {
+    it('returns false for an anonymous learner without relying on the guest flag', () => {
+      jest.requireMock('@utils/global').isUserLoggedIn.mockReturnValueOnce(false);
       mockGetALMConfig.mockReturnValue({ guest: true });
       const training = buildTraining({ instances: [buildInstance()] });
       expect(canStart(training, false, buildAccount())).toBe(false);

@@ -317,7 +317,7 @@ const PrimeModuleItem: React.FC<{
   const isRootLoUnenrolled =
     (isPartOfParentLO && !isRootLOEnrolled) || (!isPartOfParentLO && !isEnrolled);
 
-  const isModulePreviewAble = getALMConfig().guest
+  const isModulePreviewAble = !isPrimeUserLoggedIn
     ? !!isNLModulePreviewable
     : isPreviewEnabled && isRootLoUnenrolled && loResource.previewEnabled;
 
@@ -1357,9 +1357,11 @@ const PrimeModuleItem: React.FC<{
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
 
-    if (getALMConfig().guest) {
+    if (!isPrimeUserLoggedIn) {
       if (isModulePreviewAble) {
-        const isInstanceRoute = window.location.pathname.includes('/instance/');
+        const isInstanceRoute = /\/(?:instance|trainingInstanceId)\//.test(
+          window.location.pathname
+        );
         getALMObject().navigateToModulePage(
           training.id,
           loResource.id,
@@ -1771,7 +1773,7 @@ const PrimeModuleItem: React.FC<{
               <div className={styles.titleLeft}>
                 <span
                   className={`${styles.title} ${
-                    getALMConfig().guest && isModulePreviewAble ? styles.link : ''
+                    !isPrimeUserLoggedIn && isModulePreviewAble ? styles.link : ''
                   }`}
                   data-automationid={`${name}-module-title`}
                   title={name}

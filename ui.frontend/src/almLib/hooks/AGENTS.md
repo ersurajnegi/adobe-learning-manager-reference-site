@@ -38,6 +38,13 @@ Domain-specific custom hooks organized by feature area. Each subdirectory owns o
 
 ## Gotchas
 
+**Anonymous selected-ID batches:** `useALMCategoryWidget` uses `isAnonymousES()`
+to skip successful empty slices while selected Catalog/Product/Role IDs remain.
+An error stops the sequence; it must not be interpreted as an empty result.
+Adapters request page zero for pre-sliced selections. Logged-in/commerce behavior
+is unchanged. This intentionally includes `non-logged-in-experience`, whose host
+registers `aem-es` and reports no logged-in learner.
+
 **`useUserContext` throws outside its provider** (`hooks/catalog/`, `hooks/instance/`, `hooks/compliance/` — multiple files): Hooks in these directories call `useUserContext()` directly. If they are used in a component rendered outside `UserContextProvider`, they throw immediately. This is intentional — but it means writing unit tests for these hooks requires wrapping the test render in `UserContextProvider` (or mocking the hook).
 
 **`useDeviceTypeContext` required by `useFilter`** (`hooks/catalog/` — useFilter file): `useFilter` reads screen breakpoints from `DeviceTypeProvider` to adapt the filter UI for mobile/tablet/desktop. Rendering a component that uses `useFilter` without `DeviceTypeProvider` in the tree throws. Tests must wrap in `DeviceTypeProvider` or mock the context.

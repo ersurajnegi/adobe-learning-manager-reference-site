@@ -90,6 +90,8 @@ export interface PrimeThemeData {
 }
 
 export interface PrimeConfig {
+  accountId?: string;
+  authorMode?: boolean;
   almBaseURL: string;
   primeApiURL: string;
   primeCdnTrainingBaseEndpoint: string;
@@ -114,6 +116,7 @@ export interface PrimeConfig {
   graphqlProxyPath: string;
   usageType: 'aem-sites' | 'aem-es' | 'aem-commerce';
   accountData: string;
+  useSyncedAccountData?: boolean;
   commerceStoreName: string;
   frontendResourcesPath: string;
   mountingPoints: {
@@ -358,6 +361,8 @@ export const getConfigurableAttributes = (cssSelector: string) => {
 export const isUserLoggedIn = () => {
   return getALMObject().isPrimeUserLoggedIn();
 };
+
+export const isAnonymousES = () => getALMConfig().usageType === 'aem-es' && !isUserLoggedIn();
 
 export const redirectToLoginAndAbort = (forceRedirect = false) => {
   if (forceRedirect || !isUserLoggedIn()) {

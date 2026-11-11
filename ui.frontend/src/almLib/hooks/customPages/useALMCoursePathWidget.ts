@@ -133,8 +133,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
     setState(prevState => ({ ...prevState, fetchingData: true }));
 
-    const { source, loIds, loTypes } = widgetInfo;
-    const sourceDetails = (widgetInfo as any).sourceDetails;
+    const { source, loIds, loTypes, sourceDetails } = widgetInfo;
     const hasMoreSelectedLoIds = !!loIds?.length && pageLimit * (callNumber + 1) < loIds.length;
 
     // Prepare filter parameters

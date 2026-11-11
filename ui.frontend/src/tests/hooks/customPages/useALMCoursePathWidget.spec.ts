@@ -407,7 +407,25 @@ describe('useCoursePathWidget', () => {
       expect(callArgs[0]).toHaveProperty('loTypes', undefined);
     });
 
-    it('should pass SKILLS source and sourceDetails through to getCoursePathWidgetTrainings', async () => {
+    it('should pass a multi-select source list through unchanged', async () => {
+      const sourceDetails = ['Sales', { name: 'Ops' }];
+      const widget = {
+        ...mockWidget,
+        attributes: { title: 'Role courses', source: 'ROLES', sourceDetails },
+      };
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: [],
+        next: '',
+        meta: {},
+      });
+      const { result } = renderHook(() => useCoursePathWidget(widget as any));
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+      expect(mockGetCoursePathWidgetTrainings.mock.calls[0][0].sourceDetails).toBe(sourceDetails);
+    });
+
+    it('should pass an authored skill string through unchanged', async () => {
       const skillsWidget = {
         ...mockWidget,
         attributes: {
@@ -432,6 +450,32 @@ describe('useCoursePathWidget', () => {
       const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
       expect(callArgs[0]).toHaveProperty('source', 'SKILLS');
       expect(callArgs[0]).toHaveProperty('sourceDetails', 'Sales');
+    });
+
+    it('should pass an authored catalog string through unchanged', async () => {
+      const catalogWidget = {
+        widgetRef: mockWidget.widgetRef,
+        attributes: {
+          title: 'Catalog courses',
+          source: 'CATALOGS',
+          sourceDetails: '53227',
+        },
+      };
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: [],
+        next: '',
+        meta: {},
+      });
+      const { result } = renderHook(() => useCoursePathWidget(catalogWidget));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      expect(mockGetCoursePathWidgetTrainings.mock.calls[0][0]).toMatchObject({
+        source: 'CATALOGS',
+        sourceDetails: '53227',
+      });
     });
 
     it('should pass a list of sourceDetails through unchanged', async () => {

@@ -24,6 +24,47 @@ The API layer for the entire application. `APIService` is a singleton dispatcher
 
 ## Gotchas
 
+**Anonymous ES catalog contract** ([CPRIME-124254](https://jira.corp.adobe.com/browse/CPRIME-124254)):
+`POST /categories` must enforce public eligibility on the backend, intersecting
+selected IDs with public catalogs without a frontend opt-in. The frontend cannot
+infer eligibility from metadata. Preserve the existing `catalog:<id>` request
+format for `catalogIds`; normalize bare and prefixed input without double prefixes.
+Product/Role ID prefixes are unchanged. Any pre-sliced ID selection uses page
+zero; all-mode requests use normal pagination, bounded to 50 pages for cached
+lookups. Widget/search failures propagate; optional catalog facet lookups degrade
+to an empty catalog list without losing other filters.
+
+**Catalog URL identity:** AEM writes catalog IDs, including before login.
+The non-logged-in host and older links may carry names. Anonymous ES accepts both
+through public `/categories` metadata and sends names to `/search.catalogNames`.
+Resolve AEM numeric ID selections directly; do not make those links depend on
+the bounded full-catalog enumeration used for legacy name lookup.
+Keep name arrays intact (names may contain commas) and cache successful lookups
+per endpoint, locale, and sorted ID set; evict failures for retry. Omitted private
+IDs do not hide public siblings; if none resolve, return empty, never unfiltered.
+Facet/search values use IDs for the synced AEM host and names for legacy hosts;
+chip hydration and checked-state matching accept either. Only catalogs present
+in `/filterableData.catalogNames` appear in the initial facets. The ES
+search API still matches names, so same-name catalog disambiguation requires
+backend support.
+
+**Widget source values:** shared hooks pass authored `sourceDetails` unchanged.
+ES normalizes only after logged-in delegation. Resolve authored catalog IDs before
+names so renames/localization do not use stale labels; name-only sources remain
+supported. Catalog IDs may be arrays; do not
+nest them in the authenticated adapter. Missing anonymous source configuration
+must not produce an unfiltered search; skills use `loSkillNames`.
+Compatible with `staging_m47`'s CPRIME-127219 multi-select contract: source details
+may also be a list of strings/objects. Preserve the list through shared hooks;
+both adapters filter every selection, keeping legacy scalar values supported.
+
+**Anonymous PRL:** apply account PRL filters only when the host explicitly sets
+`useSyncedAccountData`; legacy hosts retain their prior search behavior. AEM sets
+this flag in its host bridge and uses `getALMAccount()`, not an absent learner
+account. Retain account feature gating and the `accountData` snapshot saved by Sync and
+Publish, including consumption permissions and PRL criteria. Do not fetch
+`account.json` at runtime to refresh these settings.
+
 **Silent null on unknown `usageType`** (`APIService.ts` — `registerServiceInstance()`): If `getALMConfig().usageType` does not match any registered adapter key (`'aem-sites'`, `'aem-es'`, `'aem-commerce'`), `APIService.customHooks` stays `null` after init. No error is thrown at registration time. Every subsequent API call returns `undefined` or throws silently. Always verify `usageType` matches one of the three string literals.
 
 **Adapter registration is module-load-time** (`ALMCustomHooks.tsx`, `CommerceCustomHooks.tsx`, `ESCustomHooks.tsx` — bottom of each file): Each adapter calls `APIServiceInstance.registerServiceInstance(type, instance)` when its module loads. You cannot swap adapters at runtime. Lazy imports of an adapter file delay registration and may cause null `customHooks` if an API call is made before the import resolves.

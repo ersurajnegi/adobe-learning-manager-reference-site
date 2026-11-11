@@ -214,29 +214,26 @@ class ALMCustomHooks implements ICustomHooks {
     if (loIds && loIds.length > 0) {
       body['ids'] = loIds;
     } else {
-      // sourceDetails may be a string, a {name, id} object, or a list of either (AEM multi-select).
-      // A non-list value is handled as a single item so existing requests stay identical.
-      let sourceDetailItems: any[] = Array.isArray(sourceDetails)
+      const sourceItems = Array.isArray(sourceDetails)
         ? sourceDetails.filter(Boolean)
         : [sourceDetails];
-      if (sourceDetailItems.length === 0) {
-        sourceDetailItems = [undefined];
-      }
+      const sourceNames = sourceItems.map(item => (typeof item === 'string' ? item : item?.name));
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
-        body['filter.recommendationProducts'] = sourceDetailItems.map(item => ({
-          name: item?.name || item,
-          levels: [],
-        }));
+        body['filter.recommendationProducts'] = (
+          sourceNames.length ? sourceNames : [undefined]
+        ).map(name => ({ name, levels: [] }));
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
-        body['filter.recommendationRoles'] = sourceDetailItems.map(item => ({
-          name: item?.name || item,
-          levels: [],
-        }));
+        body['filter.recommendationRoles'] = (sourceNames.length ? sourceNames : [undefined]).map(
+          name => ({ name, levels: [] })
+        );
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        body['filter.catalogIds'] = sourceDetailItems.map(item => item?.id || item).filter(Boolean);
+        body['filter.catalogIds'] = sourceItems.flatMap(item => {
+          const ids = typeof item === 'string' ? item : item?.id;
+          return ids ? ([] as string[]).concat(ids) : [];
+        });
       } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
-        const skillNames = sourceDetailItems.map(item => item?.name || item).filter(Boolean);
-        if (skillNames.length > 0) {
+        const skillNames = sourceNames.filter(Boolean);
+        if (skillNames.length) {
           body['filter.skillName'] = skillNames;
         }
       }

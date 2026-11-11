@@ -118,6 +118,7 @@ import { useUserContext } from '@contextProviders/userContextProvider';
 import { getBreadcrumbPath, popFromBreadcrumbPath } from '@utils/breadcrumbUtils';
 import { PERSONALIZED_PATH, COURSE } from '@utils/constants';
 import { LaunchPlayer, ClosePlayerFromOutside } from '@utils/playback-utils';
+import { GetTranslation } from '@utils/translationService';
 
 const mockLaunchPlayer = LaunchPlayer as jest.MockedFunction<typeof LaunchPlayer>;
 const mockClosePlayerFromOutside = ClosePlayerFromOutside as jest.MockedFunction<
@@ -478,6 +479,10 @@ describe('useTrainingPage', () => {
   });
 
   describe('guest module-route auto-launch', () => {
+    beforeEach(() => {
+      almObject.isPrimeUserLoggedIn.mockReturnValue(false);
+    });
+
     const loResource = { id: 'resource:1_2_2001_0', publicallyConsumable: true } as any;
 
     function mockMainResponse(extraLoResource: any = loResource, subLOs: any[] = []) {
@@ -501,10 +506,9 @@ describe('useTrainingPage', () => {
       return response;
     }
 
-    it('auto-launches the player when guest mode and the module is previewable', async () => {
+    it('auto-launches for an anonymous visitor without a guest flag', async () => {
       mockGetALMConfig.mockReturnValue({
         primeApiURL: 'https://test.api.com/primeapi/v2',
-        guest: true,
         nlPublicContentConfig: { nlContentConsumption: true },
       } as any);
       mockMainResponse();
@@ -528,10 +532,11 @@ describe('useTrainingPage', () => {
       unmount();
     });
 
-    it('does not auto-launch when not in guest mode', async () => {
+    it('does not auto-launch for a logged-in visitor even with a stale guest flag', async () => {
+      almObject.isPrimeUserLoggedIn.mockReturnValue(true);
       mockGetALMConfig.mockReturnValue({
         primeApiURL: 'https://test.api.com/primeapi/v2',
-        guest: false,
+        guest: true,
         nlPublicContentConfig: { nlContentConsumption: true },
       } as any);
       mockMainResponse();
@@ -746,8 +751,40 @@ describe('useTrainingPage', () => {
       const callBackFn = mockLaunchPlayer.mock.calls[0][0].callBackFn;
       callBackFn();
 
-      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith('course:123', '', true);
+      expect(almObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith(
+        'course:123', '', '', { replace: true }
+      );
 
+      unmount();
+    });
+
+    it('shows launch errors, allows retry, and clears module-route cleanup state', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      (GetTranslation as jest.Mock).mockImplementation(key => key);
+      mockMainResponse();
+      const { rerenderWithRouteParams, unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      act(() => mockLaunchPlayer.mock.calls[0][0].onError!(new Error('Invalid player URL')));
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'prl.error.text', 'error');
+
+      await rerenderWithRouteParams({
+        moduleIdFromRoute: '2001', childCourseInstanceId: 'retry',
+      });
+      expect(mockLaunchPlayer).toHaveBeenCalledTimes(2);
+      expect(mockLaunchPlayer.mock.calls[1][0].isAnonymousMode).toBe(true);
+
+      act(() => mockLaunchPlayer.mock.calls[1][0].onError!(new Error('Retry failed')));
+      await rerenderWithRouteParams({});
+      expect(mockClosePlayerFromOutside).not.toHaveBeenCalled();
       unmount();
     });
 

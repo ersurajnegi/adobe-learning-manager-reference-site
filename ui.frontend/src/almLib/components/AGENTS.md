@@ -56,7 +56,10 @@ Not portals — shared building blocks used across feature components. All live 
 
 ## Gotchas
 
-**Guest player-close listener cleanup:** When `getALMConfig().guest` is true, `PrimeTrainingPage` must return its `PLAYER_CLOSE` effect cleanup even when saved email-feedback data is absent. This prevents leaked listeners and repeated training fetches across SPA route mounts. The fix is intentionally guest-only; logged-in mode retains its legacy early return when feedback data is absent.
+**Anonymous player-close listener cleanup:** `PrimeTrainingPage` must return its
+`PLAYER_CLOSE` effect cleanup for anonymous learners even when saved feedback is
+absent. Determine login through the host callback, not `guest`. Logged-in mode
+retains its legacy early return when feedback data is absent.
 
 **Portal silently fails to mount** (`src/App.tsx` — `createPortalConfigs()`, `src/config/config.ts`): React portals call `document.querySelector(selector)` to find their mount target. If the AEM template does not include the matching DOM element, the portal renders nothing and throws no error. When a component appears missing on a page, check the AEM template first before debugging React code.
 

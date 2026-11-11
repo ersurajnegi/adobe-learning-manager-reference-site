@@ -23,9 +23,27 @@
         constructor() {
         }
 
-         getCpOauthUrl () {
+         getCpOauthUrl ({ registration = false } = {}) {
             const { almBaseURL, clientId, accountId } = window.ALM.ALMConfig;
-            return `${almBaseURL}/oauth/o/authorize?account=${accountId}&client_id=${clientId}&redirect_uri=${window.location.href}&state=${CP_OAUTH_STATE}&scope=learner:read,learner:write&response_type=CODE&client_identifier=aemsite&logoutAfterAuthorize=true`;
+            if (!almBaseURL || !clientId || (!registration && !accountId)) {
+                const error = new Error("Cannot start ALM login: base URL, client ID, and account ID are required");
+                console.error(error.message);
+                throw error;
+            }
+            const oauthUrl = new URL(`${almBaseURL.replace(/\/$/, "")}/oauth/o/authorize`);
+            oauthUrl.search = new URLSearchParams({
+                client_id: clientId,
+                redirect_uri: window.location.href,
+                state: CP_OAUTH_STATE,
+                scope: "learner:read,learner:write",
+                response_type: "CODE",
+                client_identifier: "aemsite",
+                logoutAfterAuthorize: "true",
+            }).toString();
+            if (!registration) {
+                oauthUrl.searchParams.set("account", accountId);
+            }
+            return oauthUrl.href;
           };
 
         makeAjaxRequest(url, method, data) {
@@ -407,8 +425,15 @@
         }
 
         handleRegister() {
-            const { almBaseURL, clientId, almRegisterUrl } = window.ALM.ALMConfig;
-            document.location.href = `${almBaseURL}/oauth/o/authorize?client_id=${clientId}&redirect_uri=${window.location.href}&state=${ES_REGISTER_STATE}&scope=learner:read,learner:write&response_type=CODE&client_identifier=aemsite&logoutAfterAuthorize=true&loginUrl=${encodeURIComponent(almRegisterUrl)}`;
+            const { almRegisterUrl } = window.ALM.ALMConfig;
+            try {
+                const oauthUrl = new URL(this.getCpOauthUrl({ registration: true }));
+                oauthUrl.searchParams.set("state", ES_REGISTER_STATE);
+                oauthUrl.searchParams.set("loginUrl", almRegisterUrl);
+                document.location.href = oauthUrl.href;
+            } catch (error) {
+                console.error("Unable to start ALM registration", error);
+            }
         }
 
         getAccessToken() {

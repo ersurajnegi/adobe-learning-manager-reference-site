@@ -9,13 +9,27 @@ AEM-integrated React LMS frontend for Adobe Learning Manager. **NOT a SPA** — 
 ### Portal Mounting
 App.tsx mounts React trees into AEM DOM elements. If the AEM template omits a target element, the portal silently fails to mount — no error thrown. Always verify the AEM template when a portal-based component doesn't render.
 
+### Local AEM Deployment
+When deploying core/UI apps without the full package to preserve authored pages,
+also install `ui.config`: it supplies the `alm-components-configuration` service-user
+mapping. Without it, config reads fail with `Cannot derive user name`, followed by
+authentication errors. The full `ui.content` package replaces `/content/learning`.
+Keep `ui.apps` filters scoped to its owned subtrees, not `/apps/learning`:
+`/apps/learning/osgiconfig` belongs to `ui.config`. A broad parent filter removes
+the mapping on reinstall and renders empty `cp-config`, triggering malformed login
+redirects. Application packages cannot use filter include/exclude rules.
+
 ### Pluggable API Adapter
+
 `APIService` (`src/almLib/common/APIService.ts`) selects the active backend at init time via `getALMConfig().usageType`:
 - `"default"` → `ALMCustomHooks` (Prime REST + JSON:API)
 - `"commerce"` → `CommerceCustomHooks` (GraphQL)
 - `"es"` → `ESCustomHooks` (Elasticsearch)
 
 **Adding a new data method requires updating all three adapters.** Omitting one causes silent breakage when `usageType` switches.
+
+See `ui.frontend/src/almLib/common/AGENTS.md` for ES contracts and catalog ID
+resolution, and `ui.frontend/src/almLib/hooks/AGENTS.md` for selected-ID batching.
 
 ### Global Object Bridge
 `window.ALM` is set by AEM before React boots. Always access via `getALMObject()` / `getALMConfig()` from `@utils/global` — never read `window.ALM` directly. This indirection makes the global testable and mockable.
@@ -25,6 +39,11 @@ App.tsx mounts React trees into AEM DOM elements. If the AEM template omits a ta
 
 ### Navigation
 Cross-feature navigation uses `getALMObject().navigate*()`. React Router (`<Link>`, `useNavigate`) is for in-feature navigation only. `BrowserRouter` is never added — AEM controls page-level navigation.
+
+### Anonymous Overview
+See `ui.frontend/ARCHITECTURE.md` for anonymous permissions, bounded startup,
+and AEM module navigation. Use the host login callback, not `ALMConfig.guest`,
+when deciding whether a learner is logged in.
 
 ## State Ownership Rules
 

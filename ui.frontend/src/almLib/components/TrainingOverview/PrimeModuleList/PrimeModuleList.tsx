@@ -32,7 +32,7 @@ import {
 import { PrimeModuleItem } from '../PrimeModuleItem';
 import styles from './PrimeModuleList.module.css';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getALMConfig } from '../../../utils/global';
+import { isUserLoggedIn } from '../../../utils/global';
 
 const PrimeModuleList: React.FC<{
   training: PrimeLearningObject;
@@ -112,7 +112,7 @@ const PrimeModuleList: React.FC<{
     if (isLocked) {
       return true;
     }
-    if (getALMConfig().guest) {
+    if (!isUserLoggedIn()) {
       return !isNLPreviewable(loResource);
     }
     if (!hasSubLoOrderEnforced) {

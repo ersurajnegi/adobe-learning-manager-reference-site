@@ -41,16 +41,17 @@ jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
   checkLoResourceForModuleLocking: jest.fn(),
   isNonBlockingChecklistModule: jest.fn(),
-  isNLModulePreviewable: (training: any, loResource: any) =>
+  isNLModulePreviewable: (_training: any, loResource: any) =>
     !!mockGetALMConfig().nlPublicContentConfig?.nlContentConsumption &&
-    !!training.publicVisible &&
     !!loResource?.publicallyConsumable,
 }));
 
 const mockGetALMConfig = jest.fn();
+const mockIsUserLoggedIn = jest.fn();
 
 jest.mock('@utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
+  isUserLoggedIn: () => mockIsUserLoggedIn(),
 }));
 
 jest.mock('@components/TrainingOverview/PrimeModuleItem', () => ({
@@ -144,6 +145,7 @@ describe('PrimeModuleList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue({ guest: false });
+    mockIsUserLoggedIn.mockReturnValue(true);
     // resetMocks:true wipes jest.fn() implementations; restore the "not locked / blocking" defaults.
     const overview = jest.requireMock('@utils/overview');
     overview.checkLoResourceForModuleLocking.mockReturnValue(false);
@@ -210,6 +212,10 @@ describe('PrimeModuleList', () => {
   });
 
   describe('Module Locking — Guest NL Preview', () => {
+    beforeEach(() => {
+      mockIsUserLoggedIn.mockReturnValue(false);
+    });
+
     it('guest_nlContentConsumptionTrue_publicVisibleTrue_modulePreviewableAndUnlocked', () => {
       mockGetALMConfig.mockReturnValue({
         guest: true,
@@ -261,22 +267,25 @@ describe('PrimeModuleList', () => {
       expect(item.getAttribute('data-nl-previewable')).toBe('false');
     });
 
-    it('guest_publicVisibleFalse_moduleLockedAndNotPreviewable', () => {
-      mockGetALMConfig.mockReturnValue({
-        guest: true,
-        nlPublicContentConfig: { nlContentConsumption: true },
-      });
-      const training = createMockTraining({ publicVisible: false });
-      const loResources = [
-        createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
-      ];
+    it.each(['aem-es', 'aem-sites', 'aem-commerce'])(
+      'anonymousWithoutGuestFlag_doesNotRequireTrainingPublicVisible_in_%s',
+      usageType => {
+        mockGetALMConfig.mockReturnValue({
+          usageType,
+          nlPublicContentConfig: { nlContentConsumption: true },
+        });
+        const training = createMockTraining();
+        const loResources = [
+          createMockLoResource('module1', 'Module 1', 'Content', { publicallyConsumable: true }),
+        ];
 
-      renderComponent({ training, loResources });
+        renderComponent({ training, loResources });
 
-      const item = screen.getByTestId('module-item-module1');
-      expect(item.getAttribute('data-can-play')).toBe('false');
-      expect(item.getAttribute('data-nl-previewable')).toBe('false');
-    });
+        const item = screen.getByTestId('module-item-module1');
+        expect(item.getAttribute('data-can-play')).toBe('true');
+        expect(item.getAttribute('data-nl-previewable')).toBe('true');
+      }
+    );
 
     it('guest_containerIsLockedTrue_takesPrecedenceOverNLPreviewFlags', () => {
       mockGetALMConfig.mockReturnValue({
@@ -296,6 +305,7 @@ describe('PrimeModuleList', () => {
     });
 
     it('loggedIn_ignoresNLPreviewFlags_usesExistingOrderEnforcementLogic', () => {
+      mockIsUserLoggedIn.mockReturnValue(true);
       mockGetALMConfig.mockReturnValue({ guest: false });
       // publicVisible/publicallyConsumable false, but no order enforcement → still unlocked for logged-in users
       const training = createMockTraining({ publicVisible: false, isSubLoOrderEnforced: false });

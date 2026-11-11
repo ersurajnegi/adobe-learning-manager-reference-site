@@ -44,22 +44,33 @@ const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
 };
 
 export function LaunchPlayer(props: any) {
-  sendEvent(ALM_PLAYER_LAUNCH);
   if (!props.isAnonymousMode && redirectToLoginAndAbort()) {
     return;
   }
 
-  const playeURL: string = GetPlayerURl(
-    props.trainingId,
-    props.moduleId,
-    props.instanceId,
-    props.isMultienrolled,
-    props.note_id,
-    props.note_position,
-    props.isResetRequired,
-    props.isAnonymousMode,
-    props.parentTrainingId
-  );
+  let playeURL: string;
+  try {
+    playeURL = GetPlayerURl(
+      props.trainingId,
+      props.moduleId,
+      props.instanceId,
+      props.isMultienrolled,
+      props.note_id,
+      props.note_position,
+      props.isResetRequired,
+      props.isAnonymousMode,
+      props.parentTrainingId
+    );
+  } catch (error) {
+    console.error('Unable to launch learning content', error);
+    if (props.onError) {
+      props.onError(error);
+    } else {
+      redirectToLoginAndAbort(true);
+    }
+    return;
+  }
+  sendEvent(ALM_PLAYER_LAUNCH);
 
   if (isOfflineModeInApp()) {
     console.log('LaunchPlayer: Offline mode detected, launching offline player');
@@ -230,12 +241,21 @@ export function ClosePlayerFromOutside() {
 }
 
 function getAnonymousAccountId(): string {
-  try {
-    const accountData = JSON.parse(getALMConfig().accountData || '{}');
-    return accountData?.id || '';
-  } catch (error) {
-    return '';
+  const config = getALMConfig();
+  if (config.accountId) {
+    return config.accountId;
   }
+  let accountData;
+  try {
+    accountData = JSON.parse(config.accountData || '{}');
+  } catch {
+    throw new Error('Invalid account configuration for anonymous playback');
+  }
+  const accountId = accountData?.id || accountData?.data?.id;
+  if (!accountId) {
+    throw new Error('An account ID is required for anonymous playback');
+  }
+  return accountId;
 }
 
 export function GetPlayerURl(

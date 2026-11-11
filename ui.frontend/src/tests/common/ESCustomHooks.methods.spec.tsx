@@ -183,12 +183,15 @@ describe('ESCustomHooks — extended coverage', () => {
         skillName: 'css',
         tagName: 't1',
         cities: 'rome',
-        catalogs: 'catB',
+        catalogs: '2',
         products: 'prodA',
         roles: 'roleB',
         levels: 'l2',
       });
       mockRestAdapterGet.mockResolvedValue(JSON.stringify({ terms: fullTerms }));
+      mockRestAdapterPost.mockResolvedValue(JSON.stringify({
+        catalogInfo: [{ id: '1', name: 'catA' }, { id: '2', name: 'catB' }],
+      }));
 
       const result = await ESCustomHooksInstance.getFilters();
 
@@ -199,8 +202,8 @@ describe('ESCustomHooks — extended coverage', () => {
         catalogs: {
           type: 'catalogs',
           list: [
-            { value: 'catA', label: 'catA', id: 'catA', name: 'catA', checked: false },
-            { value: 'catB', label: 'catB', id: 'catB', name: 'catB', checked: true },
+            { value: 'catA', label: 'catA', id: '1', name: 'catA', checked: false },
+            { value: 'catB', label: 'catB', id: '2', name: 'catB', checked: true },
           ],
         },
         cities: { type: 'cities', list: items(['paris', 'rome'], ['rome']) },
@@ -212,6 +215,9 @@ describe('ESCustomHooks — extended coverage', () => {
 
     it('getFilters_guest_storesFilterDataOnAlmObjectForClientSideSearch', async () => {
       mockRestAdapterGet.mockResolvedValue(JSON.stringify({ terms: fullTerms }));
+      mockRestAdapterPost.mockResolvedValue(JSON.stringify({
+        catalogInfo: [{ id: '1', name: 'catA' }, { id: '2', name: 'catB' }],
+      }));
 
       await ESCustomHooksInstance.getFilters();
 
@@ -221,8 +227,8 @@ describe('ESCustomHooks — extended coverage', () => {
         [
           FILTER.CATALOGS,
           [
-            { value: 'catA', label: 'catA', id: 'catA', name: 'catA', checked: false },
-            { value: 'catB', label: 'catB', id: 'catB', name: 'catB', checked: false },
+            { value: 'catA', label: 'catA', id: '1', name: 'catA', checked: false },
+            { value: 'catB', label: 'catB', id: '2', name: 'catB', checked: false },
           ],
         ],
         [FILTER.CITIES, ['paris', 'rome']],
@@ -460,18 +466,18 @@ describe('ESCustomHooks — extended coverage', () => {
   describe('getCoursePathWidgetTrainings (guest) source fallthrough', () => {
     const bodyOf = () => JSON.parse(mockRestAdapterPost.mock.calls[0][0].body);
 
-    it('noLoIdsAndNoSourceDetails_sendsEmptyTermsForProductRoleAndCatalogSources', async () => {
+    it('noLoIdsAndNoSourceDetails_rejectsProductRoleAndCatalogSourcesWithoutSearching', async () => {
       for (const source of [
         WIDGET_SOURCE.PRODUCT_SOURCE,
         WIDGET_SOURCE.ROLE_SOURCE,
         WIDGET_SOURCE.CATALOG_SOURCE,
       ]) {
         mockRestAdapterPost.mockClear();
-        await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        await expect(ESCustomHooksInstance.getCoursePathWidgetTrainings(
           { source } as any,
           { page: 0, pageLimit: 5 }
-        );
-        expect(bodyOf().filters).toEqual({ terms: {}, range: {} });
+        )).rejects.toThrow();
+        expect(mockRestAdapterPost).not.toHaveBeenCalled();
       }
     });
 
@@ -497,22 +503,22 @@ describe('ESCustomHooks — extended coverage', () => {
       expect(bodyOf().filters.terms).toEqual({ recommendationProductNames: ['ProdA'] });
     });
 
-    it('nullSourceDetails_appliesNoSourceFilterWithoutThrowing', async () => {
-      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+    it('nullSourceDetails_rejectsWithoutSearching', async () => {
+      await expect(ESCustomHooksInstance.getCoursePathWidgetTrainings(
         { source: WIDGET_SOURCE.PRODUCT_SOURCE, sourceDetails: null } as any,
         { page: 0, pageLimit: 5 }
-      );
+      )).rejects.toThrow();
 
-      expect(bodyOf().filters.terms).toEqual({});
+      expect(mockRestAdapterPost).not.toHaveBeenCalled();
     });
 
-    it('nonObjectSourceDetails_appliesNoSourceFilter', async () => {
+    it('stringSourceDetails_appliesTheSelectedRoleFilter', async () => {
       await ESCustomHooksInstance.getCoursePathWidgetTrainings(
         { source: WIDGET_SOURCE.ROLE_SOURCE, sourceDetails: 'RoleA' } as any,
         { page: 0, pageLimit: 5 }
       );
 
-      expect(bodyOf().filters.terms).toEqual({});
+      expect(bodyOf().filters.terms).toEqual({ recommendationRoleNames: ['RoleA'] });
     });
   });
 

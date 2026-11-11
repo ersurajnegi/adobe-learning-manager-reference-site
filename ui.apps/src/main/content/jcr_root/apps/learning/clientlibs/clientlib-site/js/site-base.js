@@ -27,6 +27,21 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     );
     if (cpConfigElmt) {
       window.ALM.ALMConfig = JSON.parse(cpConfigElmt.content);
+      const config = window.ALM.ALMConfig;
+      config.useSyncedAccountData = true;
+      if (config.accountData) {
+        try {
+          const account = JSON.parse(config.accountData)?.data?.attributes;
+          if (typeof account?.nlPublicContentConfig?.nlContentConsumption === "boolean") {
+            config.nlPublicContentConfig = account.nlPublicContentConfig;
+          }
+          if (account?.customDomain) {
+            config.customDomain = account.customDomain;
+          }
+        } catch {
+          console.warn("Saved ALM account configuration is not valid JSON");
+        }
+      }
       const primeBaseURL = window.ALM.ALMConfig["almBaseURL"];
       
       let primeApiURL = "";
@@ -49,7 +64,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   const navigateToTrainingOverviewPage = (
     trainingId,
     trainingInstanceId = "",
-    queryParams = ""
+    queryParams = "",
+    { replace = false } = {}
   ) => {
     const loType = trainingId?.split(':')[0];
     if (loType === 'jobAid') {
@@ -64,9 +80,45 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     trainingOverviewPath = trainingInstanceId
       ? getUrl(trainingOverviewPath, { trainingInstanceId: trainingInstanceId })
       : trainingOverviewPath;
-    window.location = queryParams
+    const targetUrl = typeof queryParams === "string" && queryParams
       ? trainingOverviewPath + "?" + queryParams
       : trainingOverviewPath;
+    if (replace) {
+      window.location.replace(targetUrl);
+    } else {
+      window.location = targetUrl;
+    }
+  };
+
+  const getModuleNumericId = moduleId => moduleId.split("_")[2] || moduleId;
+
+  const navigateToModulePage = (trainingId, moduleId, instanceId, parentId) => {
+    const pathParams = { trainingId: parentId || trainingId };
+    const currentPathParams = window.location.pathname.split("/").filter(Boolean);
+    const instanceIndex = currentPathParams.indexOf("trainingInstanceId");
+    if (parentId) {
+      if (instanceIndex >= 0) {
+        pathParams.trainingInstanceId = currentPathParams[instanceIndex + 1];
+      }
+      pathParams.childCourseId = trainingId.split(":")[1];
+      if (instanceId) {
+        pathParams.childCourseInstanceId = instanceId;
+      }
+    } else if (instanceId) {
+      pathParams.trainingInstanceId = instanceId;
+    }
+    pathParams.moduleId = encodeURIComponent(getModuleNumericId(moduleId));
+    const query = window.location.search || "";
+    window.location = getUrl(getALMConfig().trainingOverviewPath, pathParams) + query;
+  };
+
+  const updateModuleIdInUrl = moduleId => {
+    const url = new URL(window.location.href);
+    url.pathname = url.pathname.replace(
+      /\/moduleId\/[^/]+/,
+      "/moduleId/" + encodeURIComponent(getModuleNumericId(moduleId))
+    );
+    window.history.replaceState(window.history.state, "", url.href);
   };
 
   const navigateToInstancePage = (trainingId) => {
@@ -249,6 +301,8 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   init();
 
   window.ALM.getALMConfig = getALMConfig;
+  window.ALM.navigateToModulePage = navigateToModulePage;
+  window.ALM.updateModuleIdInUrl = updateModuleIdInUrl;
   window.ALM.navigateToTrainingOverviewPage = navigateToTrainingOverviewPage;
   window.ALM.navigateToInstancePage = navigateToInstancePage;
   window.ALM.navigateToCatalogPage = navigateToCatalogPage;

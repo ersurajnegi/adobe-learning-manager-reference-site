@@ -337,10 +337,6 @@ const PrimeModuleItem: React.FC<{
   const shouldShowReviewerBlock = Boolean(
     loResource?.showChecklistComment || (loResource?.showReviewerNameToLearner && reviewerName)
   );
-  const [attemptsDone, setAttemptsDone] = useState(
-    loResource.learnerAttemptInfo?.attemptsFinishedCount as number
-  );
-
   const filteredResourceGrades = enrollment?.loResourceGrades?.filter(
     loResourceGrade => loResourceGrade.id.search(loResource.id) !== -1
   );
@@ -357,12 +353,6 @@ const PrimeModuleItem: React.FC<{
       : true;
 
   const isModuleNotClickable: boolean = (!isEnrolled && isParentFlexLP) || !allowLaunch;
-
-  useEffect(() => {
-    if (attemptsDone === undefined) {
-      setAttemptsDone(0);
-    }
-  }, [attemptsDone]);
 
   function showReattemptButton() {
     if (isPrimeUserLoggedIn && !hasContentDrivenAttemptTracking) {
@@ -383,25 +373,9 @@ const PrimeModuleItem: React.FC<{
     }
   }
 
-  function timeComparison() {
-    const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
-    const currentTimeStamp = new Date();
-    lastAttemptDate.setTime(lastAttemptDate.getTime() + timeBetweenAttempts * 60000);
-    if (lastAttemptDate < currentTimeStamp) {
-      setTimeBetweenAttemptEnabled(false);
-      setAttemptsDone(loResource.learnerAttemptInfo?.attemptsFinishedCount as number);
-    } else {
-      setTimeBetweenAttemptEnabled(true);
-    }
-  }
-
   useEffect(() => {
     if (loResource.multipleAttemptEnabled) {
-      if (loResource.learnerAttemptInfo?.attemptsFinishedCount && timeBetweenAttempts) {
-        timeComparison();
-      } else {
-        setTimeBetweenAttemptEnabled(false);
-      }
+      setTimeBetweenAttemptEnabled(moduleLockedBetweenAttempt());
     }
   }, [loResource]);
 
@@ -633,7 +607,7 @@ const PrimeModuleItem: React.FC<{
       return;
     }
     if (event.key === 'Enter') {
-      itemClickHandler(event);
+      resourceClickHandler(event);
     }
   };
 
@@ -1426,7 +1400,10 @@ const PrimeModuleItem: React.FC<{
       loResource.learnerAttemptInfo &&
       moduleLockedBetweenAttempt();
 
-    const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
+    const canLaunch =
+      (allowLaunch && !isLockedBetweenAttempts) ||
+      (loResourceGrade.completed &&
+        (multipleAttempt?.attemptEndCriteria !== COMPLETION || !isLockedBetweenAttempts));
     if (canLaunch) {
       itemClickHandler(event, false, isAutoPlay);
     } else {
@@ -1477,16 +1454,15 @@ const PrimeModuleItem: React.FC<{
     };
   }, []);
 
-  if (loResource.learnerAttemptInfo) {
-    if (attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount && !gradeHasPassed()) {
-      if (timeBetweenAttempts) {
-        setTimeBetweenAttemptEnabled(true);
-      }
-    }
-  }
+  function moduleLockedBetweenAttempt() {
+    // Starting an attempt also updates lastAttemptEndTime; it is not completion evidence.
+    const isCompletionAttemptInProgress =
+      multipleAttempt?.attemptEndCriteria === COMPLETION &&
+      (learnerAttemptInfo?.currentAttemptNumber || 0) >
+        (learnerAttemptInfo?.attemptsFinishedCount || 0) &&
+      !learnerAttemptInfo?.currentAttemptEndTime;
 
-  const moduleLockedBetweenAttempt = () => {
-    if (timeBetweenAttempts === 0 || !timeBetweenAttempts) {
+    if (!timeBetweenAttempts || isCompletionAttemptInProgress) {
       return false;
     }
     const lastAttemptEndTime =
@@ -1501,7 +1477,7 @@ const PrimeModuleItem: React.FC<{
     const now = new Date().getTime();
 
     return now < attemptStartTime;
-  };
+  }
 
   const reattemptHandler = (event: any) => {
     event.stopPropagation();

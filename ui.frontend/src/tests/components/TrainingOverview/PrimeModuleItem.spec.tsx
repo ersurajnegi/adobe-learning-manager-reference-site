@@ -16,7 +16,11 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import PrimeModuleItem from '@components/TrainingOverview/PrimeModuleItem/PrimeModuleItem';
-import { PrimeRubricAssessment, PrimeEvaluationResult } from '@models/PrimeModels';
+import {
+  LearnerAttemptInfo,
+  PrimeRubricAssessment,
+  PrimeEvaluationResult,
+} from '@models/PrimeModels';
 import { ELEARNING } from '@utils/constants';
 
 // Module-level mocks — all wrapped so resetMocks:true is neutralized via beforeEach restoration
@@ -1958,28 +1962,50 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('alm.mqa.reattempt')).toBeInTheDocument();
     });
 
-    it('multipleAttempt_hasQuiz_gradePassed_stopOnComplete_showsModuleCompletedText', () => {
-      mockGetTranslation.mockImplementation((key: string) => {
-        if (key === 'alm.mqa.moduleCompletes') return 'Module Completed';
-        return key;
-      });
-      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
-      mockGetEnrollment.mockReturnValue({
-        state: 'COMPLETED',
-        loResourceGrades: [
-          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true },
-        ],
-      });
+    it.each([4, 20])(
+      'completed and passed with %i of 20 attempts finished shows the success state even during cooldown',
+      attemptsFinishedCount => {
+        const attemptEndTime = new Date().toISOString();
+        mockGetTranslation.mockImplementation((key: string) => {
+          if (key === 'alm.mqa.moduleCompletes') return 'Module Completed';
+          return key;
+        });
+        mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+        mockGetEnrollment.mockReturnValue({
+          state: 'COMPLETED',
+          loResourceGrades: [
+            { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true },
+          ],
+        });
 
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          loResource={multipleAttemptLoResource({ stopAttemptOnSuccessfulComplete: true })}
-        />
-      );
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{
+              ...multipleAttemptLoResource({
+                maxAttemptCount: 20,
+                stopAttemptOnSuccessfulComplete: true,
+                timeBetweenAttempts: 1,
+              }),
+              learnerAttemptInfo: {
+                attemptsFinishedCount,
+                currentAttemptNumber: attemptsFinishedCount,
+                currentAttemptStartTime: '2024-01-01T00:00:00Z',
+                currentAttemptEndTime: attemptEndTime,
+                lastAttemptEndTime: attemptEndTime,
+              },
+            }}
+          />
+        );
 
-      expect(screen.getByText('Module Completed')).toBeInTheDocument();
-    });
+        expect(screen.getByText('Module Completed')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Module Completed' })).toHaveClass('modulePassed');
+        expect(screen.getByTestId('checkmark-icon')).toBeInTheDocument();
+        expect(screen.queryByText('alm.mqa.reattempt')).not.toBeInTheDocument();
+        expect(screen.queryByText('alm.mqa.noAttemptLeft')).not.toBeInTheDocument();
+        expect(screen.queryByText(/^alm\.mqa\.attemptsLeft:/)).not.toBeInTheDocument();
+      }
+    );
   });
 
   describe('reattemptHandler', () => {
@@ -2053,6 +2079,176 @@ describe('PrimeModuleItem', () => {
 
       expect(mockAlmAlert).not.toHaveBeenCalled();
       expect(launchPlayerHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('COMPLETION cooldown', () => {
+    const attemptStartedAt = '2026-11-11T10:40:29.000Z';
+    const attemptEndedAt = '2026-11-11T10:40:39.000Z';
+    const makeResource = (
+      attemptInfo: Partial<LearnerAttemptInfo> = {},
+      attemptEndCriteria = 'COMPLETION'
+    ) => ({
+      ...mockLoResource,
+      multipleAttemptEnabled: true,
+      multipleAttempt: {
+        maxAttemptCount: 20,
+        infiniteAttempts: false,
+        attemptEndCriteria,
+        stopAttemptOnSuccessfulComplete: true,
+        attemptDuration: 0,
+        timeBetweenAttempts: 1,
+      },
+      learnerAttemptInfo: {
+        attemptsFinishedCount: 4,
+        currentAttemptNumber: 5,
+        currentAttemptStartTime: attemptStartedAt,
+        lastAttemptEndTime: attemptStartedAt,
+        ...attemptInfo,
+      },
+    });
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-11-11T10:40:49.000Z'));
+      mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: attemptStartedAt, hasPassed: false, completed: false },
+        ],
+      });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each([0, 4])(
+      'unfinished attempt after %i finished attempts allows Continue, module launch and Reattempt',
+      attemptsFinishedCount => {
+        const launchPlayerHandler = jest.fn();
+        const setTimeBetweenAttemptEnabled = jest.fn();
+        const { container } = renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={makeResource({
+              attemptsFinishedCount,
+              currentAttemptNumber: attemptsFinishedCount + 1,
+            })}
+            launchPlayerHandler={launchPlayerHandler}
+            setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+          />
+        );
+        const header = container.querySelector('[data-test="resource-1"]')!;
+        const reattempt = screen.getByText('alm.mqa.reattempt').closest('button')!;
+
+        expect(setTimeBetweenAttemptEnabled).toHaveBeenLastCalledWith(false);
+        expect(reattempt).not.toHaveClass('reattemptButtonDisabled');
+        userEvent.click(header);
+        expect(launchPlayerHandler).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isResetRequired: false })
+        );
+        fireEvent.keyDown(header, { key: 'Enter' });
+        expect(launchPlayerHandler).toHaveBeenCalledTimes(2);
+        userEvent.click(reattempt);
+        expect(launchPlayerHandler).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isResetRequired: true })
+        );
+        expect(launchPlayerHandler).toHaveBeenCalledTimes(3);
+        expect(mockAlmAlert).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(['ended', 'cleared', 'counted'])(
+      'finished attempt with %s current-attempt fields blocks all entry points until the cooldown expires',
+      currentAttemptState => {
+        mockGetEnrollment.mockReturnValue({
+          state: 'ACTIVE',
+          loResourceGrades: [
+            { id: 'resource-1', dateStarted: attemptStartedAt, hasPassed: false, completed: true },
+          ],
+        });
+        const loResource = makeResource({
+          attemptsFinishedCount: 5,
+          ...(currentAttemptState === 'ended'
+            ? {
+                currentAttemptEndTime: attemptEndedAt,
+                lastAttemptEndTime: '2026-11-11T10:39:00.000Z',
+              }
+            : {
+                ...(currentAttemptState === 'cleared'
+                  ? { currentAttemptNumber: 0, currentAttemptStartTime: '' }
+                  : {}),
+                lastAttemptEndTime: attemptEndedAt,
+              }),
+        });
+        const launchPlayerHandler = jest.fn();
+        const setTimeBetweenAttemptEnabled = jest.fn();
+        const module = (resource: typeof loResource) => (
+          <IntlProvider locale="en" messages={{}}>
+            <PrimeModuleItem
+              {...defaultProps}
+              loResource={resource}
+              launchPlayerHandler={launchPlayerHandler}
+              setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+            />
+          </IntlProvider>
+        );
+        const { container, rerender } = render(module(makeResource()));
+        expect(setTimeBetweenAttemptEnabled).toHaveBeenLastCalledWith(false);
+
+        rerender(module(loResource));
+        const header = container.querySelector('[data-test="resource-1"]')!;
+        const reattempt = screen.getByText('alm.mqa.reattempt').closest('button')!;
+
+        expect(setTimeBetweenAttemptEnabled).toHaveBeenLastCalledWith(true);
+        expect(reattempt).toHaveClass('reattemptButtonDisabled');
+        userEvent.click(header);
+        fireEvent.keyDown(header, { key: 'Enter' });
+        userEvent.click(reattempt);
+        expect(launchPlayerHandler).not.toHaveBeenCalled();
+        expect(mockAlmAlert).toHaveBeenCalledTimes(3);
+        expect(mockAlmAlert).toHaveBeenLastCalledWith(
+          true,
+          'alm.mqa.module.locked.message',
+          expect.any(String)
+        );
+
+        jest.setSystemTime(new Date(new Date(attemptEndedAt).getTime() + 60000));
+        rerender(module({ ...loResource }));
+
+        expect(setTimeBetweenAttemptEnabled).toHaveBeenLastCalledWith(false);
+        expect(reattempt).not.toHaveClass('reattemptButtonDisabled');
+        userEvent.click(header);
+        expect(launchPlayerHandler).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isResetRequired: false })
+        );
+        userEvent.click(reattempt);
+        expect(launchPlayerHandler).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isResetRequired: true })
+        );
+        expect(launchPlayerHandler).toHaveBeenCalledTimes(2);
+      }
+    );
+
+    it('PLAYER_CLOSE still applies the cooldown even with a current attempt', () => {
+      const launchPlayerHandler = jest.fn();
+      const setTimeBetweenAttemptEnabled = jest.fn();
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={makeResource({}, 'PLAYER_CLOSE')}
+          launchPlayerHandler={launchPlayerHandler}
+          setTimeBetweenAttemptEnabled={setTimeBetweenAttemptEnabled}
+        />
+      );
+
+      expect(setTimeBetweenAttemptEnabled).toHaveBeenLastCalledWith(true);
+      userEvent.click(container.querySelector('[data-test="resource-1"]')!);
+      userEvent.click(screen.getByText('alm.mqa.reattempt').closest('button')!);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+      expect(mockAlmAlert).toHaveBeenCalledTimes(2);
     });
   });
 

@@ -106,7 +106,37 @@ describe('AEM login authorization URL', () => {
     expect(url.searchParams.get('redirect_uri')).toBe(returnUrl);
     expect(url.searchParams.get('loginUrl')).toBe(almRegisterUrl);
     expect(url.searchParams.get('state')).toBe('esRegisterState');
+    expect(url.searchParams.has('account')).toBe(false);
     expect(url.searchParams.has('catalogs')).toBe(false);
     expect(url.searchParams.has('action')).toBe(false);
+  });
+
+  it('keeps registration independent of account ID', () => {
+    const { login, location } = createLogin({
+      almBaseURL: validConfig.almBaseURL,
+      clientId: validConfig.clientId,
+      almRegisterUrl: 'https://example.com/register',
+    });
+
+    login.handleRegister();
+
+    const url = new URL(location.href);
+    expect(url.searchParams.get('state')).toBe('esRegisterState');
+    expect(url.searchParams.has('account')).toBe(false);
+  });
+
+  it.each([
+    { ...validConfig, almBaseURL: undefined },
+    { ...validConfig, clientId: undefined },
+    { ...validConfig, almBaseURL: 'not a URL' },
+  ])('does not throw or navigate when registration configuration is invalid', config => {
+    const { login, location, logger } = createLogin(config);
+
+    expect(() => login.handleRegister()).not.toThrow();
+    expect(location.href).toBe(overviewUrl);
+    expect(logger.error).toHaveBeenCalledWith(
+      'Unable to start ALM registration',
+      expect.anything()
+    );
   });
 });

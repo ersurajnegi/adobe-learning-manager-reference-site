@@ -118,6 +118,7 @@ import { useUserContext } from '@contextProviders/userContextProvider';
 import { getBreadcrumbPath, popFromBreadcrumbPath } from '@utils/breadcrumbUtils';
 import { PERSONALIZED_PATH, COURSE } from '@utils/constants';
 import { LaunchPlayer, ClosePlayerFromOutside } from '@utils/playback-utils';
+import { GetTranslation } from '@utils/translationService';
 
 const mockLaunchPlayer = LaunchPlayer as jest.MockedFunction<typeof LaunchPlayer>;
 const mockClosePlayerFromOutside = ClosePlayerFromOutside as jest.MockedFunction<
@@ -754,6 +755,36 @@ describe('useTrainingPage', () => {
         'course:123', '', '', { replace: true }
       );
 
+      unmount();
+    });
+
+    it('shows launch errors, allows retry, and clears module-route cleanup state', async () => {
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://test.api.com/primeapi/v2',
+        nlPublicContentConfig: { nlContentConsumption: true },
+      } as any);
+      (GetTranslation as jest.Mock).mockImplementation(key => key);
+      mockMainResponse();
+      const { rerenderWithRouteParams, unmount } = renderTrainingPageHook('course:123', {
+        moduleIdFromRoute: '2001',
+      });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      act(() => mockLaunchPlayer.mock.calls[0][0].onError!(new Error('Invalid player URL')));
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'prl.error.text', 'error');
+
+      await rerenderWithRouteParams({
+        moduleIdFromRoute: '2001', childCourseInstanceId: 'retry',
+      });
+      expect(mockLaunchPlayer).toHaveBeenCalledTimes(2);
+      expect(mockLaunchPlayer.mock.calls[1][0].isAnonymousMode).toBe(true);
+
+      act(() => mockLaunchPlayer.mock.calls[1][0].onError!(new Error('Retry failed')));
+      await rerenderWithRouteParams({});
+      expect(mockClosePlayerFromOutside).not.toHaveBeenCalled();
       unmount();
     });
 

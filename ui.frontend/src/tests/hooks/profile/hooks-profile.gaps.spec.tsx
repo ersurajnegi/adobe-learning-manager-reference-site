@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 jest.mock('@utils/global', () => ({
   getALMConfig: jest.fn(),
   getALMUser: jest.fn(),
+  isUserLoggedIn: jest.fn(),
   getAccountActiveFields: jest.fn(),
   updateALMUser: jest.fn(),
   updateUserProfileImage: jest.fn(),
@@ -38,6 +39,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   getALMConfig,
   getALMUser,
+  isUserLoggedIn,
   getAccountActiveFields,
   updateALMUser,
   updateUserProfileImage,
@@ -76,6 +78,7 @@ describe('hooks-profile gaps', () => {
   beforeEach(() => {
     logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
     (getALMConfig as jest.Mock).mockReturnValue({ primeApiURL: BASE });
+    (isUserLoggedIn as jest.Mock).mockReturnValue(true);
     (useAlert as jest.Mock).mockReturnValue([jest.fn()]);
     (useDispatch as jest.Mock).mockReturnValue(mockDispatch);
     (useSelector as jest.Mock).mockReturnValue({});

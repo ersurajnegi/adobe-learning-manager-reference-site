@@ -27,6 +27,21 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
     );
     if (cpConfigElmt) {
       window.ALM.ALMConfig = JSON.parse(cpConfigElmt.content);
+      const config = window.ALM.ALMConfig;
+      config.useSyncedAccountData = true;
+      if (config.accountData) {
+        try {
+          const account = JSON.parse(config.accountData)?.data?.attributes;
+          if (typeof account?.nlPublicContentConfig?.nlContentConsumption === "boolean") {
+            config.nlPublicContentConfig = account.nlPublicContentConfig;
+          }
+          if (account?.customDomain) {
+            config.customDomain = account.customDomain;
+          }
+        } catch {
+          console.warn("Saved ALM account configuration is not valid JSON");
+        }
+      }
       const primeBaseURL = window.ALM.ALMConfig["almBaseURL"];
       
       let primeApiURL = "";
@@ -44,97 +59,6 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
 
   const getALMConfig = () => {
     return window.ALM.ALMConfig;
-  };
-
-  let publicContentConfigRequest;
-  const initializePublicContentConfig = async () => {
-    const config = getALMConfig();
-    if (config.nlPublicContentConfig) {
-      return;
-    }
-    if (!publicContentConfigRequest) {
-      publicContentConfigRequest = (async () => {
-        const permanentError = message => Object.assign(new Error(message), { retryable: false });
-        let cdnUrl;
-        try {
-          cdnUrl = new URL(config.almCdnBaseUrl);
-        } catch {
-          throw permanentError("Public account configuration requires a valid guest CDN URL");
-        }
-        const publicGuestPath = "/public/guest/";
-        const publicPathIndex = cdnUrl.pathname.indexOf(publicGuestPath);
-        if (publicPathIndex < 0 || !config.accountId) {
-          throw permanentError("Public account configuration requires a guest CDN URL and account ID");
-        }
-        cdnUrl.pathname =
-          cdnUrl.pathname.slice(0, publicPathIndex) +
-          "/public/nl/" + encodeURIComponent(config.accountId) + "/account.json";
-        cdnUrl.search = "";
-        cdnUrl.hash = "";
-        const controller = new window.AbortController();
-        let timeout;
-        let account;
-        try {
-          account = await Promise.race([
-            (async () => {
-              const response = await window.fetch(cdnUrl.href, {
-                credentials: "omit",
-                signal: controller.signal,
-              });
-              if (!response.ok) {
-                throw Object.assign(
-                  new Error("Public account configuration request failed: " + response.status),
-                  { retryable: response.status >= 500 || response.status === 408 || response.status === 429 }
-                );
-              }
-              try {
-                return await response.json();
-              } catch (error) {
-                if (error.name === "SyntaxError") {
-                  throw permanentError("Public account configuration is not valid JSON");
-                }
-                throw error;
-              }
-            })(),
-            new Promise((_, reject) => {
-              timeout = window.setTimeout(() => {
-                controller.abort();
-                reject(new Error("Public account configuration request timed out"));
-              }, 5000);
-            }),
-          ]);
-        } finally {
-          window.clearTimeout(timeout);
-        }
-        if (typeof account?.nlPublicContentConfig?.nlContentConsumption !== "boolean") {
-          throw permanentError("Public account configuration is missing anonymous consumption settings");
-        }
-        let accountData;
-        try {
-          accountData = config.accountData ? JSON.parse(config.accountData) : {};
-        } catch {
-          throw permanentError("Saved account configuration is not valid JSON");
-        }
-        config.accountData = JSON.stringify({
-          ...accountData,
-          data: {
-            ...accountData.data,
-            attributes: {
-              ...accountData.data?.attributes,
-              prlCriteria: account.prlCriteria || {},
-            },
-          },
-        });
-        config.nlPublicContentConfig = account.nlPublicContentConfig;
-        if (account.customDomain) {
-          config.customDomain = account.customDomain;
-        }
-      })().catch(error => {
-        publicContentConfigRequest = undefined;
-        throw error;
-      });
-    }
-    await publicContentConfigRequest;
   };
 
   const navigateToTrainingOverviewPage = (
@@ -377,7 +301,6 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   init();
 
   window.ALM.getALMConfig = getALMConfig;
-  window.ALM.initializePublicContentConfig = initializePublicContentConfig;
   window.ALM.navigateToModulePage = navigateToModulePage;
   window.ALM.updateModuleIdInUrl = updateModuleIdInUrl;
   window.ALM.navigateToTrainingOverviewPage = navigateToTrainingOverviewPage;

@@ -14,16 +14,15 @@ optional `guest` flag. Anonymous playback requires both account
 legacy `previewEnabled` is not an anonymous permission. Logged-in preview and
 ordering rules remain separate.
 
-Anonymous, non-author AEM ES/commerce startup loads public account settings in
-parallel with locale data before initialization. The guest CDN path
-`/[region/]public/guest/...` resolves to `/[region/]public/nl/{accountId}/account.json`.
-Requests omit credentials, time out after five seconds, and do not cache failures.
-Ordinary `aem-sites`, authoring, logged-in learners, and hosts already supplying
-permissions do not require this request. Invalid configuration, missing settings,
-and permanent HTTP failures disable anonymous playback with a warning; network,
-timeout, and transient HTTP failures retain browsing/login and show a localized
-retry banner. The root is always appended in the same position. Assistive
-technology announcement timing still requires browser/screen-reader verification.
+AEM reads anonymous consumption permissions, PRL settings, and custom domain from
+the account API response saved by Sync and published in `accountData`. The host
+bridge exposes the saved consumption permissions as `nlPublicContentConfig`.
+The AEM frontend makes no runtime `account.json` request; the anonymous player it
+launches still loads that file independently. The host sets `useSyncedAccountData`
+to opt into synced-account PRL filtering; other hosts retain their historical
+behavior. Permission changes require Sync, Save,
+and Publish; older snapshots without consumption permissions retain browsing/login
+but do not enable anonymous playback.
 
 AEM module URLs preserve `trainingId`, `trainingInstanceId`, `childCourseId`,
 `childCourseInstanceId`, and `moduleId`. Player module switches replace the

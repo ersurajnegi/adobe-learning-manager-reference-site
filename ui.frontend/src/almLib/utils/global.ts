@@ -116,6 +116,7 @@ export interface PrimeConfig {
   graphqlProxyPath: string;
   usageType: 'aem-sites' | 'aem-es' | 'aem-commerce';
   accountData: string;
+  useSyncedAccountData?: boolean;
   commerceStoreName: string;
   frontendResourcesPath: string;
   mountingPoints: {
@@ -177,7 +178,6 @@ export interface WidgetConfig {
 }
 
 export interface ALM {
-  initializePublicContentConfig?: () => Promise<void>;
   getALMConfig: Function;
   navigateToCustomPage: Function;
   navigateToTrainingOverviewPage: Function;

@@ -128,13 +128,19 @@ const mockConfig = {
   esBaseUrl: ES_BASE_URL,
   almCdnBaseUrl: 'https://cdn.alm.example.com',
   locale: 'en-US',
+  useSyncedAccountData: true,
 };
 
 describe('ESCustomHooks', () => {
-  it.each(['initial', 'load-more'])(
-    'uses anonymous account PRL criteria for %s search',
-    async mode => {
+  it.each([
+    ['initial', true], ['load-more', true],
+    ['initial', false], ['load-more', false],
+    ['initial', undefined], ['load-more', undefined],
+  ])(
+    'uses synced account PRL only when opted in: %s, %s',
+    async (mode, useSyncedAccountData) => {
       const prlCriteria = { enabled: true, roles: { enabled: true } };
+      mockGetALMConfig.mockReturnValue({ ...mockConfig, useSyncedAccountData });
       mockGetALMAccount.mockResolvedValue({ prlCriteria });
       const filters = { roles: 'qe' } as any;
 
@@ -146,9 +152,9 @@ describe('ESCustomHooks', () => {
         );
       }
 
-      expect(mockGetALMAccount).toHaveBeenCalledTimes(1);
+      expect(mockGetALMAccount).toHaveBeenCalledTimes(useSyncedAccountData ? 1 : 0);
       expect(jest.requireMock('@utils/catalog').getRequestObjectForESApi).toHaveBeenCalledWith(
-        filters, 'name', '', prlCriteria
+        filters, 'name', '', useSyncedAccountData ? prlCriteria : undefined
       );
     }
   );
@@ -448,7 +454,7 @@ describe('ESCustomHooks', () => {
       await ESCustomHooksInstance.getCoursePathWidgetTrainings(filters, { page: 1, pageLimit: 9 });
       const categoryCalls = mockRestAdapterPost.mock.calls.filter(([call]) => call.url.endsWith('/categories'));
       expect(categoryCalls).toHaveLength(1);
-      expect(JSON.parse(categoryCalls[0][0].body).catalogIds).toEqual(['53227', '53228']);
+      expect(JSON.parse(categoryCalls[0][0].body).catalogIds).toEqual(['catalog:53227', 'catalog:53228']);
       for (const [call] of mockRestAdapterPost.mock.calls.filter(([call]) => call.url.includes('/search?'))) {
         expect(JSON.parse(call.body).filters.terms.catalogNames).toEqual(['Engineering', 'Sales, EMEA']);
       }
@@ -485,6 +491,36 @@ describe('ESCustomHooks', () => {
       for (const [call] of mockRestAdapterPost.mock.calls.filter(([c]) => c.url.includes('/search?'))) {
         expect(JSON.parse(call.body).filters.terms.catalogNames).toEqual(['Sales, EMEA', 'Engineering']);
       }
+    });
+
+    it('resolves current catalog names by ID rather than stale authored names', async () => {
+      mockRestAdapterPost
+        .mockResolvedValueOnce(JSON.stringify({
+          catalogInfo: [
+            { id: '53229', name: 'Localized Engineering' },
+            { id: '53227', name: 'Renamed Sales' },
+          ],
+        }))
+        .mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
+
+      await ESCustomHooksInstance.getCoursePathWidgetTrainings(
+        {
+          source: WIDGET_SOURCE.CATALOG_SOURCE,
+          sourceDetails: [
+            { id: ['53227', '53229'], name: 'Old name' },
+            { name: 'Name-only catalog' },
+          ],
+          sort: '-name',
+        },
+        { page: 0, pageLimit: 9 }
+      );
+
+      expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body).catalogIds).toEqual([
+        'catalog:53227', 'catalog:53229',
+      ]);
+      expect(JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames).toEqual([
+        'Name-only catalog', 'Localized Engineering', 'Renamed Sales',
+      ]);
     });
 
     it('evicts a rejected catalog lookup so it can be retried', async () => {
@@ -551,6 +587,179 @@ describe('ESCustomHooks', () => {
       const result = await ESCustomHooksInstance.getTrainings({ catalogs: '53228' } as any, 'name', '', false);
       expect(result.trainings).toEqual([]);
       expect(mockRestAdapterPost).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not fetch public catalogs when there are no selected catalogs to hydrate', async () => {
+      await expect(ESCustomHooksInstance.getCatalogsByIds([])).resolves.toEqual([]);
+      expect(mockRestAdapterPost).not.toHaveBeenCalled();
+    });
+
+    it.each(['initial', 'load-more', 'hydrate'])(
+      'resolves AEM catalog IDs beyond the full-list lookup limit for %s',
+      async mode => {
+        jest.requireMock('@utils/catalog').getRequestObjectForESApi.mockReturnValue({
+          filters: { terms: {} },
+        });
+        const catalog = { id: '999999', name: 'Later public catalog' };
+        mockRestAdapterPost.mockImplementation(async ({ url, body }) => {
+          if (url.endsWith('/categories')) {
+            return JSON.stringify({
+              catalogInfo: JSON.parse(body).catalogIds?.includes('catalog:999999')
+                ? [catalog]
+                : Array.from({ length: 100 }, (_, id) => ({ id: String(id), name: `Catalog ${id}` })),
+            });
+          }
+          return JSON.stringify({ results: [{ id: 'course:1' }], next: '' });
+        });
+        const filters = { catalogs: 'catalog:999999' } as any;
+
+        if (mode === 'initial') {
+          expect((await ESCustomHooksInstance.getTrainings(filters, 'name', '', false)).trainings)
+            .toEqual([{ id: 'course:1' }]);
+        } else if (mode === 'load-more') {
+          expect((await ESCustomHooksInstance.loadMoreTrainings(
+            filters, 'name', '', `${ES_BASE_URL}/search?page=1`, false
+          )).learningObjectList).toEqual([{ id: 'course:1' }]);
+        } else {
+          expect(await ESCustomHooksInstance.getCatalogsByIds(['catalog:999999']))
+            .toEqual([{ ...catalog, id: 'catalog:999999' }]);
+        }
+        const categoryCalls = mockRestAdapterPost.mock.calls.filter(([call]) => call.url.endsWith('/categories'));
+        expect(categoryCalls).toHaveLength(1);
+        expect(JSON.parse(categoryCalls[0][0].body).catalogIds).toEqual(['catalog:999999']);
+      }
+    );
+
+    it.each(['initial', 'load-more'])(
+      'accepts legacy catalog names together with IDs for %s search',
+      async mode => {
+        mockGetALMConfig.mockReturnValue({ ...mockConfig, useSyncedAccountData: undefined });
+        jest.requireMock('@utils/catalog').getRequestObjectForESApi.mockReturnValue({
+          filters: { terms: {} },
+        });
+        mockRestAdapterPost.mockResolvedValueOnce(JSON.stringify({
+          catalogInfo: [
+            { id: '53227', name: 'Sales' },
+            { id: '53229', name: 'Engineering' },
+            { id: '53230', name: 'Unselected' },
+          ],
+        })).mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
+        const filters = { catalogs: 'Sales,catalog:53229,private' } as any;
+
+        if (mode === 'initial') {
+          await ESCustomHooksInstance.getTrainings(filters, 'name', '', false);
+        } else {
+          await ESCustomHooksInstance.loadMoreTrainings(
+            filters, 'name', '', `${ES_BASE_URL}/search?page=1`, false
+          );
+        }
+
+        expect(JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames)
+          .toEqual(['Sales', 'Engineering']);
+        expect(filters.catalogs).toBe('Sales,catalog:53229,private');
+      }
+    );
+
+    it('preserves a legacy catalog name containing a comma', async () => {
+      jest.requireMock('@utils/catalog').getRequestObjectForESApi.mockReturnValue({
+        filters: { terms: {} },
+      });
+      mockRestAdapterPost.mockResolvedValueOnce(JSON.stringify({
+        catalogInfo: [
+          { id: '53227', name: 'Sales, EMEA' },
+          { id: '53228', name: 'Sales' },
+        ],
+      })).mockResolvedValueOnce(JSON.stringify({ results: [], next: '' }));
+
+      await ESCustomHooksInstance.getTrainings(
+        { catalogs: 'Sales, EMEA' } as any, 'name', '', false
+      );
+
+      expect(JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames)
+        .toEqual(['Sales, EMEA']);
+    });
+
+    it.each([true, false])(
+      'hydrates anonymous catalog selections and keeps host-compatible facet values: %s',
+      async useSyncedAccountData => {
+        mockGetALMConfig.mockReturnValue({ ...mockConfig, useSyncedAccountData });
+        mockGetQueryParamsFromUrl.mockReturnValue({ catalogs: 'Sales' });
+        mockRestAdapterGet.mockResolvedValue(JSON.stringify({ terms: { catalogNames: ['Sales'] } }));
+        mockRestAdapterPost.mockResolvedValue(JSON.stringify({
+          catalogInfo: [
+            { id: '53227', name: 'Sales' },
+            { id: '53228', name: 'No content' },
+          ],
+        }));
+
+        const filters = await ESCustomHooksInstance.getFilters();
+        expect(filters!.catalogs.list).toEqual([
+          expect.objectContaining({
+            value: useSyncedAccountData ? '53227' : 'Sales', label: 'Sales', checked: true,
+          }),
+        ]);
+        expect(await ESCustomHooksInstance.getSearchFilterList('sales', 'catalogs', { Sales: true }))
+          .toEqual([{ value: useSyncedAccountData ? '53227' : 'Sales', label: 'Sales', checked: true }]);
+        expect(await ESCustomHooksInstance.getCatalogsByIds(['Sales', 'catalog:53227']))
+          .toEqual([
+            { id: 'Sales', name: 'Sales' },
+            { id: 'catalog:53227', name: 'Sales' },
+          ]);
+      }
+    );
+
+    it('keeps other filters available and retries after a public catalog lookup fails', async () => {
+      mockRestAdapterGet.mockResolvedValue(JSON.stringify({
+        terms: {
+          catalogNames: ['Sales'], loSkillNames: ['JavaScript'], tags: ['Web'],
+          cities: ['Paris'], recommendationProductNames: ['Product'],
+          recommendationRoleNames: ['Role'], recommendationRoleLevels: ['BEGINNER'],
+        },
+      }));
+      mockRestAdapterPost.mockRejectedValueOnce(new Error('Categories unavailable'));
+
+      const filters = await ESCustomHooksInstance.getFilters();
+
+      expect(filters!.catalogs.list).toEqual([]);
+      for (const [key, label] of [
+        ['skillName', 'JavaScript'], ['tagName', 'Web'], ['cities', 'Paris'],
+        ['products', 'Product'], ['roles', 'Role'], ['levels', 'BEGINNER'],
+      ]) {
+        expect((filters as any)[key].list).toEqual([
+          expect.objectContaining({ label }),
+        ]);
+      }
+      mockRestAdapterPost.mockResolvedValueOnce(JSON.stringify({
+        catalogInfo: [{ id: '53227', name: 'Sales' }],
+      }));
+      expect((await ESCustomHooksInstance.getFilters())!.catalogs.list).toHaveLength(1);
+    });
+
+    it('returns an empty catalog search result on lookup failure and allows a retry', async () => {
+      mockRestAdapterPost.mockRejectedValueOnce(new Error('Categories unavailable'));
+      await expect(ESCustomHooksInstance.getSearchFilterList('sales', 'catalogs', {}))
+        .resolves.toEqual([]);
+
+      mockRestAdapterPost.mockResolvedValueOnce(JSON.stringify({
+        catalogInfo: [{ id: '53227', name: 'Sales' }],
+      }));
+      await expect(ESCustomHooksInstance.getSearchFilterList('sales', 'catalogs', {}))
+        .resolves.toEqual([{ value: '53227', label: 'Sales', checked: false }]);
+    });
+
+    it('bounds public catalog pagination when the backend keeps returning full pages', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      mockRestAdapterPost.mockResolvedValue(JSON.stringify({
+        catalogInfo: Array.from({ length: 100 }, (_, id) => ({ id: String(id), name: `Catalog ${id}` })),
+      }));
+      try {
+        await ESCustomHooksInstance.getSearchFilterList('missing', 'catalogs', {});
+        expect(mockRestAdapterPost).toHaveBeenCalledTimes(50);
+        expect(JSON.parse(mockRestAdapterPost.mock.calls[49][0].body).page).toBe(49);
+        expect(warn).toHaveBeenCalledWith('Public catalog lookup truncated at', 5000);
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     it('uses catalog IDs for anonymous facet options and selected search results', async () => {
@@ -661,7 +870,7 @@ describe('ESCustomHooks', () => {
       );
 
       expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body).catalogIds).toEqual([
-        '53227',
+        'catalog:53227',
       ]);
       expect(
         JSON.parse(mockRestAdapterPost.mock.calls[1][0].body).filters.terms.catalogNames
@@ -704,7 +913,7 @@ describe('ESCustomHooks', () => {
         expect(calls[0][0].url).toBe(`${ES_BASE_URL}/categories`);
         expect(JSON.parse(calls[0][0].body)).toMatchObject({
           includeCatalogInfo: true,
-          catalogIds: ['53227'],
+          catalogIds: ['catalog:53227'],
           page: 0,
         });
         expect(calls[1][0].url).toBe(`${ES_BASE_URL}/search?page=2&size=9`);
@@ -881,7 +1090,7 @@ describe('ESCustomHooks', () => {
         expect(JSON.parse(mockRestAdapterPost.mock.calls[0][0].body)).toEqual({
           lang: mockConfig.locale || 'en-US',
           includeCatalogInfo: true,
-          catalogIds: ['11', '12'],
+          catalogIds: ['catalog:11', 'catalog:12'],
           page: 0,
           size: 10,
         });
@@ -935,7 +1144,7 @@ describe('ESCustomHooks', () => {
       expect(result).toEqual(mockResult);
     });
 
-    it('getCategoryWidgetData_catalogSource_sendsBareIds_usesCatalogInfo', async () => {
+    it('getCategoryWidgetData_catalogSource_preservesPrefixedIds_usesCatalogInfo', async () => {
       mockRestAdapterPost.mockResolvedValue(
         JSON.stringify({ catalogInfo: [{ id: 'catalog:cat1', name: 'Cat 1' }] })
       );
@@ -948,7 +1157,7 @@ describe('ESCustomHooks', () => {
       const call = mockRestAdapterPost.mock.calls[0][0];
       const body = JSON.parse(call.body);
       expect(body.includeCatalogInfo).toBe(true);
-      expect(body.catalogIds).toEqual(['53227', '53228']);
+      expect(body.catalogIds).toEqual(['catalog:53227', 'catalog:53228']);
       expect(result!.categories).toEqual([{ id: 'catalog:cat1', name: 'Cat 1' }]);
     });
 

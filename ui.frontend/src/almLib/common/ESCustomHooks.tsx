@@ -73,7 +73,8 @@ class ESCustomHooks implements ICustomHooks {
       request = (async () => {
         const catalogs: PrimeCatalog[] = [];
         const pageLimit = 100;
-        for (let page = 0; ; page++) {
+        const maxPages = 50;
+        for (let page = 0; page < maxPages; page++) {
           const sourceIds = ids?.slice(page * pageLimit, (page + 1) * pageLimit);
           const response = await this.getCategoryWidgetData(
             { source: WIDGET_SOURCE.CATALOG_SOURCE, sourceIds },
@@ -84,8 +85,9 @@ class ESCustomHooks implements ICustomHooks {
               .map(item => ({ ...item, id: String(item.id).replace(/^catalog:/, '') }))
               .filter(item => !ids || ids.includes(item.id))
           );
-          if (ids ? (page + 1) * pageLimit >= ids.length : !response.next) break;
+          if (ids ? (page + 1) * pageLimit >= ids.length : !response.next) return catalogs;
         }
+        console.warn('Public catalog lookup truncated at', maxPages * pageLimit);
         return catalogs;
       })().catch(error => {
         this.publicCatalogCache.delete(key);
@@ -94,6 +96,28 @@ class ESCustomHooks implements ICustomHooks {
       this.publicCatalogCache.set(key, request);
     }
     return request;
+  }
+
+  private async getSelectedPublicCatalogs(values: string | string[]): Promise<PrimeCatalog[]> {
+    if (!values.length) return [];
+    const ids = (typeof values === 'string' ? values.split(',') : values).map(value =>
+      value.trim()
+    );
+    if (getALMConfig().useSyncedAccountData && ids.every(id => /^(?:catalog:)?\d+$/.test(id))) {
+      return this.getPublicCatalogs(ids);
+    }
+    const catalogs = await this.getPublicCatalogs();
+    const selections =
+      typeof values === 'string'
+        ? catalogs.some(catalog => catalog.name === values)
+          ? [values]
+          : values.split(',')
+        : values;
+    return catalogs.filter(catalog =>
+      selections.some(
+        value => catalog.id === value.replace(/^catalog:/, '').trim() || catalog.name === value
+      )
+    );
   }
 
   async getTrainings(
@@ -105,7 +129,7 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
-    const account = await getALMAccount();
+    const account = getALMConfig().useSyncedAccountData ? await getALMAccount() : undefined;
     const requestObject = getRequestObjectForESApi(
       filterState,
       sort,
@@ -113,7 +137,7 @@ class ESCustomHooks implements ICustomHooks {
       account?.prlCriteria
     );
     if (filterState.catalogs) {
-      const catalogs = await this.getPublicCatalogs(filterState.catalogs.split(','));
+      const catalogs = await this.getSelectedPublicCatalogs(filterState.catalogs);
       const names = catalogs.map(c => c.name).filter(name => name?.trim());
       if (!names.length) return { trainings: [], next: '', meta: { formalCount: 0 } };
       requestObject.filters.terms.catalogNames = names;
@@ -159,7 +183,7 @@ class ESCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
     }
-    const account = await getALMAccount();
+    const account = getALMConfig().useSyncedAccountData ? await getALMAccount() : undefined;
     const requestObject = getRequestObjectForESApi(
       filterState,
       sort,
@@ -167,7 +191,7 @@ class ESCustomHooks implements ICustomHooks {
       account?.prlCriteria
     );
     if (filterState.catalogs) {
-      const catalogs = await this.getPublicCatalogs(filterState.catalogs.split(','));
+      const catalogs = await this.getSelectedPublicCatalogs(filterState.catalogs);
       const names = catalogs.map(c => c.name).filter(name => name?.trim());
       if (!names.length) return { learningObjectList: [], links: { next: '' } };
       requestObject.filters.terms.catalogNames = names;
@@ -294,15 +318,35 @@ class ESCustomHooks implements ICustomHooks {
       }));
       citiesList = updateFilterList(citiesList, queryParams, 'cities');
 
-      const catalogs = terms?.catalogNames?.length ? await this.getPublicCatalogs() : [];
-      let catalogList: any[] = catalogs.map(item => ({
-        value: item.id,
-        label: item.name,
-        id: item.id,
-        name: item.name,
-        checked: false,
-      }));
+      const availableCatalogNames = new Set<string>(terms?.catalogNames || []);
+      const catalogs = availableCatalogNames.size
+        ? await this.getPublicCatalogs().catch(error => {
+            console.error('Unable to load public catalogs for filters', error);
+            return [];
+          })
+        : [];
+      const useCatalogIds = getALMConfig().useSyncedAccountData;
+      let catalogList: any[] = catalogs
+        .filter(item => availableCatalogNames.has(item.name))
+        .map(item => ({
+          value: useCatalogIds ? item.id : item.name,
+          label: item.name,
+          id: item.id,
+          name: item.name,
+          checked: false,
+        }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
+      if (queryParams.catalogs) {
+        const selected = catalogList.some(item => item.name === queryParams.catalogs)
+          ? [queryParams.catalogs]
+          : queryParams.catalogs.split(',');
+        catalogList = catalogList.map(item => ({
+          ...item,
+          checked: selected.some(
+            value => item.id === value.replace(/^catalog:/, '').trim() || item.name === value
+          ),
+        }));
+      }
 
       //generating the products list
       let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({
@@ -458,9 +502,11 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
     }
-    const catalogs = await this.getPublicCatalogs(catalogIds);
+    const catalogs = await this.getSelectedPublicCatalogs(catalogIds);
     return catalogIds.flatMap(id => {
-      const catalog = catalogs.find(c => c.id === id.replace(/^catalog:/, '').trim());
+      const catalog = catalogs.find(
+        c => c.id === id.replace(/^catalog:/, '').trim() || c.name === id
+      );
       return catalog ? [{ ...catalog, id }] : [];
     });
   }
@@ -525,7 +571,7 @@ class ESCustomHooks implements ICustomHooks {
         }
         const ids: string[] = [];
         for (const item of sourceItems) {
-          if (item?.name?.trim()) continue;
+          if (!item?.id && item?.name?.trim()) continue;
           const itemIds = item?.id ? ([] as string[]).concat(item.id) : [];
           if (!itemIds.length || itemIds.some(id => !id.replace(/^catalog:/, '').trim())) {
             throw new Error('No catalog name or ID configured for the courses and paths strip');
@@ -533,7 +579,10 @@ class ESCustomHooks implements ICustomHooks {
           ids.push(...itemIds);
         }
         const catalogs = ids.length ? await this.getPublicCatalogs(ids) : [];
-        const names = [...sourceNames, ...catalogs.map(c => c.name)].filter(name => name?.trim());
+        const names = [
+          ...sourceItems.filter(item => !item?.id).map(item => item?.name),
+          ...catalogs.map(c => c.name),
+        ].filter(name => name?.trim());
         if (!names.length) return { trainings: [], next: '', meta: {} };
         requestObject.filters.terms.catalogNames = names;
       } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
@@ -606,7 +655,9 @@ class ESCustomHooks implements ICustomHooks {
 
       if (sourceIds && sourceIds.length > 0) {
         if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-          requestBody.catalogIds = sourceIds.map((id: string) => id.replace(/^catalog:/, ''));
+          requestBody.catalogIds = sourceIds.map(
+            (id: string) => `catalog:${id.replace(/^catalog:/, '')}`
+          );
         } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
           requestBody.productIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
         } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
@@ -661,13 +712,17 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }
     if (type === FILTER.CATALOGS) {
-      const catalogs = await this.getPublicCatalogs();
+      const catalogs = await this.getPublicCatalogs().catch(error => {
+        console.error('Unable to search public catalogs', error);
+        return [];
+      });
+      const useCatalogIds = getALMConfig().useSyncedAccountData;
       return catalogs
         .filter(catalog => catalog.name?.toLowerCase().includes(query.toLowerCase()))
         .map(catalog => ({
-          value: catalog.id,
+          value: useCatalogIds ? catalog.id : catalog.name,
           label: catalog.name,
-          checked: !!selectedItemsFromStore[catalog.id],
+          checked: !!(selectedItemsFromStore[catalog.id] || selectedItemsFromStore[catalog.name]),
         }));
     }
     return await getESSearchFilterList(query, type, selectedItemsFromStore);

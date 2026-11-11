@@ -23,16 +23,15 @@
         constructor() {
         }
 
-         getCpOauthUrl () {
+         getCpOauthUrl ({ registration = false } = {}) {
             const { almBaseURL, clientId, accountId } = window.ALM.ALMConfig;
-            if (!almBaseURL || !clientId || !accountId) {
+            if (!almBaseURL || !clientId || (!registration && !accountId)) {
                 const error = new Error("Cannot start ALM login: base URL, client ID, and account ID are required");
                 console.error(error.message);
                 throw error;
             }
             const oauthUrl = new URL(`${almBaseURL.replace(/\/$/, "")}/oauth/o/authorize`);
             oauthUrl.search = new URLSearchParams({
-                account: accountId,
                 client_id: clientId,
                 redirect_uri: window.location.href,
                 state: CP_OAUTH_STATE,
@@ -41,6 +40,9 @@
                 client_identifier: "aemsite",
                 logoutAfterAuthorize: "true",
             }).toString();
+            if (!registration) {
+                oauthUrl.searchParams.set("account", accountId);
+            }
             return oauthUrl.href;
           };
 
@@ -424,10 +426,14 @@
 
         handleRegister() {
             const { almRegisterUrl } = window.ALM.ALMConfig;
-            const oauthUrl = new URL(this.getCpOauthUrl());
-            oauthUrl.searchParams.set("state", ES_REGISTER_STATE);
-            oauthUrl.searchParams.set("loginUrl", almRegisterUrl);
-            document.location.href = oauthUrl.href;
+            try {
+                const oauthUrl = new URL(this.getCpOauthUrl({ registration: true }));
+                oauthUrl.searchParams.set("state", ES_REGISTER_STATE);
+                oauthUrl.searchParams.set("loginUrl", almRegisterUrl);
+                document.location.href = oauthUrl.href;
+            } catch (error) {
+                console.error("Unable to start ALM registration", error);
+            }
         }
 
         getAccessToken() {

@@ -202,8 +202,8 @@ describe('ESCustomHooks — extended coverage', () => {
         catalogs: {
           type: 'catalogs',
           list: [
-            { value: '1', label: 'catA', id: '1', name: 'catA', checked: false },
-            { value: '2', label: 'catB', id: '2', name: 'catB', checked: true },
+            { value: 'catA', label: 'catA', id: '1', name: 'catA', checked: false },
+            { value: 'catB', label: 'catB', id: '2', name: 'catB', checked: true },
           ],
         },
         cities: { type: 'cities', list: items(['paris', 'rome'], ['rome']) },
@@ -227,8 +227,8 @@ describe('ESCustomHooks — extended coverage', () => {
         [
           FILTER.CATALOGS,
           [
-            { value: '1', label: 'catA', id: '1', name: 'catA', checked: false },
-            { value: '2', label: 'catB', id: '2', name: 'catB', checked: false },
+            { value: 'catA', label: 'catA', id: '1', name: 'catA', checked: false },
+            { value: 'catB', label: 'catB', id: '2', name: 'catB', checked: false },
           ],
         ],
         [FILTER.CITIES, ['paris', 'rome']],

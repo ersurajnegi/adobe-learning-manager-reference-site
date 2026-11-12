@@ -165,7 +165,7 @@ governing permissions and limitations under the License.
           .done(function (response, textStatus, jqXHR) {
             if (response.data && response.data.attributes && response.data.attributes.accountTerminologies)
             {
-              syncPublicContentConfig(response);
+              saveNomenclatureData(response);
             }
             else
             {
@@ -186,73 +186,14 @@ governing permissions and limitations under the License.
     });
   }
 
-  function saveNomenclatureData(response, publicConfigUnavailable = false) {
+  function saveNomenclatureData(response) {
     const accountData = response.data.attributes;
     delete accountData.uiLocales;
     delete accountData.timeZones;
     delete accountData.learnerHelpLinks;
     $("input[name='./accountData']").val(JSON.stringify(response));
-    if (publicConfigUnavailable) {
-      showPopup(
-        "Nomenclature Data fetched successfully. Anonymous playback settings could not be synced; anonymous playback will remain disabled after saving.",
-        "warning",
-        "Warning"
-      );
-    } else {
-      showPopup("Nomenclature Data fetched successfully.", "success", "Success");
-    }
+    showPopup("Nomenclature Data fetched successfully.", "success", "Success");
     nomenclatureFetchingInProgress = false;
-  }
-
-  function syncPublicContentConfig(response) {
-    const usageType = $(USAGE_TYPE_INPUT_VALUE_SEL).attr("value");
-    const accountData = response.data.attributes;
-    if (
-      (usageType !== "aem-es" && usageType !== "aem-commerce") ||
-      typeof accountData.nlPublicContentConfig?.nlContentConsumption === "boolean"
-    ) {
-      saveNomenclatureData(response);
-      return;
-    }
-
-    delete accountData.nlPublicContentConfig;
-    let publicAccountUrl;
-    try {
-      publicAccountUrl = new URL($("input[name='./almCdnBaseUrl']").val());
-      const publicPathIndex = publicAccountUrl.pathname.indexOf("/public/guest/");
-      if (publicPathIndex < 0 || !response.data.id) {
-        throw new Error("Missing public account configuration location");
-      }
-      publicAccountUrl.pathname =
-        publicAccountUrl.pathname.slice(0, publicPathIndex) +
-        "/public/nl/" + encodeURIComponent(response.data.id) + "/account.json";
-      publicAccountUrl.search = "";
-      publicAccountUrl.hash = "";
-    } catch {
-      saveNomenclatureData(response, true);
-      return;
-    }
-
-    $.ajax({
-      type: "GET",
-      url: publicAccountUrl.href,
-      dataType: "json",
-      cache: false,
-      timeout: 5000,
-      xhrFields: { withCredentials: false },
-    })
-    .done(function (publicAccount) {
-      const config = publicAccount?.nlPublicContentConfig;
-      if (typeof config?.nlContentConsumption !== "boolean") {
-        saveNomenclatureData(response, true);
-        return;
-      }
-      accountData.nlPublicContentConfig = config;
-      saveNomenclatureData(response);
-    })
-    .fail(function () {
-      saveNomenclatureData(response, true);
-    });
   }
 
   function showPopup(errorMsg, variant, header) {

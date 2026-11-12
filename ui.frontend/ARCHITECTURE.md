@@ -16,17 +16,23 @@ ordering rules remain separate.
 
 AEM reads anonymous consumption permissions, PRL settings, and custom domain from
 the snapshot saved by Sync and published in `accountData`. Sync retains the account
-API response and, for ES/commerce when that response lacks consumption permissions,
-fetches public `account.json` only in Author during the Sync action. It merges the
-validated permission into `data.attributes.nlPublicContentConfig`, leaving account
-PRL settings intact. A failed/missing public file still allows nomenclature sync
-with a warning and anonymous playback disabled. The host
-bridge exposes the saved consumption permissions as `nlPublicContentConfig`.
-The AEM frontend makes no runtime `account.json` request; the anonymous player it
+API response, including `data.attributes.nlPublicContentConfig`, without renaming
+or dropping public-content fields or fetching public `account.json`.
+In this AEM workflow, the account API fields are always unprefixed (for example,
+`contentConsumption` and `disableFingerprint`). The runtime host bridge maps them
+to the shared `JNLPublicContentConfig` names (`nlContentConsumption` and
+`nlDisableFingerprint`), preserving `false` and empty strings. Existing saved
+snapshots with canonical `nl...` fields remain supported. When both forms are
+present in a snapshot, canonical fields take precedence, including `false` and
+empty strings. Invalid canonical values are excluded rather than replaced by API
+aliases. Fields are validated independently: missing or invalid
+consumption permissions disable anonymous playback without dropping valid metadata
+or other settings. Invalid field types are logged and excluded.
+The AEM configuration flow makes no `account.json` request; the anonymous player it
 launches still loads that file independently. The host sets `useSyncedAccountData`
 to opt into synced-account PRL filtering; other hosts retain their historical
 behavior. Permission changes require Sync, Save,
-and Publish; older snapshots without consumption permissions retain browsing/login
+and Publish; snapshots without consumption permissions retain browsing/login
 but do not enable anonymous playback.
 
 AEM module URLs preserve `trainingId`, `trainingInstanceId`, `childCourseId`,

@@ -31,10 +31,7 @@ type Outcome = { data?: any; error?: boolean };
 
 function createConfiguration({
   usageType = 'aem-es',
-  cdnUrl = 'https://cpcontentsdev.adobe.com/public/guest/stage1/api/key/70496',
   accountAttributes = {},
-  publicAccount = { nlPublicContentConfig: { nlContentConsumption: true } } as any,
-  publicError = false,
 } = {}) {
   const values: Record<string, any> = {
     "input[name='./almBaseURL']": 'https://learningmanagerstage1.adobe.com',
@@ -42,7 +39,6 @@ function createConfiguration({
     "input[name='./clientSecret']": 'test-secret',
     "input[name='./authorRefreshToken']": 'test-author-token',
     "input[name='./adminRefreshToken']": 'test-admin-token',
-    "input[name='./almCdnBaseUrl']": cdnUrl,
     [accountSelector]: 'previous-account-data',
   };
   const accountResponse = {
@@ -61,7 +57,6 @@ function createConfiguration({
   const outcomes: Outcome[] = [
     { data: tokenResponse },
     { data: accountResponse },
-    { data: publicAccount, error: publicError },
   ];
   const handlers = new Map<any, Map<string, Function>>();
   const popups: any[] = [];
@@ -122,7 +117,6 @@ function createConfiguration({
     document,
     jQuery: jquery,
     Coral: { Dialog },
-    URL,
   });
   handlers.get(document)!.get('foundation-contentloaded')!();
   return {
@@ -130,8 +124,6 @@ function createConfiguration({
     clickSync: () => handlers.get(syncSelector)!.get('click')!(),
     savedAccount: () => JSON.parse(values[accountSelector]),
     popups,
-    outcomes,
-    accountResponse,
   };
 }
 
@@ -141,65 +133,56 @@ describe('Author configuration Sync', () => {
     expect(ajax).not.toHaveBeenCalled();
   });
 
-  it.each(['aem-es', 'aem-commerce'])(
-    'saves public consumption permissions during %s Sync without replacing account PRL',
-    usageType => {
-      const { ajax, clickSync, savedAccount, popups } = createConfiguration({
-        usageType,
-        publicAccount: {
-          nlPublicContentConfig: { nlContentConsumption: true },
-          prlCriteria: { enabled: false },
-        },
-      });
-
-      clickSync();
-
-      expect(ajax.mock.calls[1][0].url).toBe(
-        'https://learningmanagerstage1.adobe.com/primeapi/v2/account'
-      );
-      expect(ajax.mock.calls[2][0]).toEqual(expect.objectContaining({
-        type: 'GET',
-        url: 'https://cpcontentsdev.adobe.com/public/nl/70496/account.json',
-        dataType: 'json',
-        timeout: 5000,
-        cache: false,
-        xhrFields: { withCredentials: false },
-      }));
-      expect(ajax.mock.calls[2][0].headers).toBeUndefined();
-      expect(ajax.mock.calls[2][0].data).toBeUndefined();
-      const attributes = savedAccount().data.attributes;
-      expect(attributes.nlPublicContentConfig).toEqual({ nlContentConsumption: true });
-      expect(attributes.prlCriteria).toEqual(prlCriteria);
-      expect(attributes.accountTerminologies).toEqual({ course: 'Training' });
-      expect(attributes.uiLocales).toBeUndefined();
-      expect(attributes.timeZones).toBeUndefined();
-      expect(attributes.learnerHelpLinks).toBeUndefined();
-      expect(popups[0].variant).toBe('success');
-    }
-  );
-
   it.each([true, false])(
     'uses a valid account API permission %s without a public request',
-    nlContentConsumption => {
+    contentConsumption => {
       const { ajax, clickSync, savedAccount } = createConfiguration({
-        accountAttributes: { nlPublicContentConfig: { nlContentConsumption } },
+        accountAttributes: { nlPublicContentConfig: { contentConsumption } },
       });
       clickSync();
       expect(ajax).toHaveBeenCalledTimes(2);
       expect(savedAccount().data.attributes.nlPublicContentConfig)
-        .toEqual({ nlContentConsumption });
+        .toEqual({ contentConsumption });
     }
   );
 
-  it('preserves an explicitly disabled public consumption permission', () => {
-    const { clickSync, savedAccount, popups } = createConfiguration({
-      publicAccount: { nlPublicContentConfig: { nlContentConsumption: false } },
-    });
-    clickSync();
-    expect(savedAccount().data.attributes.nlPublicContentConfig)
-      .toEqual({ nlContentConsumption: false });
-    expect(popups[0].variant).toBe('success');
-  });
+  it.each(['aem-es', 'aem-commerce', 'aem-sites'])(
+    'retains the original account API public-content fields during %s Sync',
+    usageType => {
+      const accountPublicContentConfig = {
+        contentConsumption: true,
+        publicDiscoverability: true,
+        searchCrawlers: false,
+        aiCrawlers: true,
+        contentIndexing: false,
+        metaTitle: '',
+        metaDescription: 'Public training catalog',
+        allowLoMetadata: true,
+        autogenerateMetadata: false,
+        editMetadata: true,
+        disableFingerprint: false,
+        allCatalogPublicVisible: false,
+      };
+      const { ajax, clickSync, savedAccount, popups } = createConfiguration({
+        usageType,
+        accountAttributes: { nlPublicContentConfig: accountPublicContentConfig },
+      });
+
+      clickSync();
+
+      expect(ajax).toHaveBeenCalledTimes(2);
+      expect(ajax.mock.calls[1][0].url).toBe(
+        'https://learningmanagerstage1.adobe.com/primeapi/v2/account'
+      );
+      expect(savedAccount().data.attributes.nlPublicContentConfig).toEqual(accountPublicContentConfig);
+      expect(savedAccount().data.attributes.prlCriteria).toEqual(prlCriteria);
+      expect(savedAccount().data.attributes.accountTerminologies).toEqual({ course: 'Training' });
+      expect(savedAccount().data.attributes.uiLocales).toBeUndefined();
+      expect(savedAccount().data.attributes.timeZones).toBeUndefined();
+      expect(savedAccount().data.attributes.learnerHelpLinks).toBeUndefined();
+      expect(popups[0].variant).toBe('success');
+    }
+  );
 
   it('keeps ordinary AEM Sites nomenclature Sync unchanged', () => {
     const { ajax, clickSync, savedAccount, popups } = createConfiguration({ usageType: 'aem-sites' });
@@ -209,57 +192,19 @@ describe('Author configuration Sync', () => {
     expect(popups[0].variant).toBe('success');
   });
 
-  it('preserves regional CDN prefixes and removes unrelated URL parameters', () => {
-    const { ajax, clickSync } = createConfiguration({
-      cdnUrl: 'https://cpcontentsqe.adobe.com/eu/beta/public/guest/stage1/api/key/70496?old=1#fragment',
-    });
-    clickSync();
-    expect(ajax.mock.calls[2][0].url).toBe(
-      'https://cpcontentsqe.adobe.com/eu/beta/public/nl/70496/account.json'
-    );
-  });
-
   it.each([
-    { publicError: true },
-    { publicAccount: {} },
-    { publicAccount: { nlPublicContentConfig: { nlContentConsumption: 'true' } } },
-  ])('retains nomenclature but warns and disables playback if public settings are unavailable: %j', options => {
+    {},
+    { nlPublicContentConfig: { metaTitle: '', metaDescription: 'Training catalog' } },
+    { nlPublicContentConfig: { contentConsumption: 'invalid', searchCrawlers: false } },
+  ])('saves account settings without a consumption gate or account.json fallback: %j', accountAttributes => {
     const { clickSync, savedAccount, popups } = createConfiguration({
-      ...options,
-      accountAttributes: { nlPublicContentConfig: { nlContentConsumption: 'invalid' } },
+      accountAttributes,
     });
     clickSync();
     expect(savedAccount().data.attributes.accountTerminologies).toEqual({ course: 'Training' });
     expect(savedAccount().data.attributes.prlCriteria).toEqual(prlCriteria);
-    expect(savedAccount().data.attributes.nlPublicContentConfig).toBeUndefined();
-    expect(popups[0].variant).toBe('warning');
-    expect(popups[0].content.innerHTML).toContain('playback will remain disabled');
-  });
-
-  it.each(['not a URL', 'https://example.com/unrelated-path'])(
-    'does not block nomenclature Sync when a public URL cannot be derived: %s',
-    cdnUrl => {
-      const { ajax, clickSync, savedAccount, popups } = createConfiguration({ cdnUrl });
-      clickSync();
-      expect(ajax).toHaveBeenCalledTimes(2);
-      expect(savedAccount().data.attributes.nlPublicContentConfig).toBeUndefined();
-      expect(popups[0].variant).toBe('warning');
-    }
-  );
-
-  it('allows Sync to retry after a public settings failure', () => {
-    const { clickSync, savedAccount, outcomes, accountResponse, popups } = createConfiguration({
-      publicError: true,
-    });
-    clickSync();
-    outcomes.push(
-      { data: tokenResponse },
-      { data: accountResponse },
-      { data: { nlPublicContentConfig: { nlContentConsumption: true } } }
-    );
-    clickSync();
     expect(savedAccount().data.attributes.nlPublicContentConfig)
-      .toEqual({ nlContentConsumption: true });
-    expect(popups.map(popup => popup.variant)).toEqual(['warning', 'success']);
+      .toEqual(accountAttributes.nlPublicContentConfig);
+    expect(popups[0].variant).toBe('success');
   });
 });

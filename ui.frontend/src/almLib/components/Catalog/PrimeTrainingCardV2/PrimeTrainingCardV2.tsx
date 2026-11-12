@@ -779,16 +779,14 @@ const PrimeTrainingCardV2: React.FC<{
         showPreflightError();
         return;
       }
-      const seatsAvailable = hasSeatLimit
-        ? Math.max(0, summary.seatLimit - summary.enrollmentCount)
-        : undefined;
-      enrollmentInfo = (
-        <>
-          <p>{name}</p>
-          <p>
-            {seatsAvailable === undefined
-              ? GetTranslation('alm.overview.no.seat.limit', true)
-              : seatsAvailable === 0
+      // Unlimited-capacity instances keep the legacy direct enrollment (no seat confirmation).
+      if (hasSeatLimit) {
+        const seatsAvailable = Math.max(0, summary.seatLimit - summary.enrollmentCount);
+        enrollmentInfo = (
+          <>
+            <p>{name}</p>
+            <p>
+              {seatsAvailable === 0
                 ? GetTranslation('alm.overview.to.be.waitlisted', true)
                 : formatMessage(
                     {
@@ -799,9 +797,10 @@ const PrimeTrainingCardV2: React.FC<{
                     },
                     { x: seatsAvailable }
                   )}
-          </p>
-        </>
-      );
+            </p>
+          </>
+        );
+      }
     }
     let conflictingSessions;
     try {
@@ -816,7 +815,7 @@ const PrimeTrainingCardV2: React.FC<{
       showConflictDialog(conflictingSessions, enrollmentInfo);
       return;
     }
-    if (training.loType !== COURSE) {
+    if (!enrollmentInfo) {
       await proceed();
     } else {
       almConfirmationAlert(

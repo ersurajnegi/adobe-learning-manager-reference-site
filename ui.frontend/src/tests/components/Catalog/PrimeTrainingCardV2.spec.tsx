@@ -930,14 +930,48 @@ describe('PrimeTrainingCardV2', () => {
       expect(alert).toHaveBeenCalledWith(true, 'You have been placed on the waitlist for Test Course.', 'success');
     });
 
-    it('confirms no seat limit without treating absent capacity as a full pool', async () => {
+    it.each([undefined, -1])(
+      'enrolls without a confirmation when the instance seat limit is %s',
+      async seatLimit => {
+        fetchSummary.mockResolvedValue({ loInstanceSummary: { enrollmentCount: 0 } });
+        showCard({ seatLimit });
+        userEvent.click(document.querySelector('#enroll') as HTMLElement);
+        await waitFor(() => expect(enroll).toHaveBeenCalledWith('course:123', instance.id));
+        expect(fetchSummary).toHaveBeenCalledTimes(1);
+        expect(confirmation).not.toHaveBeenCalled();
+        expect(launch).not.toHaveBeenCalled();
+      }
+    );
+
+    it('starts an unlimited-capacity course without a confirmation', async () => {
+      fetchSummary.mockResolvedValue({ loInstanceSummary: { enrollmentCount: 0 } });
+      enroll.mockResolvedValue({ enrollment: { state: 'ENROLLED' } });
+      showCard({ seatLimit: undefined });
+      userEvent.click(
+        document.querySelector('[data-automationid="Test Course-view"]') as HTMLElement
+      );
+      await waitFor(() => expect(launch).toHaveBeenCalledTimes(1));
+      expect(confirmation).not.toHaveBeenCalled();
+    });
+
+    it('still blocks an unlimited-capacity course whose enrollment window is closed', async () => {
+      fetchSummary.mockResolvedValue({ loInstanceSummary: { enrollmentCount: 0 } });
+      showCard({ seatLimit: undefined, enrollmentOpenDateForAll: '2099-10-17T00:00:00Z' });
+      await click();
+      expect(confirmation.mock.calls[0][1]).toContain('Enrollment opens on');
+      expect(enroll).not.toHaveBeenCalled();
+    });
+
+    it('shows session conflicts without seat information for an unlimited-capacity course', async () => {
+      mockGetConflictingSessions.mockResolvedValue([{}]);
       fetchSummary.mockResolvedValue({ loInstanceSummary: { enrollmentCount: 0 } });
       showCard({ seatLimit: undefined });
       await click();
-      const { getByText } = render(confirmation.mock.calls[0][1]);
-      expect(getByText('alm.overview.no.seat.limit')).toBeTruthy();
+      expect(confirmation).toHaveBeenCalledTimes(1);
+      expect((SessionConflictDialog as jest.Mock).mock.calls[0][0].enrollmentInfo).toBeUndefined();
+      expect(enroll).not.toHaveBeenCalled();
       await confirm();
-      expect(enroll).toHaveBeenCalled();
+      expect(enroll).toHaveBeenCalledTimes(1);
     });
 
     it.each([undefined, { loInstanceSummary: undefined }, { loInstanceSummary: {} }])(

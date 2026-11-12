@@ -57,26 +57,158 @@ function createHost(overrides: Record<string, unknown> = {}) {
 
 describe('AEM anonymous overview host bridge', () => {
   it.each([true, false])(
-    'uses the synced account consumption permission %s without fetching account.json',
-    nlContentConsumption => {
+    'normalizes raw saved account API settings with contentConsumption=%s without modifying the snapshot',
+    contentConsumption => {
       const accountData = JSON.stringify({
         data: {
           id: '70496',
           attributes: {
-            nlPublicContentConfig: { nlContentConsumption },
-            prlCriteria: { enabled: true, roles: { enabled: true } },
+            nlPublicContentConfig: {
+              contentConsumption,
+              publicDiscoverability: false,
+              searchCrawlers: true,
+              aiCrawlers: false,
+              contentIndexing: true,
+              metaTitle: '',
+              metaDescription: 'Public training catalog',
+              allowLoMetadata: true,
+              autogenerateMetadata: false,
+              editMetadata: true,
+              disableFingerprint: false,
+              allCatalogPublicVisible: false,
+            },
             customDomain: 'learning.example.com',
           },
         },
       });
       const { host } = createHost({ accountData });
 
-      const config = host.ALM.getALMConfig();
-      expect(config.useSyncedAccountData).toBe(true);
-      expect(config.nlPublicContentConfig.nlContentConsumption).toBe(nlContentConsumption);
-      expect(config.customDomain).toBe('learning.example.com');
-      expect(config.accountData).toBe(accountData);
+      expect(host.ALM.getALMConfig().nlPublicContentConfig).toEqual({
+        nlContentConsumption: contentConsumption,
+        nlPublicDiscoverability: false,
+        nlSearchCrawlers: true,
+        nlAiCrawlers: false,
+        nlContentIndexing: true,
+        nlMetaTitle: '',
+        nlMetaDescription: 'Public training catalog',
+        nlAllowLoMetadata: true,
+        nlAutogenerateMetadata: false,
+        nlEditMetadata: true,
+        nlDisableFingerprint: false,
+      });
+      expect(host.ALM.getALMConfig().accountData).toBe(accountData);
+      expect(host.ALM.getALMConfig().useSyncedAccountData).toBe(true);
+      expect(host.ALM.getALMConfig().customDomain).toBe('learning.example.com');
       expect(host.fetch).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([true, false])(
+    'preserves canonical-only saved settings with nlContentConsumption=%s',
+    nlContentConsumption => {
+      const settings = {
+        nlContentConsumption,
+        nlPublicDiscoverability: false,
+        nlSearchCrawlers: true,
+        nlAiCrawlers: false,
+        nlContentIndexing: true,
+        nlMetaTitle: '',
+        nlMetaDescription: 'Existing public training catalog',
+        nlAllowLoMetadata: true,
+        nlAutogenerateMetadata: false,
+        nlEditMetadata: true,
+        nlDisableFingerprint: false,
+      };
+      const accountData = JSON.stringify({
+        data: { attributes: { nlPublicContentConfig: settings } },
+      });
+      const { host } = createHost({ accountData });
+
+      expect(host.ALM.getALMConfig().nlPublicContentConfig).toEqual(settings);
+      expect(host.ALM.getALMConfig().accountData).toBe(accountData);
+      expect(host.fetch).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([true, false])(
+    'preserves canonical permission %s and empty strings in mixed saved settings',
+    nlContentConsumption => {
+      const { host } = createHost({
+        accountData: JSON.stringify({
+          data: {
+            attributes: {
+              nlPublicContentConfig: {
+                contentConsumption: !nlContentConsumption,
+                nlContentConsumption,
+                disableFingerprint: true,
+                nlDisableFingerprint: false,
+                metaTitle: 'API title',
+                nlMetaTitle: '',
+                searchCrawlers: false,
+                nlContentIndexing: true,
+              },
+            },
+          },
+        }),
+      });
+
+      expect(host.ALM.getALMConfig().nlPublicContentConfig).toEqual({
+        nlContentConsumption,
+        nlDisableFingerprint: false,
+        nlMetaTitle: '',
+        nlSearchCrawlers: false,
+        nlContentIndexing: true,
+      });
+    }
+  );
+
+  it('does not replace an invalid canonical permission with a permissive API alias', () => {
+    const { host, logger } = createHost({
+      accountData: JSON.stringify({
+        data: {
+          attributes: {
+            nlPublicContentConfig: {
+              contentConsumption: true,
+              nlContentConsumption: null,
+              metaTitle: 'Public training',
+            },
+          },
+        },
+      }),
+    });
+
+    expect(host.ALM.getALMConfig().nlPublicContentConfig).toEqual({
+      nlMetaTitle: 'Public training',
+    });
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Invalid saved ALM public-content field: nlContentConsumption'
+    );
+  });
+
+  it.each([{}, { contentConsumption: 'true' }])(
+    'retains valid metadata without granting consumption when permission is missing or invalid: %j',
+    permission => {
+      const { host } = createHost({
+        accountData: JSON.stringify({
+          data: {
+            attributes: {
+              nlPublicContentConfig: {
+                ...permission,
+                metaTitle: 'Public training',
+                metaDescription: '',
+                searchCrawlers: false,
+                allowLoMetadata: 'true',
+              },
+            },
+          },
+        }),
+      });
+
+      expect(host.ALM.getALMConfig().nlPublicContentConfig).toEqual({
+        nlMetaTitle: 'Public training',
+        nlMetaDescription: '',
+        nlSearchCrawlers: false,
+      });
     }
   );
 
@@ -91,7 +223,16 @@ describe('AEM anonymous overview host bridge', () => {
         },
       }),
     },
-  ])('keeps legacy configuration usable without enabling anonymous playback: %j', overrides => {
+    {
+      accountData: JSON.stringify({
+        data: {
+          attributes: {
+            nlPublicContentConfig: { contentConsumption: true, nlContentConsumption: 'true' },
+          },
+        },
+      }),
+    },
+  ])('does not enable playback for missing or invalid saved account settings: %j', overrides => {
     const { host } = createHost(overrides);
 
     expect(host.ALM.getALMConfig().nlPublicContentConfig).toBeUndefined();
@@ -113,7 +254,7 @@ describe('AEM anonymous overview host bridge', () => {
     const { host } = createHost({
       customDomain: 'learning.example.com',
       accountData: JSON.stringify({
-        data: { attributes: { nlPublicContentConfig: { nlContentConsumption: false } } },
+        data: { attributes: { nlPublicContentConfig: { contentConsumption: false } } },
       }),
     });
 

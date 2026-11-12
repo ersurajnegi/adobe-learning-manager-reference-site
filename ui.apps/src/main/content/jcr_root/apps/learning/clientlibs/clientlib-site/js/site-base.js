@@ -21,6 +21,40 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
 
   const isAuthor = () => window.ALM.ALMConfig.authorMode == true;
 
+  const normalizeAccountPublicContentConfig = (config) => {
+    if (!config || typeof config !== "object" || Array.isArray(config)) {
+      return;
+    }
+
+    const fields = {
+      nlContentConsumption: "contentConsumption",
+      nlPublicDiscoverability: "publicDiscoverability",
+      nlSearchCrawlers: "searchCrawlers",
+      nlAiCrawlers: "aiCrawlers",
+      nlContentIndexing: "contentIndexing",
+      nlMetaTitle: "metaTitle",
+      nlMetaDescription: "metaDescription",
+      nlAllowLoMetadata: "allowLoMetadata",
+      nlAutogenerateMetadata: "autogenerateMetadata",
+      nlEditMetadata: "editMetadata",
+      nlDisableFingerprint: "disableFingerprint",
+    };
+    const normalized = {};
+    Object.entries(fields).forEach(([target, source]) => {
+      const key = Object.prototype.hasOwnProperty.call(config, target) ? target : source;
+      const value = config[key];
+      const expectedType = source === "metaTitle" || source === "metaDescription"
+        ? "string"
+        : "boolean";
+      if (typeof value === expectedType) {
+        normalized[target] = value;
+      } else if (value !== undefined) {
+        console.warn("Invalid saved ALM public-content field: " + key);
+      }
+    });
+    return Object.keys(normalized).length ? normalized : undefined;
+  };
+
   const setALMConfig = () => {
     const cpConfigElmt = document.querySelector(
       'meta[name="' + CONFIG_META_TAG_NAME + '"]'
@@ -32,8 +66,11 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
       if (config.accountData) {
         try {
           const account = JSON.parse(config.accountData)?.data?.attributes;
-          if (typeof account?.nlPublicContentConfig?.nlContentConsumption === "boolean") {
-            config.nlPublicContentConfig = account.nlPublicContentConfig;
+          const publicContentConfig = normalizeAccountPublicContentConfig(
+            account?.nlPublicContentConfig
+          );
+          if (publicContentConfig) {
+            config.nlPublicContentConfig = publicContentConfig;
           }
           if (account?.customDomain) {
             config.customDomain = account.customDomain;

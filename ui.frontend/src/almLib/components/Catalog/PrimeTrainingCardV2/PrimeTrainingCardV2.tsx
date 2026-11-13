@@ -23,6 +23,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
+  PrimeLoInstanceSummary,
   PrimeRecommendations,
   PrimeUser,
   PrimeTemplateConfig,
@@ -736,22 +737,28 @@ const PrimeTrainingCardV2: React.FC<{
 
     let enrollmentInfo: React.ReactNode;
     if (training.loType === COURSE) {
-      let response;
-      try {
-        response = await APIServiceInstance.getTrainingInstanceSummary(
-          training.id,
-          activeInstance.id
-        );
-      } catch (error) {
-        console.error('Failed to fetch quick enrollment summary', error);
-        showPreflightError();
-        return;
-      }
-      const summary = response?.loInstanceSummary;
-      if (!summary) {
-        console.error('Missing quick enrollment summary', training.id, activeInstance.id);
-        showPreflightError();
-        return;
+      const hasSeatLimit = activeInstance.seatLimit != null && activeInstance.seatLimit > 0;
+      // The learner summary is only needed for seat counts or the reserved-group opening date.
+      // Other instances (e.g. self-paced or activity courses without a seat limit) skip the call.
+      let summary: PrimeLoInstanceSummary | undefined;
+      if (hasSeatLimit || activeInstance.enrollmentOpenDateForGroups) {
+        let response;
+        try {
+          response = await APIServiceInstance.getTrainingInstanceSummary(
+            training.id,
+            activeInstance.id
+          );
+        } catch (error) {
+          console.error('Failed to fetch quick enrollment summary', error);
+          showPreflightError();
+          return;
+        }
+        summary = response?.loInstanceSummary;
+        if (!summary) {
+          console.error('Missing quick enrollment summary', training.id, activeInstance.id);
+          showPreflightError();
+          return;
+        }
       }
       const windowState = getEnrollmentWindowState(activeInstance, summary);
       if (!windowState.isOpen) {
@@ -770,38 +777,29 @@ const PrimeTrainingCardV2: React.FC<{
         );
         return;
       }
-      const hasSeatLimit = activeInstance.seatLimit != null && activeInstance.seatLimit > 0;
-      if (
-        hasSeatLimit &&
-        (!Number.isFinite(summary.seatLimit) || !Number.isFinite(summary.enrollmentCount))
-      ) {
-        console.error('Incomplete quick enrollment summary', training.id, activeInstance.id);
-        showPreflightError();
-        return;
-      }
-      const seatsAvailable = hasSeatLimit
-        ? Math.max(0, summary.seatLimit - summary.enrollmentCount)
-        : undefined;
-      enrollmentInfo = (
-        <>
-          <p>{name}</p>
-          <p>
-            {seatsAvailable === undefined
-              ? GetTranslation('alm.overview.no.seat.limit', true)
-              : seatsAvailable === 0
+      // inReservedGroup is only returned for courses with group enrollment. Other courses keep the
+      // legacy quick enrollment without a seat confirmation (seats are shown on the overview page).
+      if (summary && hasSeatLimit && summary.inReservedGroup !== undefined) {
+        if (!Number.isFinite(summary.seatLimit) || !Number.isFinite(summary.enrollmentCount)) {
+          console.error('Incomplete quick enrollment summary', training.id, activeInstance.id);
+          showPreflightError();
+          return;
+        }
+        const seatsAvailable = Math.max(0, summary.seatLimit - summary.enrollmentCount);
+        enrollmentInfo = (
+          <>
+            <p>{name}</p>
+            <p>
+              {seatsAvailable === 0
                 ? GetTranslation('alm.overview.to.be.waitlisted', true)
                 : formatMessage(
-                    {
-                      id:
-                        summary.inReservedGroup !== undefined
-                          ? 'alm.overview.seatsAvailable.personal'
-                          : 'alm.overview.seatsAvailable',
-                    },
+                    { id: 'alm.overview.seatsAvailable.personal' },
                     { x: seatsAvailable }
                   )}
-          </p>
-        </>
-      );
+            </p>
+          </>
+        );
+      }
     }
     let conflictingSessions;
     try {
@@ -816,7 +814,7 @@ const PrimeTrainingCardV2: React.FC<{
       showConflictDialog(conflictingSessions, enrollmentInfo);
       return;
     }
-    if (training.loType !== COURSE) {
+    if (!enrollmentInfo) {
       await proceed();
     } else {
       almConfirmationAlert(

@@ -90,7 +90,12 @@ const PrimeInstanceCard = (props: any) => {
   // A personal (group-reconciled) seat limit of 0 means no eligible seats, not "no limit"
   const hasSeatLimit = !!seatLimit || (isPersonalSeatCount && seatLimit === 0);
   const seatsAvailableText = enrollmentOpensOnText ? (
-    <span className={styles.seatAvailable}>{enrollmentOpensOnText}</span>
+    <span
+      className={`${styles.seatAvailable} ${styles.truncatedText}`}
+      title={enrollmentOpensOnText}
+    >
+      {enrollmentOpensOnText}
+    </span>
   ) : hasSeatLimit ? (
     <>
       {seatsAvailable > 0 ? (

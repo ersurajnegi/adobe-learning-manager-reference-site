@@ -157,6 +157,12 @@ describe('PrimeInstanceCard', () => {
       expect(screen.queryByText('5 seats available')).toBeNull();
     });
 
+    it('exposes the full opening message as a tooltip when it is truncated', () => {
+      const message = "Your group's enrollment opens on Oct 29, 2026, 12:00 AM";
+      renderCard(makeProps({ enrollmentOpensOnText: message }));
+      expect(screen.getByText(message)).toHaveAttribute('title', message);
+    });
+
     it.each([false, true])('treats a personal zero-seat pool as full (CR/VC: %s)', hasCrVcModule => {
       renderCard(makeProps({
         isPersonalSeatCount: true, seatLimit: 0, seatsAvailable: 0, hasCrVcModule,

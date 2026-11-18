@@ -240,6 +240,24 @@ describe('filters utility functions', () => {
       const result = updateFilterList(list, filtersFromUrl, 'loTypes');
       expect(result[0].checked).toBe(false);
     });
+
+    it('should uncheck all stale selections when the URL has no value for the type', () => {
+      const list = [{ value: 'jobAid', label: 'Job Aid', checked: true }];
+      const result = updateFilterList(list, {}, 'loTypes');
+      expect(result[0].checked).toBe(false);
+    });
+  });
+
+  describe('getDefaultFiltersState stale selections', () => {
+    it('should not carry checked filters over when the URL no longer has them', () => {
+      jest.mocked(getQueryParamsFromUrl).mockReturnValue({ loTypes: 'jobAid' });
+      const first = getDefaultFiltersState();
+      expect(first.loTypes.list?.find(i => i.value === 'jobAid')?.checked).toBe(true);
+
+      jest.mocked(getQueryParamsFromUrl).mockReturnValue({});
+      const second = getDefaultFiltersState();
+      expect(second.loTypes.list?.find(i => i.value === 'jobAid')?.checked).toBe(false);
+    });
   });
 
   // ==========================================

@@ -88,12 +88,12 @@ describe('updateFilterList — match terms', () => {
     expect(list.map(i => i.checked)).toEqual([false, false]);
   });
 
-  it('updateFilterList_alreadyCheckedItemNotInUrl_staysChecked', () => {
+  it('updateFilterList_alreadyCheckedItemNotInUrl_isUnchecked', () => {
     const list = [item('a', 'A', true), item('b', 'B')];
 
     m.filters.updateFilterList(list, { loTypes: 'b' }, 'loTypes');
 
-    expect(list.map(i => i.checked)).toEqual([true, true]);
+    expect(list.map(i => i.checked)).toEqual([false, true]);
   });
 
   it('updateFilterList_undefinedList_returnsEmptyArray', () => {

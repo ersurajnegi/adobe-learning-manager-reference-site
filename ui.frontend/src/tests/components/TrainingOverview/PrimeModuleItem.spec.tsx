@@ -3903,6 +3903,86 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Evaluation plan enrollment visibility', () => {
+    beforeEach(() => {
+      mockGetEnrollment.mockImplementation(jest.requireActual('@utils/hooks').getEnrollment);
+      mockCheckIsEnrolled.mockImplementation(
+        jest.requireActual('@utils/overview').checkIsEnrolled
+      );
+    });
+
+    it.each([
+      ['notEnrolled', undefined, undefined, false],
+      [
+        'enrolledInAnotherInstance',
+        undefined,
+        { state: 'ENROLLED', loInstance: { id: 'another-instance' }, loResourceGrades: [] },
+        false,
+      ],
+      [
+        'enrolledInDisplayedInstance',
+        { state: 'ENROLLED', loResourceGrades: [] },
+        undefined,
+        true,
+      ],
+      [
+        'primaryEnrollmentMatchesDisplayedInstance',
+        undefined,
+        { state: 'ENROLLED', loInstance: { id: 'instance-1' }, loResourceGrades: [] },
+        true,
+      ],
+    ])(
+      'render_%s_evaluationPlanMatchesInstanceAccess',
+      (_scenario, instanceEnrollment, primaryEnrollment, visible) => {
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            training={{ ...mockTraining, enrollment: primaryEnrollment }}
+            trainingInstance={{ ...mockTrainingInstance, enrollment: instanceEnrollment }}
+            loResource={{
+              ...mockLoResource,
+              teamBasedActivity: true,
+              hasRubric: true,
+              canLearnerSeeEvaluationPlan: true,
+            }}
+          />
+        );
+
+        const link = screen.queryByRole('button', { name: 'alm.module.evaluationPlan' });
+        if (visible) {
+          expect(link).toHaveTextContent('alm.module.evaluationPlan');
+        } else {
+          expect(link).not.toBeInTheDocument();
+        }
+      }
+    );
+
+    it('render_parentLearningPathEnrolledButCourseNotEnrolled_hidesEvaluationPlan', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          isPartOfLP={true}
+          isParentLOEnrolled={true}
+          isRootLOEnrolled={true}
+          trainingInstance={{ ...mockTrainingInstance, enrollment: undefined }}
+          loResource={{
+            ...mockLoResource,
+            teamBasedActivity: true,
+            hasRubric: true,
+            canLearnerSeeEvaluationPlan: true,
+          }}
+        />
+      );
+
+      expect(screen.getByText('alm.module.teamActivity')).toHaveTextContent(
+        'alm.module.teamActivity'
+      );
+      expect(
+        screen.queryByRole('button', { name: 'alm.module.evaluationPlan' })
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe('Evaluation plan (rubric) dialog — handleEvaluationPlan / getRubricAssessment', () => {
     it('noRubricAttached_hidesEvaluationPlanLink', () => {
       // enableEvaluationPlan = loResource.hasRubric ?? false.

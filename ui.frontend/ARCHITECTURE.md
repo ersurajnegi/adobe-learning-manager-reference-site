@@ -4,6 +4,14 @@
 
 This is a React 17 / TypeScript frontend for an enterprise Learning Management System (LMS) embedded in Adobe Experience Manager (AEM). It is **not a standalone SPA**. Instead, it mounts isolated React trees into pre-existing AEM DOM containers via React portals, and integrates with multiple backend systems (Prime REST API, Commerce GraphQL, Elasticsearch) through a pluggable adapter layer.
 
+### Evaluation-plan visibility
+
+`PrimeModuleItem` shows the evaluation-plan link only when the learner is enrolled
+in the displayed course instance, `hasRubric` is true, and
+`canLearnerSeeEvaluationPlan` is true. Enrollment in another instance or only the
+parent learning path does not grant access. Rubric content continues to load on
+demand through the dedicated rubric API, which also enforces instance enrollment.
+
 ---
 
 ## Anonymous Overview and Playback

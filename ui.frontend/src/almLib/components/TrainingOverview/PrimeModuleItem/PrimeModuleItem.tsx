@@ -638,7 +638,7 @@ const PrimeModuleItem: React.FC<{
   // Evaluation Plan link visibility — hasRubric is always present, fetched on demand via getRubricAssessment.
   const enableEvaluationPlan = loResource.hasRubric ?? false;
   const canLearnerSeeEvaluationPlan = loResource.canLearnerSeeEvaluationPlan ?? false;
-  const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;
+  const canViewEvaluationPlan = isEnrolled && enableEvaluationPlan && canLearnerSeeEvaluationPlan;
   // Evaluation Result label visibility — same hasRubric flag as above.
   const canSeeEvaluatedRubrics = loResource.hasRubric ?? false;
   const reviewOutcomeLabel = canSeeEvaluatedRubrics

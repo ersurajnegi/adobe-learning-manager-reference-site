@@ -58,8 +58,6 @@ import { ALM_LEARNER_UPDATE_URL, ENGLISH_LOCALE } from '../../../utils/constants
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
-// Used only when a slice has no measured label budget (for example, in tests).
-const MAX_LABEL_WIDTH_PX = 96;
 const MIN_LABEL_VERTICAL_SPACE_PX = 60; // Leaves room for several 10px text lines.
 
 const ALMCompliance = (props: any) => {
@@ -639,14 +637,6 @@ const ALMCompliance = (props: any) => {
     const OUTER_RADIUS = donutDimensions.outerRadius; // Outer radius for the slice
     const INNER_RADIUS = donutDimensions.innerRadius; // Inner radius for the slice
 
-    // The donut <g> is translated to the donut center (half the card width), so
-    // in group coords the card edges sit at ±halfCardWidth. Each label wraps to
-    // the room between its anchor and the edge on its own side.
-    const halfCardWidth =
-      (isCustomPage && isSingleCompliance() ? containerWidth : singleCardWidth) / 2;
-    const getLabelMaxWidth = (textX: number, isLeftSlice: boolean) =>
-      (isLeftSlice ? textX + halfCardWidth : halfCardWidth - textX) - 4;
-
     data.forEach(slice => {
       if (slice.count === 0) {
         slice.donutStyles.pathData = '';
@@ -727,11 +717,6 @@ const ALMCompliance = (props: any) => {
             x: overdueSlice.donutStyles.slantingLineEnd.x - increasedLength - TEXT_X_OFFSET,
             y: overdueSlice.donutStyles.slantingLineEnd.y + TEXT_Y_OFFSET,
           };
-          overdueSlice.donutStyles.labelMaxWidth = getLabelMaxWidth(
-            overdueSlice.donutStyles.annotationPosition.x,
-            true
-          );
-
           overdueSlice.donutStyles.isLeftSlice = true;
 
           //for upcoming slice
@@ -760,7 +745,6 @@ const ALMCompliance = (props: any) => {
         x: textX,
         y: textY,
       };
-      slice.donutStyles.labelMaxWidth = getLabelMaxWidth(textX, isLeftSlice);
       slice.donutStyles.isLeftSlice = isLeftSlice;
       slice.donutStyles.pathData = pathData;
       slice.donutStyles.tranformDirection = polarToCartesian(5, midAngle);
@@ -786,6 +770,11 @@ const ALMCompliance = (props: any) => {
     const emptyComplianceState = complianceDataObject.every(data => data.count === 0);
     const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
     const donutLabelLocale = getALMConfig().locale?.replace(/_/g, '-') || 'en';
+    // The donut <g> is translated to the donut center (half the card width), so
+    // in group coords the card edges sit at ±halfCardWidth. The label width is
+    // computed at render time so a card resize never leaves a stale box.
+    const halfCardWidth =
+      (isCustomPage && isSingleCompliance() ? containerWidth : singleCardWidth) / 2;
 
     // Calculate donut width based on page type and compliance count
     const getDonutWidth = () => {
@@ -815,7 +804,12 @@ const ALMCompliance = (props: any) => {
               if (data.count <= 0) return null;
 
               const label = GetTranslation(`cpw.donut.${data.name.toLowerCase()}`, true);
-              const labelWidth = Math.max(1, data.donutStyles.labelMaxWidth ?? MAX_LABEL_WIDTH_PX);
+              const labelWidth = Math.max(
+                1,
+                (data.donutStyles.isLeftSlice
+                  ? data.donutStyles.annotationPosition.x + halfCardWidth
+                  : halfCardWidth - data.donutStyles.annotationPosition.x) - 4
+              );
               const labelY = data.donutStyles.annotationPosition.y;
               const svgBottom = donutDimensions.svgHeight - donutDimensions.transformY;
               // Near the bottom edge, place the label toward the donut center

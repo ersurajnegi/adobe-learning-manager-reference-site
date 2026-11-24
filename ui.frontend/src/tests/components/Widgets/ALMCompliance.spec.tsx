@@ -603,37 +603,37 @@ describe('ALMCompliance', () => {
       expect(slantY1 - slantY2).toBeCloseTo(8);
     });
 
-    it('sizes each label budget from the room between its anchor and the card edge', () => {
-      // singleCardWidth 400 → halfCardWidth 200; budget = anchor-to-edge room − 4px.
+    it('sizes each rendered label box so it ends 4px before the card edge', () => {
+      // singleCardWidth 400 → halfCardWidth 200. Geometric invariant (not the
+      // implementation formula): |anchor x| + rendered box width + 4px = 200.
       const complianceData = {
         OVERDUE: makeSlice('OVERDUE', 1),
         UPCOMING: makeSlice('UPCOMING', 2),
         ONTRACK: makeSlice('ONTRACK', 4),
       };
-      renderDonut(complianceData);
+      const { container } = renderDonut(complianceData);
 
-      const overdue = complianceData.OVERDUE.donutStyles;
-      const upcoming = complianceData.UPCOMING.donutStyles;
-      const ontrack = complianceData.ONTRACK.donutStyles;
-      for (const styles of [overdue, upcoming, ontrack]) {
-        expect(styles.labelMaxWidth).toBeGreaterThan(0);
+      for (const name of ['OVERDUE', 'UPCOMING', 'ONTRACK']) {
+        const group = container.querySelector(`[data-automationid="prime-compliance-${name}"]`)!;
+        const styles = complianceData[name as keyof typeof complianceData].donutStyles;
+        const width = Number(group.querySelector('foreignObject')!.getAttribute('width'));
+        expect(width).toBeGreaterThan(0);
+        expect(Math.abs(styles.annotationPosition.x) + width + 4).toBeCloseTo(200);
       }
-      expect(upcoming.labelMaxWidth).toBeCloseTo(200 - upcoming.annotationPosition.x - 4);
-      expect(ontrack.labelMaxWidth).toBeCloseTo(200 + ontrack.annotationPosition.x - 4);
-      expect(overdue.labelMaxWidth).toBeCloseTo(200 - overdue.annotationPosition.x - 4);
     });
 
-    it('renders a long single-word label with browser-native wrapping', () => {
+    it('renders a long single-word label in a bounded foreignObject with wrap CSS', () => {
       const { GetTranslation } = require('../../../almLib/utils/translationService');
       GetTranslation.mockImplementation((key: string) =>
         key === 'cpw.donut.upcoming' ? 'Vervaldatum verstreken' : key
       );
 
-      const { container } = renderDonut({
+      const complianceData = {
         OVERDUE: makeSlice('OVERDUE', 0),
         UPCOMING: makeSlice('UPCOMING', 1),
         ONTRACK: makeSlice('ONTRACK', 0),
-      });
+      };
+      const { container } = renderDonut(complianceData);
 
       const group = container.querySelector('[data-automationid="prime-compliance-UPCOMING"]');
       const label = group!.querySelector('foreignObject span');
@@ -643,6 +643,12 @@ describe('ALMCompliance', () => {
       expect(label).toHaveClass('donutLabel');
       expect(group).toHaveAttribute('aria-label', '1 Vervaldatum verstreken');
       expect(group!.querySelector('foreignObject')).toHaveAttribute('aria-hidden', 'true');
+      // rendered box ends 4px before the card edge (singleCardWidth 400 → half 200)
+      const width = Number(group!.querySelector('foreignObject')!.getAttribute('width'));
+      expect(width).toBeGreaterThan(0);
+      expect(
+        Math.abs(complianceData.UPCOMING.donutStyles.annotationPosition.x) + width + 4
+      ).toBeCloseTo(200);
     });
 
     it('positions lower-slice labels above the count to keep them inside the SVG', () => {

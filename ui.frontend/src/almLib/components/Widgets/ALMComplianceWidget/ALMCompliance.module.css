@@ -248,6 +248,43 @@ governing permissions and limitations under the License.
   stroke-width: 0.5;
 }
 
+.donutLabelBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.donutLabelBoxAbove {
+  justify-content: flex-end;
+}
+
+.donutLabelBoxBelow {
+  justify-content: flex-start;
+}
+
+.donutLabel {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: currentColor;
+  font-family: var(--prime-font-family);
+  font-size: var(--prime-font-size-10);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.donutLabelLeft {
+  text-align: right;
+}
+
+.donutLabelRight {
+  text-align: left;
+}
+
 .detailBody {
   overflow-y: scroll;
   overflow-x: hidden;

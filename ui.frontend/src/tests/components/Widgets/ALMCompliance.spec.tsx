@@ -14,11 +14,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import ALMCompliance from '../../../almLib/components/Widgets/ALMComplianceWidget/ALMCompliance';
+import type { PrimeComplianceDonutStyles } from '../../../almLib/models/custom';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: (key: string) => key,
+  GetTranslation: jest.fn((key: string) => key),
   GetTranslationReplaced: (key: string, value: any) => `${key}:${value}`,
   GetTranslationsReplaced: (key: string, params: any) => `${key}:${JSON.stringify(params)}`,
   getPreferredLocalizedMetadata:
@@ -56,10 +57,6 @@ jest.mock('../../../almLib/utils/widgets/utils', () => ({
 jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
   getALMConfig: () => ({ locale: 'en-US' }),
-}));
-
-jest.mock('../../../almLib/utils/hooks', () => ({
-  getLocalizedData: (localizedMetadata: any[]) => localizedMetadata?.[0] || { name: '' },
 }));
 
 jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
@@ -142,7 +139,7 @@ const mockEnrollment = {
   progressPercent: 50,
 };
 
-const makeDonutStyles = () => ({
+const makeDonutStyles = (): PrimeComplianceDonutStyles => ({
   color: '#aabbcc',
   pathData: '',
   lineStart: { x: 0, y: 0 },
@@ -211,6 +208,10 @@ describe('ALMCompliance', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // jest.config sets resetMocks:true, which wipes jest.fn implementations
+    // before every test — restore the identity implementation each time.
+    const { GetTranslation } = require('../../../almLib/utils/translationService');
+    GetTranslation.mockImplementation((key: string) => key);
     mockNavigate = jest.fn();
     mockNavigateToMyLearning = jest.fn();
 
@@ -477,6 +478,211 @@ describe('ALMCompliance', () => {
     });
   });
 
+  describe('Donut annotation positioning', () => {
+    const mockGermanDonutLabels = () => {
+      const { GetTranslation } = require('../../../almLib/utils/translationService');
+      GetTranslation.mockImplementation((key: string) => {
+        if (key === 'cpw.donut.upcoming') return 'Bevorstehend';
+        if (key === 'cpw.donut.overdue') return 'Überfällig';
+        if (key === 'cpw.donut.ontrack') return 'Auf dem Weg';
+        return key;
+      });
+    };
+
+    const restoreTranslations = () => {
+      const { GetTranslation } = require('../../../almLib/utils/translationService');
+      GetTranslation.mockImplementation((key: string) => key);
+    };
+
+    const makeSlice = (name: string, count: number) => ({
+      ...mockComplianceData[name as keyof typeof mockComplianceData],
+      count,
+      enrollmentList: {
+        learningObjectInstanceEnrollmentList: count > 0 ? [mockEnrollment] : [],
+      },
+      // Fresh geometry per test — addDonutSvgPath mutates donutStyles, and a
+      // shared fixture object would leak computed positions across tests.
+      donutStyles: makeDonutStyles(),
+    });
+
+    const getConnector = (container: HTMLElement, sliceName: string) => {
+      const group = container.querySelector(`[data-automationid="prime-compliance-${sliceName}"]`);
+      expect(group).not.toBeNull();
+      // Second line in the slice group is the horizontal connector between the
+      // slant line and the annotation dot.
+      const connector = group!.querySelectorAll('line')[1];
+      return {
+        x1: parseFloat(connector.getAttribute('x1')!),
+        x2: parseFloat(connector.getAttribute('x2')!),
+      };
+    };
+
+    const renderDonut = (complianceData: any) => {
+      const { useCompliance } = require('../../../almLib/hooks/compliance');
+      useCompliance.mockReturnValue(makeComplianceReturn({ complianceData }));
+      const { useWidgetLayout } = require('../../../almLib/hooks/widgets/useWidgetLayout');
+      useWidgetLayout.mockReturnValue(makeWidgetLayoutReturn(2));
+      return renderComponent();
+    };
+
+    afterEach(() => {
+      restoreTranslations();
+    });
+
+    it('keeps the connector line length constant for long translated labels', () => {
+      const { GetTranslation } = require('../../../almLib/utils/translationService');
+      GetTranslation.mockImplementation((key: string) =>
+        key === 'cpw.donut.upcoming' ? 'Bevorstehend' : key
+      );
+
+      const { container } = renderDonut({
+        OVERDUE: makeSlice('OVERDUE', 0),
+        UPCOMING: makeSlice('UPCOMING', 1),
+        ONTRACK: makeSlice('ONTRACK', 0),
+      });
+
+      const upcoming = getConnector(container, 'UPCOMING');
+      expect(Math.abs(upcoming.x2 - upcoming.x1)).toBe(20);
+    });
+
+    it('positions right, left, and near-top slice annotations clear of the ring for long labels', () => {
+      mockGermanDonutLabels();
+
+      // OVERDUE mid-angle ~26° (near-top special case), UPCOMING mid-angle ~103°
+      // (right slice), ONTRACK mid-angle ~257° (left slice); no two annotations
+      // fall within the crowding threshold.
+      const { container } = renderDonut({
+        OVERDUE: makeSlice('OVERDUE', 1),
+        UPCOMING: makeSlice('UPCOMING', 2),
+        ONTRACK: makeSlice('ONTRACK', 4),
+      });
+
+      const overdue = getConnector(container, 'OVERDUE');
+      expect(overdue.x2 - overdue.x1).toBeCloseTo(40);
+
+      const upcoming = getConnector(container, 'UPCOMING');
+      expect(upcoming.x2 - upcoming.x1).toBeCloseTo(20);
+
+      const ontrack = getConnector(container, 'ONTRACK');
+      expect(ontrack.x1 - ontrack.x2).toBeCloseTo(20);
+
+      const ontrackGroup = container.querySelector(
+        '[data-automationid="prime-compliance-ONTRACK"]'
+      );
+      expect(ontrackGroup!.querySelector('text')).toHaveAttribute('text-anchor', 'end');
+    });
+
+    it('keeps the connector constant when crowded annotations are adjusted apart', () => {
+      mockGermanDonutLabels();
+
+      // OVERDUE mid-angle 15° and UPCOMING mid-angle 45° are within the crowding
+      // threshold, so the OVERDUE annotation is shifted left with a slant line.
+      const { container } = renderDonut({
+        OVERDUE: makeSlice('OVERDUE', 1),
+        UPCOMING: makeSlice('UPCOMING', 1),
+        ONTRACK: makeSlice('ONTRACK', 10),
+      });
+
+      const upcoming = getConnector(container, 'UPCOMING');
+      expect(upcoming.x2 - upcoming.x1).toBeCloseTo(20);
+
+      // OVERDUE connector is lengthened to 50 and drawn leftward by the
+      // crowding adjustment, with a slant line dropping 8px from the ring.
+      const overdue = getConnector(container, 'OVERDUE');
+      expect(overdue.x1 - overdue.x2).toBeCloseTo(50);
+
+      const overdueGroup = container.querySelector(
+        '[data-automationid="prime-compliance-OVERDUE"]'
+      );
+      const slantLine = overdueGroup!.querySelectorAll('line')[0];
+      const slantX1 = parseFloat(slantLine.getAttribute('x1')!);
+      const slantX2 = parseFloat(slantLine.getAttribute('x2')!);
+      const slantY1 = parseFloat(slantLine.getAttribute('y1')!);
+      const slantY2 = parseFloat(slantLine.getAttribute('y2')!);
+      expect(slantX1).toBeCloseTo(slantX2);
+      expect(slantY1 - slantY2).toBeCloseTo(8);
+    });
+
+    it('sizes each label budget from the room between its anchor and the card edge', () => {
+      // singleCardWidth 400 → halfCardWidth 200; budget = anchor-to-edge room − 4px.
+      const complianceData = {
+        OVERDUE: makeSlice('OVERDUE', 1),
+        UPCOMING: makeSlice('UPCOMING', 2),
+        ONTRACK: makeSlice('ONTRACK', 4),
+      };
+      renderDonut(complianceData);
+
+      const overdue = complianceData.OVERDUE.donutStyles;
+      const upcoming = complianceData.UPCOMING.donutStyles;
+      const ontrack = complianceData.ONTRACK.donutStyles;
+      for (const styles of [overdue, upcoming, ontrack]) {
+        expect(styles.labelMaxWidth).toBeGreaterThan(0);
+      }
+      expect(upcoming.labelMaxWidth).toBeCloseTo(200 - upcoming.annotationPosition.x - 4);
+      expect(ontrack.labelMaxWidth).toBeCloseTo(200 + ontrack.annotationPosition.x - 4);
+      expect(overdue.labelMaxWidth).toBeCloseTo(200 - overdue.annotationPosition.x - 4);
+    });
+
+    it('renders a long single-word label with browser-native wrapping', () => {
+      const { GetTranslation } = require('../../../almLib/utils/translationService');
+      GetTranslation.mockImplementation((key: string) =>
+        key === 'cpw.donut.upcoming' ? 'Vervaldatum verstreken' : key
+      );
+
+      const { container } = renderDonut({
+        OVERDUE: makeSlice('OVERDUE', 0),
+        UPCOMING: makeSlice('UPCOMING', 1),
+        ONTRACK: makeSlice('ONTRACK', 0),
+      });
+
+      const group = container.querySelector('[data-automationid="prime-compliance-UPCOMING"]');
+      const label = group!.querySelector('foreignObject span');
+      expect(label).toHaveTextContent('Vervaldatum verstreken');
+      expect(label).toHaveAttribute('lang', 'en-US');
+      expect(label).toHaveAttribute('dir', 'auto');
+      expect(label).toHaveClass('donutLabel');
+      expect(group).toHaveAttribute('aria-label', '1 Vervaldatum verstreken');
+      expect(group!.querySelector('foreignObject')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('positions lower-slice labels above the count to keep them inside the SVG', () => {
+      const { GetTranslation } = require('../../../almLib/utils/translationService');
+      GetTranslation.mockImplementation((key: string) =>
+        key === 'cpw.donut.upcoming' ? 'Upcoming within next 30 days' : key
+      );
+      // Lower-half label boxes use the room above the count instead of clipping
+      // wrapped HTML against the compact SVG's bottom edge.
+      const utils = require('../../../almLib/utils/widgets/utils');
+      const dimsSpy = jest.spyOn(utils, 'getDonutDimensions').mockReturnValue({
+        outerRadius: 48,
+        innerRadius: 32,
+        svgHeight: 130,
+        transformY: 65,
+        fullDonutSvgPath: '',
+      });
+      try {
+        const { container } = renderDonut({
+          OVERDUE: makeSlice('OVERDUE', 2),
+          UPCOMING: makeSlice('UPCOMING', 1),
+          ONTRACK: makeSlice('ONTRACK', 3),
+        });
+        const group = container.querySelector('[data-automationid="prime-compliance-UPCOMING"]');
+        const labelBox = group!.querySelector('foreignObject')!;
+        const countY = Number(group!.querySelector('text tspan')!.getAttribute('y'));
+        const labelY = Number(labelBox.getAttribute('y'));
+        const labelHeight = Number(labelBox.getAttribute('height'));
+
+        expect(labelY).toBe(-65);
+        expect(labelY + labelHeight).toBeCloseTo(countY - 10);
+        expect(labelBox.querySelector('div')).toHaveClass('donutLabelBoxAbove');
+        expect(group).toHaveAttribute('role', 'img');
+        expect(group).toHaveAttribute('aria-label', '1 Upcoming within next 30 days');
+      } finally {
+        dimsSpy.mockRestore();
+      }
+    });
+  });
+
   describe('Instance name line', () => {
     const enrollmentWithInstance = {
       ...mockEnrollment,
@@ -513,4 +719,5 @@ describe('ALMCompliance', () => {
       expect(screen.queryByText('Test Course')).not.toBeNull();
     });
   });
+
 });

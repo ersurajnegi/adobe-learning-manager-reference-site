@@ -58,6 +58,10 @@ import { ALM_LEARNER_UPDATE_URL, ENGLISH_LOCALE } from '../../../utils/constants
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
+// Used only when a slice has no measured label budget (for example, in tests).
+const MAX_LABEL_WIDTH_PX = 96;
+const MIN_LABEL_VERTICAL_SPACE_PX = 60; // Leaves room for several 10px text lines.
+
 const ALMCompliance = (props: any) => {
   const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
 
@@ -635,6 +639,14 @@ const ALMCompliance = (props: any) => {
     const OUTER_RADIUS = donutDimensions.outerRadius; // Outer radius for the slice
     const INNER_RADIUS = donutDimensions.innerRadius; // Inner radius for the slice
 
+    // The donut <g> is translated to the donut center (half the card width), so
+    // in group coords the card edges sit at ±halfCardWidth. Each label wraps to
+    // the room between its anchor and the edge on its own side.
+    const halfCardWidth =
+      (isCustomPage && isSingleCompliance() ? containerWidth : singleCardWidth) / 2;
+    const getLabelMaxWidth = (textX: number, isLeftSlice: boolean) =>
+      (isLeftSlice ? textX + halfCardWidth : halfCardWidth - textX) - 4;
+
     data.forEach(slice => {
       if (slice.count === 0) {
         slice.donutStyles.pathData = '';
@@ -668,16 +680,10 @@ const ALMCompliance = (props: any) => {
       let isLeftSlice = midAngle > 180 && midAngle <= 360;
       let lineStart, lineEnd, slantingLineStart, slantingLineEnd, textX;
 
-      const annotationText = new String(
-        GetTranslation(`cpw.donut.${slice.name.toLowerCase()}`, true)
-      );
-      const annotationLength = annotationText.length;
+      // Label length must not shrink the connector — that pulled long-label
+      // annotations (German/Russian) onto the donut circle.
       const lineLength =
-        midAngle < 30 || midAngle > 330 || (midAngle < 210 && midAngle > 150)
-          ? 40
-          : annotationLength > 8
-            ? 18 - annotationLength
-            : 20;
+        midAngle < 30 || midAngle > 330 || (midAngle < 210 && midAngle > 150) ? 40 : 20;
 
       const isOverlapping = previousTextY && Math.abs(midAngle - previousTextY) <= MAX_TEXT_SPACING;
 
@@ -721,6 +727,10 @@ const ALMCompliance = (props: any) => {
             x: overdueSlice.donutStyles.slantingLineEnd.x - increasedLength - TEXT_X_OFFSET,
             y: overdueSlice.donutStyles.slantingLineEnd.y + TEXT_Y_OFFSET,
           };
+          overdueSlice.donutStyles.labelMaxWidth = getLabelMaxWidth(
+            overdueSlice.donutStyles.annotationPosition.x,
+            true
+          );
 
           overdueSlice.donutStyles.isLeftSlice = true;
 
@@ -750,6 +760,7 @@ const ALMCompliance = (props: any) => {
         x: textX,
         y: textY,
       };
+      slice.donutStyles.labelMaxWidth = getLabelMaxWidth(textX, isLeftSlice);
       slice.donutStyles.isLeftSlice = isLeftSlice;
       slice.donutStyles.pathData = pathData;
       slice.donutStyles.tranformDirection = polarToCartesian(5, midAngle);
@@ -774,6 +785,7 @@ const ALMCompliance = (props: any) => {
 
     const emptyComplianceState = complianceDataObject.every(data => data.count === 0);
     const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
+    const donutLabelLocale = getALMConfig().locale?.replace(/_/g, '-') || 'en';
 
     // Calculate donut width based on page type and compliance count
     const getDonutWidth = () => {
@@ -800,11 +812,36 @@ const ALMCompliance = (props: any) => {
             <path className={styles.emptyDonut} d={donutDimensions.fullDonutSvgPath}></path>
           ) : (
             complianceDataObject.map(data => {
-              return data.count > 0 ? (
+              if (data.count <= 0) return null;
+
+              const label = GetTranslation(`cpw.donut.${data.name.toLowerCase()}`, true);
+              const labelWidth = Math.max(1, data.donutStyles.labelMaxWidth ?? MAX_LABEL_WIDTH_PX);
+              const labelY = data.donutStyles.annotationPosition.y;
+              const svgBottom = donutDimensions.svgHeight - donutDimensions.transformY;
+              // Near the bottom edge, place the label toward the donut center
+              // so CSS-wrapped lines use the available vertical space.
+              const labelAboveCount = labelY + 1 > svgBottom - MIN_LABEL_VERTICAL_SPACE_PX;
+              const labelX = data.donutStyles.isLeftSlice
+                ? data.donutStyles.annotationPosition.x - labelWidth
+                : data.donutStyles.annotationPosition.x;
+              const labelForeignObjectY = labelAboveCount
+                ? -donutDimensions.transformY
+                : labelY + 1;
+              const labelForeignObjectHeight = Math.max(
+                1,
+                labelAboveCount
+                  ? labelY - 10 + donutDimensions.transformY
+                  : svgBottom - labelForeignObjectY
+              );
+
+              return (
                 <g
                   key={data.name}
                   data-automationid={`prime-compliance-${data.name}`}
                   onClick={(e: any) => showDetailView(e, data.name, true)}
+                  role="img"
+                  aria-label={`${data.count} ${label}`}
+                  lang={donutLabelLocale}
                 >
                   <g className={`slice-text-${data.name}`}>
                     <line
@@ -827,7 +864,11 @@ const ALMCompliance = (props: any) => {
                       r="3.5"
                       fill={data.donutStyles.color}
                     />
-                    <text fontSize="10" textAnchor={data.donutStyles.isLeftSlice ? 'end' : 'start'}>
+                    <text
+                      fontSize="10"
+                      textAnchor={data.donutStyles.isLeftSlice ? 'end' : 'start'}
+                      aria-hidden="true"
+                    >
                       <tspan
                         x={data.donutStyles.annotationPosition.x}
                         y={data.donutStyles.annotationPosition.y}
@@ -836,14 +877,32 @@ const ALMCompliance = (props: any) => {
                       >
                         {data.count}
                       </tspan>
-                      <tspan
-                        x={data.donutStyles.annotationPosition.x}
-                        y={data.donutStyles.annotationPosition.y}
-                        dy="1em"
-                      >
-                        {GetTranslation(`cpw.donut.${data.name.toLowerCase()}`, true)}
-                      </tspan>
                     </text>
+                    <foreignObject
+                      x={labelX}
+                      y={labelForeignObjectY}
+                      width={labelWidth}
+                      height={labelForeignObjectHeight}
+                      aria-hidden="true"
+                    >
+                      <div
+                        className={`${styles.donutLabelBox} ${
+                          labelAboveCount ? styles.donutLabelBoxAbove : styles.donutLabelBoxBelow
+                        }`}
+                      >
+                        <span
+                          lang={donutLabelLocale}
+                          dir="auto"
+                          className={`${styles.donutLabel} ${
+                            data.donutStyles.isLeftSlice
+                              ? styles.donutLabelLeft
+                              : styles.donutLabelRight
+                          }`}
+                        >
+                          {label}
+                        </span>
+                      </div>
+                    </foreignObject>
                   </g>
                   <path
                     className={styles.donutSlice}
@@ -852,8 +911,6 @@ const ALMCompliance = (props: any) => {
                     d={data.donutStyles.pathData}
                   ></path>
                 </g>
-              ) : (
-                ''
               );
             })
           )}

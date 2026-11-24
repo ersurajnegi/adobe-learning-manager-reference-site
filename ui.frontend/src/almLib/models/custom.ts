@@ -216,6 +216,7 @@ export interface PrimeComplianceDonutStyles {
   slantingLineStart: { x: number; y: number };
   slantingLineEnd: { x: number; y: number };
   annotationPosition: { x: number; y: number };
+  labelMaxWidth?: number;
   tranformDirection: { x: number | null; y: number | null };
   isLeftSlice: boolean;
 }

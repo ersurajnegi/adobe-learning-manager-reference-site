@@ -770,11 +770,6 @@ const ALMCompliance = (props: any) => {
     const emptyComplianceState = complianceDataObject.every(data => data.count === 0);
     const donutDimensions = getDonutDimensions(isComplianceLabelEnabled);
     const donutLabelLocale = getALMConfig().locale?.replace(/_/g, '-') || 'en';
-    // The donut <g> is translated to the donut center (half the card width), so
-    // in group coords the card edges sit at ±halfCardWidth. The label width is
-    // computed at render time so a card resize never leaves a stale box.
-    const halfCardWidth =
-      (isCustomPage && isSingleCompliance() ? containerWidth : singleCardWidth) / 2;
 
     // Calculate donut width based on page type and compliance count
     const getDonutWidth = () => {
@@ -786,6 +781,10 @@ const ALMCompliance = (props: any) => {
     };
 
     const donutWidth = getDonutWidth();
+    // The donut <g> is translated by donutWidth (= half the card width), so in
+    // group coords the card edges sit at ±donutWidth. Reused as the label width
+    // budget and computed at render time so a resize never leaves a stale box.
+    const halfCardWidth = donutWidth;
 
     return (
       <svg

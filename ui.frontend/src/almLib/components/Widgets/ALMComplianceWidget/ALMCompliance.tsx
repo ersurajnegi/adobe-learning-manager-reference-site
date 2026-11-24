@@ -28,6 +28,7 @@ import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
+  getPreferredLocalizedMetadata,
 } from '../../../utils/translationService';
 import React from 'react';
 import { useCompliance } from '../../../hooks/compliance';
@@ -53,7 +54,7 @@ import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
-import { ALM_LEARNER_UPDATE_URL } from '../../../utils/constants';
+import { ALM_LEARNER_UPDATE_URL, ENGLISH_LOCALE } from '../../../utils/constants';
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -76,6 +77,7 @@ const ALMCompliance = (props: any) => {
 
   const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const isComplianceLabelEnabled = account?.showComplianceLabel || false;
   const complianceLabelDefaultValueId = account?.complianceLabelDefaultValueId || '';
 
@@ -337,7 +339,7 @@ const ALMCompliance = (props: any) => {
 
   useEffect(() => {
     generateDetailView();
-  }, [allEnrollmentsData.enrollmentList, complianceData, widgetId]);
+  }, [allEnrollmentsData.enrollmentList, complianceData, contentLocale, widgetId]);
 
   function generateDetailView() {
     const detailViewTemplate = [];
@@ -376,6 +378,9 @@ const ALMCompliance = (props: any) => {
         ? getLocalizedData(enrollment.loInstance?.localizedMetadata || [], getALMConfig().locale)
             .name
         : '';
+      const courseName =
+        getPreferredLocalizedMetadata(enrollment.learningObject.localizedMetadata, contentLocale)
+          ?.name || '';
 
       const deadlineCategory = getDeadlineCategory(enrollment.completionDeadline);
       const iconSvg = (
@@ -409,10 +414,7 @@ const ALMCompliance = (props: any) => {
               <img
                 className={previewImageClass}
                 src={imageUrl}
-                alt={GetTranslationReplaced(
-                  'cw.aria.label.image.of.course',
-                  enrollment.learningObject.localizedMetadata[0].name
-                )}
+                alt={GetTranslationReplaced('cw.aria.label.image.of.course', courseName)}
               />
             ) : (
               ''
@@ -422,17 +424,17 @@ const ALMCompliance = (props: any) => {
             <span className={styles.courseDetails}>
               <button
                 className={`${styles.loName} ${styles.overflowEllipsis} trainingLink`}
-                data-automationid={enrollment.learningObject.localizedMetadata[0].name}
+                data-automationid={courseName}
                 onClick={() => handleClickOnSessions(enrollment)}
                 onKeyDown={(event: any) => {
                   if (event.key === 'Enter') {
                     handleClickOnSessions(enrollment);
                   }
                 }}
-                title={enrollment.learningObject.localizedMetadata[0].name}
+                title={courseName}
                 tabIndex={0}
               >
-                {enrollment.learningObject.localizedMetadata[0].name}
+                {courseName}
               </button>
             </span>
 

@@ -17,6 +17,8 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => mockState.labels[key] ?? key,
   GetTranslationReplaced: (key: string, value: any) => `${key}:${value}`,
   GetTranslationsReplaced: (key: string, params: any) => `${key}:${JSON.stringify(params)}`,
+  getPreferredLocalizedMetadata:
+    jest.requireActual('@utils/translationService').getPreferredLocalizedMetadata,
 }));
 jest.mock('@hooks/compliance', () => ({ useCompliance: jest.fn() }));
 jest.mock('@hooks/widgets/useWidgetLayout', () => ({ useWidgetLayout: jest.fn() }));

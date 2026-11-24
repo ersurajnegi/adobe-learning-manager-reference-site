@@ -21,6 +21,8 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string, value: any) => `${key}:${value}`,
   GetTranslationsReplaced: (key: string, params: any) => `${key}:${JSON.stringify(params)}`,
+  getPreferredLocalizedMetadata:
+    jest.requireActual('../../../almLib/utils/translationService').getPreferredLocalizedMetadata,
 }));
 
 jest.mock('../../../almLib/hooks/compliance', () => ({
@@ -129,7 +131,10 @@ const mockEnrollment = {
     id: 'lo-1',
     loType: 'course',
     imageUrl: 'https://example.com/image.png',
-    localizedMetadata: [{ name: 'Test Course' }],
+    localizedMetadata: [
+      { locale: 'en_US', name: 'Test Course' },
+      { locale: 'hi_IN', name: 'हिन्दी पाठ्यक्रम' },
+    ],
   },
   loInstance: { id: 'instance-1' },
   completionDeadline: '2099-12-31T00:00:00.000Z',
@@ -217,7 +222,10 @@ describe('ALMCompliance', () => {
 
     const { useUserContext } = require('../../../almLib/contextProviders/userContextProvider');
     useUserContext.mockReturnValue({
-      user: { account: { showComplianceLabel: false, complianceLabelDefaultValueId: '' } },
+      user: {
+        contentLocale: 'en_US',
+        account: { showComplianceLabel: false, complianceLabelDefaultValueId: '' },
+      },
     });
 
     const { useWidgetInspectMode } = require('../../../almLib/hooks/customPages/useALMInspectMode');
@@ -387,6 +395,70 @@ describe('ALMCompliance', () => {
   });
 
   describe('Enrollment Click', () => {
+    const renderCourseDetail = (localizedMetadata: any, contentLocale = 'en_US') => {
+      const { useCompliance } = require('../../../almLib/hooks/compliance');
+      useCompliance.mockReturnValue(
+        makeComplianceReturn({
+          allEnrollmentsData: {
+            count: 1,
+            enrollmentList: {
+              learningObjectInstanceEnrollmentList: [
+                {
+                  ...mockEnrollment,
+                  learningObject: { ...mockEnrollment.learningObject, localizedMetadata },
+                },
+              ],
+            },
+          },
+        })
+      );
+      const { useUserContext } = require('../../../almLib/contextProviders/userContextProvider');
+      useUserContext.mockReturnValue({
+        user: {
+          contentLocale,
+          account: { showComplianceLabel: false, complianceLabelDefaultValueId: '' },
+        },
+      });
+      const { useWidgetLayout } = require('../../../almLib/hooks/widgets/useWidgetLayout');
+      useWidgetLayout.mockReturnValue(makeWidgetLayoutReturn(2));
+      return renderComponent();
+    };
+
+    it('renders the English course name for English content locale even when Hindi is first', () => {
+      renderCourseDetail([
+        { locale: 'hi_IN', name: 'हिन्दी पाठ्यक्रम' },
+        { locale: 'en_US', name: 'Test Course' },
+      ]);
+      expect(screen.queryByText('Test Course')).not.toBeNull();
+      expect(screen.queryByText('हिन्दी पाठ्यक्रम')).toBeNull();
+    });
+
+    it('falls back to the English course name when the content locale has no entry', () => {
+      // Hindi first: if the helper's English fallback is broken it falls through
+      // to the first entry (Hindi) — so this order makes the test discriminating.
+      renderCourseDetail(
+        [
+          { locale: 'hi_IN', name: 'हिन्दी पाठ्यक्रम' },
+          { locale: 'en_US', name: 'Test Course' },
+        ],
+        'fr_FR'
+      );
+      expect(screen.queryByText('Test Course')).not.toBeNull();
+      expect(screen.queryByText('हिन्दी पाठ्यक्रम')).toBeNull();
+    });
+
+    it('renders without crashing when the course has no localized metadata', () => {
+      const { container } = renderCourseDetail(undefined);
+      expect(container.querySelector('.trainingLink')).not.toBeNull();
+    });
+
+    it('renders the course name for the user content locale', () => {
+      renderCourseDetail(mockEnrollment.learningObject.localizedMetadata, 'hi_IN');
+      const courseName = screen.getByRole('button', { name: 'हिन्दी पाठ्यक्रम' });
+      expect(courseName).toHaveAttribute('title', 'हिन्दी पाठ्यक्रम');
+      expect(screen.queryByText('Test Course')).not.toBeInTheDocument();
+    });
+
     it('enrollmentClick_linksEnabled_callsNavigateFromComplianceWidget', () => {
       // Double view always shows sessions list alongside donut
       const { useWidgetLayout } = require('../../../almLib/hooks/widgets/useWidgetLayout');

@@ -77,6 +77,8 @@ jest.mock('@react-spectrum/statuslight', () => ({
 
 const OUTER = 50;
 const INNER = 30;
+const DEFAULT_SVG_BOTTOM = 100;
+const MIN_LABEL_VERTICAL_SPACE_PX = 60;
 const pc = (r: number, angle: number) => {
   const rad = ((angle - 90) * Math.PI) / 180;
   return { x: Math.cos(rad) * r, y: Math.sin(rad) * r };
@@ -204,7 +206,8 @@ const readSlice = (container: HTMLElement, name: string) => {
   if (!g) return null;
   const lines = g.querySelectorAll('line');
   const circle = g.querySelector('circle');
-  const tspans = g.querySelectorAll('tspan');
+  const countTspan = g.querySelector('text tspan');
+  const labelBox = g.querySelector('foreignObject');
   const path = g.querySelector('path');
   return {
     slant: {
@@ -221,10 +224,15 @@ const readSlice = (container: HTMLElement, name: string) => {
     },
     circle: { cx: n(circle, 'cx'), cy: n(circle, 'cy'), fill: circle!.getAttribute('fill') },
     anchor: g.querySelector('text')!.getAttribute('text-anchor'),
-    countText: tspans[0].textContent,
-    labelText: tspans[1].textContent,
-    textPos: { x: n(tspans[0], 'x'), y: n(tspans[0], 'y') },
-    labelPos: { x: n(tspans[1], 'x'), y: n(tspans[1], 'y') },
+    countText: countTspan!.textContent,
+    labelText: labelBox!.querySelector('span')!.textContent,
+    textPos: { x: n(countTspan, 'x'), y: n(countTspan, 'y') },
+    labelPos: {
+      x: n(labelBox, 'x'),
+      y: n(labelBox, 'y'),
+      width: n(labelBox, 'width'),
+      height: n(labelBox, 'height'),
+    },
     pathD: path!.getAttribute('d'),
     pathFill: path!.getAttribute('fill'),
     pathName: path!.getAttribute('data-name'),
@@ -265,7 +273,13 @@ const expectAnnotation = (
   closePt({ x: s.line.x2, y: s.line.y2 }, { x: endX, y: start.y });
   closePt({ x: s.circle.cx, y: s.circle.cy }, { x: endX, y: start.y });
   closePt(s.textPos, { x: textX, y: start.y + 3.5 });
-  closePt(s.labelPos, { x: textX, y: start.y + 3.5 });
+  close(left ? s.labelPos.x + s.labelPos.width : s.labelPos.x, textX);
+  if (s.textPos.y + 1 > DEFAULT_SVG_BOTTOM - MIN_LABEL_VERTICAL_SPACE_PX) {
+    close(s.labelPos.y, -100);
+    close(s.labelPos.y + s.labelPos.height, s.textPos.y - 10);
+  } else {
+    close(s.labelPos.y, s.textPos.y + 1);
+  }
   expect(s.anchor).toBe(left ? 'end' : 'start');
 };
 
@@ -500,13 +514,15 @@ describe('ALMCompliance donut rendering and geometry', () => {
       expectAnnotation(readSlice(container, 'UPCOMING')!, 41, 20, false);
     });
 
-    it('addDonutSvgPath_longAnnotationLabel_shortensLineLengthByLabelLength', () => {
+    it('addDonutSvgPath_longAnnotationLabel_keepsConstantLineLength', () => {
+      // Long translations must not shrink the connector — shrinking pulled
+      // German/Russian annotations onto the donut circle (PAPI-34323).
       const { container } = setup({
         counts: [100, 0, 260],
         labels: { 'cpw.donut.overdue': 'Overdue!!', 'cpw.donut.ontrack': 'On Track items' },
       });
-      expectAnnotation(readSlice(container, 'OVERDUE')!, 50, 9, false);
-      expectAnnotation(readSlice(container, 'ONTRACK')!, 230, 4, true);
+      expectAnnotation(readSlice(container, 'OVERDUE')!, 50, 20, false);
+      expectAnnotation(readSlice(container, 'ONTRACK')!, 230, 20, true);
     });
   });
 

@@ -434,10 +434,12 @@ describe('ALMCompliance', () => {
     });
 
     it('falls back to the English course name when the content locale has no entry', () => {
+      // Hindi first: if the helper's English fallback is broken it falls through
+      // to the first entry (Hindi) — so this order makes the test discriminating.
       renderCourseDetail(
         [
-          { locale: 'en_US', name: 'Test Course' },
           { locale: 'hi_IN', name: 'हिन्दी पाठ्यक्रम' },
+          { locale: 'en_US', name: 'Test Course' },
         ],
         'fr_FR'
       );

@@ -1,0 +1,286 @@
+{
+  "//": "useFocusTrap: filtering, initial focus/clamp, restoreFocus, key handling",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "filter-drops-disabled",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "!el.disabled &&\n          style.display",
+      "replace": "style.display",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "filter-drops-display",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "style.display !== 'none' &&\n          style.visibility",
+      "replace": "style.visibility",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "filter-drops-visibility",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "style.visibility !== 'hidden' &&\n          style.opacity",
+      "replace": "style.opacity",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "filter-drops-opacity",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "style.visibility !== 'hidden' &&\n          style.opacity !== '0'",
+      "replace": "style.visibility !== 'hidden'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "filter-opacity-nonexact",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "style.opacity !== '0'",
+      "replace": "Number(style.opacity) >= 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "selector-includes-negative-tabindex",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "[tabindex]:not([tabindex=\"-1\"])'",
+      "replace": "[tabindex]'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "selector-ignores-custom",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "container.querySelectorAll<FocusableElement>(focusableSelectors)",
+      "replace": "container.querySelectorAll<FocusableElement>('button')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "initial-focus-removed",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "initialFocusElement?.focus();",
+      "replace": "void initialFocusElement;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "initial-focus-ignores-index",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "Math.min(initialFocusIndex, focusableElements.length - 1)",
+      "replace": "0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "initial-focus-no-clamp",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "Math.min(initialFocusIndex, focusableElements.length - 1)",
+      "replace": "initialFocusIndex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "initial-focus-max-instead-of-min",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "Math.min(initialFocusIndex, focusableElements.length - 1)",
+      "replace": "Math.max(initialFocusIndex, focusableElements.length - 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "initial-focus-length-guard-loosened (equivalent mutant)",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "if (focusableElements.length > 0) {",
+      "replace": "if (focusableElements.length >= 0) {",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "testPathPattern": "tests/hooks/useFocusTrap",
+      "//": "with 0 elements, elements[Math.min(i,-1)] is undefined and `?.focus()` is a no-op, so >0 vs >=0 is behavior-preserving"
+    },
+    {
+      "id": "restore-ignores-flag",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "restoreFocusRef.current && previousFocusRef.current",
+      "replace": "previousFocusRef.current",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-not-one-shot",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "previousFocusRef.current && !hasRestoredFocusRef.current",
+      "replace": "previousFocusRef.current",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-flag-not-reset-on-open",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "      hasRestoredFocusRef.current = false;\n      if (preventScroll) {\n        document.body.style.overflow = 'hidden';",
+      "replace": "      if (preventScroll) {\n        document.body.style.overflow = 'hidden';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-flag-never-set",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "hasRestoredFocusRef.current = true;",
+      "replace": "hasRestoredFocusRef.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-scroll-allowed",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "focus({ preventScroll: true })",
+      "replace": "focus()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-flag-ref-stale",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "restoreFocusRef.current = restoreFocus;",
+      "replace": "restoreFocusRef.current = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-on-close-removed",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "    } else {\n      restoreFocusIfNeeded();",
+      "replace": "    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "restore-on-unmount-removed",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "    return () => {\n      restoreFocusIfNeeded();\n    };",
+      "replace": "    return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "tab-ignores-shift-on-last",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "!e.shiftKey && activeElement === lastFocusable",
+      "replace": "activeElement === lastFocusable",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "tab-no-shift-check-on-first",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "e.shiftKey && activeElement === firstFocusable",
+      "replace": "activeElement === firstFocusable",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "tab-no-preventdefault-forward",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "e.preventDefault();\n            firstFocusable?.focus();",
+      "replace": "firstFocusable?.focus();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "tab-no-preventdefault-backward",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "e.preventDefault();\n            lastFocusable?.focus();",
+      "replace": "lastFocusable?.focus();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "escape-no-preventdefault",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "            e.preventDefault();\n            onCloseRef.current();",
+      "replace": "            onCloseRef.current();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "escape-without-onclose-guard",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "if (onCloseRef.current) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "arrow-handler-ignores-key",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "(e.key === 'ArrowDown' || e.key === 'ArrowUp') && onArrowNavigationRef.current",
+      "replace": "onArrowNavigationRef.current",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "arrow-handler-missing-container",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "onArrowNavigationRef.current(e, container);",
+      "replace": "onArrowNavigationRef.current(e, undefined as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "onkeydown-missing-container",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "onKeyDownRef.current(e, container);",
+      "replace": "onKeyDownRef.current(e, undefined as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "onkeydown-prevented-not-honored",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "onKeyDownRef.current(e, container);\n        if (e.defaultPrevented) return;",
+      "replace": "onKeyDownRef.current(e, container);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    },
+    {
+      "id": "closed-still-traps",
+      "file": "src/almLib/hooks/useFocusTrap.ts",
+      "find": "if (!isOpen || !containerRef.current) return;",
+      "replace": "if (!containerRef.current) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/useFocusTrap"
+    }
+  ]
+}

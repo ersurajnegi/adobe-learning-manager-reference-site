@@ -1,0 +1,1122 @@
+{
+  "//": "almLib/utils/global.ts open rows (updateURLParams, getComputedDisplayType, getALMAccount, init, launchContentUrlInNewWindow, external-learning predicates, navigation/page-attr/cart/EBNL helpers, getSelectedOptionsForMobile, sendEvent guard). Closed via fixing-react-test-gaps in global.branches.spec.ts. Not claimed (provably equivalent): `account && themeData` -> `themeData` in init(), since themeData is derived from account?.themeData.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "uup-search-only-searchString",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const hasValidSearch = params.searchString || params.searchText;",
+      "replace": "const hasValidSearch = params.searchString;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-search-only-searchText",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const hasValidSearch = params.searchString || params.searchText;",
+      "replace": "const hasValidSearch = params.searchText;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-search-never",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (hasValidSearch) {",
+      "replace": "if (!hasValidSearch) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-drop-truthy",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "replace": "if ((key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-drop-autocorrect",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "replace": "if (params[key] || false) {\n        existingQueryParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-autocorrect-any-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "replace": "if (params[key] || (params[key] !== '')) {\n        existingQueryParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-autocorrect-empty-kept",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "replace": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] === '')) {\n        existingQueryParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-autocorrect-always",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        existingQueryParams.set",
+      "replace": "if (params[key] || (key === AUTO_CORRECT_MODE && true)) {\n        existingQueryParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-skip-decodeURI",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const existingQueryParams = new URLSearchParams(decodeURI(location.search));",
+      "replace": "const existingQueryParams = new URLSearchParams(location.search);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-always-pathname",
+      "file": "src/almLib/utils/global.ts",
+      "find": "(containsSubstr(window.location.pathname, '.html') ? window.location.pathname : '')",
+      "replace": "window.location.pathname",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-never-pathname",
+      "file": "src/almLib/utils/global.ts",
+      "find": "(containsSubstr(window.location.pathname, '.html') ? window.location.pathname : '')",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-empty-query-branch",
+      "file": "src/almLib/utils/global.ts",
+      "find": "existingQueryParams.toString().length !== 0",
+      "replace": "existingQueryParams.toString().length === 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-drop-hash",
+      "file": "src/almLib/utils/global.ts",
+      "find": "encodeURI(existingQueryParams.toString()) + window.location.hash",
+      "replace": "encodeURI(existingQueryParams.toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-no-encodeURI",
+      "file": "src/almLib/utils/global.ts",
+      "find": "encodeURI(existingQueryParams.toString())",
+      "replace": "existingQueryParams.toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-drop-protocol",
+      "file": "src/almLib/utils/global.ts",
+      "find": "window.location.protocol +\n      '//'",
+      "replace": "'//'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-replaceState-path",
+      "file": "src/almLib/utils/global.ts",
+      "find": "window.history.replaceState({ path: newurl }, '', newurl);\n    window.parent.postMessage(\n      {\n        data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "window.history.replaceState({ path: newurl }, '', '');\n    window.parent.postMessage(\n      {\n        data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-post-href",
+      "file": "src/almLib/utils/global.ts",
+      "find": "href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "href: location.href,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-post-type",
+      "file": "src/almLib/utils/global.ts",
+      "find": "href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "href: newurl,\n        type: 'OTHER',\n      },\n      '*'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-post-origin",
+      "file": "src/almLib/utils/global.ts",
+      "find": "origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "origin: 'x',\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-post-target",
+      "file": "src/almLib/utils/global.ts",
+      "find": "type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "type: ALM_LEARNER_UPDATE_URL,\n      },\n      'https://x'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-s-post-data",
+      "file": "src/almLib/utils/global.ts",
+      "find": "data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "replace": "data: {},\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-drop-truthy",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "replace": "if ((key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-drop-autocorrect",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "replace": "if (params[key] || false) {\n        currentUrl.searchParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-autocorrect-any-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "replace": "if (params[key] || (params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-autocorrect-empty-kept",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "replace": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] === '')) {\n        currentUrl.searchParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-autocorrect-always",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {\n        currentUrl.searchParams.set",
+      "replace": "if (params[key] || (key === AUTO_CORRECT_MODE && true)) {\n        currentUrl.searchParams.set",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-never-delete",
+      "file": "src/almLib/utils/global.ts",
+      "find": "} else {\n        currentUrl.searchParams.delete(key);",
+      "replace": "} else {\n        void key;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-uses-href",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const currentUrl = new URL(location.href);",
+      "replace": "const currentUrl = new URL(location.origin);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-replaceState-path",
+      "file": "src/almLib/utils/global.ts",
+      "find": "window.history.replaceState({ path: newurl }, '', newurl);\n    window.parent.postMessage(\n      {\n        data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "window.history.replaceState({ path: newurl }, '', '/');\n    window.parent.postMessage(\n      {\n        data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-post-href",
+      "file": "src/almLib/utils/global.ts",
+      "find": "href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "href: '',\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-post-type",
+      "file": "src/almLib/utils/global.ts",
+      "find": "href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "href: newurl,\n        type: 'OTHER',\n      },\n      '*'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-post-data",
+      "file": "src/almLib/utils/global.ts",
+      "find": "data: convertToLearnerDesktopParams(),\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "data: undefined,\n        origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-post-origin",
+      "file": "src/almLib/utils/global.ts",
+      "find": "origin: window.origin,\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "origin: '',\n        href: newurl,\n        type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "uup-f-post-target",
+      "file": "src/almLib/utils/global.ts",
+      "find": "type: ALM_LEARNER_UPDATE_URL,\n      },\n      '*'\n    );\n  }\n}",
+      "replace": "type: ALM_LEARNER_UPDATE_URL,\n      },\n      'https://x'\n    );\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-widget-displayType-ignored",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (widgetConfig.displayType) {\n      displayType = widgetConfig.displayType;",
+      "replace": "if (false) {\n      displayType = widgetConfig.displayType;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-widget-displayType-not-used",
+      "file": "src/almLib/utils/global.ts",
+      "find": "displayType = widgetConfig.displayType;\n    } else if",
+      "replace": "displayType = displayType;\n    } else if",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-guest-fetches",
+      "file": "src/almLib/utils/global.ts",
+      "find": "} else if (getALMObject().isPrimeUserLoggedIn()) {\n      const account = await getALMAccountInternal(displayType);",
+      "replace": "} else if (true) {\n      const account = await getALMAccountInternal(displayType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-never-fetches",
+      "file": "src/almLib/utils/global.ts",
+      "find": "} else if (getALMObject().isPrimeUserLoggedIn()) {\n      const account = await getALMAccountInternal(displayType);",
+      "replace": "} else if (false) {\n      const account = await getALMAccountInternal(displayType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-prl-disabled",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (account?.prlCriteria?.enabled) {",
+      "replace": "if (!account?.prlCriteria?.enabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-prl-value",
+      "file": "src/almLib/utils/global.ts",
+      "find": "displayType = 'DESKTOP_HOME_PRL_PG';",
+      "replace": "displayType = 'DESKTOP_HOME_PG';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-cpenew-check",
+      "file": "src/almLib/utils/global.ts",
+      "find": "account?.recommendationAccountType === CPENEW",
+      "replace": "account?.recommendationAccountType !== CPENEW",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-cpenew-value",
+      "file": "src/almLib/utils/global.ts",
+      "find": "displayType = 'DESKTOP_HOME_CPENEW_PG';",
+      "replace": "displayType = 'DESKTOP_HOME_PG';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-default-value",
+      "file": "src/almLib/utils/global.ts",
+      "find": "let displayType = 'DESKTOP_HOME_PG';",
+      "replace": "let displayType = 'DESKTOP_HOME_X';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-no-persist",
+      "file": "src/almLib/utils/global.ts",
+      "find": "widgetConfig.displayType = displayType;\n  }",
+      "replace": "}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-internal-url",
+      "file": "src/almLib/utils/global.ts",
+      "find": "let url = `${getALMConfig().primeApiURL}/account`;",
+      "replace": "let url = `${getALMConfig().almBaseURL}/account`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-internal-no-displayType",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (displayType) {\n    url += `?displayType=${displayType}`;",
+      "replace": "if (false) {\n    url += `?displayType=${displayType}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-internal-method",
+      "file": "src/almLib/utils/global.ts",
+      "find": "url,\n    method: 'GET',\n  });\n  data = JsonApiParse(data);",
+      "replace": "url,\n    method: 'POST',\n  });\n  data = JsonApiParse(data);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cdt-internal-no-parse",
+      "file": "src/almLib/utils/global.ts",
+      "find": "data = JsonApiParse(data);\n  return data.account",
+      "replace": "return data.account",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-loggedin-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (getALMObject().isPrimeUserLoggedIn()) {\n    const response = await getALMUser(displayType);",
+      "replace": "if (!getALMObject().isPrimeUserLoggedIn()) {\n    const response = await getALMUser(displayType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-no-displayType",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const response = await getALMUser(displayType);\n    return response?.user?.account || ({} as PrimeAccount);",
+      "replace": "const response = await getALMUser();\n    return response?.user?.account || ({} as PrimeAccount);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-no-fallback",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return response?.user?.account || ({} as PrimeAccount);",
+      "replace": "return response?.user?.account;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-guest-no-parse",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const accountData = accountDataStr ? JSON.parse(accountDataStr) : null;",
+      "replace": "const accountData = null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-guest-no-attrs",
+      "file": "src/almLib/utils/global.ts",
+      "find": "{ id: accountData?.data?.id, ...accountData?.data?.attributes }",
+      "replace": "{ id: accountData?.data?.id }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-guest-no-id",
+      "file": "src/almLib/utils/global.ts",
+      "find": "{ id: accountData?.data?.id, ...accountData?.data?.attributes }",
+      "replace": "{ ...accountData?.data?.attributes }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gaa-guest-parse-always",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const accountData = accountDataStr ? JSON.parse(accountDataStr) : null;",
+      "replace": "const accountData = JSON.parse(accountDataStr);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gau-null-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (response) {\n    return JsonApiParse(response);\n  }\n  return null;",
+      "replace": "return JsonApiParse(response);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gau-no-displayType",
+      "file": "src/almLib/utils/global.ts",
+      "find": "await getALMObject().getALMUser(displayType)",
+      "replace": "await getALMObject().getALMUser()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-guest-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (!getALMObject().isPrimeUserLoggedIn()) {\n    account = await getALMAccount(displayType);",
+      "replace": "if (getALMObject().isPrimeUserLoggedIn()) {\n    account = await getALMAccount(displayType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-guest-terminologies",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const accountTerminologies = account?.accountTerminologies;\n    SetupAccountTerminologies(accountTerminologies);",
+      "replace": "const accountTerminologies = account?.accountTerminologies;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-user-terminologies",
+      "file": "src/almLib/utils/global.ts",
+      "find": "SetupAccountTerminologies(account?.accountTerminologies);\n    // Initialize",
+      "replace": "// Initialize",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-user-no-helper",
+      "file": "src/almLib/utils/global.ts",
+      "find": "initWidgetHelperALM();\n  }\n  const themeData",
+      "replace": "}\n  const themeData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-user-account",
+      "file": "src/almLib/utils/global.ts",
+      "find": "account = response?.user?.account;",
+      "replace": "account = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-theme-gate-themeData",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (account && themeData) {",
+      "replace": "if (account) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-injectables-url",
+      "file": "src/almLib/utils/global.ts",
+      "find": "configObj.widgetConfig?.customizationUrl,",
+      "replace": "undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-injectables-theme",
+      "file": "src/almLib/utils/global.ts",
+      "find": "configObj.theme as IThemeData",
+      "replace": "{} as IThemeData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-theme-args",
+      "file": "src/almLib/utils/global.ts",
+      "find": "InitThemeData(account.themeData, themeOverrides);",
+      "replace": "InitThemeData(account.themeData, {} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "init-theme-data",
+      "file": "src/almLib/utils/global.ts",
+      "find": "InitThemeData(account.themeData, themeOverrides);",
+      "replace": "InitThemeData({} as any, themeOverrides);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-url-base",
+      "file": "src/almLib/utils/global.ts",
+      "find": "getALMConfig().almBaseURL +\n      `/primeapi/v2/externalSessionUrl?loId=${training.id}",
+      "replace": "getALMConfig().primeApiURL +\n      `/primeapi/v2/externalSessionUrl?loId=${training.id}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-url-loId",
+      "file": "src/almLib/utils/global.ts",
+      "find": "externalSessionUrl?loId=${training.id}&loResourceId",
+      "replace": "externalSessionUrl?loId=${module.id}&loResourceId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-url-loResourceId",
+      "file": "src/almLib/utils/global.ts",
+      "find": "&loResourceId=${module.id}&resourceId",
+      "replace": "&loResourceId=${training.id}&resourceId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-url-resourceId",
+      "file": "src/almLib/utils/global.ts",
+      "find": "&resourceId=${module.resources?.[0]?.id}",
+      "replace": "&resourceId=${module.id}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-method",
+      "file": "src/almLib/utils/global.ts",
+      "find": "`/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources?.[0]?.id}`,\n    method: 'GET',",
+      "replace": "`/primeapi/v2/externalSessionUrl?loId=${training.id}&loResourceId=${module.id}&resourceId=${module.resources?.[0]?.id}`,\n    method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-no-res-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const linkedInUrl = res && JSON.parse(res).location;",
+      "replace": "const linkedInUrl = JSON.parse(res).location;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-no-location-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (linkedInUrl) {\n    window.open(linkedInUrl, '_blank');",
+      "replace": "if (true) {\n    window.open(linkedInUrl, '_blank');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-target",
+      "file": "src/almLib/utils/global.ts",
+      "find": "window.open(linkedInUrl, '_blank');",
+      "replace": "window.open(linkedInUrl, '_self');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "lcu-never-open",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (linkedInUrl) {\n    window.open(linkedInUrl, '_blank');",
+      "replace": "if (false) {\n    window.open(linkedInUrl, '_blank');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cse-enable-term",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return !!(account?.enableExternalLearning || account?.hasExternalLearningSubmissions);",
+      "replace": "return !!(account?.hasExternalLearningSubmissions);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cse-submissions-term",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return !!(account?.enableExternalLearning || account?.hasExternalLearningSubmissions);",
+      "replace": "return !!(account?.enableExternalLearning);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cse-and",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return !!(account?.enableExternalLearning || account?.hasExternalLearningSubmissions);",
+      "replace": "return !!(account?.enableExternalLearning && account?.hasExternalLearningSubmissions);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cae-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "export const canAddExternalLearning = (account: PrimeAccount): boolean => {\n  return !!account?.enableExternalLearning;",
+      "replace": "export const canAddExternalLearning = (account: PrimeAccount): boolean => {\n  return !account?.enableExternalLearning;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "cae-includes-submissions",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return !!account?.enableExternalLearning;",
+      "replace": "return !!(account?.enableExternalLearning || account?.hasExternalLearningSubmissions);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntl-returnPath-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "url + '&returnPath=' + returnPathUrl",
+      "replace": "url + '&return=' + returnPathUrl",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntl-no-encode",
+      "file": "src/almLib/utils/global.ts",
+      "find": "let returnPathUrl = encodeURIComponent(",
+      "replace": "let returnPathUrl = String(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntl-path",
+      "file": "src/almLib/utils/global.ts",
+      "find": "'/app/learner#/' + loId.split(':')[0] + '/' + loId.split(':')[1]",
+      "replace": "'/app/learner#/' + loId.split(':')[1] + '/' + loId.split(':')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntl-domain",
+      "file": "src/almLib/utils/global.ts",
+      "find": "almDomain + '/app/learner#/'",
+      "replace": "url + '/app/learner#/'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntl-lo-sep",
+      "file": "src/almLib/utils/global.ts",
+      "find": "'/' + loId.split(':')[1]",
+      "replace": "'/' + loId.split(':')[0]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntlo-action-gate",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (action) {\n    storeActionInNonLoggedMode(action);",
+      "replace": "if (!action) {\n    storeActionInNonLoggedMode(action);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntlo-no-login",
+      "file": "src/almLib/utils/global.ts",
+      "find": "storeActionInNonLoggedMode(action);\n  }\n  getALMObject().handleLogIn();",
+      "replace": "storeActionInNonLoggedMode(action);\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ntlo-order",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (action) {\n    storeActionInNonLoggedMode(action);\n  }\n  getALMObject().handleLogIn();",
+      "replace": "getALMObject().handleLogIn();\n  if (action) {\n    storeActionInNonLoggedMode(action);\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "nlo-no-send",
+      "file": "src/almLib/utils/global.ts",
+      "find": "SendLinkEvent(loViewRefLink);",
+      "replace": "void loViewRefLink;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "nlo-wrong-arg",
+      "file": "src/almLib/utils/global.ts",
+      "find": "getLoViewRefLink(training);",
+      "replace": "getLoViewRefLink({} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-config-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (config) {\n    let cssSelector",
+      "replace": "if (!config) {\n    let cssSelector",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-container-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "config.mountingPoints[container]",
+      "replace": "config.mountingPoints['catalog']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-fallback",
+      "file": "src/almLib/utils/global.ts",
+      "find": "getConfigurableAttributes(cssSelector) || {}",
+      "replace": "getConfigurableAttributes(cssSelector)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-no-set",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setALMAttribute(pageAttributeName, attributes);\n    return attributes;",
+      "replace": "return attributes;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-set-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setALMAttribute(pageAttributeName, attributes);",
+      "replace": "setALMAttribute('pageAttr', attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-no-return",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setALMAttribute(pageAttributeName, attributes);\n    return attributes;",
+      "replace": "setALMAttribute(pageAttributeName, attributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gpa-set-value",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setALMAttribute(pageAttributeName, attributes);",
+      "replace": "setALMAttribute(pageAttributeName, {});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "sc-no-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (cartData) {\n    setItemToStorage(CART_DATA, cartData);",
+      "replace": "if (true) {\n    setItemToStorage(CART_DATA, cartData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "sc-key",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setItemToStorage(CART_DATA, cartData);",
+      "replace": "setItemToStorage('x', cartData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "sc-value",
+      "file": "src/almLib/utils/global.ts",
+      "find": "setItemToStorage(CART_DATA, cartData);",
+      "replace": "setItemToStorage(CART_DATA, data);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "sc-never",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (cartData) {\n    setItemToStorage(CART_DATA, cartData);",
+      "replace": "if (!cartData) {\n    setItemToStorage(CART_DATA, cartData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ebnl-config",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const nlEBConfig = getALMConfig().nonLoggedInEBConfig;",
+      "replace": "const nlEBConfig = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "ebnl-domain",
+      "file": "src/almLib/utils/global.ts",
+      "find": "const almDomain = getALMConfig().almBaseURL;",
+      "replace": "const almDomain = getALMConfig().primeApiURL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ip-first",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (ipId) {",
+      "replace": "if (!ipId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ep-branch",
+      "file": "src/almLib/utils/global.ts",
+      "find": "} else if (epId) {",
+      "replace": "} else if (!epId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ip-signin",
+      "file": "src/almLib/utils/global.ts",
+      "find": "signInURL = signUpURL;\n  } else if",
+      "replace": "signInURL = '';\n  } else if",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ep-signup",
+      "file": "src/almLib/utils/global.ts",
+      "find": "signUpURL = `${almDomain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;",
+      "replace": "signUpURL = `${almDomain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ep-signin",
+      "file": "src/almLib/utils/global.ts",
+      "find": "signInURL = `${almDomain}/accounteplogin?epId=${epId}&accesskey=${accesskey}`;",
+      "replace": "signInURL = `${almDomain}/eplogin?groupid=${epId}&accesskey=${accesskey}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-default-signup",
+      "file": "src/almLib/utils/global.ts",
+      "find": "signUpURL = registrationProfile.signUpURL;",
+      "replace": "signUpURL = registrationProfile.signInURL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-default-signin",
+      "file": "src/almLib/utils/global.ts",
+      "find": "signInURL = registrationProfile.signInURL;",
+      "replace": "signInURL = registrationProfile.signUpURL;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "rru-ip-url",
+      "file": "src/almLib/utils/global.ts",
+      "find": "/accountiplogin?ipId=${ipId}&accesskey=${accesskey}",
+      "replace": "/accountiplogin?ipId=${epId}&accesskey=${accesskey}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-skill-gate",
+      "file": "src/almLib/utils/global.ts",
+      "find": "case FILTER.SKILL_NAME:\n      return qp.skillName ? convertStringToObject(qp.skillName) : {};",
+      "replace": "case FILTER.SKILL_NAME:\n      return qp.skillName ? {} : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-skill-param",
+      "file": "src/almLib/utils/global.ts",
+      "find": "convertStringToObject(qp.skillName)",
+      "replace": "convertStringToObject(qp.tagName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-tag-param",
+      "file": "src/almLib/utils/global.ts",
+      "find": "convertStringToObject(qp.tagName)",
+      "replace": "convertStringToObject(qp.skillName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-skill-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return qp.skillName ? convertStringToObject(qp.skillName) : {};",
+      "replace": "return !qp.skillName ? convertStringToObject(qp.skillName) : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-tag-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return qp.tagName ? convertStringToObject(qp.tagName) : {};",
+      "replace": "return !qp.tagName ? convertStringToObject(qp.tagName) : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "gsom-tag-no-convert",
+      "file": "src/almLib/utils/global.ts",
+      "find": "return qp.tagName ? convertStringToObject(qp.tagName) : {};",
+      "replace": "return qp.tagName ? {} : {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-no-guard",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (window.parent[0]) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-inverted",
+      "file": "src/almLib/utils/global.ts",
+      "find": "if (window.parent[0]) {",
+      "replace": "if (!window.parent[0]) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-type",
+      "file": "src/almLib/utils/global.ts",
+      "find": "type: type,\n        body: body,",
+      "replace": "type: body,\n        body: body,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-body",
+      "file": "src/almLib/utils/global.ts",
+      "find": "type: type,\n        body: body,",
+      "replace": "type: type,\n        body: type,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-body-default",
+      "file": "src/almLib/utils/global.ts",
+      "find": "export function sendEvent(type: string, body = '') {",
+      "replace": "export function sendEvent(type: string, body = 'x') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    },
+    {
+      "id": "se-target",
+      "file": "src/almLib/utils/global.ts",
+      "find": "body: body,\n      },\n      '*'",
+      "replace": "body: body,\n      },\n      'https://x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/global\\.branches\\.spec"
+    }
+  ]
+}

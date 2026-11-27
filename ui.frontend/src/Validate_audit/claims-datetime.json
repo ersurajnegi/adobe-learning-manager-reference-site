@@ -1,0 +1,772 @@
+{
+  "//": "dateTime.ts real-output spec (dateTimeFormatters.spec.ts). Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "cs-falsy-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (!time || time === 0) {\n    return GetTranslationReplaced('alm.text.mins', '0');\n  }\n  if (time === 1) {",
+      "replace": "if (time === 0) {\n    return GetTranslationReplaced('alm.text.mins', '0');\n  }\n  if (time === 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-1sec",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (time === 1) {",
+      "replace": "if (time === 2) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-secs-lower",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (time > 1 && time < MINUTE_IN_SECONDS) {",
+      "replace": "if (time > 2 && time < MINUTE_IN_SECONDS) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-secs-upper",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "time > 1 && time < MINUTE_IN_SECONDS",
+      "replace": "time > 1 && time <= MINUTE_IN_SECONDS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-1min",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (time === MINUTE_IN_SECONDS) {",
+      "replace": "if (time === MINUTE_IN_SECONDS + 1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-lt-hour",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (time < HOUR_IN_SECONDS) {",
+      "replace": "if (time <= HOUR_IN_SECONDS) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-even-mins-cond",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "time % MINUTE_IN_SECONDS == 0\n      ?",
+      "replace": "time % MINUTE_IN_SECONDS != 0\n      ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-mins-floor",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.mins', `${Math.floor(time / MINUTE_IN_SECONDS)}`) +",
+      "replace": "GetTranslationReplaced('alm.text.mins', `${Math.ceil(time / MINUTE_IN_SECONDS)}`) +",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-secs-remainder",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.secs', `${time % MINUTE_IN_SECONDS}`);",
+      "replace": "GetTranslationReplaced('alm.text.secs', `${time}`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-hours-floor",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "const hours = Math.floor(time / HOUR_IN_SECONDS);",
+      "replace": "const hours = Math.ceil(time / HOUR_IN_SECONDS);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-1hr",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "hours === 1\n      ?",
+      "replace": "hours === 2\n      ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-mins-round",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "const mins = Math.round((time % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);",
+      "replace": "const mins = Math.floor((time % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-mins-zero-empty",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "mins === 0\n      ? ''",
+      "replace": "mins === 1\n      ? ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-mins-1",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "      : mins === 1\n        ?",
+      "replace": "      : mins === 2\n        ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cs-result-space",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return `${hoursText} ${minsText}`;",
+      "replace": "return `${hoursText}${minsText}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-year-const",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "seconds / 31536000;",
+      "replace": "seconds / 31536001;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-year-gt",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (interval > 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1year')",
+      "replace": "if (interval >= 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1year')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-year-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1year')",
+      "replace": "Math.floor(interval) === 2\n      ? GetTranslation('alm.text.1year')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-years-plural",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.years', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.years', Math.ceil(interval).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-month-const",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "interval = seconds / 2592000;",
+      "replace": "interval = seconds / 2592001;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-month-gt",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (interval > 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1month')",
+      "replace": "if (interval >= 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1month')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-month-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1month')",
+      "replace": "Math.floor(interval) === 2\n      ? GetTranslation('alm.text.1month')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-months-plural",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.months', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.months', Math.ceil(interval).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-day-const",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "interval = seconds / DAY_IN_SECONDS;",
+      "replace": "interval = seconds / (DAY_IN_SECONDS + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-day-gt",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (interval > 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1day')",
+      "replace": "if (interval >= 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1day')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-day-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1day')",
+      "replace": "Math.floor(interval) === 2\n      ? GetTranslation('alm.text.1day')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-days-plural",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.days', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.days', Math.ceil(interval).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-hour-const",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "interval = seconds / HOUR_IN_SECONDS;",
+      "replace": "interval = seconds / (HOUR_IN_SECONDS + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-hour-gt",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (interval > 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1hour')",
+      "replace": "if (interval >= 1) {\n    return Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1hour')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-hour-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1hour')",
+      "replace": "Math.floor(interval) === 2\n      ? GetTranslation('alm.text.1hour')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-hours-plural",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.hours', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.hours', Math.ceil(interval).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-minute-const",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "interval = seconds / MINUTE_IN_SECONDS;",
+      "replace": "interval = seconds / (MINUTE_IN_SECONDS + 1);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-minute-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "Math.floor(interval) === 1\n      ? GetTranslation('alm.text.1minute')",
+      "replace": "Math.floor(interval) === 2\n      ? GetTranslation('alm.text.1minute')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-minutes-plural",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.minutes', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.minutes', Math.ceil(interval).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-second-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return Math.floor(seconds) === 1\n    ? GetTranslation('alm.text.1second')",
+      "replace": "return Math.floor(seconds) === 2\n    ? GetTranslation('alm.text.1second')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-seconds-key",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.seconds'",
+      "replace": "GetTranslationReplaced('alm.text.secondsX'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ts-uses-now",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "new Date().valueOf() - new Date(date).valueOf()",
+      "replace": "new Date(0).valueOf() - new Date(date).valueOf()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "mt-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "export function modifyTime(dateToModify: string, locale: string) {\n  if (isNaN(Date.parse(dateToModify))) {\n    return '';\n  }",
+      "replace": "export function modifyTime(dateToModify: string, locale: string) {\n  if (false) {\n    return '';\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "mt-hour2digit",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    hour: '2-digit',\n    minute: '2-digit',\n  });\n\n  return date;",
+      "replace": "    hour: 'numeric',\n    minute: '2-digit',\n  });\n\n  return date;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "mt-year-removed",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    month: 'short',\n    year: 'numeric',\n    hour: '2-digit',",
+      "replace": "    month: 'short',\n    hour: '2-digit',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ddmmyy-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "export function modifyTimeDDMMYY(dateToModify: string, locale: string) {\n  if (isNaN(Date.parse(dateToModify))) {\n    return '';\n  }",
+      "replace": "export function modifyTimeDDMMYY(dateToModify: string, locale: string) {\n  if (false) {\n    return '';\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ddmmyy-month-long",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    month: 'short',\n    year: 'numeric',\n  });\n\n  return local;",
+      "replace": "    month: 'long',\n    year: 'numeric',\n  });\n\n  return local;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ddmmyy-locale-ignored",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "new Date(dateToModify).toLocaleDateString(locale, {\n    day: 'numeric',\n    month: 'short',\n    year: 'numeric',\n  });\n\n  return local;",
+      "replace": "new Date(dateToModify).toLocaleDateString('en-US', {\n    day: 'numeric',\n    month: 'short',\n    year: 'numeric',\n  });\n\n  return local;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "reminder-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: string) {\n  if (isNaN(Date.parse(dateToModify))) {",
+      "replace": "export function modifyTimeForSessionReminderNotif(dateToModify: string, locale: string) {\n  if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "reminder-minute-2digit-dropped",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "  const timeOptions: Intl.DateTimeFormatOptions = {\n    hour: 'numeric',\n    minute: '2-digit',\n  };",
+      "replace": "  const timeOptions: Intl.DateTimeFormatOptions = {\n    hour: 'numeric',\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "reminder-join-comma",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "  // format: [Jan 22, 2024 1:00 PM]\n  return `${formattedDate} ${formattedTime}`;",
+      "replace": "  return `${formattedDate}, ${formattedTime}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "24h-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {\n  if (isNaN(Date.parse(dateToModify))) {",
+      "replace": "export function modifyTimeFor24hourCycle(dateToModify: string, locale: string) {\n  if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "24h-cycle-h23",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "hourCycle: 'h24',",
+      "replace": "hourCycle: 'h23',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "24h-cycle-removed",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    minute: '2-digit',\n    hourCycle: 'h24',\n",
+      "replace": "    minute: '2-digit',\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "24h-join",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "  return `${formattedDate} ${formattedTime}`;\n}\n\nexport function formatTime",
+      "replace": "  return `${formattedDate}${formattedTime}`;\n}\n\nexport function formatTime",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "formattime-12h-off",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "hour12: true,",
+      "replace": "hour12: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "formattime-hour-numeric",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    hour: '2-digit',\n    minute: '2-digit',\n    hour12: true,",
+      "replace": "    hour: 'numeric',\n    minute: '2-digit',\n    hour12: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "formattime-locale",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "date.toLocaleTimeString(locale, {\n    hour: '2-digit',",
+      "replace": "date.toLocaleTimeString('en-US', {\n    hour: '2-digit',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-guard",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "  if (isNaN(Date.parse(dateStr))) {\n    return '';\n  }\n  const date = new Date(dateStr);\n  const dateTimeFormat",
+      "replace": "  if (false) {\n    return '';\n  }\n  const date = new Date(dateStr);\n  const dateTimeFormat",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-day-numeric",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    day: '2-digit',\n    year: 'numeric',\n  });\n  let month",
+      "replace": "    day: 'numeric',\n    year: 'numeric',\n  });\n  let month",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-month-long",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "    month: 'short',\n    day: '2-digit',",
+      "replace": "    month: 'long',\n    day: '2-digit',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-month-part",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (elem.type === 'month') {",
+      "replace": "if (elem.type === 'month2') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-day-part",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "} else if (elem.type === 'day') {",
+      "replace": "} else if (elem.type === 'day2') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-year-part",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "} else if (elem.type === 'year') {",
+      "replace": "} else if (elem.type === 'year2') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-zh-locale",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (getUserLocale === 'zh-CN') {",
+      "replace": "if (getUserLocale === 'zh-TW') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-zh-format",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return `${year} \u5e74 ${month} \u6708 ${day} \u65e5`;",
+      "replace": "return `${year}\u5e74${month}\u6708${day}\u65e5`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-ja-locale",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "} else if (getUserLocale === 'ja-JP') {",
+      "replace": "} else if (getUserLocale === 'ja-JA') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-ja-format",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  }\n  return formatWestern",
+      "replace": "return `${year} \u5e74 ${month} \u6708 ${day} \u65e5`;\n  }\n  return formatWestern",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "fmt-western-passthrough",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return formatWestern(month, day, year);",
+      "replace": "return formatWestern(day, month, year);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "gfd-format",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "(month, day, year) => `${month} ${day}, ${year}`",
+      "replace": "(month, day, year) => `${day} ${month}, ${year}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "gfddf-format",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "(month, day, year) => `${day} ${month}, ${year}`",
+      "replace": "(month, day, year) => `${month} ${day}, ${year}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "gfd-format-comma",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "(month, day, year) => `${month} ${day}, ${year}`",
+      "replace": "(month, day, year) => `${month} ${day} ${year}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ds-month-plus1",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "(date.getMonth() + 1).toString()",
+      "replace": "(date.getMonth()).toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ds-pad-month",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "(date.getMonth() + 1).toString().padStart(2, '0')",
+      "replace": "(date.getMonth() + 1).toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ds-pad-day",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "date.getDate().toString().padStart(2, '0')",
+      "replace": "date.getDate().toString()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ds-separator",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "`${year}-${month}-${day}`",
+      "replace": "`${year}/${month}/${day}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "ds-year",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "const year = date.getFullYear();",
+      "replace": "const year = date.getFullYear() + 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-falsy",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "export function calculateSecondsToTime(time: number) {\n  if (!time || time === 0) {",
+      "replace": "export function calculateSecondsToTime(time: number) {\n  if (time === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-day-unit",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "{ unit: DAY_IN_SECONDS, type: 'day' },",
+      "replace": "{ unit: DAY_IN_SECONDS * 2, type: 'day' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-hour-unit",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "{ unit: HOUR_IN_SECONDS, type: 'hr' },",
+      "replace": "{ unit: HOUR_IN_SECONDS + 1, type: 'hr' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-min-unit",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "{ unit: MINUTE_IN_SECONDS, type: 'min' },",
+      "replace": "{ unit: MINUTE_IN_SECONDS + 1, type: 'min' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-sec-unit",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "{ unit: 1, type: 'sec' },",
+      "replace": "{ unit: 2, type: 'sec' },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-gte",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "if (time >= unit) {",
+      "replace": "if (time > unit) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-floor",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "const value = Math.floor(time / unit);",
+      "replace": "const value = Math.round(time / unit);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-subtract",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "time -= value * unit;",
+      "replace": "time -= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-trim",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "return result.trim();",
+      "replace": "return result;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "cst-sep",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "result += getDateText(value, type) + ' ';",
+      "replace": "result += getDateText(value, type);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "gdt-singular",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "time === 1\n      ? GetTranslation(`alm.text.1${type}`)",
+      "replace": "time === 2\n      ? GetTranslation(`alm.text.1${type}`)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "id": "gdt-plural-key",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced(`alm.text.${type}s`",
+      "replace": "GetTranslationReplaced(`alm.text.${type}x`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    },
+    {
+      "//": "Known production bug (sub-minute timeSince fallback formats Math.floor(seconds/60) -> '0 seconds'); intended-behavior test is it.skip, so this fix-mutation SURVIVES until the bug is fixed.",
+      "id": "ts-subminute-bug-intended-fix",
+      "file": "src/almLib/utils/dateTime.ts",
+      "find": "GetTranslationReplaced('alm.text.seconds', Math.floor(interval).toString())",
+      "replace": "GetTranslationReplaced('alm.text.seconds', Math.floor(seconds).toString())",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/dateTimeFormatters\\.spec"
+    }
+  ]
+}

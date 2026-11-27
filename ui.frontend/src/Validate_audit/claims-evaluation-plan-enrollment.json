@@ -1,0 +1,15 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "evaluation-plan-requires-instance-enrollment",
+      "file": "src/almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem.tsx",
+      "find": "const canViewEvaluationPlan = isEnrolled && enableEvaluationPlan && canLearnerSeeEvaluationPlan;",
+      "replace": "const canViewEvaluationPlan = enableEvaluationPlan && canLearnerSeeEvaluationPlan;",
+      "auditVerdict": "NEW",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/TrainingOverview/PrimeModuleItem.spec.tsx",
+      "testNameFilter": "Evaluation plan enrollment visibility"
+    }
+  ]
+}

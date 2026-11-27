@@ -1,0 +1,474 @@
+{
+  "//": "PrimeCourseOverview: tab gating, modules tab, tab-selection side effects, discussion flow, notes tab. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "gate-notes-ignores-parent-lo",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "showNotes && !isPartOfParentLO",
+      "replace": "showNotes",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-notes-ignores-showNotes",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "showNotes && !isPartOfParentLO",
+      "replace": "!isPartOfParentLO",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-testout-inverted",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "testOutResources?.length !== 0",
+      "replace": "testOutResources?.length === 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-discussion-external-user",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "user.userType === EXTERNAL_STR ? false : training.enableSocial",
+      "replace": "training.enableSocial",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-discussion-enableSocial",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": ": training.enableSocial)",
+      "replace": ": true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-discussion-parent-lo",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": ") && !isPartOfParentLO;",
+      "replace": ");",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-showTabs-always",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;",
+      "replace": "const showTabs = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-showTabs-testout-term",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "(showTestout || showNotesTab)",
+      "replace": "(showNotesTab)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-hide-class",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "showTabs ? '' : styles.hide",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "gate-modules-label-swap",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "? GetTranslation('alm.text.curriculum')\n            : GetTranslation('alm.training.modules', true)",
+      "replace": "? GetTranslation('alm.training.modules', true)\n            : GetTranslation('alm.text.curriculum')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-prework-duration-effect",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "if (preWorkResources?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-prework-duration-showDuration",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{showDuration && getTotalDuration(preWorkDuration)}",
+      "replace": "{getTotalDuration(preWorkDuration)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-lp-merge-order",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "moduleResources = [...preWorkResources, ...moduleResources];",
+      "replace": "moduleResources = [...moduleResources, ...preWorkResources];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-lp-clears-prework",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "preWorkResources = [] as PrimeLearningObjectResource[];",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-prework-header-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{preWorkResources?.length > 0 && (",
+      "replace": "{preWorkResources && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-coreContent-showDuration",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{showDuration && (\n                <>",
+      "replace": "{(\n                <>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-coreContent-duration-value",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{getTotalDuration(contentModuleDuration)}",
+      "replace": "{getTotalDuration(0)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-zero-duration-blank",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "if (!duration) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "mod-empty-modules-condition",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "moduleResources.length > 0 ? (",
+      "replace": "moduleResources.length >= 0 ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-discussion-fetch",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "if (key === COURSE_OVERVIEW_TAB_KEYS.DISCUSSION) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-notes-fetch-unconditional",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "} else if (key === COURSE_OVERVIEW_TAB_KEYS.NOTES) {",
+      "replace": "} else if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-getNotes-guard",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "getNotes && getNotes();",
+      "replace": "getNotes();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-getAll-arg",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "await discussionUtils.getAllDiscussion(true);",
+      "replace": "await discussionUtils.getAllDiscussion(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-discussion-loading-cleared",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "setIsDiscussionLoading(false);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "tab-selection-state",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "setCourseOverviewTab(key as CourseOverviewTabKey);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-enrollment-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{training.enrollment && (\n                <div>",
+      "replace": "{(\n                <div>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-maxlength",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "maxLength={MAX_DISCUSSION_COMMENT_LENGTH}",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-remaining-calc",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "const remainingChar = MAX_DISCUSSION_COMMENT_LENGTH - commentText.length;",
+      "replace": "const remainingChar = commentText.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-min-length-boundary",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "disabled={commentText.length < MIN_DISCUSSION_COMMENT_LENGTH}",
+      "replace": "disabled={commentText.length <= MIN_DISCUSSION_COMMENT_LENGTH}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-post-args",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "await discussionUtils.postDiscussion(training.id, commentText);",
+      "replace": "await discussionUtils.postDiscussion(commentText, training.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-clears-box",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "    }\n    setCommentText('');\n  };",
+      "replace": "    }\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-progress-class",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "isPostingInProgress ? styles.postProgressButton : styles.postButton",
+      "replace": "styles.postButton",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-progress-cleared",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "setIsPostingInProgress(false);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-show-more-gate",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{discussionUtils.showMoreDiscussionLink && (",
+      "replace": "{(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-load-more-call",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "await discussionUtils.loadMoreDiscussion();",
+      "replace": "await Promise.resolve();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-more-loader",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{isMoreDiscussionLoading && <ALMLoader />}",
+      "replace": "{false && <ALMLoader />}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "disc-list-prop",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "discussionList={discussionUtils.discussions}",
+      "replace": "discussionList={[]}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-bookmark-filter",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "note.text !== 'bookmark'",
+      "replace": "note.text === 'bookmark'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-loading",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{isLoadingNotes ? (",
+      "replace": "{false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-empty-message",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "Object.keys(notesWithoutBookmarks[0] || {}).length ? (",
+      "replace": "true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-grouping-push",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "accumulator[moduleId].notes.push(note);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-module-name",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "moduleName: metaData.name,",
+      "replace": "moduleName: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-orphans-last",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "if (!note1.moduleId) {\n        return 1;",
+      "replace": "if (!note1.moduleId) {\n        return -1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-module-order",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "(a, b) => moduleIds.indexOf(a.moduleId) - moduleIds.indexOf(b.moduleId)",
+      "replace": "(a, b) => 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-same-markers-detect",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "const areMarkersSame = item.notes.every(note => note.marker === item.notes[0].marker);",
+      "replace": "const areMarkersSame = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-same-markers-reverse",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "item.notes.reverse();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-marker-numeric-sort",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "parseFloat(a.marker) - parseFloat(b.marker)",
+      "replace": "a.marker.localeCompare(b.marker)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-actions-first-only",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "{index === 0 && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-download-ids",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "training.id,\n      trainingInstance.id,\n      trainingMetadata.name,",
+      "replace": "trainingInstance.id,\n      training.id,\n      trainingMetadata.name,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-email-ids",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "sendNotesOnMail(training.id, trainingInstance.id);",
+      "replace": "sendNotesOnMail(trainingInstance.id, training.id);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-download-handler-wiring",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "onClick={handleNotesDownload}",
+      "replace": "onClick={handleNotesMailing}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    },
+    {
+      "id": "notes-without-module-label",
+      "file": "src/almLib/components/TrainingOverview/PrimeCourseOverview/PrimeCourseOverview.tsx",
+      "find": "item.moduleName ? (",
+      "replace": "true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCourseOverview\\.spec"
+    }
+  ]
+}

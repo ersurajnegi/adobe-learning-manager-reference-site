@@ -1,0 +1,303 @@
+{
+  "//": "PrimeCatalogContainer: getSelectedFilters chip building, job-aid param, sort selection. Spec: PrimeCatalogContainer.filters.spec.tsx Dropped equivalent mutant generic-length-guard: real splitStringIntoArray always returns an array with length>=1, so `filtersArr?.length` is always truthy.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "has-own-property",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "Object.hasOwnProperty.call(filterState, qp)",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "filtertype-truthy",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "          if (filterType) {\n            const filters",
+      "replace": "          if (true) {\n            const filters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "cansearch-not-catalogs",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "filterType.canSearch && filterType.type !== FILTER.CATALOGS",
+      "replace": "filterType.canSearch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "cansearch-gate-dropped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "filterType.canSearch && filterType.type !== FILTER.CATALOGS",
+      "replace": "filterType.type !== FILTER.CATALOGS",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "desktop-merge-inverted",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "let selectedFilterFromState = deviceContext.isDesktop",
+      "replace": "let selectedFilterFromState = !deviceContext.isDesktop",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "mobile-skill-tag-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "filterType.type === FILTER.SKILL_NAME ? FILTER.SKILL_NAME : FILTER.TAG_NAME",
+      "replace": "filterType.type === FILTER.SKILL_NAME ? FILTER.TAG_NAME : FILTER.SKILL_NAME",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "cansearch-value-and-key",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (value && key) {",
+      "replace": "if (key) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "cansearch-value-only",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (value && key) {",
+      "replace": "if (value) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "cansearch-chip-filtertype",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "labelToShow: key,\n                    label: key,\n                    filterType: qp,",
+      "replace": "labelToShow: key,\n                    label: key,\n                    filterType: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-branch-removed",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "} else if (filterType.type === FILTER.CATALOGS) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-desktop-inverted",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "              if (deviceContext.isDesktop) {\n                const catalogsCsv",
+      "replace": "              if (!deviceContext.isDesktop) {\n                const catalogsCsv",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-csv-guard",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "selectedCatalogIds = catalogsCsv ? splitStringIntoArray(catalogsCsv) : [];",
+      "replace": "selectedCatalogIds = splitStringIntoArray(catalogsCsv);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-mobile-arg",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "getSelectedOptionsForMobile(FILTER.CATALOGS) || {}",
+      "replace": "getSelectedOptionsForMobile(FILTER.TAG_NAME) || {}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-persisted-required",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (persisted && (persisted.name || persisted.id)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-name-fallback",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "labelToShow: persisted.name || persisted.id,\n                    label: persisted.name || persisted.id,",
+      "replace": "labelToShow: persisted.id,\n                    label: persisted.id,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "catalogs-data-id",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "data: { id },",
+      "replace": "data: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "price-branch-removed",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "} else if (filterType.type === FILTER.PRICE_RANGE) {",
+      "replace": "} else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "price-label-or-show",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (labelObj.label || labelObj.labelToShow) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "replace": "if (labelObj.label && labelObj.labelToShow) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "price-label-only",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (labelObj.label || labelObj.labelToShow) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "replace": "if (labelObj.label) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "price-show-only",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (labelObj.label || labelObj.labelToShow) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "replace": "if (labelObj.labelToShow) {\n                selectedFilters.push({\n                  checked: true,\n                  filterType: qp,\n                  labelToShow: labelObj.labelToShow,\n                  label: labelObj.label,\n                  data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "price-start-end-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "start: priceArr[0],\n                    end: priceArr[1],",
+      "replace": "start: priceArr[1],\n                    end: priceArr[0],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "generic-label-or",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (labelObj.label || labelObj.labelToShow) {\n                  selectedFilters.push({\n                    checked: true,\n                    filterType: qp,\n                    labelToShow: filterType.isListDynamic",
+      "replace": "if (labelObj.label && labelObj.labelToShow) {\n                  selectedFilters.push({\n                    checked: true,\n                    filterType: qp,\n                    labelToShow: filterType.isListDynamic",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "generic-label-or-always",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (labelObj.label || labelObj.labelToShow) {\n                  selectedFilters.push({\n                    checked: true,\n                    filterType: qp,\n                    labelToShow: filterType.isListDynamic",
+      "replace": "if (true) {\n                  selectedFilters.push({\n                    checked: true,\n                    filterType: qp,\n                    labelToShow: filterType.isListDynamic",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "generic-dynamic-label-swapped",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "filterType.isListDynamic ? labelObj.label : labelObj.labelToShow",
+      "replace": "filterType.isListDynamic ? labelObj.labelToShow : labelObj.label",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "jobaid-requires-login",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "params[JOB_AID_ID] && getALMObject().isPrimeUserLoggedIn()",
+      "replace": "params[JOB_AID_ID]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "jobaid-requires-param",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "params && params[JOB_AID_ID] && getALMObject()",
+      "replace": "params && getALMObject()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "jobaid-launch-arg",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "launchJobAid(`${JOBAID}:${params[JOB_AID_ID]}`);",
+      "replace": "launchJobAid(`${params[JOB_AID_ID]}`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "jobaid-listener-not-removed",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "    document.removeEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);\n  };",
+      "replace": "  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "sort-select-dispatch",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "dispatch(updateSortOrder(selectedOptionId));\n      updateURLParams",
+      "replace": "updateURLParams",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "sort-select-url",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "updateURLParams({ sort: selectedOptionId });",
+      "replace": "updateURLParams({});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "sort-listbox-empty-early-return",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (selectedSort.length === 0) {\n            closeDialog('alm-sort-dialog');\n            return;\n          }",
+      "replace": "if (false) {\n            return;\n          }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "sort-listbox-close-after-select",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "          handleSelectedOption(selectedSort[0].toString());\n          closeDialog('alm-sort-dialog');",
+      "replace": "          handleSelectedOption(selectedSort[0].toString());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    },
+    {
+      "id": "sort-listbox-empty-no-close",
+      "file": "src/almLib/components/Catalog/PrimeCatalogContainer/PrimeCatalogContainer.tsx",
+      "find": "if (selectedSort.length === 0) {\n            closeDialog('alm-sort-dialog');",
+      "replace": "if (selectedSort.length === 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCatalogContainer\\.filters\\.spec"
+    }
+  ]
+}

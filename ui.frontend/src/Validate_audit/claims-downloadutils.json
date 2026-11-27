@@ -1,0 +1,1343 @@
+{
+  "//": "downloadUtils: showDownloadButton gates + link builders + native event senders (downloadUtilsLinks.spec.ts). Not covered: getDownloadLinks/validateUrls/getOfflineSyncUrls/generateAllOverviewLinksForLO/generatePlayerLinks*/fetchLoWithSubLos/buildOfflineLinkPayload (see report).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "sdb-fallback-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loInstance = lo.instances[0];",
+      "replace": "loInstance = loInstance;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-fallback-guard-inverted",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (!loInstance) {\n    loInstance = lo.instances[0];",
+      "replace": "if (loInstance) {\n    loInstance = lo.instances[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-prereq",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.prerequisiteLOs?.length ||\n    (account",
+      "replace": "false ||\n    (account",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-ecommerce-and-or",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "(account.enableECommerce && lo?.price)",
+      "replace": "(account.enableECommerce || lo?.price)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-ecommerce-no-price",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "(account.enableECommerce && lo?.price)",
+      "replace": "(account.enableECommerce)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-ecommerce-no-flag",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "(account.enableECommerce && lo?.price)",
+      "replace": "(lo?.price)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-retired",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.state === RETIRED ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-expired",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.state === EXPIRED ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-mqa",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.isMqaEnabled ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-thirdparty",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "checkIfThirdPartyCourse(lo) ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-deadline-inverted",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "!checkIfEnrollmentDeadlineNotPassed(loInstance)\n  ) {",
+      "replace": "checkIfEnrollmentDeadlineNotPassed(loInstance)\n  ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-no-resources-module",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loResources?.some(loResources => !loResources.resources)",
+      "replace": "loResources?.some(loResources => false)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-no-resources-inverted",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "some(loResources => !loResources.resources)",
+      "replace": "some(loResources => !!loResources.resources)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-nondownloadable-skipped",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (hasNonDownloadableContent(loInstance)) {\n    return false;",
+      "replace": "if (false) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-lp-or-cert-lp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.loType === LEARNING_PROGRAM || lo.loType === CERTIFICATION",
+      "replace": "lo.loType === LEARNING_PROGRAM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-lp-or-cert-cert",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.loType === LEARNING_PROGRAM || lo.loType === CERTIFICATION",
+      "replace": "lo.loType === CERTIFICATION",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-enhanced",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal",
+      "replace": "loInstance.isFlexible || lo.isExternal",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-flexible",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal",
+      "replace": "lo.isEnhancedLP || lo.isExternal",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-external",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal",
+      "replace": "lo.isEnhancedLP || loInstance.isFlexible",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (lo.subLOs?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-loop-first-only",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "i < lo.subLOs.length; i++",
+      "replace": "i < 1; i++",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-prereq",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLo.prerequisiteLOs?.length) {\n          return false;",
+      "replace": "if (false) {\n          return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-nondownloadable",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (hasNonDownloadableContent(subLo.instances![0])) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-nodownloadable-content",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (!hasDownloadableContent(subLo.instances![0])) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-sublo-nodownloadable-inverted",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (!hasDownloadableContent(subLo.instances![0])) {",
+      "replace": "if (hasDownloadableContent(subLo.instances![0])) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-course-branch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (lo.loType === COURSE) {",
+      "replace": "} else if (lo.loType === 'xx') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-course-no-modules",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "contentModules?.length === 0 ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec",
+      "//": "Provably equivalent mutant \u2014 hasDownloadableContent(loInstance) is already false whenever there are no Content modules, so the length===0 check is redundant."
+    },
+    {
+      "id": "sdb-course-no-downloadable",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "|| !hasDownloadableContent(loInstance)) {",
+      "replace": "|| false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sdb-content-filter",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "filter(res => res.loResourceType === CONTENT) || [];",
+      "replace": "filter(res => true) || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec",
+      "//": "Provably equivalent mutant \u2014 hasDownloadableContent filters Content modules itself, so the contentModules filter only feeds the redundant length===0 check."
+    },
+    {
+      "id": "hdc-content-filter",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "?.filter(loResource => loResource.loResourceType === CONTENT)",
+      "replace": "?.filter(loResource => true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "hdc-live-types-cr",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.CR, ContentType.VCR, ContentType.ACTIVITY]",
+      "replace": "[ContentType.VCR, ContentType.ACTIVITY]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "hdc-live-types-vcr",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.CR, ContentType.VCR, ContentType.ACTIVITY]",
+      "replace": "[ContentType.CR, ContentType.ACTIVITY]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "hdc-live-types-activity",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.CR, ContentType.VCR, ContentType.ACTIVITY]",
+      "replace": "[ContentType.CR, ContentType.VCR]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "hdc-some-to-every",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resource => !LIVE_SESSION_CONTENT_TYPES.includes(resource.contentType)",
+      "replace": "resource => LIVE_SESSION_CONTENT_TYPES.includes(resource.contentType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "tp-linkedin",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "LINKED_IN_LEARNING.toLowerCase();",
+      "replace": "'zzz';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "tp-getabstract",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const lowerCaseGetAbstractCom = GET_ABSTRACT_COM;",
+      "replace": "const lowerCaseGetAbstractCom = 'zzz';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "tp-hmm",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const lowerCaseHMM = HMM;",
+      "replace": "const lowerCaseHMM = 'zzz';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "tp-no-lowercase",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "externalAuthors.has(authorName.toLowerCase())",
+      "replace": "externalAuthors.has(authorName)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "tp-some-to-every",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "training?.authorNames?.some(",
+      "replace": "training?.authorNames?.every(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-products",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prlCriteria?.products?.enabled) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-products-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "filter.recommendationCriteria=product&",
+      "replace": "filter.recommendationCriteria=productX&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-roles",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prlCriteria?.roles?.enabled) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-roles-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "filter.recommendationCriteria=role&",
+      "replace": "filter.recommendationCriteria=roleX&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-levels",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prlCriteria?.roles?.levelsEnabled || prlCriteria?.products?.levelsEnabled) {",
+      "replace": "if (prlCriteria?.roles?.levelsEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-levels-products",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prlCriteria?.roles?.levelsEnabled || prlCriteria?.products?.levelsEnabled) {",
+      "replace": "if (prlCriteria?.products?.levelsEnabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-levels-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "filter.recommendationCriteria=level&",
+      "replace": "filter.recommendationCriteria=levelX&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pou-products-wrong-flag",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prlCriteria?.products?.enabled) {",
+      "replace": "if (prlCriteria?.roles?.enabled) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imgc-banner",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (lo.bannerUrl) {\n    imageLinks.push(lo.bannerUrl);\n  }\n\n  // catalog card image for lo\n  if (lo.imageUrl) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "replace": "if (false) {\n    imageLinks.push(lo.bannerUrl);\n  }\n\n  // catalog card image for lo\n  if (lo.imageUrl) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imgc-card",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (lo.imageUrl) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "replace": "  if (false) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imgc-badge",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "replace": "  if (false) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imgc-instance-match",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "replace": "const loInstance = lo.instances?.[0];\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n  return imageLinks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-sublo-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLOs?.length) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const item = subLOs[i];\n      if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        imageLinks",
+      "replace": "if (false) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const item = subLOs[i];\n      if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        imageLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-sublo-lp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        imageLinks = imageLinks.concat(\n          generateImageLinksForLP(",
+      "replace": "if (false) {\n        imageLinks = imageLinks.concat(\n          generateImageLinksForLP(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-sublo-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (item.loType === LO_TYPES.COURSE) {\n        imageLinks = imageLinks.concat(\n          generateImageLinksForCourse(",
+      "replace": "} else if (false) {\n        imageLinks = imageLinks.concat(\n          generateImageLinksForCourse(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-sublo-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateImageLinksForCourse(item, item.enrollment?.loInstance.id)",
+      "replace": "generateImageLinksForCourse(item, instanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-nested-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateImageLinksForLP(item, item.enrollment?.loInstance.id)",
+      "replace": "generateImageLinksForLP(item, instanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-banner",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  let imageLinks: string[] = [];\n  // banner image for lo\n  if (lo.bannerUrl) {",
+      "replace": "  let imageLinks: string[] = [];\n  // banner image for lo\n  if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-badge",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n\n  // Get image links for subLOs",
+      "replace": "  if (false) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n\n  // Get image links for subLOs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "imglp-card",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (lo.imageUrl) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n\n  // Get",
+      "replace": "  if (false) {\n    imageLinks.push(lo.imageUrl);\n  }\n\n  // badges image for lo\n  const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  if (loInstance?.badge?.imageUrl) {\n    imageLinks.push(loInstance?.badge?.imageUrl);\n  }\n\n  // Get",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const hostName = getALMConfig().primeApiURL;\n  const assetId",
+      "replace": "const hostName = getALMConfig().almBaseURL;\n  const assetId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-jobaid-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.loType === LO_TYPES.JOB_AID ? lo.id :",
+      "replace": "lo.loType === LO_TYPES.JOB_AID ? '' :",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-jobaid-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE",
+      "replace": "lo.loType === LO_TYPES.JOB_AID ? ContentType.RESOURCE : ContentType.JOBAID",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-internal-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resource.internalResourceId?.toString() || ''",
+      "replace": "resource.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-video-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const videoId = resource.location;",
+      "replace": "const videoId = resource.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-replace-video",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{videoId}', videoId)",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-replace-asset",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{assetId}', assetId)",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-replace-type",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{assetType}', assetType);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-jobaid-literal",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "JOBAID: 'jobaid',",
+      "replace": "JOBAID: 'jobAid',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "vid-resource-literal",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "RESOURCE: 'resource',",
+      "replace": "RESOURCE: 'res',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-video-audio-video",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.VIDEO, ContentType.AUDIO].includes(resource.contentType)",
+      "replace": "[ContentType.AUDIO].includes(resource.contentType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-video-audio-audio",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.VIDEO, ContentType.AUDIO].includes(resource.contentType)",
+      "replace": "[ContentType.VIDEO].includes(resource.contentType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-video-link",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLink: generateResourceLinkForVideo(lo, resource),",
+      "replace": "resourceLink: resource.location,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-cp-pr-cp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.CP, ContentType.PR].includes(resource.contentType)",
+      "replace": "[ContentType.PR].includes(resource.contentType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-cp-pr-pr",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.CP, ContentType.PR].includes(resource.contentType)",
+      "replace": "[ContentType.CP].includes(resource.contentType)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-cp-location",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLink: resource.location || '',\n        });\n        resourceLinks.push({\n          id: resource.id,\n          contentType: resource.contentType,\n          resourceLink: resource.contentZipUrl || '',\n        });\n        resourceLinks.push({\n          id: resource.id,\n          contentType: resource.contentType,\n          resourceLink: resource.contentStructureInfoUrl || '',",
+      "replace": "resourceLink: '',\n        });\n        resourceLinks.push({\n          id: resource.id,\n          contentType: resource.contentType,\n          resourceLink: resource.contentZipUrl || '',\n        });\n        resourceLinks.push({\n          id: resource.id,\n          contentType: resource.contentType,\n          resourceLink: resource.contentStructureInfoUrl || '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-cp-structure",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLink: resource.contentStructureInfoUrl || '',",
+      "replace": "resourceLink: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-aicc",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resource.contentType === ContentType.AICC ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-quiz",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resource.contentType === ContentType.QUIZ ||",
+      "replace": "false ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-scorm",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resource.contentType.includes(ContentType.SCORM)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-live-skip",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.ACTIVITY, ContentType.CR, ContentType.VCR].includes(resource.contentType)",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-live-activity",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.ACTIVITY, ContentType.CR, ContentType.VCR]",
+      "replace": "[ContentType.CR, ContentType.VCR]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-live-cr",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.ACTIVITY, ContentType.CR, ContentType.VCR]",
+      "replace": "[ContentType.ACTIVITY, ContentType.VCR]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-live-vcr",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "[ContentType.ACTIVITY, ContentType.CR, ContentType.VCR]",
+      "replace": "[ContentType.ACTIVITY, ContentType.CR]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-else-location",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "resourceLink: resource.location,\n        });\n      }\n    });",
+      "replace": "resourceLink: '',\n        });\n      }\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-instance-find",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "const loInstance = lo.instances?.find(instance => instance.id === instanceId);\n  loInstance?.loResources?.forEach",
+      "replace": "const loInstance = lo.instances?.[0];\n  loInstance?.loResources?.forEach",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rlc-id",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "id: resource.id,\n          contentType: resource.contentType,\n          resourceLink: generateResourceLinkForVideo",
+      "replace": "id: lo.id,\n          contentType: resource.contentType,\n          resourceLink: generateResourceLinkForVideo",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rll-lp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        resourceLinks",
+      "replace": "if (subLo.loType === LO_TYPES.CERTIFICATION) {\n        resourceLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rll-cert",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        resourceLinks",
+      "replace": "if (subLo.loType === LO_TYPES.LEARNING_PROGRAM) {\n        resourceLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rll-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (subLo.loType === LO_TYPES.COURSE) {\n        resourceLinks = resourceLinks.concat(\n          generateResourceLinksForCourse",
+      "replace": "} else if (false) {\n        resourceLinks = resourceLinks.concat(\n          generateResourceLinksForCourse",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rll-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateResourceLinksForCourse(subLo, subLo.enrollment?.loInstance?.id)",
+      "replace": "generateResourceLinksForCourse(subLo, instanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "rll-recurse-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateResourceLinksForLP(subLo, instanceId)",
+      "replace": "generateResourceLinksForLP(subLo, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec",
+      "//": "Provably equivalent mutant \u2014 generateResourceLinksForLP never reads instanceId except to forward it; course sub-LOs use their own enrollment instance."
+    },
+    {
+      "id": "rll-subLOs-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (subLOs) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const subLo = subLOs[i];\n      if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        resourceLinks",
+      "replace": "  if (false) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const subLo = subLOs[i];\n      if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {\n        resourceLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-loid",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "replace('{loId}', encodeURIComponent(loId))",
+      "replace": "replace('{loId}', loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "replace('{instanceId}', encodeURIComponent(loInstanceId))\n      .replace('{hostName}', getALMConfig().almBaseURL);\n  });",
+      "replace": "replace('{instanceId}', loInstanceId)\n      .replace('{hostName}', getALMConfig().almBaseURL);\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-instance-dropped",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{instanceId}', encodeURIComponent(loInstanceId))\n      .replace('{hostName}', getALMConfig().almBaseURL);",
+      "replace": ".replace('{hostName}', getALMConfig().almBaseURL);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-loid-dropped",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{loId}', encodeURIComponent(loId))\n      .replace('{instanceId}'",
+      "replace": ".replace('{instanceId}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      .replace('{hostName}', getALMConfig().almBaseURL);\n  });",
+      "replace": "      .replace('{hostName}', getALMConfig().primeApiURL);\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-default-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "loInstanceId = '',\n  urls",
+      "replace": "loInstanceId = 'x',\n  urls",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "gdl-map-to-first",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "return urls.map((item: string) => {",
+      "replace": "return urls.slice(0, 1).map((item: string) => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pre-ids-encode",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{loIds}', encodeURIComponent(loIds))",
+      "replace": ".replace('{loIds}', loIds)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pre-ids-dropped",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{loIds}', encodeURIComponent(loIds))\n    .replace('{hostName}', getALMConfig().almBaseURL);",
+      "replace": "\n    .replace('{hostName}', getALMConfig().almBaseURL);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pre-host",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": ".replace('{hostName}', getALMConfig().almBaseURL);\n}\n\nexport async function generateLinksForPrerequisites",
+      "replace": ".replace('{hostName}', getALMConfig().primeApiURL);\n}\n\nexport async function generateLinksForPrerequisites",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "pre-default-ids",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "export function generateLinksForPrereqOrSupplementaryLO(url: string, loIds = '')",
+      "replace": "export function generateLinksForPrereqOrSupplementaryLO(url: string, loIds = 'x')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (prerequisiteLOs?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-chunk-step",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "i < prerequisiteLOs.length; i += 10) {",
+      "replace": "i < prerequisiteLOs.length; i += 11) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-chunk-slice",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "prerequisiteLOs.slice(i, i + 10)",
+      "replace": "prerequisiteLOs.slice(i, i + 9)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-join",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "map(item => item.id).join(',');\n      prerequisiteLinks.push(",
+      "replace": "map(item => item.id).join(';');\n      prerequisiteLinks.push(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateLinksForPrereqOrSupplementaryLO(LOPrerequisiteUrl, concatenatedIds)",
+      "replace": "generateLinksForPrereqOrSupplementaryLO(SupplementaryLOUrl, concatenatedIds)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec",
+      "//": "Provably equivalent mutant \u2014 LOPrerequisiteUrl and SupplementaryLOUrl are byte-identical strings."
+    },
+    {
+      "id": "prq-course",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (item.loType === LO_TYPES.COURSE) {\n        prerequisiteLinks",
+      "replace": "} else if (false) {\n        prerequisiteLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-lp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        prerequisiteLinks",
+      "replace": "if (false) {\n        prerequisiteLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-course-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "await generateDownloadLinksForCourse(item, item.enrollment?.loInstance.id)\n        );\n      }\n    }\n  }\n  // remove duplicate prerequisiteLinks",
+      "replace": "await generateDownloadLinksForCourse(item, undefined)\n        );\n      }\n    }\n  }\n  // remove duplicate prerequisiteLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "prq-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "prerequisiteLinks.filter(\n    (item, index) => prerequisiteLinks.indexOf(item) === index\n  );",
+      "replace": "prerequisiteLinks.filter(\n    (item, index) => true\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sup-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (supplementaryLOs?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sup-chunk-step",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "i < supplementaryLOs.length; i += 10) {",
+      "replace": "i < supplementaryLOs.length; i += 11) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sup-chunk-slice",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "supplementaryLOs.slice(i, i + 10)",
+      "replace": "supplementaryLOs.slice(i, i + 9)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sup-join",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "supplementaryLOsTemp.map(item => item.id).join(',')",
+      "replace": "supplementaryLOsTemp.map(item => item.id).join(';')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "sup-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateLinksForPrereqOrSupplementaryLO(SupplementaryLOUrl, concatenatedIds)",
+      "replace": "generateLinksForPrereqOrSupplementaryLO(LOPrerequisiteUrl, concatenatedIds)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec",
+      "//": "Provably equivalent mutant \u2014 LOPrerequisiteUrl and SupplementaryLOUrl are byte-identical strings."
+    },
+    {
+      "id": "dlc-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "downloadLinks.filter((item, index) => downloadLinks.indexOf(item) === index);\n  return downloadLinks;\n}\n\nexport function generateResourceLinkForVideo",
+      "replace": "downloadLinks.filter((item, index) => true);\n  return downloadLinks;\n}\n\nexport function generateResourceLinkForVideo",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-download-name",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {",
+      "replace": "sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-delete-name",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {",
+      "replace": "sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-update-name",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "sendEventsToApp(NATIVEAPPEVENTS.UPDATE_CONTENT, {",
+      "replace": "sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-update-clear",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "    item.resources = [];\n    return item;",
+      "replace": "    return item;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-update-payload",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  sendEventsToApp(NATIVEAPPEVENTS.UPDATE_CONTENT, {\n    offlineLinks,\n  });",
+      "replace": "  sendEventsToApp(NATIVEAPPEVENTS.UPDATE_CONTENT, {\n    offlineLinks: [],\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-download-payload",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {\n    offlineLinks,\n  });",
+      "replace": "  sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {\n    offlineLinks: [],\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "ev-delete-payload",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {\n    offlineLinks,\n  });",
+      "replace": "  sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {\n    offlineLinks: [],\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dr-inside-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (isLoadedInsideApp()) {\n    sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID",
+      "replace": "  if (!isLoadedInsideApp()) {\n    sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dr-url",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      url,\n      ...getDownloadStringsForNativeApp(),",
+      "replace": "      url: '',\n      ...getDownloadStringsForNativeApp(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dr-strings",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "      url,\n      ...getDownloadStringsForNativeApp(),",
+      "replace": "      url,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dr-event",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  if (isLoadedInsideApp()) {\n    sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID, {",
+      "replace": "  if (isLoadedInsideApp()) {\n    sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_CONTENT, {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-completed",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "completedText: GetTranslation('app.download.completedText'),",
+      "replace": "completedText: GetTranslation('app.download.failedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-extra",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "extraText: GetTranslation('app.download.openFileText'),",
+      "replace": "extraText: GetTranslation('app.download.completedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-progress",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "progressText: GetTranslation('app.download.progressText'),",
+      "replace": "progressText: GetTranslation('app.download.completedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-failed",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "downloadFailedText: GetTranslation('app.download.failedText'),",
+      "replace": "downloadFailedText: GetTranslation('app.download.completedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-cancelled",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "cancelText: GetTranslation('app.download.cancelledText'),",
+      "replace": "cancelText: GetTranslation('app.download.completedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "str-cancel",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "cancel: GetTranslation('text.cancel'),",
+      "replace": "cancel: GetTranslation('app.download.completedText'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-urls",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateDownloadLinks(lo?.id, instanceId, LPDownloadurls)",
+      "replace": "generateDownloadLinks(lo?.id, instanceId, CourseDownloadurls)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-prereq",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  let downloadLinks = generateDownloadLinks(lo?.id, instanceId, LPDownloadurls);\n  downloadLinks = downloadLinks.concat(await generateLinksForPrerequisites(lo));",
+      "replace": "  let downloadLinks = generateDownloadLinks(lo?.id, instanceId, LPDownloadurls);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-course-branch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "} else if (item.loType === LO_TYPES.COURSE) {\n        downloadLinks = downloadLinks.concat(\n          await generateDownloadLinksForCourse(item, item.enrollment?.loInstance.id)",
+      "replace": "} else if (false) {\n        downloadLinks = downloadLinks.concat(\n          await generateDownloadLinksForCourse(item, item.enrollment?.loInstance.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-course-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "await generateDownloadLinksForCourse(item, item.enrollment?.loInstance.id)\n        );\n      }\n    }\n  }\n  // remove duplicate downloadLinks",
+      "replace": "await generateDownloadLinksForCourse(item, undefined)\n        );\n      }\n    }\n  }\n  // remove duplicate downloadLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-lp-branch",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        downloadLinks",
+      "replace": "if (false) {\n        downloadLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-lp-instance",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "await generateDownloadLinksForLP(item, item.enrollment?.loInstance.id)\n        );\n      } else if (item.loType === LO_TYPES.COURSE) {\n        downloadLinks",
+      "replace": "await generateDownloadLinksForLP(item, undefined)\n        );\n      } else if (item.loType === LO_TYPES.COURSE) {\n        downloadLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-sublo-guard",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (subLOs?.length) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const item = subLOs[i];\n      if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        downloadLinks",
+      "replace": "if (false) {\n    for (let i = 0; i < subLOs.length; i++) {\n      const item = subLOs[i];\n      if (item.loType === LO_TYPES.LEARNING_PROGRAM) {\n        downloadLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-dedupe",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "  // remove duplicate downloadLinks\n  downloadLinks = downloadLinks.filter((item, index) => downloadLinks.indexOf(item) === index);\n  return downloadLinks;\n}\n\n// export function checkToDisplay",
+      "replace": "  // remove duplicate downloadLinks\n  downloadLinks = downloadLinks.filter((item, index) => true);\n  return downloadLinks;\n}\n\n// export function checkToDisplay",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dlc-prereq",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "downloadLinks = downloadLinks.concat(await generateLinksForPrerequisites(lo));\n  downloadLinks = downloadLinks.concat(await generateLinksForSupplementaryLO(lo));\n\n  // push image url link",
+      "replace": "downloadLinks = downloadLinks.concat(await generateLinksForSupplementaryLO(lo));\n\n  // push image url link",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dlc-supp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "downloadLinks = downloadLinks.concat(await generateLinksForSupplementaryLO(lo));\n\n  // push image url link",
+      "replace": "\n\n  // push image url link",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dlc-urls",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "generateDownloadLinks(lo?.id, instanceId, CourseDownloadurls)",
+      "replace": "generateDownloadLinks(lo?.id, instanceId, LPDownloadurls)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dlc-image",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "if (lo.imageUrl) {\n    downloadLinks.push(lo.imageUrl);",
+      "replace": "if (false) {\n    downloadLinks.push(lo.imageUrl);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    },
+    {
+      "id": "dll-supp",
+      "file": "src/almLib/utils/mobileAppUtils/downloadUtils.ts",
+      "find": "downloadLinks = downloadLinks.concat(await generateLinksForPrerequisites(lo));\n  downloadLinks = downloadLinks.concat(await generateLinksForSupplementaryLO(lo));\n\n  const subLOs",
+      "replace": "downloadLinks = downloadLinks.concat(await generateLinksForPrerequisites(lo));\n\n  const subLOs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/mobileAppUtils/downloadUtilsLinks\\.spec"
+    }
+  ]
+}

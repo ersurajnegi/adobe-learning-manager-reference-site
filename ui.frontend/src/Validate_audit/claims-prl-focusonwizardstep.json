@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "focus-guard-removed",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "    if (elementToFocus) {\n      (elementToFocus as HTMLElement).focus();\n    }",
+      "replace": "    (elementToFocus as HTMLElement).focus();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtils"
+    },
+    {
+      "id": "focus-call-removed",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "(elementToFocus as HTMLElement).focus();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtils"
+    },
+    {
+      "id": "focus-synchronous",
+      "file": "src/almLib/utils/prlWizardUtils.ts",
+      "find": "  setTimeout(() => {\n    const elementToFocus = getElement(query);",
+      "replace": "  ((fn: any) => fn())(() => {\n    const elementToFocus = getElement(query);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/prlWizardUtils"
+    }
+  ]
+}

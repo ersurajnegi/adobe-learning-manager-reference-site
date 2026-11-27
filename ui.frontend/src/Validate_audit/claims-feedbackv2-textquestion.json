@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "counter-adds-instead-of-subtracts",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMTextQuestion.tsx",
+      "find": "count: maxLength - value.length,",
+      "replace": "count: maxLength + value.length,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMTextQuestion"
+    },
+    {
+      "id": "counter-floor-at-one-boundary",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMTextQuestion.tsx",
+      "find": "count: maxLength - value.length,",
+      "replace": "count: Math.max(1, maxLength - value.length),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMTextQuestion"
+    },
+    {
+      "id": "counter-off-by-one",
+      "file": "src/almLib/components/ALMFeedbackV2/components/ALMTextQuestion.tsx",
+      "find": "count: maxLength - value.length,",
+      "replace": "count: maxLength - value.length - 1,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/components/ALMTextQuestion"
+    }
+  ]
+}

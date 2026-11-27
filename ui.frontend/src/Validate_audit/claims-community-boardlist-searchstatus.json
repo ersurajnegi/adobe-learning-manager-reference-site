@@ -1,0 +1,114 @@
+{
+  "//": "BoardList search-count 'No' label + loader/status gating.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "no-label-branch-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "results\n        ? results.length\n        :",
+      "replace": "!results\n        ? results.length\n        :",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "no-label-always-count",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "results\n        ? results.length\n        :",
+      "replace": "true\n        ? results.length\n        :",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "no-label-default-text-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "defaultMessage: 'No',",
+      "replace": "defaultMessage: 'None',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "no-label-id-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "id: 'alm.community.search.no.label',",
+      "replace": "id: 'alm.community.search.clear.label',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "count-uses-fixed-zero",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "? results.length",
+      "replace": "? 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "search-string-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "setSearchString(queryString);",
+      "replace": "setSearchString('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "status-shown-while-loading",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "{isSearchMode && !showLoader && (",
+      "replace": "{isSearchMode && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "status-hidden-when-not-search-mode",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "{isSearchMode && !showLoader && (",
+      "replace": "{!showLoader && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "status-never-shown",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "{isSearchMode && !showLoader && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "loader-hidden-always",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "{showLoader && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "result-found-id-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "id: 'alm.community.search.resultFound',",
+      "replace": "id: 'alm.community.search.clear.label',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    },
+    {
+      "id": "result-found-default-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList.tsx",
+      "find": "defaultMessage: 'result(s) found for',",
+      "replace": "defaultMessage: 'found',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoardList\\.searchStatus"
+    }
+  ]
+}

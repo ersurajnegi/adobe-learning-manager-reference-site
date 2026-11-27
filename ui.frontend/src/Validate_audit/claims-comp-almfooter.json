@@ -1,0 +1,195 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "sep-ternary-swapped",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator",
+      "replace": "props.learnerHelpLinks ? styles.footerSeparator : styles.marginOnly",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "sep-always-margin",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator",
+      "replace": "styles.marginOnly",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "sep-always-footerseparator",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "props.learnerHelpLinks ? styles.marginOnly : styles.footerSeparator",
+      "replace": "styles.footerSeparator",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "ext-button-disabled-dropped",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "                  disabled={props.disableLinks}\n                >\n                  {getFooterLabel(activeExtension.localizedMetadata)}",
+      "replace": "                >\n                  {getFooterLabel(activeExtension.localizedMetadata)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "ext-button-disabled-inverted",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "                  disabled={props.disableLinks}\n                >\n                  {getFooterLabel(activeExtension.localizedMetadata)}",
+      "replace": "                  disabled={!props.disableLinks}\n                >\n                  {getFooterLabel(activeExtension.localizedMetadata)}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "button-style-inverted",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "props.disableLinks ? styles.helpButtonDisabled : styles.helpButton",
+      "replace": "props.disableLinks ? styles.helpButton : styles.helpButtonDisabled",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-inapp-to-sametab",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "launchType === EXTENSION_LAUNCH_TYPE.IN_APP",
+      "replace": "launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-sametab-to-inapp",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB",
+      "replace": "launchType === EXTENSION_LAUNCH_TYPE.IN_APP",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-newtab-catchall",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "} else if (launchType === EXTENSION_LAUNCH_TYPE.NEW_TAB) {",
+      "replace": "} else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-sametab-catchall",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "} else if (launchType === EXTENSION_LAUNCH_TYPE.SAME_TAB) {",
+      "replace": "} else if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-inapp-catchall",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "if (launchType === EXTENSION_LAUNCH_TYPE.IN_APP) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-inapp-url-dropped",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "setExtensionAppIframeUrl(url);",
+      "replace": "setExtensionAppIframeUrl('x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "launch-newtab-wrong-fn",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "openExtensionInNewTab(url);\n      setActiveExtension(undefined);",
+      "replace": "openExtensionInSameTab(url);\n      setActiveExtension(undefined);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "dialog-width-height-swapped",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "width={`${activeExtension.width}`}\n              height={`${activeExtension.height}`}",
+      "replace": "width={`${activeExtension.height}`}\n              height={`${activeExtension.width}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "dialog-close-no-reset",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "const iframeCloseHandler = () => {\n    setExtensionAppIframeUrl('');",
+      "replace": "const iframeCloseHandler = () => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "ext-first-match-only-dropped-break",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "        setActiveExtension(extensions[i]);\n        break;",
+      "replace": "        setActiveExtension(extensions[i]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "ext-invocation-gate-removed",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "if (extensions[i].invocationType === InvocationType.LEARNER_FOOTER) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "custom-html-injects-hook-html",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "dangerouslySetInnerHTML={{ __html: html }}",
+      "replace": "dangerouslySetInnerHTML={{ __html: '' }}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "custom-styling-gate-inverted",
+      "file": "src/almLib/components/Footer/ALMFooter.tsx",
+      "find": "{isFooterStylingEnabled ? (",
+      "replace": "{!isFooterStylingEnabled ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/"
+    },
+    {
+      "id": "SECURITY-hook-sanitize-removed",
+      "file": "src/almLib/hooks/footer/useFooter.tsx",
+      "find": "useMemo(() => DOMPurify.sanitize(footerData.html), [footerData.html])",
+      "replace": "useMemo(() => footerData.html, [footerData.html])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "//": "The footer's real sanitization point is useFooter (not ALMFooter, whose DOMPurify import is unused). Removing it must fail the end-to-end sanitization spec.",
+      "testPathPattern": "tests/components/ALMFooter/ALMFooterSanitize"
+    },
+    {
+      "id": "SECURITY-hook-link-target-hook-removed",
+      "file": "src/almLib/hooks/footer/useFooter.tsx",
+      "find": "node.setAttribute('target', '_blank');",
+      "replace": "node.setAttribute('target', '_self');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFooter/ALMFooterSanitize"
+    }
+  ]
+}

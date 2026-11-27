@@ -1,0 +1,132 @@
+{
+  "//": "PrimeInstanceCard: enrolled select button, seat gate, hover-block progress, three-dots placement. Closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "enrolled-select-onClick-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "className={styles.enrolledSelectButton}\n                          onClick={selectHandler}",
+      "replace": "className={styles.enrolledSelectButton}\n                          onClick={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "enrolled-select-enter-ignored",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "if (event.key === 'Enter') {\n                              return selectHandler();",
+      "replace": "if (event.key === 'Tab') {\n                              return selectHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "enrolled-select-enter-noop",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "if (event.key === 'Enter') {\n                              return selectHandler();",
+      "replace": "if (event.key === 'Enter') {\n                              return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "enrolled-select-any-key",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "if (event.key === 'Enter') {\n                              return selectHandler();",
+      "replace": "if (true) {\n                              return selectHandler();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "seat-gate-always",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{!enrollment || enrollment?.state === WAITING ? (",
+      "replace": "{true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "seat-gate-ignores-waiting",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{!enrollment || enrollment?.state === WAITING ? (",
+      "replace": "{!enrollment ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-enrolled-branch-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{enrollment ? (\n                  <>\n                    <div className={styles.skillsContainer}>",
+      "replace": "{false ? (\n                  <>\n                    <div className={styles.skillsContainer}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-enrollmentHtml-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "const enrollmentHtml = enrollment ? (",
+      "replace": "const enrollmentHtml = false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "hover-progress-value-wrong",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "showValueLabel={false}\n      value={enrollment.progressPercent}",
+      "replace": "showValueLabel={false}\n      value={0}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "extra-progress-requires-showProgressBar",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{showProgressBar && enrollment && checkIsEnrolled(enrollment) ? (",
+      "replace": "{enrollment && checkIsEnrolled(enrollment) ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "extra-progress-ignores-checkIsEnrolled",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{showProgressBar && enrollment && checkIsEnrolled(enrollment) ? (",
+      "replace": "{showProgressBar && enrollment ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "extra-completed-branch-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{enrollment.state === COMPLETED ? (",
+      "replace": "{false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "extra-icon-in-progress-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "{extraIconHtml}\n                      </>",
+      "replace": "</>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    },
+    {
+      "id": "extra-wrapper-icon-removed",
+      "file": "src/almLib/components/Instance/PrimeInstanceCard/PrimeInstanceCard.tsx",
+      "find": "<div className={styles.extraWrapper} tabIndex={-1}>\n                    {extraIconHtml}",
+      "replace": "<div className={styles.extraWrapper} tabIndex={-1}>\n                    {null}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeInstanceCard\\.behavior\\.spec"
+    }
+  ]
+}

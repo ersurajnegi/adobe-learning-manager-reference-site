@@ -1,0 +1,96 @@
+{
+  "//": "PrimeAlertDialog launch ref-guard + classes prop.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "launch-guard-dropped",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "if (!showDialog.current && props.show) {",
+      "replace": "if (props.show) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "launch-ignores-show",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "if (!showDialog.current && props.show) {",
+      "replace": "if (!showDialog.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "launch-never-marks-launched",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "showDialog.current = true;",
+      "replace": "showDialog.current = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "launch-effect-mount-only",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "}, [showDialog, props]);",
+      "replace": "}, []);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "launch-disable-event-dropped",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "launch-click-dropped",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "launchDialog.click();",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "classes-branch-forced",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "if (props.classes) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "classes-branch-disabled",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "if (props.classes) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "classes-dialog-button-dropped",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "classes = `${props.classes} ${styles.dialogButton} `;",
+      "replace": "classes = `${props.classes} `;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    },
+    {
+      "id": "classes-caller-class-dropped",
+      "file": "src/almLib/components/Community/PrimeAlertDialog/PrimeAlertDialog.tsx",
+      "find": "classes = `${props.classes} ${styles.dialogButton} `;",
+      "replace": "classes = `${styles.dialogButton} `;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAlertDialog\\.gaps"
+    }
+  ]
+}

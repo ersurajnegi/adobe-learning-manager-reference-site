@@ -1,0 +1,60 @@
+{
+  "//": "existing spec protects these branches (audit EXEC-ONLY was over-pessimistic)",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "markread-ignores-data",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "data?.length ? data : notifications",
+      "replace": "notifications",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    },
+    {
+      "id": "markread-ignores-store",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "data?.length ? data : notifications",
+      "replace": "data",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    },
+    {
+      "id": "markread-length-guard",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "data?.length ? data : notifications",
+      "replace": "data ? data : notifications",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    },
+    {
+      "id": "redirect-metadata-guard",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "notif.metadata ? notif.metadata[0].id : ''",
+      "replace": "notif.metadata[0].id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    },
+    {
+      "id": "redirect-metadata-ignored",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "notif.metadata ? notif.metadata[0].id : ''",
+      "replace": "''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    },
+    {
+      "id": "redirect-metadata-fallback",
+      "file": "src/almLib/hooks/notifications/useNotifications.tsx",
+      "find": "notif.metadata ? notif.metadata[0].id : ''",
+      "replace": "notif.metadata ? notif.metadata[0].id : 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/notifications/useNotifications\\.spec"
+    }
+  ]
+}

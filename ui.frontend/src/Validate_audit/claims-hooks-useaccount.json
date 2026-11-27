@@ -1,0 +1,71 @@
+{
+  "//": "useAccount: ~10 redundant tests deleted; claims prove the retained tests kill every live branch. BLOCKED rows appended below.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "no-fetch-on-mount",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "getAccount();\n    return () => {",
+      "replace": "return () => {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "account-not-stored",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "setAccount(accountInfo);",
+      "replace": "setAccount({} as PrimeAccount);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "account-props-dropped",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "setAccount(accountInfo);",
+      "replace": "setAccount({ id: (accountInfo as any).id } as PrimeAccount);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "abort-error-flip",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "error.name === 'AbortError'",
+      "replace": "error.name !== 'AbortError'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "effect-refetches-every-render",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "  }, []);",
+      "replace": "  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "rethrow-non-abort (BLOCKED, it.skip)",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "          throw error;",
+      "replace": "          return;",
+      "auditVerdict": "UNCOVERED",
+      "predictSurvives": true,
+      "//": "unobservable: getAccount() not awaited -> unhandled rejection (Jest uncaught error). Intended test is it.skip in useAccount.gaps.spec.tsx",
+      "testPathPattern": "tests/hooks/account/useAccount"
+    },
+    {
+      "id": "cleanup-setAccount-removed (equivalent mutant)",
+      "file": "src/almLib/hooks/account/useAccount.tsx",
+      "find": "      setAccount({} as PrimeAccount); // Clearing",
+      "replace": "      // Clearing",
+      "auditVerdict": "EQUIVALENT",
+      "predictSurvives": true,
+      "//": "setState inside the unmount cleanup is a no-op on an unmounting component; unobservable by any test",
+      "testPathPattern": "tests/hooks/account/useAccount"
+    }
+  ]
+}

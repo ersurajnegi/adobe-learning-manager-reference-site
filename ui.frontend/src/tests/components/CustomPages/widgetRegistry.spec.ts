@@ -11,10 +11,21 @@ governing permissions and limitations under the License.
 */
 import { widgetRegistry } from '@components/CustomPages/ALMCustomWidgetRenderer/widgetRegistry';
 import ALMCoursePathWidget from '@components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget';
+import ALMPersonalizedPathWidget from '@components/CustomPages/ALMPersonalizedPathWidget';
+import { widgetRegistry as containerRegistry } from '@components/ALMWidgetContainer/widgetRegistry';
 import { WidgetType } from '@utils/widgets/common';
 
 describe('widgetRegistry', () => {
   it('registers ALMCoursePathWidget for the BOOKMARKS widget type', () => {
     expect(widgetRegistry.getWidget(WidgetType.BOOKMARKS)).toBe(ALMCoursePathWidget);
+  });
+
+  it('registers personalized paths for custom pages and widget containers', () => {
+    expect(widgetRegistry.getWidget(WidgetType.PERSONALIZED_PATH_STRIP)).toBe(
+      ALMPersonalizedPathWidget
+    );
+    expect(containerRegistry.getWidget(WidgetType.PERSONALIZED_PATH_STRIP)).toBe(
+      ALMPersonalizedPathWidget
+    );
   });
 });

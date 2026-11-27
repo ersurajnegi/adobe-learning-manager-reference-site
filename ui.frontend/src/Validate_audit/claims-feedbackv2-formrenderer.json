@@ -1,0 +1,59 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "text-check-inverted",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "feedbackForm.questions[0].type == QuestionType.TEXT",
+      "replace": "feedbackForm.questions[0].type != QuestionType.TEXT",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    },
+    {
+      "id": "text-branch-queries-input",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "querySelector('textarea')",
+      "replace": "querySelector('input')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    },
+    {
+      "id": "else-branch-queries-textarea",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "?.querySelector('input')",
+      "replace": "?.querySelector('textarea')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    },
+    {
+      "id": "focus-delay-too-long",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "}, 100);",
+      "replace": "}, 100000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    },
+    {
+      "id": "focus-delay-immediate",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "}, 100);",
+      "replace": "}, 0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    },
+    {
+      "id": "cleanup-clearTimeout-removed",
+      "file": "src/almLib/components/ALMFeedbackV2/index.tsx",
+      "find": "return () => clearTimeout(timeoutId);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMFeedbackV2/FormRenderer"
+    }
+  ]
+}

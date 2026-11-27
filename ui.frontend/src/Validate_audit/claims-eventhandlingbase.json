@@ -1,0 +1,915 @@
+{
+  "//": "EventHandlingBase: SendLinkEvent routing/encoding, SendMessageToParent, SendDimensionsToParent, PrimeDispatchEvent, PrimeLogEvent, link registration. Closed via fixing-react-test-gaps. Not claimed (equivalent/unreachable): ALL_BOARDS_PAGE_LINK hash template (social path is a constant), addToPrimeLinksMap existing-return, 'if (instanceId)' else (loDetails always >2), profile branch (profilePageLink never registered), onLinkClick (SetUpLinkHooks commented out).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "c01-eventArgs.bubbles_=_true;",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "eventArgs.bubbles = true;",
+      "replace": "eventArgs.bubbles = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c02-eventArgs.detail_=_eventDetail;",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "eventArgs.detail = eventDetail;",
+      "replace": "eventArgs.detail = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c03-if_(sync)_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (sync) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c04-if_(sync)_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (sync) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c05-},_10);",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "}, 10);",
+      "replace": "}, 11);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c06-if_(lepClientLog_&&_lepClientLog.logEven",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (lepClientLog && lepClientLog.logEvent) {",
+      "replace": "if (lepClientLog) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c07-if_(lepClientLog_&&_lepClientLog.logEven",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (lepClientLog && lepClientLog.logEvent) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c08-lepClientLog.logEvent(eventName,_eventPr",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "lepClientLog.logEvent(eventName, eventProps);",
+      "replace": "lepClientLog.logEvent(eventName);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c09-console.log('lepEx',_ex);",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "console.log('lepEx', ex);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c10-__primeLinks[primeLink.refLink_lxpv]_=_p",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "__primeLinks[primeLink.refLink_lxpv] = primeLink;",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c11-if_(refLink_lxpv)_{\n____const_url_=_new_",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (refLink_lxpv) {\n    const url = new URL(refLink_lxpv);",
+      "replace": "if (true) {\n    const url = new URL(refLink_lxpv);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c12-keys.add('accountId');",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "keys.add('accountId');",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c13-keys.add('userId');",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "keys.add('userId');",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c14-course:|certification:|learningProgram:",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "/course:|certification:|learningProgram:|personalizedPath:/",
+      "replace": "/certification:|learningProgram:|personalizedPath:/",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c15-course:|certification:|learningProgram:",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "/course:|certification:|learningProgram:|personalizedPath:/",
+      "replace": "/course:|learningProgram:|personalizedPath:/",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c16-course:|certification:|learningProgram:",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "/course:|certification:|learningProgram:|personalizedPath:/",
+      "replace": "/course:|certification:|personalizedPath:/",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c17-course:|certification:|learningProgram:",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "/course:|certification:|learningProgram:|personalizedPath:/",
+      "replace": "/course:|certification:|learningProgram:/",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c18-values.push(userResponse?.user?.account.",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "values.push(userResponse?.user?.account.id!);",
+      "replace": "values.push(userResponse.user.account.id!);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c19-if_(!isStringAnArray(v))_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (!isStringAnArray(v)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c20-if_(!isStringAnArray(v))_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (!isStringAnArray(v)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c21-return_isEmptyArrString(v)_?_''_:_v.repl",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "return isEmptyArrString(v) ? '' : v.replaceAll('\"', '');",
+      "replace": "return v.replaceAll('\"', '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c22-return_isEmptyArrString(v)_?_''_:_v.repl",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "return isEmptyArrString(v) ? '' : v.replaceAll('\"', '');",
+      "replace": "return isEmptyArrString(v) ? '' : v;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c23-const_link_=_interpolatedPath.split('#'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const link = interpolatedPath.split('#/')[1];",
+      "replace": "const link = interpolatedPath.split('#/')[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c24-const_linkType_=_refLink_lxpv.split('?')",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const linkType = refLink_lxpv.split('?')[0];",
+      "replace": "const linkType = refLink_lxpv;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c25-if_(containsElement(CATALOG_PAGE_LINKS,_",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (containsElement(CATALOG_PAGE_LINKS, linkType)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c26-const_paramsArr_=_containsSubstr(link,_'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const paramsArr = containsSubstr(link, '?') ? link.split('?')[1].split('&') : [];",
+      "replace": "const paramsArr = link.split('?')[1].split('&');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c27-const_paramsArr_=_containsSubstr(link,_'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const paramsArr = containsSubstr(link, '?') ? link.split('?')[1].split('&') : [];",
+      "replace": "const paramsArr = containsSubstr(link, '?') ? link.split('?')[1].split('&') : ['x=y'];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c28-paramObj[keyValue[0]]_=_keyValue[1];",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "paramObj[keyValue[0]] = keyValue[1];",
+      "replace": "paramObj[keyValue[0]] = keyValue[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c29-config.navigateToCatalogPage(paramObj);",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToCatalogPage(paramObj);",
+      "replace": "config.navigateToCatalogPage({});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c30-else_if_(containsSubstr(SKILL_PAGE_LINKS",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsSubstr(SKILL_PAGE_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c31-const_mode_=_link.split(`${MODE}=`)[1];",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const mode = link.split(`${MODE}=`)[1];",
+      "replace": "const mode = link.split(`${MODE}=`)[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c32-config.navigateToSkillsPage(mode);",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToSkillsPage(mode);",
+      "replace": "config.navigateToSkillsPage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c33-else_if_(containsSubstr(LEADERBOARD_PAGE",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsSubstr(LEADERBOARD_PAGE_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c34-config.navigateToLeaderboardPage();",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToLeaderboardPage();",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c35-else_if_(containsSubstr(BADGE_PAGE_LINK,",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsSubstr(BADGE_PAGE_LINK, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c36-config.navigateToBadgesPage();",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToBadgesPage();",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c37-else_if_(containsElement(SOCIAL_LINKS,_l",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsElement(SOCIAL_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c38-linkType_===_SOCIAL_POST_LINK_?_link.rep",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, '') : SOCIAL_ALL_BOARDS_PATH",
+      "replace": "linkType !== SOCIAL_POST_LINK ? link.replace(SOCIAL, '') : SOCIAL_ALL_BOARDS_PATH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c39-link.replace(SOCIAL,_'')",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "link.replace(SOCIAL, '')",
+      "replace": "link",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c40-else_if_(containsElement(LO_OVERVIEW_PAG",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsElement(LO_OVERVIEW_PAGE_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c41-config.navigateToTrainingOverviewPage(`$",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);",
+      "replace": "config.navigateToTrainingOverviewPage(`${loDetails[0]}/${loDetails[1]}`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c42-else_if_(containsElement(LO_INSTANCE_PAG",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsElement(LO_INSTANCE_PAGE_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c43-loDetails[0]_===_COURSE_INSTANCE_?_COURS",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM",
+      "replace": "loDetails[0] !== COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c44-config.navigateToInstancePage(`${loType}",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToInstancePage(`${loType}:${loDetails[1]}`);",
+      "replace": "config.navigateToInstancePage(`${loType}:${loDetails[0]}`);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c45-else_if_(containsElement(LO_PREVIEW_PAGE",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsElement(LO_PREVIEW_PAGE_LINKS, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c46-const_loId_=_`${loDetails[0]}:${loDetail",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const loId = `${loDetails[0]}:${loDetails[1]}`;",
+      "replace": "const loId = `${loDetails[0]}/${loDetails[1]}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c47-loDetails.length_>_2_?",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "loDetails.length > 2 ?",
+      "replace": "loDetails.length > 10 ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c48-`${loId}_${loDetails[3]}`",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "`${loId}_${loDetails[3]}`",
+      "replace": "`${loId}_${loDetails[2]}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c49-config.navigateToTrainingOverviewPage(lo",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToTrainingOverviewPage(loId, instanceId);",
+      "replace": "config.navigateToTrainingOverviewPage(loId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c50-else_if_(containsSubstr(HOME_PAGE_PATH,_",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "else if (containsSubstr(HOME_PAGE_PATH, linkType)) {",
+      "replace": "else if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c51-config.navigateToHomePage();",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "config.navigateToHomePage();",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c52-if_(wnd.parent_!==_wnd)_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (wnd.parent !== wnd) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c53-if_(MESSAGES_FOR_PARENT.includes(msg.typ",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (MESSAGES_FOR_PARENT.includes(msg.type)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c54-if_(MESSAGES_FOR_PARENT.includes(msg.typ",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (MESSAGES_FOR_PARENT.includes(msg.type)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c55-targetWindow_=_wnd.parent;",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "targetWindow = wnd.parent;",
+      "replace": "targetWindow = wnd;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c56-const_MESSAGES_FOR_PARENT_=_['KEYBOARD_S",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "const MESSAGES_FOR_PARENT = ['KEYBOARD_SHORTCUTS'];",
+      "replace": "const MESSAGES_FOR_PARENT: string[] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c57-targetWindow.postMessage(msg,_'*');",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "targetWindow.postMessage(msg, '*');",
+      "replace": "targetWindow.postMessage(msg, 'x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c58-if_(!dimensions)_{",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "if (!dimensions) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c59-dimensions.height_=_dimensions.height_||",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "dimensions.height = dimensions.height || document.body.scrollHeight;",
+      "replace": "dimensions.height = dimensions.height;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c60-dimensions.height_=_dimensions.height_||",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "dimensions.height = dimensions.height || document.body.scrollHeight;",
+      "replace": "dimensions.height = document.body.scrollHeight;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c61-width:_dimensions.width,",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "width: dimensions.width,",
+      "replace": "width: dimensions.height,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c62-height:_dimensions.height_}",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "height: dimensions.height }",
+      "replace": "height: dimensions.width }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c63-'#course${courseId}overview'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/course/${courseId}/overview'",
+      "replace": "'#/courses/${courseId}/overview'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c64-'#certification${certId}overview'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/certification/${certId}/overview'",
+      "replace": "'#/certifications/${certId}/overview'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c65-'#learningProgram${lpId}overview'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/learningProgram/${lpId}/overview'",
+      "replace": "'#/learningPrograms/${lpId}/overview'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c66-'#personalizedPath${personalizedPathId",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/personalizedPath/${personalizedPathId}/overview'",
+      "replace": "'#/personalizedPaths/${personalizedPathId}/overview'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c67-'#courseInstance${courseId}'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/courseInstance/${courseId}'",
+      "replace": "'#/courseInstances/${courseId}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c68-'#lpInstance${lpId}'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/lpInstance/${lpId}'",
+      "replace": "'#/courseInstance/${lpId}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c69-'#newLearnerSkillPage?mode=${mode}'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/newLearnerSkillPage?mode=${mode}'",
+      "replace": "'#/newLearnerSkillPage?modes=${mode}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c70-'#socialboard${boardId}?postId=${post",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/social/board/${boardId}?postId=${postId}'",
+      "replace": "'#/social/boards/${boardId}?postId=${postId}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c71-'#catalogindex?selectedListableCatalog",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?selectedListableCatalogIds=${catalogId}'",
+      "replace": "'#/catalog/index?selectedCatalogIds=${catalogId}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c72-'#catalogindex?selectedGroups=[\"${user",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?selectedGroups=[\"${userGroupId}\"]'",
+      "replace": "'#/catalog/index?groups=[\"${userGroupId}\"]'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c73-'#catalogindex?allGroupsSelected=true'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?allGroupsSelected=true'",
+      "replace": "'#/catalog/index?allGroups=true'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c74-'#catalogindex?myLearning=true&selecte",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?myLearning=true&selectedSortOption=dueDate'",
+      "replace": "'#/catalog/index?myLearning=true&selectedSortOption=title'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c75-'#catalogindex?virtualCoachSelected=tr",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?virtualCoachSelected=true&selectedSortOption=-date'",
+      "replace": "'#/catalog/index?virtualCoachSelected=true&selectedSortOption=date'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c76-'#catalogindex?selectedRecommendationP",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/catalog/index?selectedRecommendationProducts=${selectedRecommendationProducts}&selectedRecommendationRoles=${selectedRecommendationRoles}&selectedPrlLevels=${selectedPrlLevels}'",
+      "replace": "'#/catalog/index?selectedRecommendationProducts=${selectedRecommendationProducts}&selectedRecommendationRoles=${selectedRecommendationRoles}&prlLevels=${selectedPrlLevels}'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c77-'#course${courseId}instance${instanc",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "'#/course/${courseId}/instance/${instanceId}/preview',",
+      "replace": "'#/course/${courseId}/${instanceId}/instance/preview',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c78-refLink_lxpv:_'primelink:coursePageLink'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:coursePageLink',",
+      "replace": "refLink_lxpv: 'primelink:coursePageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c79-refLink_lxpv:_'primelink:certPageLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:certPageLink',",
+      "replace": "refLink_lxpv: 'primelink:certPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c80-refLink_lxpv:_'primelink:lpPageLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:lpPageLink',",
+      "replace": "refLink_lxpv: 'primelink:lpPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c81-refLink_lxpv:_'primelink:personalizedPat",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:personalizedPathPageLink',",
+      "replace": "refLink_lxpv: 'primelink:personalizedPathPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c82-refLink_lxpv:_'primelink:ciPageLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:ciPageLink',",
+      "replace": "refLink_lxpv: 'primelink:ciPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c83-refLink_lxpv:_'primelink:lpiPageLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:lpiPageLink',",
+      "replace": "refLink_lxpv: 'primelink:lpiPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c84-refLink_lxpv:_'primelink:homePageLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:homePageLink',",
+      "replace": "refLink_lxpv: 'primelink:homePageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c85-refLink_lxpv:_'primelink:skillsPageLink'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:skillsPageLink',",
+      "replace": "refLink_lxpv: 'primelink:skillsPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c86-refLink_lxpv:_'primelink:allboardsPageLi",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:allboardsPageLink',",
+      "replace": "refLink_lxpv: 'primelink:allboardsPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c87-refLink_lxpv:_'primelink:leaderboardPage",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:leaderboardPageLink',",
+      "replace": "refLink_lxpv: 'primelink:leaderboardPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c88-refLink_lxpv:_'primelink:catalogPageLink",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:catalogPageLink',",
+      "replace": "refLink_lxpv: 'primelink:catalogPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c89-refLink_lxpv:_'primelink:catalogPrlPageL",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:catalogPrlPageLink',",
+      "replace": "refLink_lxpv: 'primelink:catalogPrlPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c90-refLink_lxpv:_'primelink:catalogOverview",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:catalogOverviewPageLink',",
+      "replace": "refLink_lxpv: 'primelink:catalogOverviewPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c91-refLink_lxpv:_'primelink:catalogGroupFil",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:catalogGroupFilterLink',",
+      "replace": "refLink_lxpv: 'primelink:catalogGroupFilterLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c92-refLink_lxpv:_'primelink:catalogAllGroup",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:catalogAllGroupFilterLink',",
+      "replace": "refLink_lxpv: 'primelink:catalogAllGroupFilterLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c93-refLink_lxpv:_'primelink:myLearningPageL",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:myLearningPageLink',",
+      "replace": "refLink_lxpv: 'primelink:myLearningPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c94-refLink_lxpv:_'primelink:savedByMePageLi",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:savedByMePageLink',",
+      "replace": "refLink_lxpv: 'primelink:savedByMePageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c95-refLink_lxpv:_'primelink:badgesPageLink'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:badgesPageLink',",
+      "replace": "refLink_lxpv: 'primelink:badgesPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c96-refLink_lxpv:_'primelink:playerOpenLink'",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:playerOpenLink',",
+      "replace": "refLink_lxpv: 'primelink:playerOpenLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c97-refLink_lxpv:_'primelink:postsLink',",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:postsLink',",
+      "replace": "refLink_lxpv: 'primelink:postsLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c98-refLink_lxpv:_'primelink:courseInstanceP",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:courseInstancePreviewPageLink',",
+      "replace": "refLink_lxpv: 'primelink:courseInstancePreviewPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c99-refLink_lxpv:_'primelink:courseInstanceP",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:courseInstancePreviewPageShowLink',",
+      "replace": "refLink_lxpv: 'primelink:courseInstancePreviewPageShowLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c100-refLink_lxpv:_'primelink:userProfilePage",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:userProfilePageLink',",
+      "replace": "refLink_lxpv: 'primelink:userProfilePageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    },
+    {
+      "id": "c101-refLink_lxpv:_'primelink:virtualCoachPag",
+      "file": "src/almLib/utils/widgets/base/EventHandlingBase.ts",
+      "find": "refLink_lxpv: 'primelink:virtualCoachPageLink',",
+      "replace": "refLink_lxpv: 'primelink:virtualCoachPageLinkX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/widgets/EventHandlingBase\\.branches\\.spec"
+    }
+  ]
+}

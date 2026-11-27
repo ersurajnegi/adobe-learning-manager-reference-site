@@ -1,0 +1,132 @@
+{
+  "//": "PrimeTrainingCard completionDeadline fallback, description/backdrop, extra-header exclusivity. Spec: PrimeTrainingCard.gaps.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "deadline-loinstance-fallback-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "    if (loInstance?.completionDeadline) {\n      return loInstance?.completionDeadline;\n    }\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "deadline-loinstance-preferred",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "    if (completionDeadline) {\n      return completionDeadline;\n    }",
+      "replace": "    if (completionDeadline && !loInstance?.completionDeadline) {\n      return completionDeadline;\n    }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "deadline-enrollment-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "    if (completionDeadline) {\n      return completionDeadline;\n    }\n    if (loInstance",
+      "replace": "    if (loInstance",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "deadline-not-enrolled-guard",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "if (!enrollment) return '';",
+      "replace": "if (!enrollment) return 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "description-always-hidden",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "const descriptionHtml = description ? (",
+      "replace": "const descriptionHtml = false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "description-always-shown",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "const descriptionHtml = description ? (",
+      "replace": "const descriptionHtml = true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "backdrop-always",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "{imageUrl ? <div className={styles.backdrop}></div> : ''}",
+      "replace": "{true ? <div className={styles.backdrop}></div> : ''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "backdrop-never",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "{imageUrl ? <div className={styles.backdrop}></div> : ''}",
+      "replace": "{false ? <div className={styles.backdrop}></div> : ''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "extra-skills-header-ignores-progress",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "{hasCompletedTrainingHtml ||\n                    (skillsAsString",
+      "replace": "{false ||\n                    (skillsAsString",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "extra-skills-gate",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "(skillsAsString ? (\n                      <div className={styles.extraWrapper}>",
+      "replace": "(true ? (\n                      <div className={styles.extraWrapper}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "extra-skills-fallthrough-icon-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "                    ) : (\n                      extraIconHtml\n                    ))}",
+      "replace": "                    ) : (\n                      ''\n                    ))}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "passed-jobaid-complete-shown",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "enrollment?.hasPassed ? (\n    type !== JOBAID ? (",
+      "replace": "enrollment?.hasPassed ? (\n    true ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "passed-label-removed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "enrollment?.hasPassed ? (",
+      "replace": "false ? (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    },
+    {
+      "id": "progress-instead-of-passed",
+      "file": "src/almLib/components/Catalog/PrimeTrainingCard/PrimeTrainingCard.tsx",
+      "find": "  ) : (\n    enrollmentHtml\n  );",
+      "replace": "  ) : (\n    ''\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeTrainingCard\\.gaps\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "//": "PrimeCommunityBoard tooltip show/hide + null guards.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "show-null-guard-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "element?.setAttribute('style', 'display:block;');",
+      "replace": "element.setAttribute('style', 'display:block;');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "hide-null-guard-removed",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "element?.setAttribute('style', 'display:none;');",
+      "replace": "element.setAttribute('style', 'display:none;');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "show-style-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "'display:block;'",
+      "replace": "'display:none;'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "hide-style-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "'display:none;'",
+      "replace": "'display:block;'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "tooltip-id-suffix-wrong",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "document.getElementById(board.id + '-tooltipText')",
+      "replace": "document.getElementById(board.id + '-tooltip')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "outside-check-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "!ref.current.contains(event.target)",
+      "replace": "ref.current.contains(event.target)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "outside-check-always",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "if (ref.current && !ref.current.contains(event.target)) {",
+      "replace": "if (ref.current) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "outside-hide-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "        hideTooltip();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    },
+    {
+      "id": "touch-handler-dropped",
+      "file": "src/almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard.tsx",
+      "find": "                onTouchStart={showTooltip}\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeCommunityBoard\\.tooltip"
+    }
+  ]
+}

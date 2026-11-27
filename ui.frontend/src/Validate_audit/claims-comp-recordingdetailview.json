@@ -1,0 +1,132 @@
+{
+  "//": "RecordingDetailView canLike, resolvedPostId fallback, isPosting gating. Spec: RecordingDetailView.gaps.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "canlike-ignored",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isLiking || !canLike}",
+      "replace": "isDisabled={isLiking}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "canlike-inverted",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isLiking || !canLike}",
+      "replace": "isDisabled={isLiking || canLike}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "islikig-ignored",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isLiking || !canLike}",
+      "replace": "isDisabled={!canLike}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "postid-stats-dropped",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "stats?.postId || recording.postId || null",
+      "replace": "recording.postId || null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "postid-recording-dropped",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "stats?.postId || recording.postId || null",
+      "replace": "stats?.postId || null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "postid-no-null-fallback",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "stats?.postId || recording.postId || null",
+      "replace": "stats?.postId || recording.postId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "postid-recording-first",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "stats?.postId || recording.postId || null",
+      "replace": "recording.postId || stats?.postId || null",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "postid-gate-input",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "{resolvedPostId && (\n              <Flex",
+      "replace": "{true && (\n              <Flex",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "posting-textfield-enabled",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isPosting}\n                />",
+      "replace": "isDisabled={false}\n                />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "posting-button-ignores-posting",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isPosting || !commentText.trim()}",
+      "replace": "isDisabled={!commentText.trim()}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "posting-button-ignores-empty",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isPosting || !commentText.trim()}",
+      "replace": "isDisabled={isPosting}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "posting-button-no-trim",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "isDisabled={isPosting || !commentText.trim()}",
+      "replace": "isDisabled={isPosting || !commentText}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "view-hook-gets-resolved",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "    resolvedPostId,\n    onViewTracked,",
+      "replace": "    recording.postId,\n    onViewTracked,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    },
+    {
+      "id": "comments-hook-gets-resolved",
+      "file": "src/almLib/components/Channels/RecordingDetailView/RecordingDetailView.tsx",
+      "find": "useRecordingComments(channel.id, recording.boardId, resolvedPostId)",
+      "replace": "useRecordingComments(channel.id, recording.boardId, recording.postId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*RecordingDetailView\\.gaps\\.spec"
+    }
+  ]
+}

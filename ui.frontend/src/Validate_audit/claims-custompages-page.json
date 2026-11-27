@@ -1,0 +1,186 @@
+{
+  "//": "ALMCustomPage pagination + skip links",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "loadmore-noop",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "      const nextRows = layout.slice(prev.length, prev.length + BATCH_SIZE);\n      return [...prev, ...nextRows];",
+      "replace": "      return prev;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-start",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "layout.slice(prev.length, prev.length + BATCH_SIZE)",
+      "replace": "layout.slice(prev.length + 1, prev.length + BATCH_SIZE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-restarts",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "layout.slice(prev.length, prev.length + BATCH_SIZE)",
+      "replace": "layout.slice(0, BATCH_SIZE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-batch-size",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "layout.slice(prev.length, prev.length + BATCH_SIZE)",
+      "replace": "layout.slice(prev.length, prev.length + BATCH_SIZE + 1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-replaces",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "return [...prev, ...nextRows];",
+      "replace": "return nextRows;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-order",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "return [...prev, ...nextRows];",
+      "replace": "return [...nextRows, ...prev];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "loadmore-deps",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "  }, [layout]);\n\n  useLoadMore",
+      "replace": "  }, []);\n\n  useLoadMore",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "useloadmore-items",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "    items: layout,",
+      "replace": "    items: visibleRows,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "useloadmore-callback",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "    callback: loadMore,",
+      "replace": "    callback: () => {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "useloadmore-options",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };",
+      "replace": "const LOAD_MORE_OPTIONS: Options = { threshold: 0.5 };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "useloadmore-elementRef",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "    elementRef: loaderContainerRef,",
+      "replace": "    elementRef: { current: null } as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "desktop-fallback",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "const desktopLayout = pageConfig.desktop || [];",
+      "replace": "const desktopLayout = pageConfig.desktop;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "initial-batch-size",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "setVisibleRows(desktopLayout.slice(0, BATCH_SIZE));",
+      "replace": "setVisibleRows(desktopLayout.slice(0, BATCH_SIZE - 1));",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "pageconfig-dep",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "  }, [pageConfig]);\n\n  useEffect(() => {\n    const pageTitle",
+      "replace": "  }, []);\n\n  useEffect(() => {\n    const pageTitle",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-removed",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "      almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);",
+      "replace": "      undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-args-swapped",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "almObject.sendCustomPageSkipLinks(visibleRows, pageConfig)",
+      "replace": "almObject.sendCustomPageSkipLinks(pageConfig as any, visibleRows as any)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-all-layout",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "almObject.sendCustomPageSkipLinks(visibleRows, pageConfig)",
+      "replace": "almObject.sendCustomPageSkipLinks(layout, pageConfig)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-deps",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "  }, [pageConfig, visibleRows]);",
+      "replace": "  }, [pageConfig]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-almobject-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "    almObject &&\n      almObject.sendCustomPageSkipLinks &&\n",
+      "replace": "    almObject.sendCustomPageSkipLinks &&\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    },
+    {
+      "id": "skiplinks-method-guard",
+      "file": "src/almLib/components/CustomPages/ALMCustomPage/ALMCustomPage.tsx",
+      "find": "    almObject &&\n      almObject.sendCustomPageSkipLinks &&\n      almObject.sendCustomPageSkipLinks(",
+      "replace": "    almObject &&\n      almObject.sendCustomPageSkipLinks(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*ALMCustomPageLoadMore\\.spec"
+    }
+  ]
+}

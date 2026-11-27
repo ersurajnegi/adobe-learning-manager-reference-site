@@ -1,0 +1,447 @@
+{
+  "//": "CommerceCustomHooks residuals: guest loadMoreTrainings, getTrainings catch/next-page, getTransformedFilter branches. Spec: CommerceCustomHooks.residual.spec.tsx. Equivalent mutants not claimed: transformFilters value=label; '|| []' on filterMap.get (getIndividualFiltersForCommerce tolerates undefined options).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "filter-catalogs-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.catalogs) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-loTypes-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.loTypes) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-loFormat-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.loFormat) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-duration-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.duration) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-skillLevel-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.skillLevel) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-tagName-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.tagName) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-price-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.price) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-skillName-block-skipped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (filterState.skillName) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-skillName-empty-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (skillNameValues.length) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-tagName-empty-guard",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (tagNameValues.length) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-price-zero-upper",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "pricesArray[1] === '0' ? '0.0000000001' : pricesArray[1]",
+      "replace": "pricesArray[1] !== '0' ? '0.0000000001' : pricesArray[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-price-zero-upper-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "pricesArray[1] === '0' ? '0.0000000001' : pricesArray[1]",
+      "replace": "pricesArray[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-price-from",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "from: pricesArray[0]",
+      "replace": "from: pricesArray[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "filter-map-first-wins",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (!filterMap.has(filter.attribute_code)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-lo",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_LO] = {",
+      "replace": "filter[ALM_DELIVERY] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-delivery",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_DELIVERY] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-duration",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_DURATION] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-catalog",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_CATALOG] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-skilllevel",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_SKILL_LEVELS] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-tags",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_TAGS] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "key-skills",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter[ALM_SKILLS] = {",
+      "replace": "filter[ALM_LO] = {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-lo",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loFormat'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-format",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['loFormat'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-duration",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['duration'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-skilllevel",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['skillLevel'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-tag",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['tagName'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-skill",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['skillName'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "type-catalog",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filterMap.get(ALMToCommerceTypes['catalogs'])",
+      "replace": "filterMap.get(ALMToCommerceTypes['loTypes'])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-next-lte",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "trainings: results || [],\n        next: page_info?.current_page < page_info?.total_pages",
+      "replace": "trainings: results || [],\n        next: page_info?.current_page <= page_info?.total_pages",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-next-always",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "trainings: results || [],\n        next: page_info?.current_page < page_info?.total_pages ? page_info?.current_page : ''",
+      "replace": "trainings: results || [],\n        next: page_info?.current_page",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-next-never",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "trainings: results || [],\n        next: page_info?.current_page < page_info?.total_pages ? page_info?.current_page : ''",
+      "replace": "trainings: results || [],\n        next: ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-results-fallback",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "trainings: results || [],",
+      "replace": "trainings: results,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-catch-rethrow",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "console.log(error);\n    }\n  }\n\n  async loadMoreTrainings",
+      "replace": "throw error;\n    }\n  }\n\n  async loadMoreTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-catch-no-log",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "console.log(error);\n    }\n  }\n\n  async loadMoreTrainings",
+      "replace": "void error;\n    }\n  }\n\n  async loadMoreTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-search-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "pageSize: DEFAULT_PAGE_LIMIT,\n          filter,\n          search,",
+      "replace": "pageSize: DEFAULT_PAGE_LIMIT,\n          filter,\n          search: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-filter-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "pageSize: DEFAULT_PAGE_LIMIT,\n          filter,\n          search,",
+      "replace": "pageSize: DEFAULT_PAGE_LIMIT,\n          filter: {},\n          search,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "gettrainings-parse-uses-cached-filters",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const filtersFromStorage = await getOrUpdateFilters();\n      const products",
+      "replace": "const filtersFromStorage: any = [];\n      const products",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-guest-gate",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreTrainings(",
+      "replace": "if (!isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreTrainings(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-guest-always-delegates",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "if (isUserLoggedIn()) {\n      return ALMCustomHooksInstance.loadMoreTrainings(",
+      "replace": "if (true) {\n      return ALMCustomHooksInstance.loadMoreTrainings(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-page-increment",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "currentPage: parseInt(currentPage) + 1,",
+      "replace": "currentPage: parseInt(currentPage),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-page-increment-2",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "currentPage: parseInt(currentPage) + 1,",
+      "replace": "currentPage: parseInt(currentPage) + 2,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-search-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "currentPage: parseInt(currentPage) + 1,\n          search,",
+      "replace": "currentPage: parseInt(currentPage) + 1,\n          search: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-filter-dropped",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "filter,\n          currentPage:",
+      "replace": "filter: {},\n          currentPage:",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-next-lte",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "next: page_info?.current_page < page_info?.total_pages ? page_info?.current_page : '',\n        },",
+      "replace": "next: page_info?.current_page <= page_info?.total_pages ? page_info?.current_page : '',\n        },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-next-always",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "next: page_info?.current_page < page_info?.total_pages ? page_info?.current_page : '',\n        },",
+      "replace": "next: page_info?.current_page,\n        },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-list-fallback",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "learningObjectList: results || [],",
+      "replace": "learningObjectList: results,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-catch-rethrow",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "console.log(error);\n    }\n  }\n  async getTrainingsForAuthor",
+      "replace": "throw error;\n    }\n  }\n  async getTrainingsForAuthor",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-catch-no-log",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "console.log(error);\n    }\n  }\n  async getTrainingsForAuthor",
+      "replace": "void error;\n    }\n  }\n  async getTrainingsForAuthor",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    },
+    {
+      "id": "loadmore-parse-uses-cached-filters",
+      "file": "src/almLib/common/CommerceCustomHooks.tsx",
+      "find": "const filtersFromStorage = await getOrUpdateFilters();\n\n      const products",
+      "replace": "const filtersFromStorage: any = [];\n\n      const products",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/common/CommerceCustomHooks\\.residual"
+    }
+  ]
+}

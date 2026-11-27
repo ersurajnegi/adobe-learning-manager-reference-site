@@ -1,0 +1,348 @@
+{
+  "//": "sort.ts via sortOptions.spec.ts Not claimed: sortConfigs.default is never read (dead config), so mutating it is an unreachable/equivalent mutant.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "keep-mostrec-prl-only",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return isPrlEnabled || isCPENew;",
+      "replace": "return isCPENew;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-mostrec-cpenew-only",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return isPrlEnabled || isCPENew;",
+      "replace": "return isPrlEnabled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-mostrec-always",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return isPrlEnabled || isCPENew;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-effectiveness-ignored",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return account?.showEffectiveness;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-rating-ignored",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return account?.showRating;",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-rating-uses-effectiveness",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "return account?.showRating;",
+      "replace": "return account?.showEffectiveness;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "keep-default-false",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "        default:\n          return true;",
+      "replace": "        default:\n          return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "filter-skipped",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "sortType = sortType.filter(shouldKeep);",
+      "replace": "sortType = sortType;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "default-most-recommended-needs-catalog",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "isMostRecommendedDefault && searchOrCatalog === 'catalog'",
+      "replace": "isMostRecommendedDefault",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "default-most-recommended-off",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "isMostRecommendedDefault && searchOrCatalog === 'catalog'",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cpenew-needs-immersive",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "(isCPENew && immersiveLayout)",
+      "replace": "(isCPENew || immersiveLayout)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "immersive-literal",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "account.learnerLayout === 'IMMERSIVE'",
+      "replace": "account.learnerLayout !== 'IMMERSIVE'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cpenew-literal",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "account?.recommendationAccountType === CPENEW",
+      "replace": "account?.recommendationAccountType !== CPENEW",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "guest-inverted",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "const isGuest = !getALMObject().isPrimeUserLoggedIn();",
+      "replace": "const isGuest = getALMObject().isPrimeUserLoggedIn();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "guest-config-ignored",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "guestSortConfigs[searchOrCatalog]",
+      "replace": "sortConfigs[searchOrCatalog]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "mylearning-branch-off",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "if (isMyLearning) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "url-sort-ignores-validity",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "sortTypeFromURL && sortType.includes(sortTypeFromURL)",
+      "replace": "sortTypeFromURL",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "url-sort-ignored",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "sortTypeFromURL && sortType.includes(sortTypeFromURL) ? sortTypeFromURL : defaultOption",
+      "replace": "defaultOption",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "available-filter-off",
+      "file": "src/almLib/utils/sort.ts",
+      "find": ".filter(option =>\n    sortType.includes(option.id)\n  )",
+      "replace": ".filter(option =>\n    true\n  )",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "available-filter-inverted",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "sortType.includes(option.id)\n  );",
+      "replace": "!sortType.includes(option.id)\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-effectiveness-translation-flag",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "GetTranslation('alm.picker.sort.effectiveness', true)",
+      "replace": "GetTranslation('alm.picker.sort.effectiveness')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-id-swap-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "{ id: SORT_A_TO_Z_PARAM, name: GetTranslation('alm.picker.sort.nameAZ') }",
+      "replace": "{ id: SORT_A_TO_Z_PARAM, name: GetTranslation('alm.picker.sort.nameZA') }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-rating-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "name: GetTranslation('alm.picker.sort.rating')",
+      "replace": "name: GetTranslation('alm.picker.sort.relevance')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-duedate-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "name: GetTranslation('alm.picker.sort.dueDate')",
+      "replace": "name: GetTranslation('alm.picker.sort.rating')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-mostrec-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "name: GetTranslation('alm.picker.sort.mostRecommended')",
+      "replace": "name: GetTranslation('alm.picker.sort.rating')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-recent-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "name: GetTranslation('alm.picker.sort.recentlyPublished')",
+      "replace": "name: GetTranslation('alm.picker.sort.rating')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-relevance-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "name: GetTranslation('alm.picker.sort.relevance')",
+      "replace": "name: GetTranslation('alm.picker.sort.rating')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "all-zatoa-name",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "{ id: SORT_Z_TO_A_PARAM, name: GetTranslation('alm.picker.sort.nameZA') }",
+      "replace": "{ id: SORT_Z_TO_A_PARAM, name: GetTranslation('alm.picker.sort.nameAZ') }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-mylearning-options",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_DUE_DATE_PARAM],",
+      "replace": "options: [SORT_A_TO_Z_PARAM, SORT_DUE_DATE_PARAM],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-mylearning-default",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "defaultOption: SORT_DUE_DATE_PARAM,",
+      "replace": "defaultOption: SORT_A_TO_Z_PARAM,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-search-default",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\nconst guestSortConfigs",
+      "replace": "    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,\n  },\n};\n\nconst guestSortConfigs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-search-drops-relevance",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "      SORT_RATING_PARAM,\n      SORT_RELEVANCE_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\nconst guest",
+      "replace": "      SORT_RATING_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\nconst guest",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-catalog-drops-rating",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "      SORT_EFFECTIVENESS_PARAM,\n      SORT_RATING_PARAM,\n    ],\n    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,",
+      "replace": "      SORT_EFFECTIVENESS_PARAM,\n    ],\n    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-catalog-drops-mostrec",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_MOST_RECOMMENDED_PARAM,\n      SORT_EFFECTIVENESS_PARAM,",
+      "replace": "      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_EFFECTIVENESS_PARAM,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-search-drops-effectiveness",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_EFFECTIVENESS_PARAM,\n      SORT_RATING_PARAM,\n      SORT_RELEVANCE_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\nconst guest",
+      "replace": "      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_RATING_PARAM,\n      SORT_RELEVANCE_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\nconst guest",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-guest-catalog-default",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "  catalog: {\n    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM],\n    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,\n  },\n  search: {\n    options: [\n      SORT_A_TO_Z_PARAM,\n      SORT_Z_TO_A_PARAM,\n      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_RELEVANCE_PARAM,",
+      "replace": "  catalog: {\n    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM],\n    defaultOption: SORT_A_TO_Z_PARAM,\n  },\n  search: {\n    options: [\n      SORT_A_TO_Z_PARAM,\n      SORT_Z_TO_A_PARAM,\n      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_RELEVANCE_PARAM,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-guest-search-drops-relevance",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "      SORT_RECENTLY_PUBLISHED_PARAM,\n      SORT_RELEVANCE_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\n//To check",
+      "replace": "      SORT_RECENTLY_PUBLISHED_PARAM,\n    ],\n    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\n//To check",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    },
+    {
+      "id": "cfg-guest-search-default",
+      "file": "src/almLib/utils/sort.ts",
+      "find": "    defaultOption: SORT_RELEVANCE_PARAM,\n  },\n};\n\n//To check",
+      "replace": "    defaultOption: SORT_A_TO_Z_PARAM,\n  },\n};\n\n//To check",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/sortOptions\\.spec"
+    }
+  ]
+}

@@ -56,6 +56,11 @@ Not portals — shared building blocks used across feature components. All live 
 
 ## Gotchas
 
+**Anonymous player-close listener cleanup:** `PrimeTrainingPage` must return its
+`PLAYER_CLOSE` effect cleanup for anonymous learners even when saved feedback is
+absent. Determine login through the host callback, not `guest`. Logged-in mode
+retains its legacy early return when feedback data is absent.
+
 **Portal silently fails to mount** (`src/App.tsx` — `createPortalConfigs()`, `src/config/config.ts`): React portals call `document.querySelector(selector)` to find their mount target. If the AEM template does not include the matching DOM element, the portal renders nothing and throws no error. When a component appears missing on a page, check the AEM template first before debugging React code.
 
 **CSS module class not applied** (per-component `*.module.css` files): Using `import './ComponentName.css'` instead of `import styles from './ComponentName.module.css'` causes classes to be global and un-scoped; the JSX reference `styles.className` will be `undefined`. Always use the named CSS Modules import.

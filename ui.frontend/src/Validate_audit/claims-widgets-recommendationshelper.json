@@ -1,0 +1,429 @@
+{
+  "//": "recommendations.helper.ts (Widgets/ALMPrimeRecommendations): closed via fixing-react-test-gaps.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "null-list-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "if (!recommendationStripList) return [];",
+      "replace": "if (false) return [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "default-empty-object",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "    return {};",
+      "replace": "    return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-widgetRef",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "widgetRef: 'com.adobe.captivateprime.lostrip.reco',",
+      "replace": "widgetRef: 'com.adobe.captivateprime.lostrip.other',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-recoConfig-missing",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "      recommendationConfig: recommendationStrip,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-attributes-spread-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "      ...attributes,\n      recommendationConfig",
+      "replace": "      recommendationConfig",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-flexibleWidth",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "flexibleWidth: false,",
+      "replace": "flexibleWidth: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-width",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "width: 1540,",
+      "replace": "width: 1500,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-isFullRow",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "isFullRow: true,",
+      "replace": "isFullRow: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-layout-spread-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "      ...layoutAttributes,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "base-id-dropped",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "      id: recommendationStrip.id,\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "super-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "heading: GetTranslation('text.based.on.your.interest'),",
+      "replace": "heading: GetTranslation('text.other'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "super-link",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "heading: GetTranslation('text.based.on.your.interest'),\n      link: getSeeAllLink(recommendationStrip),",
+      "replace": "heading: GetTranslation('text.based.on.your.interest'),\n      link: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "discovery-heading",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "heading: GetTranslation('text.trending.in.your.network'),",
+      "replace": "heading: GetTranslation('text.other'),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "discovery-link",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "heading: GetTranslation('text.trending.in.your.network'),\n      link: getSeeAllLink(recommendationStrip),",
+      "replace": "heading: GetTranslation('text.trending.in.your.network'),\n      link: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "product-heading-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "<span>${recommendationStrip.products?.[0].name}</span>",
+      "replace": "<span>${recommendationStrip.products?.[1].name}</span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "product-aria-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.products?.[0].name}`,",
+      "replace": "name: `${recommendationStrip.products?.[1].name}`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "product-link",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.products?.[0].name}`,\n      }),\n\n      link: getSeeAllLink(recommendationStrip),",
+      "replace": "name: `${recommendationStrip.products?.[0].name}`,\n      }),\n\n      link: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "role-heading-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "<span>${recommendationStrip.roles?.[0].name}</span>",
+      "replace": "<span>${recommendationStrip.roles?.[1].name}</span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "role-aria-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.roles?.[0].name}`,",
+      "replace": "name: `${recommendationStrip.roles?.[1].name}`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "role-link",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.roles?.[0].name}`,\n      }),\n\n      link: getSeeAllLink(recommendationStrip),",
+      "replace": "name: `${recommendationStrip.roles?.[0].name}`,\n      }),\n\n      link: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "skill-heading-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "<span>${recommendationStrip.skills?.[0].name}</span>",
+      "replace": "<span>${recommendationStrip.skills?.[1].name}</span>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "skill-aria-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.skills?.[0].name}`,",
+      "replace": "name: `${recommendationStrip.skills?.[1].name}`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "skill-link",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "name: `${recommendationStrip.skills?.[0].name}`,\n      }),\n      link: getSeeAllLink(recommendationStrip),",
+      "replace": "name: `${recommendationStrip.skills?.[0].name}`,\n      }),\n      link: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "switch-super-routed-to-product",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "return makeSuperReleventStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "replace": "return makeProductStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "switch-product-routed-to-role",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "return makeProductStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "replace": "return makeRoleStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "switch-role-routed-to-skill",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "return makeRoleStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "replace": "return makeSkillStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "switch-skill-routed-to-discovery",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "return makeSkillStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "replace": "return makeDiscoveryStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "switch-discovery-routed-to-super",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "return makeDiscoveryStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "replace": "return makeSuperReleventStripConfig(recommendationStrip, attributes, layoutAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-product-name-unencoded",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "productsNameList.push(encodeURIComponent(product.name));",
+      "replace": "productsNameList.push(product.name);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-skill-name-unencoded",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "skillsNameList.push(encodeURIComponent(skill.name));",
+      "replace": "skillsNameList.push(skill.name);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-role-name-unencoded",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "rolesNameList.push(encodeURIComponent(role.name));",
+      "replace": "rolesNameList.push(role.name);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-product-levels-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "if (product.levels?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-skill-levels-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "if (skill.levels?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-role-levels-ignored",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "if (role.levels?.length) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-products-empty-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "productsNameList.length > 0",
+      "replace": "productsNameList.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-roles-empty-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "rolesNameList.length > 0",
+      "replace": "rolesNameList.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-skills-empty-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "skillsNameList.length > 0",
+      "replace": "skillsNameList.length >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-levels-empty-guard",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "levels.size > 0",
+      "replace": "levels.size >= 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-products-separator",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "${productsNameList.join('\",\"')}",
+      "replace": "${productsNameList.join(',')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-roles-separator",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "${rolesNameList.join('\",\"')}",
+      "replace": "${rolesNameList.join(',')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-skills-separator",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "${skillsNameList.join('\",\"')}",
+      "replace": "${skillsNameList.join(',')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-levels-separator",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "Array.from(levels).join('\",\"')",
+      "replace": "Array.from(levels).join(',')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-products-param-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "qp += `selectedRecommendationProducts=[",
+      "replace": "qp += `selectedProducts=[",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-roles-param-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "&selectedRecommendationRoles=[",
+      "replace": "&selectedRoles=[",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-skills-param-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "&selectedRecommendationSkills=[",
+      "replace": "&selectedSkills=[",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-levels-param-name",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "&selectedPrlLevels=[",
+      "replace": "&selectedLevels=[",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    },
+    {
+      "id": "seeall-base-link-separator",
+      "file": "src/almLib/components/Widgets/ALMPrimeRecommendations/recommendations.helper.ts",
+      "find": "${GetPrlCatalogPageLink()}?${qp}",
+      "replace": "${GetPrlCatalogPageLink()}${qp}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Widgets/recommendations\\.helper\\.spec"
+    }
+  ]
+}

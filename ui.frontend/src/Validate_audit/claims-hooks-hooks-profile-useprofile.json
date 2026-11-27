@@ -1,0 +1,96 @@
+{
+  "//": "useProfile deleteProfileImage + enrollOnClick",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "del-error-code",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "    } catch (error: any) {\n      setErrorCode(error.status);\n      return null;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "replace": "    } catch (error: any) {\n      return null;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "del-error-returns-user",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "    } catch (error: any) {\n      setErrorCode(error.status);\n      return null;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "replace": "    } catch (error: any) {\n      setErrorCode(error.status);\n      return {} as any;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "del-url",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "url: `${baseApiUrl}avatar`,\n        method: 'DELETE',",
+      "replace": "url: `${baseApiUrl}avatars`,\n        method: 'DELETE',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "del-method",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "method: 'DELETE',",
+      "replace": "method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "del-no-image-update",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "      await updateUserProfileImage(response.user.avatarUrl);\n      setErrorCode('');\n      return response.user;\n    } catch (error: any) {\n      setErrorCode(error.status);\n      return null;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "replace": "      setErrorCode('');\n      return response.user;\n    } catch (error: any) {\n      setErrorCode(error.status);\n      return null;\n    }\n  }, []);\n\n  const updateAccountActiveFields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "enroll-or-to-and",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "shouldEnrollOnClick || user.enrollOnClick",
+      "replace": "shouldEnrollOnClick && user.enrollOnClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "enroll-ignores-user",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "shouldEnrollOnClick || user.enrollOnClick",
+      "replace": "shouldEnrollOnClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "enroll-ignores-param",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "shouldEnrollOnClick || user.enrollOnClick",
+      "replace": "user.enrollOnClick",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "settings-no-event",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "      PrimeDispatchEvent(document, PrimeEvent.ALM_USER_PROFILE_UPDATED);\n    },\n    [profileAttributes]",
+      "replace": "    },\n    [profileAttributes]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    },
+    {
+      "id": "settings-patch-method",
+      "file": "src/almLib/hooks/profile/useProfile.tsx",
+      "find": "method: 'PATCH',\n      body: JSON.stringify(requestBody),",
+      "replace": "method: 'PUT',\n      body: JSON.stringify(requestBody),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/profile/hooks-profile\\.gaps"
+    }
+  ]
+}

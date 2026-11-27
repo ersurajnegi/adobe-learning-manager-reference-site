@@ -1,0 +1,348 @@
+{
+  "//": "ALMLeaderboard residuals (ALMLeaderboard.residual.spec.tsx). The useEffect(renderLeaderboard) is a dead no-op and is not claimed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "pop-threshold-4",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "numCompetitors === MAX_NUM_COMPETITORS",
+      "replace": "numCompetitors === 4",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "pop-threshold-6",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "numCompetitors === MAX_NUM_COMPETITORS",
+      "replace": "numCompetitors === 6",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "pop-removed",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "competitors.pop();",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "append-user-always",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "if (!currentUserPresentInCompetitors) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "append-user-never",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "if (!currentUserPresentInCompetitors) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "user-detection-off",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "if (competitors[i].id == currUser?.id) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "zero-points-check-inverted",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "competitors[i].pointsEarned !== 0",
+      "replace": "competitors[i].pointsEarned === 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "zero-points-initial-false",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "let allCompetitorsHaveZeroPoints = true;",
+      "replace": "let allCompetitorsHaveZeroPoints = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "platinum-boundary-gt",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "points >= highestLevel.points",
+      "replace": "points > highestLevel.points",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "level-boundary-lte",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "points < nextLevelPoints",
+      "replace": "points <= nextLevelPoints",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "first-time-flag-off",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "firstTimeView = true;",
+      "replace": "firstTimeView = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "next-bronze-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "nextLevelStr = GetTranslation('lb.bronze');",
+      "replace": "nextLevelStr = GetTranslation('lb.silver');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "prev-bronze-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "prevLevelStr = GetTranslation('lb.bronze');",
+      "replace": "prevLevelStr = GetTranslation('lb.silver');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "next-silver-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "nextLevelStr = GetTranslation('lb.silver');",
+      "replace": "nextLevelStr = GetTranslation('lb.gold');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "prev-silver-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "prevLevelStr = GetTranslation('lb.silver');",
+      "replace": "prevLevelStr = GetTranslation('lb.gold');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "next-gold-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "nextLevelStr = GetTranslation('lb.gold');",
+      "replace": "nextLevelStr = GetTranslation('lb.platinum');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "prev-gold-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "prevLevelStr = GetTranslation('lb.gold');",
+      "replace": "prevLevelStr = GetTranslation('lb.silver');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "next-platinum-label",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "nextLevelStr = GetTranslation('lb.platinum');",
+      "replace": "nextLevelStr = GetTranslation('lb.gold');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "progress-percent-x50",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "(points / nextLevelPoints) * 100",
+      "replace": "(points / nextLevelPoints) * 50",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "progress-percent-no-scale",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "(points / nextLevelPoints) * 100",
+      "replace": "(points / nextLevelPoints)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "points-away-text-x",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "x: nextLevelPoints - points,",
+      "replace": "x: points,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "points-away-text-level",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "level: nextLevelStr,",
+      "replace": "level: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "points-away-state",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "pointsAwayFromNextLevel: nextLevelPoints - points,",
+      "replace": "pointsAwayFromNextLevel: points,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "first-time-view-flag-state",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "setShowFirstTimeView(firstTimeView);",
+      "replace": "setShowFirstTimeView(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "widget-disableLinks-ignored",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "if (widget?.attributes?.disableLinks) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "widget-disableLinks-always",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "if (widget?.attributes?.disableLinks) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "config-second-term-dropped",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "config?.disableLinks || config?.disableLeaderBoardWidgetLink",
+      "replace": "config?.disableLinks",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "config-first-term-dropped",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "config?.disableLinks || config?.disableLeaderBoardWidgetLink",
+      "replace": "config?.disableLeaderBoardWidgetLink",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "explore-hidden-when-zero-dropped",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "isLeaderboardLinkDisabled() ||\n    allCompetitorsHaveZeroPoints\n  );",
+      "replace": "isLeaderboardLinkDisabled()\n  );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "get-started-vs-keep-going",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "pointsEarned === 0 ? GetTranslation('lb.getStarted')",
+      "replace": "pointsEarned !== 0 ? GetTranslation('lb.getStarted')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "you-suffix-dropped",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "{isCurrentUser ? ` (${GetTranslation('lb.you')})` : ''}",
+      "replace": "{''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "you-suffix-always",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "{isCurrentUser ? ` (${GetTranslation('lb.you')})` : ''}",
+      "replace": " {` (${GetTranslation('lb.you')})`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "bold-row-dropped",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "${isCurrentUser ? `${styles.boldText}` : ''}",
+      "replace": "${''}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "bold-row-always",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "${isCurrentUser ? `${styles.boldText}` : ''}",
+      "replace": "${styles.boldText}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "mouse-enter-unwired",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "onMouseEnter={changeHoverState}",
+      "replace": "onMouseEnter={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "mouse-leave-unwired",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "onMouseLeave={changeHoverState}",
+      "replace": "onMouseLeave={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "skip-heading-removed",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "widget.attributes!.heading = GetTranslation('text.skipToLeaderboard', true);",
+      "replace": ";",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    },
+    {
+      "id": "all-levels-points-shown",
+      "file": "src/almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard.tsx",
+      "find": "aria-label={`${yourPointsStr} ${pointsEarned}`}",
+      "replace": "aria-label={`${yourPointsStr}`}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "Widgets/ALMLeaderboard\\.residual"
+    }
+  ]
+}

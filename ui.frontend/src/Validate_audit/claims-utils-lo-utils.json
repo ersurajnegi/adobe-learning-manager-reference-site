@@ -1,0 +1,1338 @@
+{
+  "//": "almLib/utils/lo-utils.ts: continue-button engine, shouldResetAttempt/remainingAttempts/isReattemptAllowed matrices, displayPendingRequirements message selection, checkIsLockedForDisplay, flex-LP launch resolution, mandatory-course/CR-VC timing gates, core-content modules, getErrorMessage. Closed via fixing-react-test-gaps in lo-utils.behavior.spec.ts. Not claimed (equivalent): isAdminReset dropping `currentAttemptNum &&` (undefined/0 > max is already false) and isTrainingIncomplete dropping `!trainingInstance.enrollment ||` (isTrainingCompleted uses ?. so undefined is incomplete anyway).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "scb-not-enrolled",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!isEnrolled) {\n    return false;\n  } else if (isCourse) {",
+      "replace": "if (false) {\n    return false;\n  } else if (isCourse) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-not-enrolled-inverted",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!isEnrolled) {\n    return false;",
+      "replace": "if (isEnrolled) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-course-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (isCourse) {\n    return isAnyModuleOfCourseLaunched(training);",
+      "replace": "} else if (!isCourse) {\n    return isAnyModuleOfCourseLaunched(training);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-course-returns-true",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (isCourse) {\n    return isAnyModuleOfCourseLaunched(training);",
+      "replace": "} else if (isCourse) {\n    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-gate-flex",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "isFlexLPOrContainsFlexLP &&\n    training?.isSubLoOrderEnforced &&",
+      "replace": "true &&\n    training?.isSubLoOrderEnforced &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-gate-enforced",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training?.isSubLoOrderEnforced &&\n    training?.enrollment?.progressPercent === 0",
+      "replace": "true &&\n    training?.enrollment?.progressPercent === 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-gate-progress",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training?.enrollment?.progressPercent === 0\n  ) {",
+      "replace": "true\n  ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-progress-not-zero",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training?.enrollment?.progressPercent === 0",
+      "replace": "training?.enrollment?.progressPercent !== 0",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-first-sublo",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const firstSubLO = sectionSubLOs[0][0];",
+      "replace": "const firstSubLO = sectionSubLOs[0][1] || sectionSubLOs[0][0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-first-course-lp",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const firstCourse = firstSubLO.loType === COURSE ? firstSubLO : firstSubLO.subLOs[0];",
+      "replace": "const firstCourse = firstSubLO;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-first-course-inner",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "firstSubLO.subLOs[0];",
+      "replace": "firstSubLO.subLOs[firstSubLO.subLOs.length - 1];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-first-course-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "firstSubLO.loType === COURSE ? firstSubLO",
+      "replace": "firstSubLO.loType !== COURSE ? firstSubLO",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-flex-launched",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return firstCourse && isAnyModuleOfCourseLaunched(firstCourse);",
+      "replace": "return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-else-some-to-every",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&",
+      "replace": "allCourses.every(course => isAnyModuleOfCourseLaunched(course)) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-else-drop-launched",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&\n      training?.enrollment.state !== COMPLETED",
+      "replace": "true &&\n      training?.enrollment.state !== COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-else-drop-completed",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "allCourses.some(course => isAnyModuleOfCourseLaunched(course)) &&\n      training?.enrollment.state !== COMPLETED",
+      "replace": "allCourses.some(course => isAnyModuleOfCourseLaunched(course))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-else-completed-inverted",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training?.enrollment.state !== COMPLETED",
+      "replace": "training?.enrollment.state === COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-launched-dateStarted",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "resourceGrade => resourceGrade.dateStarted) || false",
+      "replace": "resourceGrade => !resourceGrade.dateStarted) || false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-launched-drop-fallback",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "resourceGrade => resourceGrade.dateStarted) || false",
+      "replace": "resourceGrade => resourceGrade.dateStarted)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "scb-launched-every",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "course?.enrollment?.loResourceGrades?.some(resourceGrade",
+      "replace": "course?.enrollment?.loResourceGrades?.every(resourceGrade",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-leaf-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (subLO.loType === COURSE) {\n      allCourses.push(subLO);",
+      "replace": "if (subLO.loType !== COURSE) {\n      allCourses.push(subLO);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-no-recursion",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));",
+      "replace": "allCourses = allCourses.concat([]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-recursion-overwrite",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "allCourses = allCourses.concat(getAllCoursesOfTraining(subLO));",
+      "replace": "allCourses = getAllCoursesOfTraining(subLO);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-mqa-gate",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!training.isMqaEnabled) {\n    return null;",
+      "replace": "if (training.isMqaEnabled) {\n    return null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-mqa-return",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!training.isMqaEnabled) {\n    return null;",
+      "replace": "if (!training.isMqaEnabled) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-grade-match",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "loResourceGrade.id.search(loResource.id) !== -1",
+      "replace": "loResourceGrade.id.search(loResource.id) === -1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-grade-first",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "? filteredResourceGrades[0]",
+      "replace": "? filteredResourceGrades[filteredResourceGrades.length - 1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-revisit-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (isRevisitAllowed(loResource, loResourceGrade)) {\n    const attemptDuration",
+      "replace": "if (!isRevisitAllowed(loResource, loResourceGrade)) {\n    const attemptDuration",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-duration-gt",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return attemptDuration > 0;",
+      "replace": "return attemptDuration >= 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-duration-default",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "loResource?.multipleAttempt?.attemptDuration || 0;",
+      "replace": "loResource?.multipleAttempt?.attemptDuration || 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-admin-reset-not",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return !isAdminReset(loResource);\n};",
+      "replace": "return isAdminReset(loResource);\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "sra-no-grade-empty",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "? filteredResourceGrades[0]\n    : ({} as PrimeLearningObjectResourceGrade);",
+      "replace": "? filteredResourceGrades[0]\n    : (enrollment?.loResourceGrades?.[0] as PrimeLearningObjectResourceGrade);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-current-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const remainingCount = currentAttemptNum\n    ? maxAttempts - currentAttemptNum",
+      "replace": "const remainingCount = !currentAttemptNum\n    ? maxAttempts - currentAttemptNum",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-current-sub",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "? maxAttempts - currentAttemptNum\n    : maxAttempts - attemptsFinished;",
+      "replace": "? maxAttempts - attemptsFinished\n    : maxAttempts - attemptsFinished;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-finished-sub",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": ": maxAttempts - attemptsFinished;",
+      "replace": ": maxAttempts - currentAttemptNum;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-nonneg",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (remainingCount >= 0) {",
+      "replace": "if (remainingCount > 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-nonneg-negative",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (remainingCount >= 0) {",
+      "replace": "if (remainingCount >= -1) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-playerclose",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) ||",
+      "replace": "(attemptEndCriteria !== PLAYER_CLOSE && currentAttemptNum) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-playerclose-current",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(attemptEndCriteria === PLAYER_CLOSE && currentAttemptNum) ||",
+      "replace": "(attemptEndCriteria === PLAYER_CLOSE) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-start-time",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "maxAttemptInfo.currentAttemptStartTime &&\n        !maxAttemptInfo.currentAttemptEndTime)",
+      "replace": "!maxAttemptInfo.currentAttemptStartTime &&\n        !maxAttemptInfo.currentAttemptEndTime)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-end-time",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "maxAttemptInfo.currentAttemptStartTime &&\n        !maxAttemptInfo.currentAttemptEndTime)",
+      "replace": "maxAttemptInfo.currentAttemptStartTime &&\n        maxAttemptInfo.currentAttemptEndTime)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-return-one",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "        !maxAttemptInfo.currentAttemptEndTime)\n      ? 1\n      : 0;",
+      "replace": "        !maxAttemptInfo.currentAttemptEndTime)\n      ? 2\n      : 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ra-return-zero",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "      ? 1\n      : 0;\n  }\n};\n\nexport const areAllAttemptsDone",
+      "replace": "      ? 1\n      : 1;\n  }\n};\n\nexport const areAllAttemptsDone",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "aad-infinite",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return moduleMQAInfo.infiniteAttempts\n    ? false",
+      "replace": "return !moduleMQAInfo.infiniteAttempts\n    ? false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "aad-zero",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "remainingAttempts(moduleMQAInfo, maxAttemptInfo) === 0;",
+      "replace": "remainingAttempts(moduleMQAInfo, maxAttemptInfo) <= 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rt-ms",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "coolOffPeriod * 60000",
+      "replace": "coolOffPeriod * 1000",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rt-sign",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(coolOffTimeStamp.getTime() - now.getTime()) / 1000",
+      "replace": "(now.getTime() - coolOffTimeStamp.getTime()) / 1000",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rt-floor",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "Math.floor((coolOffTimeStamp.getTime() - now.getTime()) / 1000)",
+      "replace": "Math.ceil((coolOffTimeStamp.getTime() - now.getTime()) / 1000)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rt-attempt-end",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "attemptEndDate.getTime() + coolOffPeriod",
+      "replace": "attemptEndDate.getTime() - coolOffPeriod",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ilto-no-endtime",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!attemptEndTime) {\n    return true;\n  }\n  const diffOfTime",
+      "replace": "if (!attemptEndTime) {\n    return false;\n  }\n  const diffOfTime",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ilto-boundary",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (attemptEndTime && diffOfTime <= 0) {",
+      "replace": "if (attemptEndTime && diffOfTime < 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ilto-inverted",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (attemptEndTime && diffOfTime <= 0) {\n    return true;\n  }\n  return false;",
+      "replace": "if (attemptEndTime && diffOfTime <= 0) {\n    return false;\n  }\n  return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-not-started",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!loResourceGrade.dateStarted) {\n    return false;\n  }\n  if (\n    (moduleMQAInfo",
+      "replace": "if (loResourceGrade.dateStarted === 'never') {\n    return false;\n  }\n  if (\n    (moduleMQAInfo",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-not-started-value",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!loResourceGrade.dateStarted) {\n    return false;",
+      "replace": "if (!loResourceGrade.dateStarted) {\n    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-stop-success-flag",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(moduleMQAInfo.stopAttemptOnSuccessfulComplete && isSuccessfullyCompleted(loResourceGrade)) ||",
+      "replace": "(isSuccessfullyCompleted(loResourceGrade)) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-stop-success-complete",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(moduleMQAInfo.stopAttemptOnSuccessfulComplete && isSuccessfullyCompleted(loResourceGrade)) ||",
+      "replace": "(moduleMQAInfo.stopAttemptOnSuccessfulComplete) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-all-done",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "areAllAttemptsDone(moduleMQAInfo, loResource.learnerAttemptInfo)\n  ) {\n    return false;",
+      "replace": "false\n  ) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-blocked-value",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "areAllAttemptsDone(moduleMQAInfo, loResource.learnerAttemptInfo)\n  ) {\n    return false;",
+      "replace": "areAllAttemptsDone(moduleMQAInfo, loResource.learnerAttemptInfo)\n  ) {\n    return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-pc-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (lockPeriod && attemptEndCriteria === PLAYER_CLOSE) {",
+      "replace": "if (lockPeriod && attemptEndCriteria !== PLAYER_CLOSE) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-pc-lock",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (lockPeriod && attemptEndCriteria === PLAYER_CLOSE) {",
+      "replace": "if (attemptEndCriteria === PLAYER_CLOSE) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-pc-result",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (lockPeriod && attemptEndCriteria === PLAYER_CLOSE) {\n      return isLockTimeOver(lockPeriod, attemptEndTime);",
+      "replace": "if (lockPeriod && attemptEndCriteria === PLAYER_CLOSE) {\n      return !isLockTimeOver(lockPeriod, attemptEndTime);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-comp-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (lockPeriod && attemptEndCriteria === COMPLETION) {",
+      "replace": "} else if (lockPeriod && attemptEndCriteria !== COMPLETION) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-comp-current",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!currentAttemptNum) {\n        return isLockTimeOver(lockPeriod, attemptEndTime);\n      } else {\n        return false;",
+      "replace": "if (currentAttemptNum) {\n        return isLockTimeOver(lockPeriod, attemptEndTime);\n      } else {\n        return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-comp-else",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "      } else {\n        return false;\n      }\n    } else {\n      return true;",
+      "replace": "      } else {\n        return true;\n      }\n    } else {\n      return true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-default",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "    } else {\n      return true;\n    }\n  }\n};",
+      "replace": "    } else {\n      return false;\n    }\n  }\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-time-attempt-end",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const attemptEndTime = loResource.learnerAttemptInfo?.lastAttemptEndTime;",
+      "replace": "const attemptEndTime = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-lock-field",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const lockPeriod = moduleMQAInfo.timeBetweenAttempts;",
+      "replace": "const lockPeriod = moduleMQAInfo.maxAttemptCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "rea-current-field",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const currentAttemptNum = loResource.learnerAttemptInfo?.currentAttemptNumber;\n  if (!loResourceGrade",
+      "replace": "const currentAttemptNum = undefined;\n  if (!loResourceGrade",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "adm-infinite",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return currentAttemptNum && !hasInfiniteAttempts && currentAttemptNum > maxAttemptCount;",
+      "replace": "return currentAttemptNum && currentAttemptNum > maxAttemptCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "adm-gt",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "currentAttemptNum > maxAttemptCount;",
+      "replace": "currentAttemptNum >= maxAttemptCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-default-key",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "GetTranslation('alm.overview.cannot.skip.ordered.course', true);",
+      "replace": "GetTranslation('alm.overview.cannot.skip.ordered.lp', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-pending-gate",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (hasPendingPrerequisites) {",
+      "replace": "if (!hasPendingPrerequisites) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-lp-and",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;",
+      "replace": "parentHasEnforcedPrerequisites || isPartOfLP ? LEARNING_PROGRAM : COURSE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-lp-parent-term",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;",
+      "replace": "isPartOfLP ? LEARNING_PROGRAM : COURSE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-lp-lp-term",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "parentHasEnforcedPrerequisites && isPartOfLP ? LEARNING_PROGRAM : COURSE;",
+      "replace": "parentHasEnforcedPrerequisites ? LEARNING_PROGRAM : COURSE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-prereq-key",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "`alm.overview.error.unmetPreReqMessage.${loTypeHavingEnforcedPrerequisites}`",
+      "replace": "`alm.overview.error.unmetPreReqMessage`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-order-gate",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (parentHasSubLoOrderEnforced) {",
+      "replace": "} else if (!parentHasSubLoOrderEnforced) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-order-lp",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const parentLoType = isPartOfLP\n      ? LEARNING_PROGRAM",
+      "replace": "const parentLoType = !isPartOfLP\n      ? LEARNING_PROGRAM",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-order-cert",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": ": isPartOfCertification\n        ? CERTIFICATION\n        : COURSE;",
+      "replace": ": !isPartOfCertification\n        ? CERTIFICATION\n        : COURSE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-order-key",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "`alm.overview.cannot.skip.ordered.${parentLoType}`",
+      "replace": "`alm.overview.cannot.skip.ordered.${COURSE}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-alert-flag",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "almAlert(true, messages, AlertType.error);",
+      "replace": "almAlert(false, messages, AlertType.error);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-alert-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "almAlert(true, messages, AlertType.error);",
+      "replace": "almAlert(true, messages, AlertType.success);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "dpr-terminology",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "GetTranslation('alm.overview.cannot.skip.ordered.course', true);",
+      "replace": "GetTranslation('alm.overview.cannot.skip.ordered.course');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-parent-status",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;",
+      "replace": "const parentEnrollmentStatus = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-parent-not",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;",
+      "replace": "const parentEnrollmentStatus = !isPartOfParentLO && isParentLOEnrolled;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-parent-enrolled-dropped",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;",
+      "replace": "const parentEnrollmentStatus = !isPartOfParentLO;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-part-of-lp",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const isPartOfParentLO = isPartOfLP || isPartOfCertification;",
+      "replace": "const isPartOfParentLO = isPartOfLP;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-part-of-cert",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const isPartOfParentLO = isPartOfLP || isPartOfCertification;",
+      "replace": "const isPartOfParentLO = isPartOfCertification;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-locked-term",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||",
+      "replace": "(isTrainingIncomplete(training, trainingInstance, account)) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-incomplete-term",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||",
+      "replace": "(isTrainingLocked) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-or-to-and",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||\n    (hasEnforcedPrerequisites",
+      "replace": "(isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) &&\n    (hasEnforcedPrerequisites",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-enforced",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)",
+      "replace": "(!isprerequisiteLO && parentEnrollmentStatus)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-prereq-lo",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)",
+      "replace": "(hasEnforcedPrerequisites && parentEnrollmentStatus)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-prereq-lo-inverted",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "hasEnforcedPrerequisites && !isprerequisiteLO &&",
+      "replace": "hasEnforcedPrerequisites && isprerequisiteLO &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cld-prereq-default",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "isprerequisiteLO: boolean = false,",
+      "replace": "isprerequisiteLO: boolean = true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "iti-alt",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "!(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&",
+      "replace": "!(training.isAlternateComplete) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "iti-alt-feature",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "!(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&",
+      "replace": "!(isAccAltCompletionEnabled(account)) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "iti-alt-or",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "!(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&",
+      "replace": "!(isAccAltCompletionEnabled(account) || training.isAlternateComplete) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "iti-completed",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))",
+      "replace": "(!trainingInstance.enrollment || isTrainingCompleted(trainingInstance.enrollment))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "itc-state",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;",
+      "replace": "return enrollment?.progressPercent === 100;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "itc-progress",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;",
+      "replace": "return enrollment?.state === COMPLETED;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gcf-valid",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (isValidSubLoForFlexLpToLaunch(course)) {\n      return course;",
+      "replace": "if (!isValidSubLoForFlexLpToLaunch(course)) {\n      return course;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gcf-all-courses",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "for (const course of getAllCoursesOfTraining(LO)) {",
+      "replace": "for (const course of (LO.subLOs || [])) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gcf-first",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (isValidSubLoForFlexLpToLaunch(course)) {\n      return course;\n    }\n  }\n}",
+      "replace": "if (isValidSubLoForFlexLpToLaunch(course)) {\n      continue;\n    }\n  }\n}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-initial",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "let subLoToLaunch: PrimeLearningObject | undefined = {} as PrimeLearningObject;",
+      "replace": "let subLoToLaunch: PrimeLearningObject | undefined = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-lp-branch",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (subLO.loType === LEARNING_PROGRAM) {\n      subLoToLaunch = getCourseToLaunchForFlexLP(subLO);",
+      "replace": "if (subLO.loType !== LEARNING_PROGRAM) {\n      subLoToLaunch = getCourseToLaunchForFlexLP(subLO);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-lp-break",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (subLoToLaunch) {\n        break;\n      }",
+      "replace": "if (true) {\n        break;\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-lp-no-break",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (subLoToLaunch) {\n        break;\n      }",
+      "replace": "if (false) {\n        break;\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-course-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {",
+      "replace": "} else if (isValidSubLoForFlexLpToLaunch(subLO)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-course-valid",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "} else if (subLO.loType === COURSE && isValidSubLoForFlexLpToLaunch(subLO)) {",
+      "replace": "} else if (subLO.loType === COURSE) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-course-assign",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "subLoToLaunch = subLO;\n      break;",
+      "replace": "subLoToLaunch = undefined;\n      break;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "fsl-course-break",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "subLoToLaunch = subLO;\n      break;",
+      "replace": "subLoToLaunch = subLO;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gsd-find",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return subLO.find(subLo => subLo.id === trainingId) || ({} as PrimeLearningObject);",
+      "replace": "return subLO[0] || ({} as PrimeLearningObject);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gsd-fallback",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "subLO.find(subLo => subLo.id === trainingId) || ({} as PrimeLearningObject);",
+      "replace": "subLO.find(subLo => subLo.id === trainingId) as PrimeLearningObject;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-mandatory-gate",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!training.modulesMandatory || !training.subLOs) {",
+      "replace": "if (!training.subLOs) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-sublos-gate",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!training.modulesMandatory || !training.subLOs) {",
+      "replace": "if (!training.modulesMandatory) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-gate-value",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (!training.modulesMandatory || !training.subLOs) {\n    return true;",
+      "replace": "if (!training.modulesMandatory || !training.subLOs) {\n    return false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-alt",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(isAccAltCompletionEnabled(account) && subLO.isAlternateComplete) ||",
+      "replace": "(subLO.isAlternateComplete) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-alt-feature",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(isAccAltCompletionEnabled(account) && subLO.isAlternateComplete) ||",
+      "replace": "(isAccAltCompletionEnabled(account)) ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-state",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "subLO.enrollment?.state === COMPLETED ||\n      subLO.enrollment?.progressPercent === 100",
+      "replace": "subLO.enrollment?.progressPercent === 100",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-progress",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "subLO.enrollment?.state === COMPLETED ||\n      subLO.enrollment?.progressPercent === 100",
+      "replace": "subLO.enrollment?.state === COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-count-default",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training.loResourceCompletionCount || training.subLOs.length;",
+      "replace": "training.subLOs.length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-count-field",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training.loResourceCompletionCount || training.subLOs.length;",
+      "replace": "training.loResourceCompletionCount || 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-count-length",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "training.loResourceCompletionCount || training.subLOs.length;",
+      "replace": "training.loResourceCompletionCount || 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-ge",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return completedCourses?.length >= totalMandatoryCoursesCount;",
+      "replace": "return completedCourses?.length > totalMandatoryCoursesCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "amc-le",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return completedCourses?.length >= totalMandatoryCoursesCount;",
+      "replace": "return completedCourses?.length <= totalMandatoryCoursesCount;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-elearning",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "module?.resourceType === ELEARNING ||\n      module?.resourceType === ACTIVITY ||",
+      "replace": "module?.resourceType === ACTIVITY ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-activity",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "module?.resourceType === ELEARNING ||\n      module?.resourceType === ACTIVITY ||",
+      "replace": "module?.resourceType === ELEARNING ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-disable",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "      module?.resourceType === ACTIVITY ||\n      !disableStart(module)",
+      "replace": "      module?.resourceType === ACTIVITY ||\n      disableStart(module)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-no-timing",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "      module?.resourceType === ACTIVITY ||\n      !disableStart(module)",
+      "replace": "      module?.resourceType === ACTIVITY ||\n      false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-always-timing",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "      module?.resourceType === ACTIVITY ||\n      !disableStart(module)",
+      "replace": "      module?.resourceType === ACTIVITY ||\n      true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "cnc-some-every",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return modules.some(\n    module =>\n      module?.resourceType === ELEARNING",
+      "replace": "return modules.every(\n    module =>\n      module?.resourceType === ELEARNING",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ds-threshold",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;",
+      "replace": "(crOrVcTime - Date.now()) / (1000 * 60) > 15 : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ds-threshold-value",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;",
+      "replace": "(crOrVcTime - Date.now()) / (1000 * 60) >= 30 : true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ds-no-time",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(crOrVcTime - Date.now()) / (1000 * 60) >= 15 : true;",
+      "replace": "(crOrVcTime - Date.now()) / (1000 * 60) >= 15 : false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ds-minutes",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(crOrVcTime - Date.now()) / (1000 * 60) >= 15",
+      "replace": "(crOrVcTime - Date.now()) / 1000 >= 15",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "ds-sign",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "(crOrVcTime - Date.now())",
+      "replace": "(Date.now() - crOrVcTime)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-course-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "if (training.loType === COURSE) {\n    coreContentModules = getContentModules(trainingInstance);",
+      "replace": "if (training.loType !== COURSE) {\n    coreContentModules = getContentModules(trainingInstance);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-content-type",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "filterLoReourcesBasedOnResourceType(instance, CONTENT);\n  if",
+      "replace": "filterLoReourcesBasedOnResourceType(instance, 'Prework');\n  if",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-first-instance",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "getContentModules(course?.instances[0])",
+      "replace": "getContentModules(course?.instances[1] || course?.instances[0])",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-concat",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "coreContentModules = coreContentModules.concat(contentModules);",
+      "replace": "coreContentModules = contentModules;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gac-all-courses",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "const allCourses = getAllCoursesOfTraining(training);\n  allCourses.forEach",
+      "replace": "const allCourses = (training.subLOs || []);\n  allCourses.forEach",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-course",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "case COURSE:\n      return GetTranslation('alm.no.permission.error.text.course', true);",
+      "replace": "case COURSE:\n      return GetTranslation('alm.no.permission.error.text.lp', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-lp",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return GetTranslation('alm.no.permission.error.text.lp', true);",
+      "replace": "return GetTranslation('alm.no.permission.error.text.course', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-cert",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return GetTranslation('alm.no.permission.error.text.cert', true);",
+      "replace": "return GetTranslation('alm.no.permission.error.text.lp', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-jobaid",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return GetTranslation('alm.no.permission.error.text.jobAid', true);",
+      "replace": "return GetTranslation('alm.no.permission.error.text.cert', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-pp",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return GetTranslation('alm.personalizedPath.no.access.error', true);",
+      "replace": "return GetTranslation('alm.no.permission.error.text.jobAid', true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    },
+    {
+      "id": "gem-terminology",
+      "file": "src/almLib/utils/lo-utils.ts",
+      "find": "return GetTranslation('alm.no.permission.error.text.cert', true);",
+      "replace": "return GetTranslation('alm.no.permission.error.text.cert');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/lo-utils\\.behavior\\.spec"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "//": "useStripScroll exact math + scrollTo",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "swipe-ceil-to-floor",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "Math.ceil(offsetLeftToUse / oneItemWidth)",
+      "replace": "Math.floor(offsetLeftToUse / oneItemWidth)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "swipe-one-to-zero",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "offsetLeftToUse < itemsPerPage ? ONE :",
+      "replace": "offsetLeftToUse < itemsPerPage ? 0 :",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "swipe-ignores-card-width",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "Math.ceil(offsetLeftToUse / oneItemWidth)",
+      "replace": "Math.ceil(offsetLeftToUse / 100)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "swipe-remainder-dropped",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "numPages * itemsPerPage + (numItems % itemsPerRow)",
+      "replace": "numPages * itemsPerPage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "swipe-pages-dropped",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "numPages * itemsPerPage + (numItems % itemsPerRow)",
+      "replace": "(numItems % itemsPerRow)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scroll-left-zero-position",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "disableLeftNavIcon\n            ? 0\n            : getFirstVisibleItemAfterSwipe(scrollLeft)",
+      "replace": "getFirstVisibleItemAfterSwipe(scrollLeft)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scroll-left-flag",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "const disableLeftNavIcon = scrollLeft === 0;",
+      "replace": "const disableLeftNavIcon = scrollLeft !== 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scroll-right-flag",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "scrollLeft + offsetWidth === scrollWidth",
+      "replace": "scrollLeft + offsetWidth !== scrollWidth",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "offset-ignores-card-width",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "* cardWidth;\n    },\n    [cardWidth]",
+      "replace": "* 100;\n    },\n    [cardWidth]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "offset-page-idx",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "const pageIdx = firstVisibleItemPosition / itemsPerPage;",
+      "replace": "const pageIdx = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scrollto-behavior",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "behavior: 'smooth',",
+      "replace": "behavior: 'auto',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scrollto-guard-removed",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "if (positionToUse != rollContainer.current?.scrollLeft) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scrollto-guard-inverted",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "positionToUse != rollContainer.current?.scrollLeft",
+      "replace": "positionToUse == rollContainer.current?.scrollLeft",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "scrollto-position-not-stored",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "        firstVisibleItemPosition,\n      }));\n    },\n    [itemsPerPage, getItemOffsetLeft]",
+      "replace": "      }));\n    },\n    [itemsPerPage, getItemOffsetLeft]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "rollpage-right-step",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "firstVisibleItemPosition_local += itemsPerPage;",
+      "replace": "firstVisibleItemPosition_local += 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    },
+    {
+      "id": "rollpage-left-step",
+      "file": "src/almLib/hooks/customPages/useStripScroll.ts",
+      "find": "firstVisibleItemPosition_local -= itemsPerPage;",
+      "replace": "firstVisibleItemPosition_local -= 1;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/hooks/customPages/useStripScroll\\.gaps"
+    }
+  ]
+}

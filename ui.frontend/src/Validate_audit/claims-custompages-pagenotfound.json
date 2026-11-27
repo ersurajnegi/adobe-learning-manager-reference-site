@@ -1,0 +1,14 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {"id":"home-branch-removed","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"GetTranslation('alm.default.page.HOME', true)","replace":"GetTranslation('alm.default.page.CATALOG', true)","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"isDefault-branch-skipped","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"if (page.isDefault) {","replace":"if (!page.isDefault) {","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"default-key-wrong-prefix","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"`alm.default.page.${page.pageType}`","replace":"`alm.default.page.HOME`","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"localized-wrong-locale","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"getALMConfig().locale","replace":"'en'","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"link-always-shown","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"{showNavigationLink && (","replace":"{true && (","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"url-fallback-removed","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"href={url || 'javascript:void(0)'}","replace":"href={url}","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"handler-guard-removed","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"if (handleNavigation) {\n        handleNavigation(event, page);\n      }","replace":"handleNavigation!(event, page);","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"handler-gets-no-page","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"handleNavigation(event, page);","replace":"handleNavigation(event, {} as PrimePage);","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"},
+    {"id":"metadata-list-dropped","file":"src/almLib/components/CustomPages/ALMPageNotFound/ALMPageNotFound.tsx","find":"page?.localizedMetadata || []","replace":"[]","auditVerdict":"FIXED","predictSurvives":false,"testPathPattern":"tests/components/CustomPages/ALMPageNotFound"}
+  ]
+}

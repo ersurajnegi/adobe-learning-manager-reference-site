@@ -1,0 +1,204 @@
+{
+  "//": "gradebookUtils getModuleStatusPill/getModuleFormatLabel/capitalizeFirstChar via gradebookModuleLabels.spec.ts Not claimed (equivalent): dropping the `!resourceType` half of the getModuleFormatLabel guard, since formatMap[undefined/''] is undefined anyway.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "pill-completed-guard",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "if (loResourceGrade?.completed) {\n    if (loResourceGrade.hasPassed) {",
+      "replace": "if (false) {\n    if (loResourceGrade.hasPassed) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-passed-guard",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "    if (loResourceGrade.hasPassed) {",
+      "replace": "    if (!loResourceGrade.hasPassed) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-passed-label",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.passed', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.failed', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-passed-class",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "statusPillClass: statusPillSuccess,",
+      "replace": "statusPillClass: statusPillDanger,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-failed-label",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.failed', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.passed', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-failed-class",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "statusPillClass: statusPillDanger,",
+      "replace": "statusPillClass: statusPillSuccess,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-started-guard",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "if (loResourceGrade?.dateStarted) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-started-label",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.inProgress', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.notStarted', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-started-class",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "statusPillClass: statusPillInProgress,",
+      "replace": "statusPillClass: statusPillNeutral,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-notstarted-label",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.notStarted', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.inProgress', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-notstarted-class",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "statusPillClass: statusPillNeutral,",
+      "replace": "statusPillClass: statusPillInProgress,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-translation-flag",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.passed', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.passed')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "pill-notstarted-flag",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation('alm.overview.gradebook.notStarted', true)",
+      "replace": "GetTranslation('alm.overview.gradebook.notStarted')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-unknown-type-guard",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "if (!loResource.resourceType || !formatMap[loResource.resourceType]) {",
+      "replace": "if (!loResource.resourceType) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-guard-off",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "if (!loResource.resourceType || !formatMap[loResource.resourceType]) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-guard-return",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "    return '';\n  }\n  const formatTranslationKey",
+      "replace": "    return 'x';\n  }\n  const formatTranslationKey",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-checklist-fork-inverted",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "loResource.resourceSubType !== CHECKLIST\n      ?",
+      "replace": "loResource.resourceSubType === CHECKLIST\n      ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-checklist-fork-off",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "loResource.resourceSubType !== CHECKLIST\n      ?",
+      "replace": "true\n      ?",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-checklist-key",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "formatMap[capitalizeFirstChar(loResource.resourceSubType)]",
+      "replace": "formatMap[loResource.resourceSubType]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "fmt-flag",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "GetTranslation(String(formatTranslationKey), true)",
+      "replace": "GetTranslation(String(formatTranslationKey))",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "cap-lower-rest",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "input.toLowerCase().charAt(0).toUpperCase() + input.toLowerCase().slice(1)",
+      "replace": "input.charAt(0).toUpperCase() + input.slice(1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    },
+    {
+      "id": "cap-upper-first",
+      "file": "src/almLib/utils/gradebookUtils.ts",
+      "find": "input.toLowerCase().charAt(0).toUpperCase() + input.toLowerCase().slice(1)",
+      "replace": "input.toLowerCase().charAt(0) + input.toLowerCase().slice(1)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/gradebookModuleLabels\\.spec"
+    }
+  ]
+}

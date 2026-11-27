@@ -1,0 +1,492 @@
+{
+  "//": "PrimeAuthorPage: mobile sort dialog, URL param resolution, card callbacks.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "guard-and-to-or",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (!(authorId && authorName && isLegacyAuthor)) {",
+      "replace": "if (!(authorId || authorName || isLegacyAuthor)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "guard-never",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (!(authorId && authorName && isLegacyAuthor)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorid-prop-wins",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (!authorId) {\n      authorId = containsSubstr",
+      "replace": "if (true) {\n      authorId = containsSubstr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorid-contains-never",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "authorId = containsSubstr(pathParams[AUTHOR_ID_STR], '?')",
+      "replace": "authorId = false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorid-split-char",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "pathParams[AUTHOR_ID_STR].split('?')[0]",
+      "replace": "pathParams[AUTHOR_ID_STR].split('?')[1]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorid-split-removed",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "? pathParams[AUTHOR_ID_STR].split('?')[0]",
+      "replace": "? pathParams[AUTHOR_ID_STR]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorid-contains-arg",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "containsSubstr(pathParams[AUTHOR_ID_STR], '?')",
+      "replace": "containsSubstr(pathParams[AUTHOR_ID_STR], '#')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorname-prop-wins",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (!authorName) {\n      authorName = queryParam[AUTHOR_NAME];",
+      "replace": "if (true) {\n      authorName = queryParam[AUTHOR_NAME];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authorname-from-query",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "authorName = queryParam[AUTHOR_NAME];",
+      "replace": "authorName = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "legacy-undefined-check",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (typeof isLegacyAuthor === 'undefined') {",
+      "replace": "if (!isLegacyAuthor) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "legacy-from-query",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "isLegacyAuthor = queryParam[IS_LEGACY_AUTHOR];",
+      "replace": "isLegacyAuthor = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "authortype-mapping",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "isLegacyAuthor ? EXTERNAL_STR : INTERNAL_STR",
+      "replace": "isLegacyAuthor ? INTERNAL_STR : EXTERNAL_STR",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "user-ctx-fallback",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "useUserContext() || {}",
+      "replace": "useUserContext()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "enroll-guard-removed",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "return await enrollmentHandler(loId, loInstanceId);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "enroll-no-await-return",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));",
+      "replace": "return enrollmentHandler && enrollmentHandler(loId, loInstanceId) && undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "enroll-args-swapped",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "enrollmentHandler(loId, loInstanceId)",
+      "replace": "enrollmentHandler(loInstanceId, loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "navigate-lo-noop",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "navigateToLo(training);\n  };",
+      "replace": "void training;\n  };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "name-click-wired",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleLoNameClick={() => navigateToLOPage(training)}",
+      "replace": "handleLoNameClick={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "enroll-wired",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleLoEnrollment={handleLoEnrollment}",
+      "replace": "handleLoEnrollment={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-bookmark-add",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleAddBookmark={addBookmarkHandler}",
+      "replace": "handleAddBookmark={removeBookmarkHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-bookmark-remove",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleRemoveBookmark={removeBookmarkHandler}",
+      "replace": "handleRemoveBookmark={addBookmarkHandler}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-update-lo",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "updateLearningObject={updateLearningObject}",
+      "replace": "updateLearningObject={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-user",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "user={authorDetails}",
+      "replace": "user={undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-progress",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "showProgressBar={!!training?.enrollment}",
+      "replace": "showProgressBar={!training?.enrollment}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-price",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "showPrice={canShowPrice(training, account)}",
+      "replace": "showPrice={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-rating",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "showRating={showRating(training, account!)}",
+      "replace": "showRating={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-eff",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "showEffectivenessIndex={showEffectivenessIndex(training, account)}",
+      "replace": "showEffectivenessIndex={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-isauthorpage",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "isAuthorPage={true}",
+      "replace": "isAuthorPage={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "card-account",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "account={account}\n                user={authorDetails}",
+      "replace": "account={undefined}\n                user={authorDetails}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-opens-dialog",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "onClick={() => openDialog('alm-sort-dialog')}",
+      "replace": "onClick={() => undefined}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-open-id",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "onClick={() => openDialog('alm-sort-dialog')}",
+      "replace": "onClick={() => openDialog('other')}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-aria-controls",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "aria-controls=\"alm-sort-dialog\"",
+      "replace": "aria-controls=\"x\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-aria-expanded",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "aria-expanded={isOpen('alm-sort-dialog')}",
+      "replace": "aria-expanded={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-gate",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "{isOpen('alm-sort-dialog') && (",
+      "replace": "{false && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-gate-always",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "{isOpen('alm-sort-dialog') && (",
+      "replace": "{true && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-height",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "height={30}",
+      "replace": "height={50}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-sticky",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "stickyPosition={true}",
+      "replace": "stickyPosition={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-overlay",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "overlayClose={true}",
+      "replace": "overlayClose={false}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-border-radius",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "borderRadius={deviceContext.isMobile ? 'top' : 'all'}",
+      "replace": "borderRadius={'all'}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-border-radius-inv",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "borderRadius={deviceContext.isMobile ? 'top' : 'all'}",
+      "replace": "borderRadius={deviceContext.isMobile ? 'all' : 'top'}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "dialog-title",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "GetTranslation('alm.community.board.sortBy')",
+      "replace": "GetTranslation('alm.picker.sortBy')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-mode",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "selectionMode=\"single\"",
+      "replace": "selectionMode=\"multiple\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-selected",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "selectedKeys={new Set([selectedOptionId])}",
+      "replace": "selectedKeys={new Set([sortByDropdown[0].id])}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-empty-no-close",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (selectedSort.length === 0) {\n                    closeDialog('alm-sort-dialog');\n                    return;",
+      "replace": "if (selectedSort.length === 0) {\n                    return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-empty-no-return",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "closeDialog('alm-sort-dialog');\n                    return;",
+      "replace": "closeDialog('alm-sort-dialog');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-empty-guard",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "if (selectedSort.length === 0) {",
+      "replace": "if (selectedSort.length !== 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-select-no-handler",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleOptionSelected(selectedSort[0].toString());",
+      "replace": "void 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-select-no-close",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleOptionSelected(selectedSort[0].toString());\n                  closeDialog('alm-sort-dialog');",
+      "replace": "handleOptionSelected(selectedSort[0].toString());",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "listbox-close-id",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "handleOptionSelected(selectedSort[0].toString());\n                  closeDialog('alm-sort-dialog');",
+      "replace": "handleOptionSelected(selectedSort[0].toString());\n                  closeDialog('other');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "select-sets-state",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "setSelectedOptionId(selectedOption);\n    fetchTrainings",
+      "replace": "fetchTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "select-fetches",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "setSelectedOptionId(selectedOption);\n    fetchTrainings(selectedOption);",
+      "replace": "setSelectedOptionId(selectedOption);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-option-ids",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "{ id: 'name', name: GetTranslation('alm.picker.sort.nameAZ') }",
+      "replace": "{ id: 'title', name: GetTranslation('alm.picker.sort.nameAZ') }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-option-label",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "GetTranslation('alm.picker.sort.nameZA')",
+      "replace": "GetTranslation('alm.picker.sort.nameAZ')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    },
+    {
+      "id": "sort-default-first",
+      "file": "src/almLib/components/Author/PrimeAuthorPage.tsx",
+      "find": "useState(sortByDropdown[0].id)",
+      "replace": "useState(sortByDropdown[1].id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*PrimeAuthorPage(SortAndCallbacks)?\\.spec"
+    }
+  ]
+}

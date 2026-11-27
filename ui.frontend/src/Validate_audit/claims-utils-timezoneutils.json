@@ -1,0 +1,664 @@
+{
+  "//": "timezoneUtils.ts via timezoneUtilsReal.spec.ts (real Intl, NY vs Tokyo). Not claimed (equivalent/dead): formatOffset is never called; case3 `!zoneId.includes('/')` and case2 `zoneId.includes('/')` removal yield identical output for plain zones (getZoneIdSuffix returns the id). Survivor-by-design: negative half-hour offset bug (it.skip).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "fb-offset-sign",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "offset >= 0 ? '+' : ''",
+      "replace": "offset > 0 ? '+' : ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-offset-negated",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "new Date().getTimezoneOffset() * -1",
+      "replace": "new Date().getTimezoneOffset() * 1",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-hours-ceil",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "Math.floor(offset / 60)",
+      "replace": "Math.ceil(offset / 60)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-minutes-pad",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "String(offsetMinutes).padStart(2, '0')",
+      "replace": "String(offsetMinutes)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-offsetcode-drops-abbr",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "utcOffsetCode: `${timeZoneAbbr}: ${offsetCode}`",
+      "replace": "utcOffsetCode: `${offsetCode}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-catch-not-null",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "  } catch (error) {\n    return null;\n  }\n};\n\n/**\n * Gets the timezone information",
+      "replace": "  } catch (error) {\n    return {} as any;\n  }\n};\n\n/**\n * Gets the timezone information",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-utcoffset-wrong",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "utcOffset: offset,",
+      "replace": "utcOffset: offsetHours,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "user-account-branch-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (account?.timeZoneCode) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "user-account-find-any",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "tz.timeZoneCode === account.timeZoneCode",
+      "replace": "true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "user-browser-branch-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (browserTimezoneInfo) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "user-profile-branch-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (user?.timeZoneCode) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "suffix-no-split",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (zoneId.includes('/')) {\n    const result",
+      "replace": "if (false) {\n    const result",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "mainDesc-keeps-region",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = match ? match[1].trim() : description.trim();",
+      "replace": "const result = description.trim();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case1-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (desc.match(/^.+\\([^)]+\\)$/) && zoneId.includes('/')) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case1-ignores-slash",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (desc.match(/^.+\\([^)]+\\)$/) && zoneId.includes('/')) {",
+      "replace": "if (desc.match(/^.+\\([^)]+\\)$/)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case2-regex-broken",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (desc.match(/Time$/) && zoneId.includes('/')) {",
+      "replace": "if (desc.match(/Timex$/) && zoneId.includes('/')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case2-slash-inverted",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (desc.match(/Time$/) && zoneId.includes('/')) {",
+      "replace": "if (desc.match(/Time$/) && !zoneId.includes('/')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case3-regex-broken",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "if (desc.match(/Time$/) && !zoneId.includes('/')) {",
+      "replace": "if (desc.match(/Timex$/) && !zoneId.includes('/')) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case3-drops-zone",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = `${desc} - ${zoneId} ${formattedOffset}`;",
+      "replace": "const result = `${desc} ${formattedOffset}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case2-drops-suffix",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = `${desc} - ${getZoneIdSuffix(zoneId)} ${formattedOffset}`;",
+      "replace": "const result = `${desc} ${formattedOffset}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case1-drops-suffix",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = `${getMainDescription(desc)} - ${getZoneIdSuffix(zoneId)} ${formattedOffset}`;",
+      "replace": "const result = `${getMainDescription(desc)} ${formattedOffset}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "case4-drops-offset",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = `${desc} ${formattedOffset}`;\n  return result;",
+      "replace": "const result = `${desc}`;\n  return result;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "formatted-offset-drops-abbr",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "`(${getTimezoneAbbreviation(zoneId)}: ${tz.utcOffsetCode})`",
+      "replace": "`(${tz.utcOffsetCode})`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-ignores-intl-part",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const result = timeZonePart?.value || timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC';",
+      "replace": "const result = timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-catch-no-map",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "timezoneMap[timeZoneCode] || timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC'",
+      "replace": "timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-catch-no-uppercase",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "timezoneMap[timeZoneCode] || timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC'",
+      "replace": "timezoneMap[timeZoneCode] || timeZoneCode.split('/').pop() || 'UTC'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-catch-default-utc",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "timezoneMap[timeZoneCode] || timeZoneCode.split('/').pop()?.toUpperCase() || 'UTC'",
+      "replace": "timezoneMap[timeZoneCode] || timeZoneCode.split('/').pop()?.toUpperCase() || 'GMT'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-America-New_York",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'America/New_York': 'EST',",
+      "replace": "'America/New_York': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-America-Chicago",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'America/Chicago': 'CST',",
+      "replace": "'America/Chicago': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-America-Denver",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'America/Denver': 'MST',",
+      "replace": "'America/Denver': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-America-Los_Angeles",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'America/Los_Angeles': 'PST',",
+      "replace": "'America/Los_Angeles': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-Europe-London",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'Europe/London': 'GMT',",
+      "replace": "'Europe/London': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-Europe-Paris",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'Europe/Paris': 'CET',",
+      "replace": "'Europe/Paris': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-Asia-Tokyo",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'Asia/Tokyo': 'JST',",
+      "replace": "'Asia/Tokyo': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-Asia-Shanghai",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'Asia/Shanghai': 'CST',",
+      "replace": "'Asia/Shanghai': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-Australia-Sydney",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "'Australia/Sydney': 'AEST',",
+      "replace": "'Australia/Sydney': 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "abbr-map-UTC",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "      UTC: 'UTC',",
+      "replace": "      UTC: 'XXX',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-returns-no-display",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return { timeRange, timezoneDisplay };",
+      "replace": "return { timeRange, timezoneDisplay: '' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-drops-timezone-option",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "hour12: true,\n    timeZone: timezoneInfo.zoneId,\n  };\n\n  const timeRange",
+      "replace": "hour12: true,\n  };\n\n  const timeRange",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-no-zone-display-nonempty",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return { timeRange, timezoneDisplay: '' };",
+      "replace": "return { timeRange, timezoneDisplay: 'x' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-fallback-24h",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "hour12: true,\n    };\n\n    const timeRange",
+      "replace": "hour12: false,\n    };\n\n    const timeRange",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-fallback-uses-end-for-both",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "${startDateObj.toLocaleTimeString(locale, options)} - ${endDateObj.toLocaleTimeString(locale, options)}`;\n    return { timeRange, timezoneDisplay: '' };",
+      "replace": "${startDateObj.toLocaleTimeString(locale, options)} - ${startDateObj.toLocaleTimeString(locale, options)}`;\n    return { timeRange, timezoneDisplay: '' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-zone-uses-start-for-both",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "${startDateObj.toLocaleTimeString(locale, options)} - ${endDateObj.toLocaleTimeString(locale, options)}`;\n  const timezoneDisplay",
+      "replace": "${startDateObj.toLocaleTimeString(locale, options)} - ${startDateObj.toLocaleTimeString(locale, options)}`;\n  const timezoneDisplay",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "range-nonull-guard-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "  const timezoneInfo = getUserTimezoneInfo(user, account);\n\n  if (!timezoneInfo) {\n    const startDateObj",
+      "replace": "  const timezoneInfo = getUserTimezoneInfo(user, account);\n\n  if (false) {\n    const startDateObj",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "display-empty-when-no-zone",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "    return '';\n  }\n\n  const result = formatTimeZoneDisplay(timezoneInfo);",
+      "replace": "    return 'x';\n  }\n\n  const result = formatTimeZoneDisplay(timezoneInfo);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "single-drops-timezone-option",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "hour12: true,\n    timeZone: timezoneInfo.zoneId,\n  };\n\n  const time =",
+      "replace": "hour12: true,\n  };\n\n  const time =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "single-returns-no-display",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return { time, timezoneDisplay };",
+      "replace": "return { time, timezoneDisplay: '' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "single-fallback-display",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return { time, timezoneDisplay: '' };",
+      "replace": "return { time, timezoneDisplay: 'x' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "single-fallback-24h",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "hour12: true,\n    };\n    const time",
+      "replace": "hour12: false,\n    };\n    const time",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-drops-timezone-option",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "day: '2-digit',\n    year: 'numeric',\n    timeZone: timezoneInfo.zoneId,\n  });",
+      "replace": "day: '2-digit',\n    year: 'numeric',\n  });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-invalid-guard-off",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "!dateStr || isNaN(Date.parse(dateStr))",
+      "replace": "!dateStr",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-zh-locale",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n  // Chinese needs space in between the characters\n  if (locale === 'zh-CN') {",
+      "replace": "\n  // Chinese needs space in between the characters\n  if (locale === 'zh-XX') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-zh-format",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n    return `${year} \u5e74 ${month} \u6708 ${day} \u65e5`;\n  } else if (locale === 'ja-JP') {\n    return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  }\n  return `${month} ${day}, ${year}`;\n};",
+      "replace": "\n    return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  } else if (locale === 'ja-JP') {\n    return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  }\n  return `${month} ${day}, ${year}`;\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-ja-locale",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n  } else if (locale === 'ja-JP') {\n    return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  }\n  return `${month} ${day}, ${year}`;\n};",
+      "replace": "\n  } else if (locale === 'ja-XX') {\n    return `${year}\u5e74${month}\u6708${day}\u65e5`;\n  }\n  return `${month} ${day}, ${year}`;\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-default-order",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n  }\n  return `${month} ${day}, ${year}`;\n};",
+      "replace": "\n  }\n  return `${day} ${month}, ${year}`;\n};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-month-part",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n      if (elem.type === 'month') {",
+      "replace": "\n      if (elem.type === 'monthx') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-zone-day-part",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n      } else if (elem.type === 'day') {",
+      "replace": "\n      } else if (elem.type === 'dayx') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-fallback-zh-locale",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n    // Chinese needs space in between the characters\n    if (locale === 'zh-CN') {",
+      "replace": "\n    // Chinese needs space in between the characters\n    if (locale === 'zh-XX') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-fallback-zh-format",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n      return `${year} \u5e74 ${month} \u6708 ${day} \u65e5`;",
+      "replace": "\n      return `${year}\u5e74${month}\u6708${day}\u65e5`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-fallback-ja-locale",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n    } else if (locale === 'ja-JP') {\n      return",
+      "replace": "\n    } else if (locale === 'ja-XX') {\n      return",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-fallback-default-order",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n    }\n    return `${month} ${day}, ${year}`;",
+      "replace": "\n    }\n    return `${day} ${month}, ${year}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "date-fallback-month-part",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "\n    if (elem.type === 'month') {",
+      "replace": "\n    if (elem.type === 'monthx') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "sameday-compare-inverted",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return date1Str === date2Str;",
+      "replace": "return date1Str !== date2Str;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "sameday-drops-timezone-option",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "day: 'numeric',\n    timeZone: timezoneInfo.zoneId,\n  };\n\n  const date1Str",
+      "replace": "day: 'numeric',\n  };\n\n  const date1Str",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "sameday-fallback-inverted",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "return d1.toLocaleDateString(locale) === d2.toLocaleDateString(locale);",
+      "replace": "return d1.toLocaleDateString(locale) !== d2.toLocaleDateString(locale);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "sameday-compares-d1-twice",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const date2Str = d2.toLocaleDateString(locale, options);",
+      "replace": "const date2Str = d1.toLocaleDateString(locale, options);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-fallback-month-zero-based",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "month: date.getMonth() + 1, // Convert to 1-based indexing",
+      "replace": "month: date.getMonth(), // Convert to 1-based indexing",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-fallback-day",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "day: date.getDate(),",
+      "replace": "day: date.getDay(),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-drops-timezone-option",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "day: 'numeric',\n    timeZone: timezoneInfo.zoneId,\n  });\n\n  const parts",
+      "replace": "day: 'numeric',\n  });\n\n  const parts",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-year-from-month",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const year = parseInt(parts.find(p => p.type === 'year')?.value || '0');",
+      "replace": "const year = parseInt(parts.find(p => p.type === 'month')?.value || '0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-month-from-day",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const month = parseInt(parts.find(p => p.type === 'month')?.value || '0');",
+      "replace": "const month = parseInt(parts.find(p => p.type === 'day')?.value || '0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "parts-day-from-month",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "const day = parseInt(parts.find(p => p.type === 'day')?.value || '0');",
+      "replace": "const day = parseInt(parts.find(p => p.type === 'month')?.value || '0');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    },
+    {
+      "id": "fb-negative-half-hour-offset-BUG",
+      "//": "PRODUCTION BUG: Math.floor(-3.5) -> -4 gives UTC-4:30 for Newfoundland (UTC-3:30). Intended-behaviour test is it.skip, so the mutation to trunc survives.",
+      "file": "src/almLib/utils/timezoneUtils.ts",
+      "find": "Math.floor(offset / 60)",
+      "replace": "Math.trunc(offset / 60)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": true,
+      "testPathPattern": "tests/utils/timezoneUtilsReal\\.spec"
+    }
+  ]
+}

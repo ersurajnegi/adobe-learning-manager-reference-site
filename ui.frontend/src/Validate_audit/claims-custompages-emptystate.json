@@ -1,0 +1,23 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "drop-onAction-half",
+      "file": "src/almLib/components/CustomPages/ALMWidgetEmptyState/ALMWidgetEmptyState.tsx",
+      "find": "{actionLabel && onAction && (",
+      "replace": "{actionLabel && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetEmptyState"
+    },
+    {
+      "id": "drop-actionLabel-half",
+      "file": "src/almLib/components/CustomPages/ALMWidgetEmptyState/ALMWidgetEmptyState.tsx",
+      "find": "{actionLabel && onAction && (",
+      "replace": "{onAction && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMWidgetEmptyState"
+    }
+  ]
+}

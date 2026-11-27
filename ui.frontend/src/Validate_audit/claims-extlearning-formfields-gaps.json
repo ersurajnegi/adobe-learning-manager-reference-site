@@ -1,0 +1,50 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "title-required-class-dropped",
+      "file": "src/almLib/components/ExternalLearning/ExternalLearningFormFields.tsx",
+      "find": "const dateType = dateTypes[field.id] || 'startDate';\n    const labelClass = `${styles.fieldLabel}${field.mandatory ? ` ${styles.fieldLabelRequired}` : ''}`;",
+      "replace": "const dateType = dateTypes[field.id] || 'startDate';\n    const labelClass = `${styles.fieldLabel}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/ExternalLearningFormFields"
+    },
+    {
+      "id": "title-required-class-always",
+      "file": "src/almLib/components/ExternalLearning/ExternalLearningFormFields.tsx",
+      "find": "const dateType = dateTypes[field.id] || 'startDate';\n    const labelClass = `${styles.fieldLabel}${field.mandatory ? ` ${styles.fieldLabelRequired}` : ''}`;",
+      "replace": "const dateType = dateTypes[field.id] || 'startDate';\n    const labelClass = `${styles.fieldLabel} ${styles.fieldLabelRequired}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/ExternalLearningFormFields"
+    },
+    {
+      "id": "custom-required-class-dropped",
+      "file": "src/almLib/components/ExternalLearning/ExternalLearningFormFields.tsx",
+      "find": "const description = field.description ? getCustomFieldValue(field.description) : '';\n    const labelClass = `${styles.fieldLabel}${field.mandatory ? ` ${styles.fieldLabelRequired}` : ''}`;",
+      "replace": "const description = field.description ? getCustomFieldValue(field.description) : '';\n    const labelClass = `${styles.fieldLabel}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/ExternalLearningFormFields"
+    },
+    {
+      "id": "custom-required-class-always",
+      "file": "src/almLib/components/ExternalLearning/ExternalLearningFormFields.tsx",
+      "find": "const description = field.description ? getCustomFieldValue(field.description) : '';\n    const labelClass = `${styles.fieldLabel}${field.mandatory ? ` ${styles.fieldLabelRequired}` : ''}`;",
+      "replace": "const description = field.description ? getCustomFieldValue(field.description) : '';\n    const labelClass = `${styles.fieldLabel} ${styles.fieldLabelRequired}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/ExternalLearningFormFields"
+    },
+    {
+      "id": "icon-ext-not-lowercased",
+      "file": "src/almLib/components/ExternalLearning/ExternalLearningFormFields.tsx",
+      "find": "const ext = fileName.split('.').pop()?.toLowerCase();",
+      "replace": "const ext = fileName.split('.').pop();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ExternalLearning/ExternalLearningFormFields"
+    }
+  ]
+}

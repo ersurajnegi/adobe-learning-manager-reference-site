@@ -1,0 +1,1416 @@
+{
+  "//": "useTrainingPage phase 1: loading/derivation side (getTrainingInstance success path, player-state/summary/breadcrumb/enrollable/interest effects, alternate-completion memos, derived values).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "gti-no-trainingid-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!trainingId) return;",
+      "replace": "if (false) return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-no-trainingid-guard"
+    },
+    {
+      "id": "gti-skip-lo-calls-ignored",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!shouldSkipLOCalls) {\n      getTrainingInstance();",
+      "replace": "if (true) {\n      getTrainingInstance();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-skip-lo-calls-ignored"
+    },
+    {
+      "id": "gti-offline-hit-ignored",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (offlineCacheTraining) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-hit-ignored"
+    },
+    {
+      "id": "gti-offline-instance",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance: offlineCacheTraining.cachedInstance,",
+      "replace": "trainingInstance: {} as PrimeLearningObjectInstance,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-instance"
+    },
+    {
+      "id": "gti-offline-map",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "courseInstanceMap: offlineCacheTraining.courseInstanceMap,",
+      "replace": "courseInstanceMap: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-map"
+    },
+    {
+      "id": "gti-offline-no-return",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "courseInstanceMap: offlineCacheTraining.courseInstanceMap,\n        });\n        return;",
+      "replace": "courseInstanceMap: offlineCacheTraining.courseInstanceMap,\n        });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-no-return"
+    },
+    {
+      "id": "gti-offline-preview-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance: offlineCacheTraining.cachedInstance,\n          isPreviewEnabled: false,",
+      "replace": "trainingInstance: offlineCacheTraining.cachedInstance,\n          isPreviewEnabled: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-preview-true"
+    },
+    {
+      "id": "gti-offline-flex-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance: offlineCacheTraining.cachedInstance,\n          isPreviewEnabled: false,\n          isFlexLPValidationEnabled: false,",
+      "replace": "trainingInstance: offlineCacheTraining.cachedInstance,\n          isPreviewEnabled: false,\n          isFlexLPValidationEnabled: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-flex-true"
+    },
+    {
+      "id": "gti-offline-loading-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isFlexLPValidationEnabled: false,\n          isLoading: false,\n          errorCode: '',\n          courseInstanceMap: offlineCacheTraining",
+      "replace": "isFlexLPValidationEnabled: false,\n          isLoading: true,\n          errorCode: '',\n          courseInstanceMap: offlineCacheTraining",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-loading-true"
+    },
+    {
+      "id": "gti-offline-errorcode",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "errorCode: '',\n          courseInstanceMap: offlineCacheTraining",
+      "replace": "errorCode: 'x',\n          courseInstanceMap: offlineCacheTraining",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-offline-errorcode"
+    },
+    {
+      "id": "gti-include-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;",
+      "replace": "queryParam['include'] = params.include && DEFAULT_INCLUDE_LO_OVERVIEW;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-include-default"
+    },
+    {
+      "id": "gti-include-ignores-param",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;",
+      "replace": "queryParam['include'] = DEFAULT_INCLUDE_LO_OVERVIEW;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-include-ignores-param"
+    },
+    {
+      "id": "gti-usecache-false",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "queryParam['useCache'] = true;",
+      "replace": "queryParam['useCache'] = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-usecache-false"
+    },
+    {
+      "id": "gti-ignore-enhanced-lp-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "queryParam['filter.ignoreEnhancedLP'] = false;",
+      "replace": "queryParam['filter.ignoreEnhancedLP'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-ignore-enhanced-lp-true"
+    },
+    {
+      "id": "gti-no-response-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (response) {\n          if (response.loType === PERSONALIZED_PATH) {",
+      "replace": "if (true) {\n          if (response.loType === PERSONALIZED_PATH) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-no-response-guard"
+    },
+    {
+      "id": "gti-pp-branch-off",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (response.loType === PERSONALIZED_PATH) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-branch-off"
+    },
+    {
+      "id": "gti-pp-instance-unwrapped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance: { learningObject: response } as PrimeLearningObjectInstance,",
+      "replace": "trainingInstance: response as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-instance-unwrapped"
+    },
+    {
+      "id": "gti-pp-preview-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance: { learningObject: response } as PrimeLearningObjectInstance,\n              isPreviewEnabled: false,",
+      "replace": "trainingInstance: { learningObject: response } as PrimeLearningObjectInstance,\n              isPreviewEnabled: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-preview-true"
+    },
+    {
+      "id": "gti-pp-flex-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isFlexLPValidationEnabled: false,\n              isLoading: false,",
+      "replace": "isFlexLPValidationEnabled: true,\n              isLoading: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-flex-true"
+    },
+    {
+      "id": "gti-pp-loading-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isLoading: false,\n              errorCode: '',\n              courseInstanceMap: {},",
+      "replace": "isLoading: true,\n              errorCode: '',\n              courseInstanceMap: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-loading-true"
+    },
+    {
+      "id": "gti-pp-map",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "errorCode: '',\n              courseInstanceMap: {},",
+      "replace": "errorCode: '',\n              courseInstanceMap: { x: 1 },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-map"
+    },
+    {
+      "id": "gti-pp-no-return",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "courseInstanceMap: {},\n            });\n            return;",
+      "replace": "courseInstanceMap: {},\n            });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-pp-no-return"
+    },
+    {
+      "id": "gti-admin-type-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "response.enrollmentType === ADMIN_ENROLL && !response.enrollment",
+      "replace": "response.enrollmentType !== ADMIN_ENROLL && !response.enrollment",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-admin-type-inverted"
+    },
+    {
+      "id": "gti-admin-enrollment-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "response.enrollmentType === ADMIN_ENROLL && !response.enrollment",
+      "replace": "response.enrollmentType === ADMIN_ENROLL && response.enrollment",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-admin-enrollment-inverted"
+    },
+    {
+      "id": "gti-admin-branch-off",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "response.enrollmentType === ADMIN_ENROLL && !response.enrollment",
+      "replace": "false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-admin-branch-off"
+    },
+    {
+      "id": "gti-admin-message-unguarded",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "errorMessage && navigateToCatalogPageHandler(errorMessage);\n            return;",
+      "replace": "navigateToCatalogPageHandler(errorMessage);\n            return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-admin-message-unguarded"
+    },
+    {
+      "id": "gti-admin-no-return",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "navigateToCatalogPageHandler(errorMessage);\n            return;",
+      "replace": "navigateToCatalogPageHandler(errorMessage);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-admin-no-return"
+    },
+    {
+      "id": "gti-filter-ignores-instanceid",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "filterTrainingInstance(response, instanceId);",
+      "replace": "filterTrainingInstance(response, '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-filter-ignores-instanceid"
+    },
+    {
+      "id": "gti-map-for-course",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "response.loType !== COURSE && !response.enrollment",
+      "replace": "response.loType === COURSE && !response.enrollment",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-map-for-course"
+    },
+    {
+      "id": "gti-map-for-enrolled",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "response.loType !== COURSE && !response.enrollment",
+      "replace": "response.loType !== COURSE && response.enrollment",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-map-for-enrolled"
+    },
+    {
+      "id": "gti-map-wrong-target",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "fetchCourseInstanceMapping(response, trainingInstance.id, courseInstanceMap);",
+      "replace": "fetchCourseInstanceMapping(response, trainingInstance.id, {});",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-map-wrong-target"
+    },
+    {
+      "id": "gti-map-wrong-instance-id",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "fetchCourseInstanceMapping(response, trainingInstance.id, courseInstanceMap);",
+      "replace": "fetchCourseInstanceMapping(response, response.id, courseInstanceMap);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-map-wrong-instance-id"
+    },
+    {
+      "id": "gti-preview-default-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isPreviewEnabled: account.enableModulePreview || false,",
+      "replace": "isPreviewEnabled: account.enableModulePreview || true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-preview-default-true"
+    },
+    {
+      "id": "gti-preview-reads-flex",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isPreviewEnabled: account.enableModulePreview || false,",
+      "replace": "isPreviewEnabled: account.flexLPValidationsEnabled || false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-preview-reads-flex"
+    },
+    {
+      "id": "gti-flex-default-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,",
+      "replace": "isFlexLPValidationEnabled: account.flexLPValidationsEnabled || true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-flex-default-true"
+    },
+    {
+      "id": "gti-flex-reads-preview",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isFlexLPValidationEnabled: account.flexLPValidationsEnabled || false,",
+      "replace": "isFlexLPValidationEnabled: account.enableModulePreview || false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-flex-reads-preview"
+    },
+    {
+      "id": "gti-success-map-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "courseInstanceMap,\n          });",
+      "replace": "courseInstanceMap: {},\n          });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-success-map-dropped"
+    },
+    {
+      "id": "gti-success-loading-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isLoading: false,\n            errorCode: '',\n            courseInstanceMap,",
+      "replace": "isLoading: true,\n            errorCode: '',\n            courseInstanceMap,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-success-loading-true"
+    },
+    {
+      "id": "gti-catch-errorcode",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "errorCode: error.status,",
+      "replace": "errorCode: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-catch-errorcode"
+    },
+    {
+      "id": "gti-catch-loading-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isLoading: false,\n          errorCode: error.status,",
+      "replace": "isLoading: true,\n          errorCode: error.status,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-catch-loading-true"
+    },
+    {
+      "id": "gti-catch-preview-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isPreviewEnabled: false,\n          isFlexLPValidationEnabled: false,\n          isLoading: false,\n          errorCode: error.status,",
+      "replace": "isPreviewEnabled: true,\n          isFlexLPValidationEnabled: false,\n          isLoading: false,\n          errorCode: error.status,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-catch-preview-true"
+    },
+    {
+      "id": "gti-catch-flex-true",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isFlexLPValidationEnabled: false,\n          isLoading: false,\n          errorCode: error.status,",
+      "replace": "isFlexLPValidationEnabled: true,\n          isLoading: false,\n          errorCode: error.status,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-catch-flex-true"
+    },
+    {
+      "id": "gti-catch-map",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "courseInstanceMap: {},\n        });\n        const errorMessage",
+      "replace": "courseInstanceMap: { x: 1 },\n        });\n        const errorMessage",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-catch-map"
+    },
+    {
+      "id": "gti-dep-instanceid",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "[trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]",
+      "replace": "[trainingId, params.include, refreshTraining, isOnline, offlineTrainings]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-dep-instanceid"
+    },
+    {
+      "id": "gti-dep-include",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "[trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]",
+      "replace": "[trainingId, instanceId, refreshTraining, isOnline, offlineTrainings]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-dep-include"
+    },
+    {
+      "id": "gti-dep-isonline",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "[trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]",
+      "replace": "[trainingId, instanceId, params.include, refreshTraining, offlineTrainings]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-dep-isonline"
+    },
+    {
+      "id": "gti-dep-offlinetrainings",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "[trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]",
+      "replace": "[trainingId, instanceId, params.include, refreshTraining, isOnline]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "gti-dep-offlinetrainings"
+    },
+    {
+      "id": "sum-offline-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!isOnline) {\n        return;\n      }",
+      "replace": "if (false) {\n        return;\n      }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "sum-offline-guard"
+    },
+    {
+      "id": "sum-result-unwrapped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setInstanceSummary(response.loInstanceSummary);",
+      "replace": "setInstanceSummary(response);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "sum-result-unwrapped"
+    },
+    {
+      "id": "sum-wrong-instance-arg",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance.learningObject.id,\n        trainingInstance.id\n      );",
+      "replace": "trainingInstance.id,\n        trainingInstance.id\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "sum-wrong-instance-arg"
+    },
+    {
+      "id": "sum-wrong-lo-arg",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "trainingInstance.learningObject.id,\n        trainingInstance.id\n      );",
+      "replace": "trainingInstance.learningObject.id,\n        trainingInstance.learningObject.id\n      );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "sum-wrong-lo-arg"
+    },
+    {
+      "id": "sum-instance-id-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.id && !shouldSkipLOCalls) {",
+      "replace": "if (!shouldSkipLOCalls) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "sum-instance-id-guard"
+    },
+    {
+      "id": "ps-enrollment-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {",
+      "replace": "if (true && (instanceId || trainingInstance.id)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-enrollment-guard"
+    },
+    {
+      "id": "ps-instance-id-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.enrollment && (instanceId || trainingInstance.id)) {",
+      "replace": "if (trainingInstance?.enrollment) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-instance-id-guard"
+    },
+    {
+      "id": "ps-waiting-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance.enrollment.state === WAITING) {",
+      "replace": "if (trainingInstance.enrollment.state !== WAITING) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-waiting-inverted"
+    },
+    {
+      "id": "ps-waitlist-wrong-id",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });",
+      "replace": "getWaitlistPosition({ enrollmentId: trainingInstance.id });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-waitlist-wrong-id"
+    },
+    {
+      "id": "ps-else-if-includes-course",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training.loType !== COURSE &&\n      training.loType !== PERSONALIZED_PATH &&",
+      "replace": "true &&\n      training.loType !== PERSONALIZED_PATH &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-else-if-includes-course"
+    },
+    {
+      "id": "ps-else-if-includes-pp",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training.loType !== COURSE &&\n      training.loType !== PERSONALIZED_PATH &&",
+      "replace": "training.loType !== COURSE &&\n      true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-else-if-includes-pp"
+    },
+    {
+      "id": "ps-else-if-no-enrollment-needed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training.loType !== PERSONALIZED_PATH &&\n      training.enrollment\n    ) {",
+      "replace": "training.loType !== PERSONALIZED_PATH\n    ) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-else-if-no-enrollment-needed"
+    },
+    {
+      "id": "ps-else-if-wrong-id",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "loInstanceId: training.enrollment.loInstance.id,",
+      "replace": "loInstanceId: training.enrollment.id,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-else-if-wrong-id"
+    },
+    {
+      "id": "ps-user-id",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "const userId = user.id;\n      const response",
+      "replace": "const userId = 'x';\n      const response",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-user-id"
+    },
+    {
+      "id": "ps-course-branch-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (loType === COURSE) {\n          setLastPlayingLoResourceId",
+      "replace": "if (loType !== COURSE) {\n          setLastPlayingLoResourceId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-course-branch-inverted"
+    },
+    {
+      "id": "ps-course-sets-wrong-field",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setLastPlayingLoResourceId(parsedResponse.lastPlayingLoResourceId);",
+      "replace": "setLastPlayingLoResourceId(parsedResponse.lastPlayingCourse);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-course-sets-wrong-field"
+    },
+    {
+      "id": "ps-lp-without-last-course",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "} else if (parsedResponse.lastPlayingCourse) {",
+      "replace": "} else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-lp-without-last-course"
+    },
+    {
+      "id": "ps-last-course-prefix",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "`course:${parsedResponse.lastPlayingCourse}`",
+      "replace": "`course:${parsedResponse.lastPlayingCourse}x`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-last-course-prefix"
+    },
+    {
+      "id": "ps-find-primary-wrong-course",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "findPrimaryEnrolledInstance(training, lastPlayingCourseId)",
+      "replace": "findPrimaryEnrolledInstance(training, trainingId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-find-primary-wrong-course"
+    },
+    {
+      "id": "ps-recursion-unguarded",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (loInstanceId) {\n            setLastPlayingCourseInstanceId",
+      "replace": "if (true) {\n            setLastPlayingCourseInstanceId",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-recursion-unguarded"
+    },
+    {
+      "id": "ps-last-course-instance-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setLastPlayingCourseInstanceId(loInstanceId);",
+      "replace": "setLastPlayingCourseInstanceId('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-last-course-instance-dropped"
+    },
+    {
+      "id": "ps-recursion-wrong-lo",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getPlayerLoState({\n              loId: lastPlayingCourseId,",
+      "replace": "getPlayerLoState({\n              loId: trainingId,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-recursion-wrong-lo"
+    },
+    {
+      "id": "ps-recursion-wrong-type",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "loInstanceId: loInstanceId,\n              loType: COURSE,",
+      "replace": "loInstanceId: loInstanceId,\n              loType: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-recursion-wrong-type"
+    },
+    {
+      "id": "ps-waitlist-url",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "/waitlistPosition`,",
+      "replace": "/waitlist`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-waitlist-url"
+    },
+    {
+      "id": "ps-waitlist-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setWaitlistPosition(response as string);",
+      "replace": "setWaitlistPosition('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-waitlist-dropped"
+    },
+    {
+      "id": "ps-waitlist-method",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "method: 'GET',\n        headers: headers,\n      });\n\n      if (response) {\n        setWaitlistPosition",
+      "replace": "method: 'POST',\n        headers: headers,\n      });\n\n      if (response) {\n        setWaitlistPosition",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "ps-waitlist-method"
+    },
+    {
+      "id": "bc-instance-id-or-removed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.id || (training?.loType === PERSONALIZED_PATH && training?.id)) {",
+      "replace": "if (training?.loType === PERSONALIZED_PATH && training?.id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-instance-id-or-removed"
+    },
+    {
+      "id": "bc-always-for-instance-less",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.id || (training?.loType === PERSONALIZED_PATH && training?.id)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-always-for-instance-less"
+    },
+    {
+      "id": "bc-pp-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.id || (training?.loType === PERSONALIZED_PATH && training?.id)) {",
+      "replace": "if (trainingInstance?.id || (training?.loType !== PERSONALIZED_PATH && training?.id)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-pp-inverted"
+    },
+    {
+      "id": "bc-pp-id-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance?.id || (training?.loType === PERSONALIZED_PATH && training?.id)) {",
+      "replace": "if (trainingInstance?.id || training?.loType === PERSONALIZED_PATH) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-pp-id-dropped"
+    },
+    {
+      "id": "bc-id-no-fallback",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "const id = training?.id || trainingId;",
+      "replace": "const id = training?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-id-no-fallback"
+    },
+    {
+      "id": "bc-prev-key-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);",
+      "replace": "getBreadcrumbPath();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-prev-key-dropped"
+    },
+    {
+      "id": "bc-restore-unguarded",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (prevTrainingId && prevTrainingId === id) {",
+      "replace": "if (prevTrainingId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-restore-unguarded"
+    },
+    {
+      "id": "bc-restore-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (prevTrainingId && prevTrainingId === id) {",
+      "replace": "if (prevTrainingId && prevTrainingId !== id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-restore-inverted"
+    },
+    {
+      "id": "bc-restore-no-return",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "restorePreviousBreadcrumbPath();\n        return;",
+      "replace": "restorePreviousBreadcrumbPath();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-restore-no-return"
+    },
+    {
+      "id": "bc-pop-removed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "popFromBreadcrumbPath(id);",
+      "replace": "0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-pop-removed"
+    },
+    {
+      "id": "bc-current-path-key",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "const { currentTrainingId } = getBreadcrumbPath();",
+      "replace": "const { currentTrainingId } = getBreadcrumbPath(PREVIOUS_BREADCRUMB_PATH);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-current-path-key"
+    },
+    {
+      "id": "bc-clear-unguarded",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (currentTrainingId && currentTrainingId !== id) {",
+      "replace": "if (currentTrainingId !== id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-clear-unguarded"
+    },
+    {
+      "id": "bc-clear-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (currentTrainingId && currentTrainingId !== id) {",
+      "replace": "if (currentTrainingId && currentTrainingId === id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-clear-inverted"
+    },
+    {
+      "id": "bc-clear-wrong-id",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "clearBreadcrumbPathDetails(id);",
+      "replace": "clearBreadcrumbPathDetails('');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "bc-clear-wrong-id"
+    },
+    {
+      "id": "en-not-guarded-by-course",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isCourse && getIfCourseIsEnrollable();",
+      "replace": "getIfCourseIsEnrollable();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-not-guarded-by-course"
+    },
+    {
+      "id": "en-dep-iscourse",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "}, [trainingId, isCourse]);",
+      "replace": "}, [trainingId]);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-dep-iscourse"
+    },
+    {
+      "id": "en-guest-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!isUserLoggedIn) {\n      setEnrollmentMetaForGuest();",
+      "replace": "if (isUserLoggedIn) {\n      setEnrollmentMetaForGuest();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-guest-inverted"
+    },
+    {
+      "id": "en-guest-not-enrollable",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setIsCourseEnrollable(true);\n    setIsCourseEnrolled(false);",
+      "replace": "setIsCourseEnrollable(false);\n    setIsCourseEnrolled(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-guest-not-enrollable"
+    },
+    {
+      "id": "en-guest-enrolled",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setIsCourseEnrollable(true);\n    setIsCourseEnrolled(false);",
+      "replace": "setIsCourseEnrollable(true);\n    setIsCourseEnrolled(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-guest-enrolled"
+    },
+    {
+      "id": "en-url",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "/enrollmentMeta`;",
+      "replace": "/enrollmentMetaX`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-url"
+    },
+    {
+      "id": "en-enrollable-swapped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setIsCourseEnrollable(loEnrollmentMeta?.enrollable);",
+      "replace": "setIsCourseEnrollable(loEnrollmentMeta?.enrolled);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-enrollable-swapped"
+    },
+    {
+      "id": "en-enrolled-swapped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setIsCourseEnrolled(loEnrollmentMeta?.enrolled);",
+      "replace": "setIsCourseEnrolled(loEnrollmentMeta?.enrollable);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "en-enrolled-swapped"
+    },
+    {
+      "id": "int-retired-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (trainingInstance.state === RETIRED) {",
+      "replace": "if (trainingInstance.state !== RETIRED) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "int-retired-inverted"
+    },
+    {
+      "id": "int-result-dropped",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setIsRegisterInterestEnabled(parsedResponse.loInterest.interested);",
+      "replace": "setIsRegisterInterestEnabled(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "int-result-dropped"
+    },
+    {
+      "id": "int-url",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "/learningObjects/${trainingId}/interest`,",
+      "replace": "/learningObjects/${trainingId}/interests`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "int-url"
+    },
+    {
+      "id": "oa-no-training-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (training && !renderTrainingOverviewAttributes) {",
+      "replace": "if (!renderTrainingOverviewAttributes) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "oa-no-training-guard"
+    },
+    {
+      "id": "oa-stale-attributes",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setTrainingOverviewAttributes(updateTrainingOverviewAttributes);",
+      "replace": "setTrainingOverviewAttributes(trainingOverviewAttributes);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "oa-stale-attributes"
+    },
+    {
+      "id": "dv-default-locale",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "user?.contentLocale || ENGLISH_LOCALE;",
+      "replace": "user?.contentLocale || 'fr_FR';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-default-locale"
+    },
+    {
+      "id": "dv-metadata-locale",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "useLocalizedMetaData(training, contentLocale);",
+      "replace": "useLocalizedMetaData(training, 'fr-FR');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-metadata-locale"
+    },
+    {
+      "id": "dv-name-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "name = '',\n    description = '',",
+      "replace": "name = 'x',\n    description = '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-name-default"
+    },
+    {
+      "id": "dv-description-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "description = '',\n    overview = '',",
+      "replace": "description = 'x',\n    overview = '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-description-default"
+    },
+    {
+      "id": "dv-overview-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "overview = '',\n    richTextOverview = '',",
+      "replace": "overview = 'x',\n    richTextOverview = '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-overview-default"
+    },
+    {
+      "id": "dv-richtext-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "richTextOverview = '',\n  } = useLocalizedMetaData",
+      "replace": "richTextOverview = 'x',\n  } = useLocalizedMetaData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-richtext-default"
+    },
+    {
+      "id": "dv-card-icon-arg",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "useCardIcon(training);",
+      "replace": "useCardIcon(trainingInstance as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-card-icon-arg"
+    },
+    {
+      "id": "dv-skills-arg",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "useTrainingSkills(training);",
+      "replace": "useTrainingSkills({} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-skills-arg"
+    },
+    {
+      "id": "dv-badge-arg",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "useBadge(trainingInstance);",
+      "replace": "useBadge({} as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-badge-arg"
+    },
+    {
+      "id": "dv-return-cardicon",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "cardIconUrl,\n    color,",
+      "replace": "cardIconUrl: '',\n    color,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-return-cardicon"
+    },
+    {
+      "id": "dv-return-color",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "color,\n    bannerUrl,",
+      "replace": "color: '',\n    bannerUrl,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-return-color"
+    },
+    {
+      "id": "dv-return-banner",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "bannerUrl,\n    cardBgStyle,",
+      "replace": "bannerUrl: '',\n    cardBgStyle,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-return-banner"
+    },
+    {
+      "id": "dv-return-bgstyle",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "cardBgStyle,\n    skills,",
+      "replace": "cardBgStyle: {},\n    skills,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "dv-return-bgstyle"
+    },
+    {
+      "id": "alt-fetch-account-flag",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isAccAltCompletionEnabled(account) &&\n      !training?.isAlternateComplete",
+      "replace": "true &&\n      !training?.isAlternateComplete",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alt-fetch-account-flag"
+    },
+    {
+      "id": "alt-fetch-not-alt-complete",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "!training?.isAlternateComplete &&\n      training?.enrollment?.state !== COMPLETED",
+      "replace": "training?.isAlternateComplete &&\n      training?.enrollment?.state !== COMPLETED",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alt-fetch-not-alt-complete"
+    },
+    {
+      "id": "alt-fetch-completed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training?.enrollment?.state !== COMPLETED\n    );\n  }, [training?.isAlternateComplete",
+      "replace": "training?.enrollment?.state === COMPLETED\n    );\n  }, [training?.isAlternateComplete",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alt-fetch-completed"
+    },
+    {
+      "id": "alt-fetch-gate-off",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (shouldFetchSourceAlternateLOs) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alt-fetch-gate-off"
+    },
+    {
+      "id": "related-cert-gate",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!isCertification) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "related-cert-gate"
+    },
+    {
+      "id": "related-pp-gate",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (training?.id && training?.loType !== PERSONALIZED_PATH) {",
+      "replace": "if (training?.id) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "related-pp-gate"
+    },
+    {
+      "id": "related-guest-gate",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!isUserLoggedIn) {\n          return {",
+      "replace": "if (false) {\n          return {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "related-guest-gate"
+    },
+    {
+      "id": "related-source-count",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "setSourceAlternateLoCount(sourceAlternateResult?.count || 0);",
+      "replace": "setSourceAlternateLoCount(0);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "related-source-count"
+    },
+    {
+      "id": "related-lp-limit",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getRelatedLoList(LEARNING_PROGRAMS, 10)",
+      "replace": "getRelatedLoList(LEARNING_PROGRAMS, 3)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "related-lp-limit"
+    },
+    {
+      "id": "banner-account-flag",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "isAccAltCompletionEnabled(account) &&\n      training?.enrollment?.state !== COMPLETED &&\n      training?.isAlternateComplete",
+      "replace": "true &&\n      training?.enrollment?.state !== COMPLETED &&\n      training?.isAlternateComplete",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "banner-account-flag"
+    },
+    {
+      "id": "banner-completed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training?.enrollment?.state !== COMPLETED &&\n      training?.isAlternateComplete",
+      "replace": "training?.enrollment?.state === COMPLETED &&\n      training?.isAlternateComplete",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "banner-completed"
+    },
+    {
+      "id": "banner-not-alt-complete",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "training?.enrollment?.state !== COMPLETED &&\n      training?.isAlternateComplete\n    );",
+      "replace": "training?.enrollment?.state !== COMPLETED &&\n      true\n    );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "banner-not-alt-complete"
+    },
+    {
+      "id": "alo-no-flag-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {",
+      "replace": "if (!training.alternateCompletions?.length) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alo-no-flag-guard"
+    },
+    {
+      "id": "alo-no-list-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {",
+      "replace": "if (!training?.isAlternateComplete) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alo-no-list-guard"
+    },
+    {
+      "id": "alo-wrong-index",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "return training.alternateCompletions[0] as PrimeLearningObject;",
+      "replace": "return training.alternateCompletions[1] as PrimeLearningObject;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "alo-wrong-index"
+    },
+    {
+      "id": "aloname-no-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (!alternateLo) return '';",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "aloname-no-guard"
+    },
+    {
+      "id": "aloname-no-default",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "return metadata?.name || '';",
+      "replace": "return metadata?.name;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "aloname-no-default"
+    },
+    {
+      "id": "aloname-locale",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getPreferredLocalizedMetadata(alternateLo.localizedMetadata, contentLocale);",
+      "replace": "getPreferredLocalizedMetadata(alternateLo.localizedMetadata, 'en-US');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "aloname-locale"
+    },
+    {
+      "id": "al-current-locale-ignores-user",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "const currentLocale = userContentLocale || locale;",
+      "replace": "const currentLocale = locale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-current-locale-ignores-user"
+    },
+    {
+      "id": "al-current-locale-ignores-ui",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "const currentLocale = userContentLocale || locale;",
+      "replace": "const currentLocale = userContentLocale;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-current-locale-ignores-ui"
+    },
+    {
+      "id": "al-instance-locales",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getLocale(trainingInstance, alternateLanguages, '');",
+      "replace": "0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-instance-locales"
+    },
+    {
+      "id": "al-sub-instance-locales",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getLocale(instance, alternateLanguages, '');",
+      "replace": "0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-sub-instance-locales"
+    },
+    {
+      "id": "al-nested-instance-locales",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "getLocale(instances, alternateLanguages, '');",
+      "replace": "0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-nested-instance-locales"
+    },
+    {
+      "id": "al-current-not-removed",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "alternateLanguages.delete(currentLocale);",
+      "replace": "0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-current-not-removed"
+    },
+    {
+      "id": "al-name-vs-locale",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "alternateLocales.push(contentLocale.name);",
+      "replace": "alternateLocales.push(contentLocale.locale);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-name-vs-locale"
+    },
+    {
+      "id": "al-has-inverted",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (alternateLanguages.has(contentLocale.locale)) {",
+      "replace": "if (!alternateLanguages.has(contentLocale.locale)) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-has-inverted"
+    },
+    {
+      "id": "al-multi-language-gate",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "if (alternateLanguages && alternateLanguages.size && alternateLanguages.size > 1) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-multi-language-gate"
+    },
+    {
+      "id": "al-no-content-locales-guard",
+      "file": "src/almLib/hooks/catalog/useTrainingPage.tsx",
+      "find": "contentLocale?.forEach(",
+      "replace": "contentLocale.forEach(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "hooks/catalog/useTrainingPage\\.load",
+      "//comment": "al-no-content-locales-guard"
+    }
+  ]
+}

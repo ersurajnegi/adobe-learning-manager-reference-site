@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "account-fallback-dropped",
+      "file": "src/almLib/components/Common/ALMErrorBoundary/ALMErrorBoundary.tsx",
+      "find": "userResponse?.user?.account || {}",
+      "replace": "userResponse?.user?.account",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMErrorBoundary"
+    },
+    {
+      "id": "user-fallback-dropped",
+      "file": "src/almLib/components/Common/ALMErrorBoundary/ALMErrorBoundary.tsx",
+      "find": "const { id: userId } = userResponse?.user || {};",
+      "replace": "const { id: userId } = userResponse?.user;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMErrorBoundary"
+    },
+    {
+      "id": "user-optional-chain-dropped",
+      "file": "src/almLib/components/Common/ALMErrorBoundary/ALMErrorBoundary.tsx",
+      "find": "userResponse?.user?.account || {}",
+      "replace": "userResponse.user.account || {}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/ALMErrorBoundary"
+    }
+  ]
+}

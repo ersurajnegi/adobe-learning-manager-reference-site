@@ -1,0 +1,4074 @@
+{
+  "//": "ALMCustomHooks (getFilters, getTrainings family, widgets, personalized path, external learning, swallow branches) + APIService dispatch/cart-dedup. All FIXED -> every mutation must be killed.",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "gt-search-gate-dropped-showsearch",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (searchText && catalogAttributes?.showSearch === 'true') {",
+      "replace": "if (searchText) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-search-gate-dropped-text",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (searchText && catalogAttributes?.showSearch === 'true') {",
+      "replace": "if (catalogAttributes?.showSearch === 'true') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-event-needs-searchtext",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (searchText && parsedResponse.learningObjectList?.length > 0) {",
+      "replace": "if (parsedResponse.learningObjectList?.length > 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-event-needs-results",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "parsedResponse.learningObjectList?.length > 0) {\n      sendEvent",
+      "replace": "parsedResponse.learningObjectList?.length >= 0) {\n      sendEvent",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-event-payload",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "sendEvent(ALM_LEARNER_ADD_TO_SEARCH, searchText);",
+      "replace": "sendEvent(ALM_LEARNER_ADD_TO_SEARCH, '');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-user-fallback",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const user = userResponse?.user || ({} as PrimeUser);\n    const storeState",
+      "replace": "const user = userResponse?.user || ({ id: 'x' } as PrimeUser);\n    const storeState",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-snippet-account",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getSnippetTypes(catalogState, user.account);",
+      "replace": "getSnippetTypes(catalogState, undefined as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-catalog-params-sort",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await getParamsForCatalogApi(filterState, user, sort);\n    const params",
+      "replace": "await getParamsForCatalogApi(filterState, user, '');\n    const params",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-no-enforced-fields",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['enforcedFields[learningObject]'] = includeParams;\n    params['include'] = DEFUALT_LO_INCLUDE;\n\n    let response;",
+      "replace": "params['include'] = DEFUALT_LO_INCLUDE;\n\n    let response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-no-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['include'] = DEFUALT_LO_INCLUDE;\n\n    let response;",
+      "replace": "\n    let response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-pagelimit",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['page[limit]'] = DEFAULT_PAGE_LIMIT;\n    params['sort'] = sort;\n    params['enforcedFields",
+      "replace": "params['page[limit]'] = 10;\n    params['sort'] = sort;\n    params['enforcedFields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-sort-param",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['sort'] = sort;\n    params['enforcedFields",
+      "replace": "params['sort'] = '';\n    params['enforcedFields",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-formalcount-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "formalCount: 0,\n        informalCount: 0,\n        ...parsedResponse.meta,",
+      "replace": "formalCount: 1,\n        informalCount: 0,\n        ...parsedResponse.meta,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-informalcount-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "formalCount: 0,\n        informalCount: 0,\n        ...parsedResponse.meta,",
+      "replace": "formalCount: 0,\n        informalCount: 1,\n        ...parsedResponse.meta,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-meta-spread-dropped",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        informalCount: 0,\n        ...parsedResponse.meta,",
+      "replace": "        informalCount: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-search-meta-from-response",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "JsonApiParse(searchResponse.response);",
+      "replace": "JsonApiParse(undefined as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-return-trainings-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "replace": "trainings: parsedResponse.learningObjectList,\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-return-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "replace": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next,\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gt-return-meta",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "replace": "next: parsedResponse.links?.next || '',\n      meta: undefined,\n    };\n  }\n\n  async getTrainingsForAuthor",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}search/query`",
+      "replace": "`${this.primeApiURL}search/queryX`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['include'] = DEFAULT_SEARCH_INCLUDE;",
+      "replace": "params['include'] = DEFUALT_LO_INCLUDE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-language",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['language'] = getLocalesForSearch(user);\n    requestBody['matchType']",
+      "replace": "requestBody['language'] = [];\n    requestBody['matchType']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-matchtype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['matchType'] = 'phrase_and_match';\n    requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');\n    requestBody['query'] = searchText;\n    requestBody['stemmed'] = true;\n    requestBody['mode']",
+      "replace": "requestBody['matchType'] = 'match';\n    requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');\n    requestBody['query'] = searchText;\n    requestBody['stemmed'] = true;\n    requestBody['mode']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-snippet-precedence",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');\n    requestBody['query']",
+      "replace": "requestBody['filter.snippetTypes'] = (snippetType || snippetsFromUrl)?.split(',');\n    requestBody['query']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-snippet-ignores-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');\n    requestBody['query']",
+      "replace": "requestBody['filter.snippetTypes'] = snippetType?.split(',');\n    requestBody['query']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-snippet-split",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(',');\n    requestBody['query']",
+      "replace": "requestBody['filter.snippetTypes'] = (snippetsFromUrl || snippetType)?.split(';');\n    requestBody['query']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-query",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['query'] = searchText;\n    requestBody['stemmed']",
+      "replace": "requestBody['query'] = '';\n    requestBody['stemmed']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-stemmed",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['stemmed'] = true;\n    requestBody['mode'] = 'advanceSearch';\n    requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "replace": "requestBody['stemmed'] = false;\n    requestBody['mode'] = 'advanceSearch';\n    requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-mode",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['mode'] = 'advanceSearch';\n    requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "replace": "requestBody['mode'] = 'simple';\n    requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-autocorrect-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "replace": "requestBody['autoCorrectMode'] = autoCorrectMode || true;\n    requestBody['filter.ignore",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-autocorrect-ignored",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['autoCorrectMode'] = autoCorrectMode ?? true;\n    requestBody['filter.ignore",
+      "replace": "requestBody['autoCorrectMode'] = true;\n    requestBody['filter.ignore",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-ignore-higher-order",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "user.account?.searchEnrolledChildLo || false;\n\n    const response = await RestAdapter.post({\n      url,\n      params,\n      body: JSON.stringify(requestBody),\n      cancelToken",
+      "replace": "false;\n\n    const response = await RestAdapter.post({\n      url,\n      params,\n      body: JSON.stringify(requestBody),\n      cancelToken",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-ignore-higher-order-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "user.account?.searchEnrolledChildLo || false;",
+      "replace": "user.account?.searchEnrolledChildLo || true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-canceltoken",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body: JSON.stringify(requestBody),\n      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,\n      method: 'POST',",
+      "replace": "body: JSON.stringify(requestBody),\n      cancelToken: undefined,\n      method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hs-return-shape",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "return { response };",
+      "replace": "return { response: undefined };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hn-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}learningObjects/query`;\n    return await",
+      "replace": "`${this.primeApiURL}learningObjects/queryX`;\n    return await",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hn-canceltoken",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      cancelToken: API_REQUEST_CANCEL_TOKEN.GET_TRAININGS,\n    });\n  }\n\n  async loadMoreTrainings",
+      "replace": "    });\n  }\n\n  async loadMoreTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hn-params-dropped",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "url,\n      params,\n      body: JSON.stringify(requestBody),\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n      },\n      cancelToken",
+      "replace": "url,\n      body: JSON.stringify(requestBody),\n      method: 'POST',\n      headers: {\n        'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n      },\n      cancelToken",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "hn-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n      },\n      cancelToken",
+      "replace": "'Content-Type': 'application/json',\n      },\n      cancelToken",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-authorid-parsed",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "authorId: parseInt(authorId),",
+      "replace": "authorId: authorId as any,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-authortype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "authorType: authorType,",
+      "replace": "authorType: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-lotypes",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "'filter.loTypes': [COURSE, LEARNING_PROGRAM, CERTIFICATION],\n    };",
+      "replace": "'filter.loTypes': [COURSE, LEARNING_PROGRAM],\n    };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-url-branch-inverted",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    if (url) {\n      response = await RestAdapter.post({",
+      "replace": "    if (!url) {\n      response = await RestAdapter.post({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-url-branch-off",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    if (url) {\n      response = await RestAdapter.post({",
+      "replace": "    if (false) {\n      response = await RestAdapter.post({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-url-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        url,\n        method: 'POST',\n        body: JSON.stringify(requestBody),",
+      "replace": "        url,\n        method: 'GET',\n        body: JSON.stringify(requestBody),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-url-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "          'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n        },\n      });\n    } else {",
+      "replace": "          'Content-Type': 'application/json',\n        },\n      });\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-url-body",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        body: JSON.stringify(requestBody),\n        headers: {\n          'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n        },\n      });\n    } else {",
+      "replace": "        body: JSON.stringify({}),\n        headers: {\n          'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n        },\n      });\n    } else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-nonsearch-sort",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['sort'] = sort;\n    params['include'] = DEFUALT_LO_INCLUDE;\n    let response;",
+      "replace": "params['sort'] = '';\n    params['include'] = DEFUALT_LO_INCLUDE;\n    let response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-nonsearch-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['include'] = DEFUALT_LO_INCLUDE;\n    let response;",
+      "replace": "let response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-pagelimit",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['page[limit]'] = DEFAULT_PAGE_LIMIT;\n    params['sort'] = sort;\n    params['include'] = DEFUALT_LO_INCLUDE;\n    let response;",
+      "replace": "params['page[limit]'] = 10;\n    params['sort'] = sort;\n    params['include'] = DEFUALT_LO_INCLUDE;\n    let response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-return-trainings-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetTrainings",
+      "replace": "trainings: parsedResponse.learningObjectList,\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gfa-return-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetTrainings",
+      "replace": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next,\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetTrainings",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-search-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (searchText) {\n      const queryParams",
+      "replace": "if (true) {\n      const queryParams",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-user-fallback",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const user = userResponse?.user || ({} as PrimeUser);\n    const requestBody",
+      "replace": "const user = userResponse?.user || ({ id: 'x' } as PrimeUser);\n    const requestBody",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-catalog-params-sort",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await getParamsForCatalogApi(filterState, user, sort);\n    const cancelToken",
+      "replace": "await getParamsForCatalogApi(filterState, user, '');\n    const cancelToken",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-canceltoken",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const cancelToken = API_REQUEST_CANCEL_TOKEN.GET_TRAININGS;",
+      "replace": "const cancelToken = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n    };\n    if (searchText)",
+      "replace": "'Content-Type': 'application/json',\n    };\n    if (searchText)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-snippet-account",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getSnippetTypes(catalogState, user?.account);",
+      "replace": "getSnippetTypes(catalogState, undefined as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-language",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['language'] = getLocalesForSearch(user);\n      requestBody",
+      "replace": "requestBody['language'] = [];\n      requestBody",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-matchtype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['matchType'] = 'phrase_and_match';\n      requestBody",
+      "replace": "requestBody['matchType'] = 'match';\n      requestBody",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-snippet-precedence",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(snippetsFromUrl || snippetType)?.split(',');\n      requestBody['query']",
+      "replace": "(snippetType || snippetsFromUrl)?.split(',');\n      requestBody['query']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-snippet-split",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(snippetsFromUrl || snippetType)?.split(',');\n      requestBody['query']",
+      "replace": "(snippetsFromUrl || snippetType)?.split(';');\n      requestBody['query']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-query",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['query'] = searchText;\n      requestBody['stemmed']",
+      "replace": "requestBody['query'] = '';\n      requestBody['stemmed']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-stemmed",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['stemmed'] = true;\n      requestBody['autoCorrectMode']",
+      "replace": "requestBody['stemmed'] = false;\n      requestBody['autoCorrectMode']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-autocorrect-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "autoCorrectMode ?? true;\n      requestBody['mode']",
+      "replace": "autoCorrectMode || true;\n      requestBody['mode']",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-mode",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "requestBody['mode'] = 'advanceSearch';\n    }\n    response",
+      "replace": "requestBody['mode'] = 'simple';\n    }\n    response",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "cancelToken,\n      method: 'POST',",
+      "replace": "cancelToken,\n      method: 'PUT',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-headers",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body: JSON.stringify(requestBody),\n      headers,\n    });",
+      "replace": "body: JSON.stringify(requestBody),\n      headers: {},\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-return-list-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "learningObjectList: parsedResponse.learningObjectList || [],",
+      "replace": "learningObjectList: parsedResponse.learningObjectList,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "lm-return-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "next: parsedResponse.links?.next || '',\n      },\n    };\n  }\n  async loadMore(",
+      "replace": "next: parsedResponse.links?.next,\n      },\n    };\n  }\n  async loadMore(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-bookmarks",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (bookmarks) {\n      body['filter.bookmarks'] = bookmarks;",
+      "replace": "if (false) {\n      body['filter.bookmarks'] = bookmarks;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-bookmarks-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.bookmarks'] = bookmarks;",
+      "replace": "body['filter.bookmarks'] = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-sublos-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (subLOsLang !== undefined) {",
+      "replace": "if (subLOsLang) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-sublos-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.lang.subLOs'] = subLOsLang;",
+      "replace": "body['filter.lang.subLOs'] = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-extcert-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (externalCertifications !== undefined) {",
+      "replace": "if (externalCertifications) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-extcert-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.externalCertifications'] = externalCertifications;",
+      "replace": "body['filter.externalCertifications'] = undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-enrollmenttype-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (enrollmentType !== undefined) {",
+      "replace": "if (enrollmentType) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-enrollmenttype-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.enrollmentType'] = enrollmentType;",
+      "replace": "body['filter.enrollmentType'] = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-excludeignored-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (excludeIgnoredRecommendations !== undefined) {",
+      "replace": "if (excludeIgnoredRecommendations) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-excludeignored-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations;",
+      "replace": "body['filter.excludeIgnoredRecommendations'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-products-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (recommendationConfig?.products) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-products-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.recommendationProducts'] = recommendationConfig.products;",
+      "replace": "body['filter.recommendationProducts'] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-roles-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (recommendationConfig?.roles) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-roles-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.recommendationRoles'] = recommendationConfig.roles;",
+      "replace": "body['filter.recommendationRoles'] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-skills-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (recommendationConfig?.skills) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-recconfig-skills-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.skillName'] = recommendationConfig.skills;",
+      "replace": "body['filter.skillName'] = [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-learnerstate-empty",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (learnerState && learnerState.length > 0) {",
+      "replace": "if (learnerState) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-lotypes-override",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.loTypes'] = loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];",
+      "replace": "body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-lotypes-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];",
+      "replace": "loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-ignore-enhanced-lp",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body['filter.ignoreEnhancedLP'] = false;",
+      "replace": "body['filter.ignoreEnhancedLP'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-enforced-override",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['enforcedFields[learningObject]'] = enforcedFieldsLO || includeParams;",
+      "replace": "params['enforcedFields[learningObject]'] = includeParams;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-include-override",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['include'] = include || DEFUALT_LO_INCLUDE;",
+      "replace": "params['include'] = DEFUALT_LO_INCLUDE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-pagelimit",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['page[limit]'] = pageLimit;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "replace": "params['page[limit]'] = 10;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-cursor-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "replace": "if (false) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-cursor-wins",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "replace": "    }\n    if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-offset-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "replace": "    } else if (false) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-offset-always",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "replace": "    } else {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}learningObjects/query`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-skill-branch-open",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "} else if (source === WIDGET_SOURCE.SKILL_SOURCE) {",
+      "replace": "} else {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-return-trainings-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetRecommendations",
+      "replace": "trainings: parsedResponse.learningObjectList,\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetRecommendations",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-return-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next || '',\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetRecommendations",
+      "replace": "trainings: parsedResponse.learningObjectList || [],\n      next: parsedResponse.links?.next,\n      meta: parsedResponse.meta,\n    };\n  }\n\n  async getCoursePathWidgetRecommendations",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "wt-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const url = `${this.primeApiURL}learningObjects/query`;\n    const response = await RestAdapter.post({\n      url,\n      params,",
+      "replace": "const url = `${this.primeApiURL}learningObjects/queryX`;\n    const response = await RestAdapter.post({\n      url,\n      params,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-lotypes",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];",
+      "replace": "params['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-ignore-enhanced",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['filter.ignoreEnhancedLP'] = false;",
+      "replace": "params['filter.ignoreEnhancedLP'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-rectype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['filter.recType'] = recommendationType;",
+      "replace": "params['filter.recType'] = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-strip-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (strip) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-strip-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['strip'] = strip;",
+      "replace": "params['strip'] = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-enforced",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['enforcedFields[learningObject]'] = includeParams;\n    params['include'] = DEFAULT_RECOMMENDATIONS_INCLUDE;",
+      "replace": "params['include'] = DEFAULT_RECOMMENDATIONS_INCLUDE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['include'] = DEFAULT_RECOMMENDATIONS_INCLUDE;",
+      "replace": "params['include'] = DEFUALT_LO_INCLUDE;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-sort-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (sort) {\n      params['sort'] = sort;",
+      "replace": "if (true) {\n      params['sort'] = sort;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-sort-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (sort) {\n      params['sort'] = sort;\n    }\n    params['page[limit]'] = pageLimit;",
+      "replace": "if (sort) {\n      params['sort'] = '';\n    }\n    params['page[limit]'] = pageLimit;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-pagelimit",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['page[limit]'] = pageLimit;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "replace": "params['page[limit]'] = 10;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-cursor-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "replace": "if (false) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-offset-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "replace": "    } else if (false) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-offset-always",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "replace": "    } else {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-cursor-wins",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "replace": "    }\n    if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}recommendations`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}recommendations`",
+      "replace": "`${this.primeApiURL}recommendationsX`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "'Content-Type': 'application/vnd.api+json;charset=UTF-8',\n      },\n    });\n\n    const parsedResponse = JsonApiParse(response);\n    return {\n      trainings: parsedResponse.recommendationList",
+      "replace": "'Content-Type': 'application/json',\n      },\n    });\n\n    const parsedResponse = JsonApiParse(response);\n    return {\n      trainings: parsedResponse.recommendationList",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-return-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.recommendationList || [],",
+      "replace": "trainings: parsedResponse.recommendationList,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "rec-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "trainings: parsedResponse.recommendationList || [],\n      next: parsedResponse.links?.next || '',",
+      "replace": "trainings: parsedResponse.recommendationList || [],\n      next: parsedResponse.links?.next,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-default-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "let endpoint = '/recommendations';",
+      "replace": "let endpoint = '/recommendationsX';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-catalog-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (source === WIDGET_SOURCE.CATALOG_SOURCE) {\n      endpoint",
+      "replace": "if (false) {\n      endpoint",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-catalog-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "endpoint = '/catalogs';",
+      "replace": "endpoint = '/catalogsX';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-catalog-sort",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['sort'] = '-dateCreated';",
+      "replace": "params['sort'] = '-date';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-product-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "} else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {\n      endpoint",
+      "replace": "} else if (false) {\n      endpoint",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-product-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "endpoint = '/recommendationProducts';",
+      "replace": "endpoint = '/recommendationProductsX';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-product-showall",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "endpoint = '/recommendationProducts';\n      params['filter.showAllRecommendationCriteria'] = false;",
+      "replace": "endpoint = '/recommendationProducts';\n      params['filter.showAllRecommendationCriteria'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-role-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "} else if (source === WIDGET_SOURCE.ROLE_SOURCE) {\n      endpoint",
+      "replace": "} else if (false) {\n      endpoint",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-role-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "endpoint = '/recommendationRoles';",
+      "replace": "endpoint = '/recommendationRolesX';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-role-showall",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "endpoint = '/recommendationRoles';\n      params['filter.showAllRecommendationCriteria'] = false;",
+      "replace": "endpoint = '/recommendationRoles';\n      params['filter.showAllRecommendationCriteria'] = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-sourceids-empty-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (sourceIds && sourceIds.length > 0) {",
+      "replace": "if (sourceIds) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-product-prefix-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {\n        formattedIds",
+      "replace": "if (false) {\n        formattedIds",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-product-prefix",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`recommendationProduct:${id}`",
+      "replace": "`recommendationProducts:${id}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-role-prefix-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "} else if (source === WIDGET_SOURCE.ROLE_SOURCE) {\n        formattedIds",
+      "replace": "} else if (false) {\n        formattedIds",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-role-prefix",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`recommendationRole:${id}`",
+      "replace": "`recommendationRoles:${id}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-ids-join",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['ids'] = formattedIds.join(',');",
+      "replace": "params['ids'] = formattedIds.join(';');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-pagelimit",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params['page[limit]'] = pageLimit;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "replace": "params['page[limit]'] = 10;\n\n    // Add pagination params\n    if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-cursor-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (cursor) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "replace": "if (false) {\n      params['page[cursor]'] = cursor;\n    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-offset-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "replace": "    } else if (false) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-cursor-wins",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    } else if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "replace": "    }\n    if (offset) {\n      params['page[offset]'] = offset;\n    }\n\n    const url = `${this.primeApiURL}${endpoint}`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-string-response-always-parsed",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "typeof response === 'string' ? JSON.parse(response) : response;",
+      "replace": "JSON.parse(response as any);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-string-response-inverted",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "typeof response === 'string' ? JSON.parse(response) : response;",
+      "replace": "typeof response !== 'string' ? JSON.parse(response) : response;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-data-array-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (Array.isArray(rawResponse.data)) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-pageid-index",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "item?.relationships?.pages?.data?.[0]?.id;",
+      "replace": "item?.relationships?.pages?.data?.[1]?.id;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-pageid-needs-attributes",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (pageId && item.attributes) {",
+      "replace": "if (pageId) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-pageid-needs-pageid",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (pageId && item.attributes) {",
+      "replace": "if (item.attributes) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-pageid-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "item.attributes.pageId = pageId;",
+      "replace": "item.attributes.pageId = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-sort-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (widgetContainsSourceIds) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-items-drop-role",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const items =\n        parsedResponse.recommendationList ||\n        parsedResponse.recommendationRoleList ||",
+      "replace": "const items =\n        parsedResponse.recommendationList ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-items-drop-product",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        parsedResponse.recommendationRoleList ||\n        parsedResponse.recommendationProductList ||\n        parsedResponse.catalogList ||\n        [];\n      const itemsMap",
+      "replace": "        parsedResponse.recommendationRoleList ||\n        parsedResponse.catalogList ||\n        [];\n      const itemsMap",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-items-drop-catalog",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        parsedResponse.recommendationProductList ||\n        parsedResponse.catalogList ||\n        [];\n      const itemsMap",
+      "replace": "        parsedResponse.recommendationProductList ||\n        [];\n      const itemsMap",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-items-map-key",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "itemsMap.set(item.id, item);",
+      "replace": "itemsMap.set(item.name, item);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-sorted-no-filter",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": ".filter((item: any) => item !== undefined) || [];",
+      "replace": ".filter(() => true) || [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-sorted-not-assigned",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "parsedResponse.recommendationList = sortedList;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-categories-drop-role",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const categories =\n      parsedResponse.recommendationList ||\n      parsedResponse.recommendationRoleList ||",
+      "replace": "const categories =\n      parsedResponse.recommendationList ||",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-categories-drop-product",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      parsedResponse.recommendationRoleList ||\n      parsedResponse.recommendationProductList ||\n      parsedResponse.catalogList ||\n      [];\n\n    return {\n      categories,",
+      "replace": "      parsedResponse.recommendationRoleList ||\n      parsedResponse.catalogList ||\n      [];\n\n    return {\n      categories,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-categories-drop-catalog",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      parsedResponse.recommendationProductList ||\n      parsedResponse.catalogList ||\n      [];\n\n    return {\n      categories,",
+      "replace": "      parsedResponse.recommendationProductList ||\n      [];\n\n    return {\n      categories,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-categories-drop-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "parsedResponse.catalogList ||\n      [];\n\n    return {\n      categories,",
+      "replace": "parsedResponse.catalogList;\n\n    return {\n      categories,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-next-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "categories,\n      next: parsedResponse.links?.next || '',",
+      "replace": "categories,\n      next: parsedResponse.links?.next,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cat-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const url = `${this.primeApiURL}${endpoint}`;",
+      "replace": "const url = `${this.primeApiURL}${endpoint}X`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "personalizedPaths/${id}`,\n        params: { include: PERSONALIZED_PATH_INCLUDE },",
+      "replace": "personalizedPaths/${id}X`,\n        params: { include: PERSONALIZED_PATH_INCLUDE },",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "params: { include: PERSONALIZED_PATH_INCLUDE },",
+      "replace": "params: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-400-event-inverted",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      if (e.status === 400) {\n        this.sendLoNotFoundEvent();\n      }\n      throw e;",
+      "replace": "      if (e.status !== 400) {\n        this.sendLoNotFoundEvent();\n      }\n      throw e;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-missing-guard",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (!pp) return undefined as unknown as PrimeLearningObject;",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-locale-index",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const locale = pp.localizedMetadata?.[0];",
+      "replace": "const locale = pp.localizedMetadata?.[1];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-sublos-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const subLOs: any[] = pp.subLOs || [];",
+      "replace": "const subLOs: any[] = pp.subLOs;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-completed-state",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "lo.enrollment?.state === COMPLETED).length;",
+      "replace": "lo.enrollment?.state !== COMPLETED).length;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-progress-rounding",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "Math.round((completedCount / subLOs.length) * 100)",
+      "replace": "Math.floor((completedCount / subLOs.length) * 100)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-progress-zero-guard",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "subLOs.length > 0 ? Math.round",
+      "replace": "true ? Math.round",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-progress-scale",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "Math.round((completedCount / subLOs.length) * 100)",
+      "replace": "Math.round((completedCount / subLOs.length) * 10)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-enrollment-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (pp.enrollment) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-enrollment-progress",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "pp.enrollment.progressPercent = progressPercent;",
+      "replace": "pp.enrollment.progressPercent = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-id",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      id: pp.id,\n      loType",
+      "replace": "      id: 'x',\n      loType",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-lotype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "loType: PERSONALIZED_PATH,\n      name",
+      "replace": "loType: 'course',\n      name",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-name-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "name: locale?.name || '',",
+      "replace": "name: locale?.name || 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-name-source",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "name: locale?.name || '',",
+      "replace": "name: '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-description-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "description: locale?.overview || '',",
+      "replace": "description: locale?.overview || 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-description-source",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "description: locale?.overview || '',",
+      "replace": "description: locale?.name || '',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-localized-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "localizedMetadata: pp.localizedMetadata || [],",
+      "replace": "localizedMetadata: pp.localizedMetadata,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-sections-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "sections: pp.sections || [],",
+      "replace": "sections: pp.sections,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-sublos-passthrough",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      subLOs,\n      instances: [],",
+      "replace": "      subLOs: [],\n      instances: [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-instances",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "instances: [],\n      enrollment: pp.enrollment,",
+      "replace": "instances: [{}],\n      enrollment: pp.enrollment,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-enrollment",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "enrollment: pp.enrollment,\n      skills",
+      "replace": "enrollment: undefined,\n      skills",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-skills-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "skills: pp.skills || [],",
+      "replace": "skills: pp.skills,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-tags",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "tags: [],\n      rating",
+      "replace": "tags: [{}],\n      rating",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-imageurl",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "imageUrl: '',\n      isExternal",
+      "replace": "imageUrl: 'x',\n      isExternal",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-isexternal-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isExternal: pp.isExternal || false,",
+      "replace": "isExternal: pp.isExternal || true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-isexternal-source",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isExternal: pp.isExternal || false,",
+      "replace": "isExternal: false,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-state-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "state: pp.state || 'Active',",
+      "replace": "state: pp.state || 'Retired',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-state-source",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "state: pp.state || 'Active',",
+      "replace": "state: 'Active',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-loformat",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "loFormat: 'Self Paced',",
+      "replace": "loFormat: 'Blended',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-datecreated",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "dateCreated: pp.dateCreated,",
+      "replace": "dateCreated: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-createdby",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createdByUserId: pp.createdByUserId,",
+      "replace": "createdByUserId: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-enrollmenttype",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "enrollmentType: pp.enrollmentType,",
+      "replace": "enrollmentType: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-unenrollment",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "unenrollmentAllowed: pp.unenrollmentAllowed,",
+      "replace": "unenrollmentAllowed: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pp-suborder",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isSubLoOrderEnforced: pp.isSubLoOrderEnforced,",
+      "replace": "isSubLoOrderEnforced: undefined,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "dpp-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "personalizedPaths/${id}`,\n      method: 'DELETE',",
+      "replace": "personalizedPaths/${id}X`,\n      method: 'DELETE',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "dpp-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'DELETE',\n    });\n    return response;\n  }\n\n  async getFilters",
+      "replace": "method: 'POST',\n    });\n    return response;\n  }\n\n  async getFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "dpp-return",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    return response;\n  }\n\n  async getFilters",
+      "replace": "    return undefined;\n  }\n\n  async getFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "sfl-query",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getSearchFilterList(query, type, selectedItemsFromStore);\n  }",
+      "replace": "getSearchFilterList('', type, selectedItemsFromStore);\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "sfl-type",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getSearchFilterList(query, type, selectedItemsFromStore);\n  }",
+      "replace": "getSearchFilterList(query, '', selectedItemsFromStore);\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "sfl-selected",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getSearchFilterList(query, type, selectedItemsFromStore);\n  }",
+      "replace": "getSearchFilterList(query, type, {});\n  }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "sfl-return",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "return await getSearchFilterList(query, type, selectedItemsFromStore);",
+      "replace": "await getSearchFilterList(query, type, selectedItemsFromStore); return [];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-settings-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}externalLearningSettings`",
+      "replace": "`${this.primeApiURL}externalLearningSettingsX`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-settings-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "return JSON.parse(response as string);",
+      "replace": "return response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-list-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}externalLearnings`,\n      params,",
+      "replace": "`${this.primeApiURL}externalLearningsX`,\n      params,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-list-params",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}externalLearnings`,\n      params,\n    });",
+      "replace": "`${this.primeApiURL}externalLearnings`,\n    });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-list-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      params,\n    });\n    return JsonApiParse(response) as JsonApiResponse;",
+      "replace": "      params,\n    });\n    return response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-byurl-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "RestAdapter.get({ url });",
+      "replace": "RestAdapter.get({ url: '' });",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-byurl-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "RestAdapter.get({ url });\n    return JsonApiParse(response) as JsonApiResponse;",
+      "replace": "RestAdapter.get({ url });\n    return response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-byid-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "externalLearnings/${id}`,\n    });\n    return",
+      "replace": "externalLearnings/${id}X`,\n    });\n    return",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-byid-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "externalLearnings/${id}`,\n    });\n    return JsonApiParse(response) as JsonApiResponse;",
+      "replace": "externalLearnings/${id}`,\n    });\n    return response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-ajax",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await RestAdapter.ajax({\n      url: `${this.primeApiURL}externalLearnings`,\n      method: 'POST',",
+      "replace": "await RestAdapter.post({\n      url: `${this.primeApiURL}externalLearnings`,\n      method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-return",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await RestAdapter.ajax({\n      url: `${this.primeApiURL}externalLearnings`,",
+      "replace": "return RestAdapter.ajax({\n      url: `${this.primeApiURL}externalLearnings`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "url: `${this.primeApiURL}externalLearnings`,\n      method: 'POST',",
+      "replace": "url: `${this.primeApiURL}externalLearningsX`,\n      method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'POST',\n      body: JSON.stringify(payload),\n      headers: { 'Content-Type': 'application/json' },\n    });\n  }\n\n  async updateExternalLearning",
+      "replace": "method: 'PUT',\n      body: JSON.stringify(payload),\n      headers: { 'Content-Type': 'application/json' },\n    });\n  }\n\n  async updateExternalLearning",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-body",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "body: JSON.stringify(payload),\n      headers: { 'Content-Type': 'application/json' },\n    });\n  }\n\n  async updateExternalLearning",
+      "replace": "body: JSON.stringify({}),\n      headers: { 'Content-Type': 'application/json' },\n    });\n  }\n\n  async updateExternalLearning",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-submit-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "headers: { 'Content-Type': 'application/json' },\n    });\n  }\n\n  async updateExternalLearning",
+      "replace": "headers: {},\n    });\n  }\n\n  async updateExternalLearning",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-update-return",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await RestAdapter.ajax({\n      url: `${this.primeApiURL}externalLearnings/${id}`,",
+      "replace": "return RestAdapter.ajax({\n      url: `${this.primeApiURL}externalLearnings/${id}`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-update-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "externalLearnings/${id}`,\n      method: 'PUT',",
+      "replace": "externalLearnings/${id}X`,\n      method: 'PUT',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-update-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'PUT',",
+      "replace": "method: 'POST',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-update-body",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'PUT',\n      body: JSON.stringify(payload),",
+      "replace": "method: 'PUT',\n      body: JSON.stringify({}),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-update-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'PUT',\n      body: JSON.stringify(payload),\n      headers: { 'Content-Type': 'application/json' },",
+      "replace": "method: 'PUT',\n      body: JSON.stringify(payload),\n      headers: {},",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-user-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${this.primeApiURL}users/${userId}`",
+      "replace": "`${this.primeApiURL}users/${userId}X`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "el-user-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "users/${userId}`,\n    });\n    return JsonApiParse(response) as JsonApiResponse;",
+      "replace": "users/${userId}`,\n    });\n    return response as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "pd-catch-rethrows",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "headers: {\n          'content-type': 'application/json',\n        },\n      });\n      return JsonApiParse(response);\n    } catch (e) {\n      console.log(e);",
+      "replace": "headers: {\n          'content-type': 'application/json',\n        },\n      });\n      return JsonApiParse(response);\n    } catch (e) {\n      throw e;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "dd-catch-rethrows",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "headers: {\n          'content-type': 'application/json',\n        },\n      });\n    } catch (e) {\n      console.log(e);",
+      "replace": "headers: {\n          'content-type': 'application/json',\n        },\n      });\n    } catch (e) {\n      throw e;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cbi-fulfilled-needs-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "result.status === 'fulfilled' && result.value) {",
+      "replace": "result.status === 'fulfilled') {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cbi-catalog-list-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "JsonApiParse(result.value).catalogList || [];",
+      "replace": "JsonApiParse(result.value).catalogList as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-falsy-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (response) {\n        return JsonApiParse(response);",
+      "replace": "if (true) {\n        return JsonApiParse(response);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "instances/${trainingInstanceId}`,\n        method: 'GET',",
+      "replace": "instances/${trainingInstanceId}X`,\n        method: 'GET',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-include",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "{ include: INCLUDE_SUBLO_INSTANCES };",
+      "replace": "{ include: '' };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-method",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "method: 'GET',\n        headers,\n        params,",
+      "replace": "method: 'POST',\n        headers,\n        params,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-header",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const headers = { 'content-type': 'application/json' };\n      const response = await RestAdapter.ajax",
+      "replace": "const headers = {} as any;\n      const response = await RestAdapter.ajax",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "cim-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "return JsonApiParse(response);\n      }\n    } catch (e) {\n      console.log(e);\n    }\n    return;",
+      "replace": "return response as any;\n      }\n    } catch (e) {\n      console.log(e);\n    }\n    return;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.skillName) && !isMyLearning,",
+      "replace": "!isMyLearning,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-gate-mylearning",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.skillName) && !isMyLearning,",
+      "replace": "isAttributeEnabled(catalogAttributes.skillName) && isMyLearning,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-gate-no-mylearning",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.skillName) && !isMyLearning,",
+      "replace": "isAttributeEnabled(catalogAttributes.skillName),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${dataEndpoint}?filter.skillName=true`",
+      "replace": "`${dataEndpoint}?filter.skillName=false`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-tags-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.tagName),",
+      "replace": "true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-tags-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${dataEndpoint}?filter.tagName=true&page[limit]=100`",
+      "replace": "`${dataEndpoint}?filter.tagName=true&page[limit]=10`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-catalogs-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.catalogs) ? getOrUpdateCatalogFilters() : [],",
+      "replace": "true ? getOrUpdateCatalogFilters() : [],",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-cities-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.cities) && !structuredLocationEnabled,",
+      "replace": "!structuredLocationEnabled,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-cities-gate-structured",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.cities) && !structuredLocationEnabled,",
+      "replace": "isAttributeEnabled(catalogAttributes.cities),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-cities-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${dataEndpoint}?filter.cityName=true`",
+      "replace": "`${dataEndpoint}?filter.cityName=false`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.products) &&\n        products.enabled &&",
+      "replace": "products.enabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-gate-enabled",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.products) &&\n        products.enabled &&",
+      "replace": "isAttributeEnabled(catalogAttributes.products) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-type",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(PRODUCT, dataEndpoint)",
+      "replace": "fetchRecommendationData(ROLE, dataEndpoint)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(PRODUCT, dataEndpoint)",
+      "replace": "fetchRecommendationData(PRODUCT, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.roles) &&\n        roles.enabled &&",
+      "replace": "roles.enabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-gate-enabled",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.roles) &&\n        roles.enabled &&",
+      "replace": "isAttributeEnabled(catalogAttributes.roles) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-type",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(ROLE, dataEndpoint)",
+      "replace": "fetchRecommendationData(PRODUCT, dataEndpoint)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(ROLE, dataEndpoint)",
+      "replace": "fetchRecommendationData(ROLE, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.levels) &&\n        (roles.levelsEnabled || products.levelsEnabled) &&",
+      "replace": "(roles.levelsEnabled || products.levelsEnabled) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate-roles-only",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(roles.levelsEnabled || products.levelsEnabled) &&",
+      "replace": "roles.levelsEnabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate-products-only",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(roles.levelsEnabled || products.levelsEnabled) &&",
+      "replace": "products.levelsEnabled &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate-and",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(roles.levelsEnabled || products.levelsEnabled) &&",
+      "replace": "(roles.levelsEnabled && products.levelsEnabled) &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate-always",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "(roles.levelsEnabled || products.levelsEnabled) &&",
+      "replace": "true &&",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-type",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(LEVEL, dataEndpoint)",
+      "replace": "fetchRecommendationData(ROLE, dataEndpoint)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "fetchRecommendationData(LEVEL, dataEndpoint)",
+      "replace": "fetchRecommendationData(LEVEL, '')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-groups-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.announcedGroups),",
+      "replace": "true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-groups-url-userid",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "users/${userId}/userGroups?filter.announcedGroupsOnly=true",
+      "replace": "users/x/userGroups?filter.announcedGroupsOnly=true",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-groups-url-query",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "userGroups?filter.announcedGroupsOnly=true",
+      "replace": "userGroups?filter.announcedGroupsOnly=false",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "        showPrice,\n        `${config.primeApiURL}ecommerce",
+      "replace": "        true,\n        `${config.primeApiURL}ecommerce",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "ecommerce/maxPrice?filter.loTypes=course%2ClearningProgram%2Ccertification",
+      "replace": "ecommerce/maxPrice?filter.loTypes=course",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-enrolled-skills-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.skillName) && isMyLearning,",
+      "replace": "isMyLearning,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-enrolled-skills-gate-mylearning",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.skillName) && isMyLearning,",
+      "replace": "isAttributeEnabled(catalogAttributes.skillName),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-enrolled-skills-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${dataEndpoint}?filter.enrolled.skillName=true`",
+      "replace": "`${dataEndpoint}?filter.skillName=true`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-structured-gate-attr",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.cities) && structuredLocationEnabled,",
+      "replace": "structuredLocationEnabled,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-structured-gate-flag",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "isAttributeEnabled(catalogAttributes.cities) && structuredLocationEnabled,",
+      "replace": "isAttributeEnabled(catalogAttributes.cities),",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-structured-url",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "/filters?type=structuredLocations&language=",
+      "replace": "/filters?type=cities&language=",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-structured-locale-fallback",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "config.locale || ENGLISH_LOCALE",
+      "replace": "config.locale",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-structured-locale-encoded",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "encodeURIComponent(\n          config.locale || ENGLISH_LOCALE\n        )",
+      "replace": "(config.locale || ENGLISH_LOCALE)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-data-endpoint",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "`${config.primeApiURL}data`;",
+      "replace": "`${config.primeApiURL}dataX`;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-user-id",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const userId = user?.id;",
+      "replace": "const userId = 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-prl-fallback",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "account?.prlCriteria || ({} as PRLCriteria);",
+      "replace": "account?.prlCriteria;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-prl-products-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const { products = {} as PRLCriteriaAttributes, roles = {} as PRLCriteriaAttributes } =",
+      "replace": "const { products, roles = {} as PRLCriteriaAttributes } =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-prl-roles-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const { products = {} as PRLCriteriaAttributes, roles = {} as PRLCriteriaAttributes } =",
+      "replace": "const { products = {} as PRLCriteriaAttributes, roles } =",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-catalog-attrs-default",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getALMAttribute('catalogAttributes') || {};\n    const showPrice",
+      "replace": "getALMAttribute('catalogAttributes');\n    const showPrice",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-ismylearning",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const isMyLearning = isMyLearningPage();",
+      "replace": "const isMyLearning = false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-allsettled",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "await Promise.allSettled(promises);",
+      "replace": "await Promise.all(promises);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-destructure-skills-tags-swap",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      skillsPromise,\n      tagsPromise,\n      catalogPromise,",
+      "replace": "      tagsPromise,\n      skillsPromise,\n      catalogPromise,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-destructure-user-skills-swap",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "      pricePromise,\n      userSkillsPromise,\n      structuredLocationPromise,",
+      "replace": "      userSkillsPromise,\n      pricePromise,\n      structuredLocationPromise,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-attr-skill-key",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.SKILL_NAME, skillsData);",
+      "replace": "setALMAttribute(FILTER.TAG_NAME, skillsData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-attr-skill-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.SKILL_NAME, skillsData);",
+      "replace": "setALMAttribute(FILTER.SKILL_NAME, tagsData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-attr-tag-key",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.TAG_NAME, tagsData);",
+      "replace": "setALMAttribute(FILTER.SKILL_NAME, tagsData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-attr-tag-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "setALMAttribute(FILTER.TAG_NAME, tagsData);",
+      "replace": "setALMAttribute(FILTER.TAG_NAME, skillsData);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-needs-response",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (showPrice && pricePromise) {",
+      "replace": "if (showPrice) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-ceil",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "Math.ceil(Math.max(",
+      "replace": "Math.floor(Math.max(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-max",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "Math.ceil(Math.max(",
+      "replace": "Math.ceil(Math.min(",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-parse",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "JSON.parse(pricePromise)",
+      "replace": "JSON.parse('{}')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-list-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "value: item.id || item,",
+      "replace": "value: item,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-list-label",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: item.name || item,",
+      "replace": "label: item,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-list-checked",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: item.name || item,\n        checked: false,",
+      "replace": "label: item.name || item,\n        checked: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-list-url-state",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "updateFilterList(list, queryParams, filterType);",
+      "replace": "updateFilterList(list, {}, filterType);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-roles",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(rolesData, FILTER.ROLES)",
+      "replace": "createAndUpdateFilterList(rolesData, FILTER.PRODUCTS)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-levels",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(levelsData, FILTER.LEVELS)",
+      "replace": "createAndUpdateFilterList(levelsData, FILTER.ROLES)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-products",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(productsData, FILTER.PRODUCTS)",
+      "replace": "createAndUpdateFilterList(productsData, FILTER.LEVELS)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-announced",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "FILTER.ANNOUNCED_GROUPS\n    );",
+      "replace": "FILTER.ROLES\n    );",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-skills",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(skillFilterOptions, FILTER.SKILL_NAME)",
+      "replace": "createAndUpdateFilterList(skillFilterOptions, FILTER.TAG_NAME)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-tags",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(tagsData, FILTER.TAG_NAME)",
+      "replace": "createAndUpdateFilterList(tagsData, FILTER.SKILL_NAME)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-cities",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(citiesData, FILTER.CITIES)",
+      "replace": "createAndUpdateFilterList(citiesData, FILTER.CATALOGS)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-type-catalogs",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "createAndUpdateFilterList(catalogData, FILTER.CATALOGS)",
+      "replace": "createAndUpdateFilterList(catalogData, FILTER.CITIES)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skill-options-swapped",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "const skillFilterOptions = isMyLearning ? userSkills : skillsData;",
+      "replace": "const skillFilterOptions = isMyLearning ? skillsData : userSkills;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-user-skills-dedupe",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "userSkills = [...new Set(userSkills)];",
+      "replace": "userSkills = userSkills;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-default-state-account",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "getDefaultFiltersState(account);",
+      "replace": "getDefaultFiltersState();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-mylearning-branch-inverted",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    if (isMyLearning) {\n      const excludedFilters",
+      "replace": "    if (!isMyLearning) {\n      const excludedFilters",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-excluded-notenrolled",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "[NOT_ENROLLED, COMPLETED_VIA_ALTERNATE]",
+      "replace": "[COMPLETED_VIA_ALTERNATE]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-excluded-alternate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "[NOT_ENROLLED, COMPLETED_VIA_ALTERNATE]",
+      "replace": "[NOT_ENROLLED]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-excluded-negated",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "item => !excludedFilters.includes(item.value as string)",
+      "replace": "item => excludedFilters.includes(item.value as string)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-notenrolled-exists",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "learnerStateList.some(item => item.value === NOT_ENROLLED);",
+      "replace": "false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-exists",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "learnerStateList.some(\n        item => item.value === COMPLETED_VIA_ALTERNATE\n      );",
+      "replace": "false;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-gate-enabled",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (enableAlternateCompletion && !completedViaAlternateExists) {",
+      "replace": "if (!completedViaAlternateExists) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-gate-exists",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (enableAlternateCompletion && !completedViaAlternateExists) {",
+      "replace": "if (enableAlternateCompletion) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "value: COMPLETED_VIA_ALTERNATE,\n          label: 'alm.catalog.filter.completedViaAlternate',",
+      "replace": "value: 'x',\n          label: 'alm.catalog.filter.completedViaAlternate',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-label",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: 'alm.catalog.filter.completedViaAlternate',",
+      "replace": "label: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-alternate-checked",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: 'alm.catalog.filter.completedViaAlternate',\n          checked: false,",
+      "replace": "label: 'alm.catalog.filter.completedViaAlternate',\n          checked: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-notenrolled-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "if (!notEnrolledFilterExists) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-notenrolled-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "value: 'notenrolled',\n          label",
+      "replace": "value: 'x',\n          label",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-notenrolled-label",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: 'alm.catalog.filter.notenrolled',",
+      "replace": "label: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-notenrolled-checked",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: 'alm.catalog.filter.notenrolled',\n          checked: false,",
+      "replace": "label: 'alm.catalog.filter.notenrolled',\n          checked: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-myskills-value",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "skillsList.unshift({\n        value: '',",
+      "replace": "skillsList.unshift({\n        value: 'x',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-myskills-label",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "GetTranslation('alm.text.mySkills', true)",
+      "replace": "GetTranslation('alm.text.skills', true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-myskills-checked",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "label: GetTranslation('alm.text.mySkills', true),\n        checked: false,",
+      "replace": "label: GetTranslation('alm.text.mySkills', true),\n        checked: true,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-myskills-push",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "skillsList.unshift({",
+      "replace": "skillsList.push({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-spread-default-state",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "    return {\n      ...defaultFiltersState,\n      skillName: {",
+      "replace": "    return {\n      skillName: {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: skillsList,\n        canSearch",
+      "replace": "list: tagsList,\n        canSearch",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-skills-spread",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "...defaultFiltersState.skillName,",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-cansearch",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "canSearch: !isMyLearning,",
+      "replace": "canSearch: isMyLearning,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-tags-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: tagsList,\n      },\n      catalogs",
+      "replace": "list: skillsList,\n      },\n      catalogs",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-catalogs-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: catalogList,\n      },\n      priceRange",
+      "replace": "list: tagsList,\n      },\n      priceRange",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-price-maxprice",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "maxPrice: maxPrice,",
+      "replace": "maxPrice: 0,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-cities-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: citiesList,\n      },\n      ...(productsData",
+      "replace": "list: tagsList,\n      },\n      ...(productsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "...(productsData && {",
+      "replace": "...({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-products-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: productsList,",
+      "replace": "list: rolesList,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "...(rolesData && {",
+      "replace": "...({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-roles-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: rolesList,\n        },\n      }),\n      ...(levelsData",
+      "replace": "list: productsList,\n        },\n      }),\n      ...(levelsData",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-gate",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "...(levelsData && {",
+      "replace": "...({",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-levels-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: levelsList,",
+      "replace": "list: rolesList,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "gf-groups-list",
+      "file": "src/almLib/common/ALMCustomHooks.tsx",
+      "find": "list: announcedGroupsList,",
+      "replace": "list: tagsList,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/ALMCustomHooks\\.more"
+    },
+    {
+      "id": "api-usage-match",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (getALMConfig().usageType === serviceType) {",
+      "replace": "if (getALMConfig().usageType !== serviceType) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-usage-always",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (getALMConfig().usageType === serviceType) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-usage-never",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (getALMConfig().usageType === serviceType) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-register-assign",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks = customHook;",
+      "replace": "this.customHooks = null;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-ctor-null",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "constructor() {\n    this.customHooks = null;",
+      "replace": "constructor() {\n    this.customHooks = {} as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainings-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainings-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode)",
+      "replace": "this.customHooks?.getTrainings(filterState, sort, searchText)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainings-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainings(filterState, sort, searchText, autoCorrectMode)",
+      "replace": "this.customHooks?.getTrainings(undefined, sort, searchText, autoCorrectMode)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreTrainings-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url, autoCorrectMode);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreTrainings-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url, autoCorrectMode)",
+      "replace": "this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreTrainings-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.loadMoreTrainings(filterState, sort, searchText, url, autoCorrectMode)",
+      "replace": "this.customHooks?.loadMoreTrainings(undefined, sort, searchText, url, autoCorrectMode)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingsForAuthor-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getTrainingsForAuthor(authorId, authorType, sort, url);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingsForAuthor-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainingsForAuthor(authorId, authorType, sort, url)",
+      "replace": "this.customHooks?.getTrainingsForAuthor(authorId, authorType, sort)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingsForAuthor-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainingsForAuthor(authorId, authorType, sort, url)",
+      "replace": "this.customHooks?.getTrainingsForAuthor(undefined, authorType, sort, url)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMore-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.loadMore(url);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMore-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.loadMore(url)",
+      "replace": "this.customHooks?.loadMore()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTraining-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getTraining(id, params);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTraining-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTraining(id, params)",
+      "replace": "this.customHooks?.getTraining(id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTraining-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTraining(id, params)",
+      "replace": "this.customHooks?.getTraining(undefined, params)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingInstanceSummary-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getTrainingInstanceSummary(trainingId, instanceId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingInstanceSummary-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainingInstanceSummary(trainingId, instanceId)",
+      "replace": "this.customHooks?.getTrainingInstanceSummary(trainingId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getTrainingInstanceSummary-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getTrainingInstanceSummary(trainingId, instanceId)",
+      "replace": "this.customHooks?.getTrainingInstanceSummary(undefined, instanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getRubricAssessment-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getRubricAssessment(loId, loResourceId, locale);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getRubricAssessment-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getRubricAssessment(loId, loResourceId, locale)",
+      "replace": "this.customHooks?.getRubricAssessment(loId, loResourceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getRubricAssessment-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getRubricAssessment(loId, loResourceId, locale)",
+      "replace": "this.customHooks?.getRubricAssessment(undefined, loResourceId, locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getEvaluationResult-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getEvaluationResult(loResourceGradeId, locale);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getEvaluationResult-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getEvaluationResult(loResourceGradeId, locale)",
+      "replace": "this.customHooks?.getEvaluationResult(loResourceGradeId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getEvaluationResult-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getEvaluationResult(loResourceGradeId, locale)",
+      "replace": "this.customHooks?.getEvaluationResult(undefined, locale)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enrollToTraining-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.enrollToTraining(params, headers);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enrollToTraining-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.enrollToTraining(params, headers)",
+      "replace": "this.customHooks?.enrollToTraining(params)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enrollToTraining-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.enrollToTraining(params, headers)",
+      "replace": "this.customHooks?.enrollToTraining(undefined, headers)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-unenrollFromTraining-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.unenrollFromTraining(enrollmentId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-unenrollFromTraining-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.unenrollFromTraining(enrollmentId)",
+      "replace": "this.customHooks?.unenrollFromTraining()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enrollToPersonalizedPath-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.enrollToPersonalizedPath(id);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enrollToPersonalizedPath-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.enrollToPersonalizedPath(id)",
+      "replace": "this.customHooks?.enrollToPersonalizedPath()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-deletePersonalizedPath-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.deletePersonalizedPath(id);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-deletePersonalizedPath-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.deletePersonalizedPath(id)",
+      "replace": "this.customHooks?.deletePersonalizedPath()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getFilters-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getFilters();",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getUsersBadges-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getUsersBadges(userId, params);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getUsersBadges-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getUsersBadges(userId, params)",
+      "replace": "this.customHooks?.getUsersBadges(userId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getUsersBadges-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getUsersBadges(userId, params)",
+      "replace": "this.customHooks?.getUsersBadges(undefined, params)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreBadges-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.loadMoreBadges(url);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreBadges-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.loadMoreBadges(url)",
+      "replace": "this.customHooks?.loadMoreBadges()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getAllDiscussions-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getAllDiscussions(params, trainingId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getAllDiscussions-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getAllDiscussions(params, trainingId)",
+      "replace": "this.customHooks?.getAllDiscussions(params)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getAllDiscussions-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getAllDiscussions(params, trainingId)",
+      "replace": "this.customHooks?.getAllDiscussions(undefined, trainingId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreDiscussion-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.loadMoreDiscussion(url);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-loadMoreDiscussion-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.loadMoreDiscussion(url)",
+      "replace": "this.customHooks?.loadMoreDiscussion()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-postDiscussion-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.postDiscussion(trainingId, body);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-postDiscussion-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.postDiscussion(trainingId, body)",
+      "replace": "this.customHooks?.postDiscussion(trainingId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-postDiscussion-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.postDiscussion(trainingId, body)",
+      "replace": "this.customHooks?.postDiscussion(undefined, body)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-deleteDiscussion-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.deleteDiscussion(loId, discussionPostId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-deleteDiscussion-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.deleteDiscussion(loId, discussionPostId)",
+      "replace": "this.customHooks?.deleteDiscussion(loId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-deleteDiscussion-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.deleteDiscussion(loId, discussionPostId)",
+      "replace": "this.customHooks?.deleteDiscussion(undefined, discussionPostId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCatalogsByIds-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getCatalogsByIds(catalogIds);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCatalogsByIds-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCatalogsByIds(catalogIds)",
+      "replace": "this.customHooks?.getCatalogsByIds()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-fetchCourseInstanceMapping-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.fetchCourseInstanceMapping(training, trainingInstanceId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-fetchCourseInstanceMapping-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.fetchCourseInstanceMapping(training, trainingInstanceId)",
+      "replace": "this.customHooks?.fetchCourseInstanceMapping(training)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-fetchCourseInstanceMapping-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.fetchCourseInstanceMapping(training, trainingInstanceId)",
+      "replace": "this.customHooks?.fetchCourseInstanceMapping(undefined, trainingInstanceId)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetTrainings-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getCoursePathWidgetTrainings(filters, pagination);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetTrainings-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCoursePathWidgetTrainings(filters, pagination)",
+      "replace": "this.customHooks?.getCoursePathWidgetTrainings(filters)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetTrainings-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCoursePathWidgetTrainings(filters, pagination)",
+      "replace": "this.customHooks?.getCoursePathWidgetTrainings(undefined, pagination)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetRecommendations-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getCoursePathWidgetRecommendations(filters, pagination);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetRecommendations-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCoursePathWidgetRecommendations(filters, pagination)",
+      "replace": "this.customHooks?.getCoursePathWidgetRecommendations(filters)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCoursePathWidgetRecommendations-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCoursePathWidgetRecommendations(filters, pagination)",
+      "replace": "this.customHooks?.getCoursePathWidgetRecommendations(undefined, pagination)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCategoryWidgetData-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getCategoryWidgetData(filters, pagination);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCategoryWidgetData-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCategoryWidgetData(filters, pagination)",
+      "replace": "this.customHooks?.getCategoryWidgetData(filters)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getCategoryWidgetData-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getCategoryWidgetData(filters, pagination)",
+      "replace": "this.customHooks?.getCategoryWidgetData(undefined, pagination)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getSearchFilterList-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getSearchFilterList-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore)",
+      "replace": "this.customHooks?.getSearchFilterList(query, type)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getSearchFilterList-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore)",
+      "replace": "this.customHooks?.getSearchFilterList(undefined, type, selectedItemsFromStore)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearningSettings-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getExternalLearningSettings();",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearnings-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getExternalLearnings(params);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearnings-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getExternalLearnings(params)",
+      "replace": "this.customHooks?.getExternalLearnings()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearningsByUrl-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getExternalLearningsByUrl(url);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearningsByUrl-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getExternalLearningsByUrl(url)",
+      "replace": "this.customHooks?.getExternalLearningsByUrl()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearningById-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getExternalLearningById(id);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getExternalLearningById-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getExternalLearningById(id)",
+      "replace": "this.customHooks?.getExternalLearningById()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-submitExternalLearning-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.submitExternalLearning(payload);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-submitExternalLearning-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.submitExternalLearning(payload)",
+      "replace": "this.customHooks?.submitExternalLearning()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-updateExternalLearning-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.updateExternalLearning(id, payload);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-updateExternalLearning-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.updateExternalLearning(id, payload)",
+      "replace": "this.customHooks?.updateExternalLearning(id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-updateExternalLearning-first-arg-replaced",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.updateExternalLearning(id, payload)",
+      "replace": "this.customHooks?.updateExternalLearning(undefined, payload)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getUserById-result-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks?.getUserById(userId);",
+      "replace": "return undefined;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-getUserById-last-arg-dropped",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks?.getUserById(userId)",
+      "replace": "this.customHooks?.getUserById()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enroll-default-params",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "params: QueryParams = {}, headers",
+      "replace": "params: QueryParams = { x: '1' }, headers",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-enroll-default-headers",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "headers: Record<string, string> = {}",
+      "replace": "headers: Record<string, string> = { x: '1' }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-unenroll-default",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "enrollmentId: string = ''",
+      "replace": "enrollmentId: string = 'x'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-badges-default-params",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "params: QueryParams = {}\n  )",
+      "replace": "params: QueryParams = { x: 1 }\n  )",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-null-guard",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "    if (!this.customHooks) {\n      return { ...defaultCartValues, error: true };",
+      "replace": "    if (false) {\n      return { ...defaultCartValues, error: true };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-null-error",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return { ...defaultCartValues, error: true };",
+      "replace": "return { ...defaultCartValues, error: false };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-null-items",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "const defaultCartValues = { items: [], totalQuantity: 0, error: null };",
+      "replace": "const defaultCartValues = { items: [1], totalQuantity: 0, error: null };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-null-qty",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "const defaultCartValues = { items: [], totalQuantity: 0, error: null };",
+      "replace": "const defaultCartValues = { items: [], totalQuantity: 1, error: null };",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-storage-key",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "getItemFromStorage(CART_DATA);",
+      "replace": "getItemFromStorage('x');",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-cart-gate",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (cartItems) {",
+      "replace": "if (true) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-cart-gate-off",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (cartItems) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-loid-segment",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "trainingId.split(':')[1].split('_')[0];",
+      "replace": "trainingId.split(':')[0].split('_')[0];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-loid-instance",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "trainingId.split(':')[1].split('_')[0];",
+      "replace": "trainingId.split(':')[1].split('_')[1];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-sku-segment",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "item.sku.split(':')[1];",
+      "replace": "item.sku.split(':')[2];",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-compare",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return trainingIdAddedInCommerceCart === loId;",
+      "replace": "return trainingIdAddedInCommerceCart !== loId;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-already-gate",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "if (trainingAlreadyAdded) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-already-error",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "error: [ERROR_ALREADY_ADDED]",
+      "replace": "error: []",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-already-defaults",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return { ...defaultCartValues, error: [ERROR_ALREADY_ADDED] };",
+      "replace": "return { error: [ERROR_ALREADY_ADDED] } as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-null-guard",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "    if (!this.customHooks) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks.addProductToCartNative",
+      "replace": "    if (false) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks!.addProductToCartNative",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-null-value",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "    if (!this.customHooks) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks.addProductToCartNative",
+      "replace": "    if (!this.customHooks) {\n      return { redirectionUrl: 'x', error: [''] };\n    }\n    return this.customHooks.addProductToCartNative",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-buynow-null-guard",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "    if (!this.customHooks) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks.buyNowNative",
+      "replace": "    if (false) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks!.buyNowNative",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-buynow-null-value",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "    if (!this.customHooks) {\n      return { ...defaultCartValues };\n    }\n    return this.customHooks.buyNowNative",
+      "replace": "    if (!this.customHooks) {\n      return { redirectionUrl: 'x', error: [''] };\n    }\n    return this.customHooks.buyNowNative",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-buynow-arg",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks.buyNowNative(trainingId)",
+      "replace": "this.customHooks.buyNowNative('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-arg",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks.addProductToCartNative(trainingId)",
+      "replace": "this.customHooks.addProductToCartNative('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-arg",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "this.customHooks.addProductToCart(sku)",
+      "replace": "this.customHooks.addProductToCart('')",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-cart-result",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks.addProductToCart(sku);",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-native-result",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks.addProductToCartNative(trainingId);",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    },
+    {
+      "id": "api-buynow-result",
+      "file": "src/almLib/common/APIService.ts",
+      "find": "return this.customHooks.buyNowNative(trainingId);",
+      "replace": "return undefined as any;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "common/APIService"
+    }
+  ]
+}

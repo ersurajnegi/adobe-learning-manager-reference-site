@@ -1,0 +1,348 @@
+{
+  "//": "AttachmentPreviewDialog. Not claimed (provably equivalent): dropping the `if (open)` guard in the reset effect \u2014 closing then resets state invisibly and reopening resets again. Also equivalent (not claimed): dropping `!!url &&` (new URL('') throws -> unsafe anyway); dropping `safe` from the load-error term (hasLoadError is cleared by the effect when url changes); dropping `isSupported` from the media gate (inner isImage/isPdf gates render nothing); removing setIsLoading(false) in onError (loader only exists in the non-error branch); initial useState values (the open-effect overwrites them before any observable render).",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "dismiss-not-wired",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "onDismiss={onClose}",
+      "replace": "onDismiss={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "not-dismissable",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "isDismissable>",
+      "replace": "isDismissable={false}>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "open-guard-removed",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{open && (\n        <Dialog",
+      "replace": "{true && (\n        <Dialog",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "heading-not-filename",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "<Heading>{fileName}</Heading>",
+      "replace": "<Heading>{url}</Heading>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "dialog-class",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "<Dialog UNSAFE_className={styles.previewDialog}>",
+      "replace": "<Dialog>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "content-class",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "<Content UNSAFE_className={styles.previewContent}>",
+      "replace": "<Content>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "safe-ignores-isSafeUrl",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "const safe = !!url && isSafeUrl(url);",
+      "replace": "const safe = !!url;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "supported-image-only",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "const isSupported = isImage || isPdf;",
+      "replace": "const isSupported = isImage;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "supported-pdf-only",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "const isSupported = isImage || isPdf;",
+      "replace": "const isSupported = isPdf;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "supported-always",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "const isSupported = isImage || isPdf;",
+      "replace": "const isSupported = true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "err-ignores-unsafe",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{(!safe || !isSupported) && (",
+      "replace": "{(!isSupported) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "err-ignores-unsupported",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{(!safe || !isSupported) && (",
+      "replace": "{(!safe) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "err-both-needed",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{(!safe || !isSupported) && (",
+      "replace": "{(!safe && !isSupported) && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "loaderr-ignores-flag",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{safe && isSupported && hasLoadError && (",
+      "replace": "{safe && isSupported && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "media-ignores-error",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{safe && isSupported && !hasLoadError && (",
+      "replace": "{safe && isSupported && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "media-ignores-safe",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{safe && isSupported && !hasLoadError && (",
+      "replace": "{isSupported && !hasLoadError && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "loader-ignores-loading",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{isLoading && isImage && <ALMLoader",
+      "replace": "{isImage && <ALMLoader",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "loader-for-pdf-too",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{isLoading && isImage && <ALMLoader",
+      "replace": "{isLoading && <ALMLoader",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "loader-class",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "<ALMLoader classes={styles.previewLoader} />",
+      "replace": "<ALMLoader />",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-gate-inverted",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{isImage && (\n                  <img",
+      "replace": "{!isImage && (\n                  <img",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-src",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "src={url}",
+      "replace": "src=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-alt",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "alt={fileName}",
+      "replace": "alt=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-hidden-ignores-loading",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "`${styles.previewImage}${isLoading ? ` ${styles.hidden}` : ''}`",
+      "replace": "`${styles.previewImage}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-hidden-always",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "`${styles.previewImage}${isLoading ? ` ${styles.hidden}` : ''}`",
+      "replace": "`${styles.previewImage} ${styles.hidden}`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-hidden-inverted",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "isLoading ? ` ${styles.hidden}` : ''",
+      "replace": "!isLoading ? ` ${styles.hidden}` : ''",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-onload-noop",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "onLoad={() => setIsLoading(false)}",
+      "replace": "onLoad={() => {}}",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "img-onerror-no-error",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "                      setIsLoading(false);\n                      setHasLoadError(true);",
+      "replace": "                      setIsLoading(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-gate-inverted",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "{isPdf && (",
+      "replace": "{!isPdf && (",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-data",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "data={url}",
+      "replace": "data=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-type",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "type=\"application/pdf\"",
+      "replace": "type=\"text/html\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-class",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "className={styles.previewIframe}",
+      "replace": "className=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-aria",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "aria-label={fileName}",
+      "replace": "aria-label=\"\"",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "pdf-fallback-removed",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "                    <p className={styles.previewError}>\n                      {GetTranslation('alm.text.externalLearning.downloadError')}\n                    </p>\n                  </object>",
+      "replace": "                  </object>",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "reset-no-loading",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "      setIsLoading(true);\n      setHasLoadError(false);",
+      "replace": "      setHasLoadError(false);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "reset-no-error",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "      setIsLoading(true);\n      setHasLoadError(false);",
+      "replace": "      setIsLoading(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "reset-guard-inverted",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "    if (open) {\n      setIsLoading(true);",
+      "replace": "    if (!open) {\n      setIsLoading(true);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "reset-deps-no-url",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "[open, url]",
+      "replace": "[open]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    },
+    {
+      "id": "reset-deps-no-open",
+      "file": "src/almLib/components/ExternalLearning/AttachmentPreviewDialog.tsx",
+      "find": "[open, url]",
+      "replace": "[url]",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/.*AttachmentPreviewDialog\\.spec"
+    }
+  ]
+}

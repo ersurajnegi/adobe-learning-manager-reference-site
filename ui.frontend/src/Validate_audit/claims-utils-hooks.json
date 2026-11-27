@@ -1,0 +1,177 @@
+{
+  "//": "hooks.tsx getCardBackgroundStyle else-branch + list/tile fork via hooksCardIcon.spec.tsx",
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "bg-else-size-tile",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "isListView ? backgroundSize || '80px' : '120px'",
+      "replace": "isListView ? backgroundSize || '80px' : '100px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-size-list-default",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "isListView ? backgroundSize || '80px' : '120px'",
+      "replace": "isListView ? backgroundSize || '90px' : '120px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-size-ignores-prop",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "isListView ? backgroundSize || '80px' : '120px'",
+      "replace": "isListView ? '80px' : '120px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-size-list-flag",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "isListView ? backgroundSize || '80px' : '120px'",
+      "replace": "!isListView ? backgroundSize || '80px' : '120px'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-ratio",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "* 9/16)`",
+      "replace": "* 16/9)`",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-image",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "backgroundImage: `url(\"${url}\")`,",
+      "replace": "backgroundImage: `url(\"\")`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-empty-url-default",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "const url = cardIconUrl || '';",
+      "replace": "const url = cardIconUrl || 'x';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-position",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "backgroundPosition: 'center center',",
+      "replace": "backgroundPosition: 'center',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-repeat",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "        backgroundPosition: 'center center',\n        backgroundRepeat: 'no-repeat',",
+      "replace": "        backgroundPosition: 'center center',\n        backgroundRepeat: 'repeat',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-else-color",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "        backgroundColor: `${color}`,\n        backgroundImage: `url(\"${url}\")`,",
+      "replace": "        backgroundColor: ``,\n        backgroundImage: `url(\"${url}\")`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-if-image",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "backgroundImage: `url(\"${training.imageUrl}\")`,",
+      "replace": "backgroundImage: `url(\"${url}\")`,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-if-size",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "backgroundSize: 'cover',",
+      "replace": "backgroundSize: 'contain',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-if-position",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "backgroundPosition: 'center',",
+      "replace": "backgroundPosition: 'top',",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-if-color",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "        backgroundRepeat: 'no-repeat',\n        backgroundPosition: 'center',\n        backgroundColor: `${color}`,",
+      "replace": "        backgroundRepeat: 'no-repeat',\n        backgroundPosition: 'center',\n        backgroundColor: ``,",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "bg-image-branch-inverted",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "return training.imageUrl\n    ? {",
+      "replace": "return !training.imageUrl\n    ? {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "icon-list-flag",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "color,\n        true,\n        backgroundSize",
+      "replace": "color,\n        false,\n        backgroundSize",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "icon-card-flag",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "getCardBackgroundStyle(training, cardIconUrl, color, false)",
+      "replace": "getCardBackgroundStyle(training, cardIconUrl, color, true)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "icon-enable-flag",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "account.enableCardIcons ? GetTileImageFromId(training.id) : ''",
+      "replace": "GetTileImageFromId(training.id)",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    },
+    {
+      "id": "icon-color",
+      "file": "src/almLib/utils/hooks.tsx",
+      "find": "const color = GetTileColor(training.id);",
+      "replace": "const color = '';",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/utils/hooksCardIcon\\.spec"
+    }
+  ]
+}

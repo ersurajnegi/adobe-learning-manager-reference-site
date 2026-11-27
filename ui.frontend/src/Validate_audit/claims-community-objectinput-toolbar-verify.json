@@ -1,0 +1,32 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "toolbar-ternary-inverted",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "const toolbarOptions = props.concisedToolbarOptions\n",
+      "replace": "const toolbarOptions = !props.concisedToolbarOptions\n",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Community/PrimeCommunityObjectInput"
+    },
+    {
+      "id": "tooltip-position-swapped",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "props.concisedToolbarOptions ? 'absolute' : 'fixed'",
+      "replace": "props.concisedToolbarOptions ? 'fixed' : 'absolute'",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Community/PrimeCommunityObjectInput"
+    },
+    {
+      "id": "concise-drops-color-only",
+      "file": "src/almLib/components/Community/PrimeCommunityObjectInput/PrimeCommunityObjectInput.tsx",
+      "find": "        [{ color: [] }],\n        [{ list: 'ordered' }, { list: 'bullet' }],\n        ['link'],\n        ['clean'],\n      ]\n    : [",
+      "replace": "        [{ color: [] }, { background: [] }],\n        [{ list: 'ordered' }, { list: 'bullet' }],\n        ['link'],\n        ['clean'],\n      ]\n    : [",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/Community/PrimeCommunityObjectInput"
+    }
+  ]
+}

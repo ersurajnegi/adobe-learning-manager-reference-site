@@ -1,0 +1,41 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "userId-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMIframeWidget/ALMIframeWidget.tsx",
+      "find": "user.id || ''",
+      "replace": "user.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMIframeWidget"
+    },
+    {
+      "id": "authToken-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMIframeWidget/ALMIframeWidget.tsx",
+      "find": "getTokenForNativeExtensions() || ''",
+      "replace": "getTokenForNativeExtensions()",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMIframeWidget"
+    },
+    {
+      "id": "accountId-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMIframeWidget/ALMIframeWidget.tsx",
+      "find": "account.id || ''",
+      "replace": "account.id",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMIframeWidget"
+    },
+    {
+      "id": "locale-fallback-dropped",
+      "file": "src/almLib/components/CustomPages/ALMIframeWidget/ALMIframeWidget.tsx",
+      "find": "config.locale || ''",
+      "replace": "config.locale",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/CustomPages/ALMIframeWidget"
+    }
+  ]
+}

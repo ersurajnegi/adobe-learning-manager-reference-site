@@ -1,0 +1,329 @@
+{
+  "testCommand": "npx jest --silent",
+  "claims": [
+    {
+      "id": "more-button-width-zero",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const MORE_BUTTON_WIDTH = 80;",
+      "replace": "const MORE_BUTTON_WIDTH = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "item-gap-zero",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const ITEM_GAP = 20;",
+      "replace": "const ITEM_GAP = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "buffer-zero",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const BUFFER = 20;",
+      "replace": "const BUFFER = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "header-reserved-zero",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const HEADER_RESERVED_WIDTH = 800;",
+      "replace": "const HEADER_RESERVED_WIDTH = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "base-padding-zero",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const basePadding = 24;",
+      "replace": "const basePadding = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "icon-width-ignored",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const iconWidth = showIcons && item.iconName ? 32 : 0;",
+      "replace": "const iconWidth = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "icon-width-ignores-showIcons",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const iconWidth = showIcons && item.iconName ? 32 : 0;",
+      "replace": "const iconWidth = item.iconName ? 32 : 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "label-width-uncapped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "Math.min(item.label.length * 7, 118)",
+      "replace": "item.label.length * 7",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "label-char-width",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "item.label.length * 7",
+      "replace": "item.label.length * 6",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "chevron-width-ignored",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const chevronWidth = item.isSubmenu ? 20 : 0;",
+      "replace": "const chevronWidth = 0;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "tiny-container-threshold",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (containerWidth < 50) {",
+      "replace": "if (containerWidth < 0) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "tiny-container-fallback-count",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "setVisibleCount(Math.min(4, menuItems.length));",
+      "replace": "setVisibleCount(menuItems.length);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "all-fit-boundary-exclusive",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (totalAllWidth <= containerWidth - BUFFER) {",
+      "replace": "if (totalAllWidth < containerWidth - BUFFER) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "item-fit-boundary-exclusive",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (candidateTotal <= availableWidth) {",
+      "replace": "if (candidateTotal < availableWidth) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "at-least-one-visible-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "setVisibleCount(Math.max(1, count));",
+      "replace": "setVisibleCount(count);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "below-header-layout-inverted",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (layout === MENU_BELOW_HEADER) {",
+      "replace": "if (layout !== MENU_BELOW_HEADER) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "window-based-width-threshold",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (containerWidth < 100 && windowBasedWidth > 200) {",
+      "replace": "if (containerWidth < 100 && windowBasedWidth > 2000) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "container-takes-min",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "containerWidth = Math.max(navWidth, parentWidth);",
+      "replace": "containerWidth = Math.min(navWidth, parentWidth);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "recalc-delay-too-long",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const timer = setTimeout(runCalculation, 100);",
+      "replace": "const timer = setTimeout(runCalculation, 100000);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "cleanup-timer-not-cleared",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      clearTimeout(timer);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "cleanup-observer-not-disconnected",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      resizeObserver.disconnect();\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "observer-not-observing",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      resizeObserver.observe(navElementRef.current);\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "raf-not-cancelled-on-rerun",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "      if (rafId) {\n        cancelAnimationFrame(rafId);\n      }\n      rafId = requestAnimationFrame(calculateVisibleItems);",
+      "replace": "      rafId = requestAnimationFrame(calculateVisibleItems);",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "empty-menu-count",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "        setVisibleCount(menuItems.length);\n        return;\n      }\n\n      const navElement",
+      "replace": "        setVisibleCount(1);\n        return;\n      }\n\n      const navElement",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "click-outside-closes-dropdown-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "        setMoreDropdownOpen(false);\n        setSubmenuOpen(null);\n      }\n    };\n\n    document.addEventListener",
+      "replace": "        setSubmenuOpen(null);\n      }\n    };\n\n    document.addEventListener",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "click-outside-button-guard-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "        moreButtonRef.current &&\n        !moreButtonRef.current.contains(target);",
+      "replace": "        true;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "click-outside-listener-not-removed",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "return () => document.removeEventListener('mousedown', handleClickOutside);",
+      "replace": "return () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "active-route-match-inverted",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (item.route && item.route === location.pathname) {",
+      "replace": "if (item.route && item.route !== location.pathname) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "active-pageid-path",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "location.pathname.includes(`/${PAGE}/${pageIdNum}`)) {\n        return true;\n      }\n    }\n    if (item.route === CATALOG_PAGE_PATH",
+      "replace": "location.pathname.includes(`/${PAGE}x/${pageIdNum}`)) {\n        return true;\n      }\n    }\n    if (item.route === CATALOG_PAGE_PATH",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "catalog-prefix-active-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (item.route === CATALOG_PAGE_PATH && location.pathname.includes(CATALOG_PAGE_PATH)) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "subitem-route-active-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "        if (subItem.route === location.pathname) {\n          return true;\n        }",
+      "replace": "        if (false) {\n          return true;\n        }",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "navigate-custom-page-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (item.pageId && almObject.navigateToCustomPage) {",
+      "replace": "if (false) {",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "navigate-catalog-dropped",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "if (item.route === CATALOG_PAGE_PATH) {\n    almObject.navigateToCatalogPage();",
+      "replace": "if (false) {\n    almObject.navigateToCatalogPage();",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "navigate-no-almobject-guard",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "  if (!almObject) {\n    return false;\n  }\n",
+      "replace": "",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "submenu-overflow-boundary",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "const wouldOverflow = rect.left + dropdownWidth > window.innerWidth;",
+      "replace": "const wouldOverflow = rect.left + dropdownWidth < window.innerWidth;",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    },
+    {
+      "id": "submenu-leave-not-closing",
+      "file": "src/almLib/components/NavMenu/ALMNavMenu.tsx",
+      "find": "    const handleSubmenuMouseLeave = () => {\n      if (hasSubmenu) {\n        setSubmenuOpen(null);\n      }\n    };",
+      "replace": "    const handleSubmenuMouseLeave = () => {};",
+      "auditVerdict": "FIXED",
+      "predictSurvives": false,
+      "testPathPattern": "tests/components/NavMenu"
+    }
+  ]
+}
